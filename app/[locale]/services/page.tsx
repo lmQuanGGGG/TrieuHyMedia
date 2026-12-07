@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageScrollFx } from "@/src/components/scroll/PageScrollFx";
 import { company } from "@/src/config/company";
 import { getContent, isLocale, type Locale } from "@/src/content/site";
 import { pageMetadata } from "@/src/lib/metadata";
@@ -30,51 +31,199 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   );
 }
 
+/** Chữ riêng của bố cục mới (dải dịch vụ chạy ngang, hai mảng vận hành, lời kết). */
+const copy = {
+  vi: {
+    stripLabel: "Mảng truyền thông",
+    stripTitle: "Sáu việc chúng tôi làm mỗi ngày",
+    stripHint: "Cuộn để xem từng mảng",
+    featuredLabel: "Hai mảng tự vận hành",
+    featuredTitle: "Không chỉ làm cho khách hàng",
+    keywords: ["Chiến lược", "Thương hiệu", "Nội dung", "Quảng cáo số", "Thiết kế", "Chiến dịch", "Phim ngắn", "Không gian làm việc"],
+    closingTitle: "Có một dự án đang chờ bắt đầu?",
+    closingCta: "Trò chuyện với chúng tôi",
+  },
+  en: {
+    stripLabel: "Communication services",
+    stripTitle: "Six things we do every day",
+    stripHint: "Scroll to see each service",
+    featuredLabel: "Two areas we run ourselves",
+    featuredTitle: "Not only for clients",
+    keywords: ["Strategy", "Brand", "Content", "Digital ads", "Design", "Campaigns", "Short drama", "Workspace"],
+    closingTitle: "Have a project waiting to begin?",
+    closingCta: "Talk with us",
+  },
+  zh: {
+    stripLabel: "传播服务",
+    stripTitle: "我们每天在做的六件事",
+    stripHint: "向下滚动查看每项服务",
+    featuredLabel: "两项自主运营业务",
+    featuredTitle: "不只是为客户服务",
+    keywords: ["策略", "品牌", "内容", "数字广告", "设计", "营销活动", "短剧", "工作空间"],
+    closingTitle: "有一个等待启动的项目？",
+    closingCta: "与我们聊聊",
+  },
+  ko: {
+    stripLabel: "커뮤니케이션 서비스",
+    stripTitle: "매일 하는 여섯 가지 일",
+    stripHint: "스크롤해서 각 분야 보기",
+    featuredLabel: "직접 운영하는 두 분야",
+    featuredTitle: "고객을 위한 일만은 아닙니다",
+    keywords: ["전략", "브랜드", "콘텐츠", "디지털 광고", "디자인", "캠페인", "숏드라마", "워크스페이스"],
+    closingTitle: "시작을 기다리는 프로젝트가 있나요?",
+    closingCta: "상담하기",
+  },
+} as const;
+
+type Service = (typeof company.services)[number];
+
+/** Tên, mô tả, phạm vi, quy trình của một dịch vụ theo ngôn ngữ (zh có bản dịch riêng, ko dùng tiếng Việt như trước). */
+function serviceText(service: Service, locale: Locale) {
+  const zh = servicesZh[service.id as keyof typeof servicesZh];
+  if (locale === "zh" && zh) return { name: zh[0], description: zh[1], scope: zh[2], process: zh[3] };
+  if (locale === "en") return { name: service.nameEn, description: service.descriptionEn, scope: service.scopeEn, process: service.processEn };
+  return { name: service.nameVi, description: service.descriptionVi, scope: service.scopeVi, process: service.processVi };
+}
+
+/** Ảnh thật của công ty: app CocoDrama, buổi workshop, văn phòng. */
+const heroDeck = [
+  { src: "/cocodrama/app-home-vi.webp", w: 920, h: 1870 },
+  { src: "/news/ai-workshop-session.jpg", w: 941, h: 1672 },
+  { src: "/hy-garden/trieu-hy-office.jpg", w: 1448, h: 1086 },
+] as const;
+
+const featuredMedia: Record<string, { src: string; href: string; brand: string; screens?: string[] }> = {
+  "digital-product-operations": { src: "/cocodrama/app-player-vi.webp", href: "/cocodrama", brand: "CocoDrama", screens: ["/cocodrama/app-home-vi.webp", "/cocodrama/app-player-vi.webp", "/cocodrama/app-profile-vi.webp"] },
+  "hy-garden-workspace": { src: "/hy-garden/front-yard.jpg", href: "/hy-garden", brand: "Hỷ Garden" },
+};
+
 export default async function ServicesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: rawLocale } = await params;
   if (!isLocale(rawLocale)) notFound();
   const locale: Locale = rawLocale;
   const t = getContent(locale);
-  const featuredOperatingAreas = ["digital-product-operations", "hy-garden-workspace"];
-  const services = [...company.services].sort((a, b) => featuredOperatingAreas.indexOf(b.id) - featuredOperatingAreas.indexOf(a.id));
+  const c = copy[locale];
+  const featured = company.services.filter((service) => service.id in featuredMedia);
+  const services = company.services.filter((service) => !(service.id in featuredMedia));
+
   return (
-    <>
-      <section className="page-hero page-hero--visual">
-        <div className="site-container page-hero-grid">
-          <div><span className="eyebrow">{t.servicesPage.eyebrow}</span><h1 className="page-title">{t.servicesPage.title}</h1><p className="body-large page-intro">{t.servicesPage.intro}</p></div>
-          <figure className="page-hero-media page-hero-media--abstract" data-tilt><Image src="/process-editorial.jpg" alt={t.servicesPage.visualLabels[0]} width={1586} height={992} priority unoptimized /></figure>
-        </div>
-      </section>
-      <section className="services-visual-intro rule">
-        <div className="site-container">
-          <h2>{t.servicesPage.visualTitle}</h2>
-          <div className="services-visual-grid">
-            <figure data-tilt><Image src="/hero-editorial.jpg" alt={t.servicesPage.visualLabels[0]} width={1536} height={1024} unoptimized /><figcaption>{t.servicesPage.visualLabels[0]}</figcaption></figure>
-            <figure data-tilt><Image src="/cocodrama/web-experience.jpg" alt={t.servicesPage.visualLabels[1]} width={844} height={1500} unoptimized /><figcaption>{t.servicesPage.visualLabels[1]}</figcaption></figure>
+    <PageScrollFx className="sv">
+      {/* 1. HERO: ba tấm ảnh xếp chồng, cuộn thì xoè ra ba phía */}
+      <section className="sv-hero" data-ws-hero>
+        <div className="sv-hero-stage">
+          <div className="site-container sv-hero-copy">
+            <span className="eyebrow">{t.servicesPage.eyebrow}</span>
+            <h1 className="ws-title">{t.servicesPage.title}</h1>
+            <p className="sv-hero-intro">{t.servicesPage.intro}</p>
+          </div>
+          <div className="sv-deck" aria-hidden="true">
+            {heroDeck.map((img, i) => (
+              <figure key={img.src} className={`sv-deck-card sv-deck-card--${i}`}>
+                <Image src={img.src} alt="" width={img.w} height={img.h} priority={i === 0} unoptimized />
+              </figure>
+            ))}
           </div>
         </div>
       </section>
-      <section className="services-detail rule">
-        <div className="site-container">
-          {services.map((service) => (
-            <article className="service-detail" id={service.id} key={service.id}>
-              {(() => {
-                const zh = servicesZh[service.id as keyof typeof servicesZh];
-                const detail = locale === "zh" ? zh : null;
-                return <>
-              <div className="service-detail-title"><h2>{detail ? detail[0] : locale === "en" ? service.nameEn : service.nameVi}</h2></div>
-              <div className="service-detail-copy">
-                <p className="body-large">{detail ? detail[1] : locale === "en" ? service.descriptionEn : service.descriptionVi}</p>
-                <details><summary>{t.servicesPage.scope}</summary><p>{detail ? detail[2] : locale === "en" ? service.scopeEn : service.scopeVi}</p></details>
-                <details><summary>{t.servicesPage.process}</summary><p>{detail ? detail[3] : locale === "en" ? service.processEn : service.processVi}</p></details>
-                <Link className="text-link" href={`/${locale}/contact?service=${service.id}`}>{t.servicesPage.discuss} <span aria-hidden="true">↗</span></Link>
-              </div>
-                </>;
-              })()}
-            </article>
-          ))}
+
+      {/* 2. SÁU DỊCH VỤ: dải ngang chạy theo cuộn dọc */}
+      <section className="ws-strip sv-strip" data-ws-strip>
+        <div className="ws-strip-sticky">
+          <div className="site-container ws-strip-head">
+            <div>
+              <span className="eyebrow">{c.stripLabel}</span>
+              <h2 className="ws-h2">{c.stripTitle}</h2>
+            </div>
+            <div className="ws-strip-side">
+              <p>{t.servicesPage.visualTitle}</p>
+              <p className="ws-strip-counter">
+                <b data-ws-counter>01</b> / {String(services.length).padStart(2, "0")} <span>· {c.stripHint}</span>
+              </p>
+            </div>
+          </div>
+          <div className="ws-film">
+            <ol className="ws-track" data-ws-track>
+              {services.map((service, i) => {
+                const text = serviceText(service, locale);
+                const no = String(i + 1).padStart(2, "0");
+                return (
+                  <li key={service.id} id={service.id} className="ws-frame sv-card" data-ws-frame={no}>
+                    <span className="ws-frame-no">{no}</span>
+                    <h3 className="sv-card-title">{text.name}</h3>
+                    <p className="sv-card-desc">{text.description}</p>
+                    <dl className="sv-card-meta">
+                      <dt>{t.servicesPage.scope}</dt>
+                      <dd>{text.scope}</dd>
+                      <dt>{t.servicesPage.process}</dt>
+                      <dd>{text.process}</dd>
+                    </dl>
+                    <Link className="sv-card-link" href={`/${locale}/contact?service=${service.id}`}>
+                      {t.servicesPage.discuss} <span className="ui-arrow" aria-hidden="true" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         </div>
       </section>
-    </>
+
+      {/* 3. HAI MẢNG TỰ VẬN HÀNH: ảnh lớn trượt parallax, chữ bên cạnh */}
+      <section className="ws-section sv-featured">
+        <div className="site-container">
+          <div className="ws-head">
+            <span className="eyebrow">{c.featuredLabel}</span>
+            <h2 className="ws-h2">{c.featuredTitle}</h2>
+          </div>
+          <div className="sv-panels">
+            {featured.map((service) => {
+              const text = serviceText(service, locale);
+              const media = featuredMedia[service.id];
+              return (
+                <article key={service.id} id={service.id} className="sv-panel" data-reveal>
+                  <figure className={media.screens ? "sv-panel-photo sv-panel-photo--phones" : "sv-panel-photo"}>
+                    {media.screens ? (
+                      media.screens.map((screen, i) => (
+                        <Image key={screen} className={`sv-phone sv-phone--${i}`} src={screen} alt={i === 1 ? text.name : ""} width={920} height={1870} unoptimized />
+                      ))
+                    ) : (
+                      <Image data-ws-parallax src={media.src} alt={text.name} width={1200} height={1500} unoptimized />
+                    )}
+                  </figure>
+                  <div className="sv-panel-copy">
+                    <h3 className="ws-person-name">{media.brand}</h3>
+                    <p className="sv-panel-desc">{text.description}</p>
+                    <p className="sv-panel-scope"><strong>{t.servicesPage.scope}</strong>{text.scope}</p>
+                    <div className="ws-actions">
+                      <Link className="ws-button ws-button--solid" href={`/${locale}${media.href}`}>{media.brand} <span className="ui-arrow" aria-hidden="true" /></Link>
+                      <Link className="ws-button" href={`/${locale}/contact?service=${service.id}`}>{t.servicesPage.discuss}</Link>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. TỪ KHOÁ chạy ngang hai chiều */}
+      <section className="ws-genres sv-keywords" aria-hidden="true">
+        {[1, -1].map((dir) => (
+          <div key={dir} className="ws-marquee-row">
+            <p className="ws-marquee" data-ws-marquee data-dir={dir}>
+              {[...c.keywords, ...c.keywords].map((word, i) => <span key={i}>{word}</span>)}
+            </p>
+          </div>
+        ))}
+      </section>
+
+      {/* 5. LỜI KẾT */}
+      <section className="ws-closing">
+        <div className="site-container">
+          <h2 className="ws-h2" data-reveal>{c.closingTitle}</h2>
+          <Link className="ws-button ws-button--solid sv-closing-cta" href={`/${locale}/contact`}>{c.closingCta}</Link>
+        </div>
+      </section>
+    </PageScrollFx>
   );
 }

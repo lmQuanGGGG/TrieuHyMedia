@@ -10,26 +10,25 @@ interface Props {
 export function WorkshopRegisterForm({ locale, formUrl }: Props) {
   const content = {
     vi: {
-      badge: "Ưu Đãi Khai Giảng 7 Triệu · Coco Drama Scholarship",
-      title: "Đăng Ký Khóa Học AI SHORT DRAMA MAKER",
-      subtitle: "Học phí gốc 12.000.000đ — Ưu đãi khai giảng chỉ còn 7.000.000đ/khóa cùng chương trình Coco Drama Scholarship hỗ trợ học phí 7 triệu. Điền biểu mẫu chính thức để giữ chỗ và nhận tư vấn.",
-      cta: "Mở Phiếu Đăng Ký Chính Thức (Google Form) ↗",
+      badge: "Ưu đãi khai giảng 7 triệu · Coco Drama Scholarship",
+      title: "Giữ chỗ cho khóa đầu tiên",
+      subtitle: "Điền form đăng ký chính thức, Hỷ sẽ gọi lại xác nhận lịch học và mức ưu đãi.",
+      cta: "Mở form đăng ký (Google Form)",
       benefits: [
-        "Học phí ưu đãi khai giảng: 7.000.000đ/khóa (Học phí tiêu chuẩn: 12.000.000đ)",
-        "Chương trình học bổng Coco Drama Scholarship hỗ trợ học phí 7 triệu",
-        "Sau khóa học: Hoàn thiện 01 sản phẩm phim AI & có portfolio chuyên nghiệp",
-        "Nhận giấy xác nhận hoàn thành từ Triệu Hỷ Media × Đạo diễn Vũ Lee",
-        "Cơ hội tham gia trực tiếp dự án Short Drama trên nền tảng Coco Drama",
-        "Địa điểm học thực chiến: HỶ GARDEN - 15 Trung Lương 16, Đà Nẵng",
+        "Học phí khai giảng 7.000.000đ (giá gốc 12.000.000đ)",
+        "Học bổng Coco Drama hỗ trợ học phí 7 triệu",
+        "Một bộ phim AI hoàn chỉnh và portfolio của riêng bạn",
+        "Giấy xác nhận hoàn thành từ Triệu Hỷ Media × đạo diễn Vũ Lee",
+        "Học tại Hỷ Garden, 15 Trung Lương 16, Đà Nẵng",
       ],
-      hotlineText: "Hotline tư vấn & hỗ trợ trực tiếp:",
+      hotlineText: "Hotline:",
       hotline: "0961 499 943",
     },
     en: {
       badge: "Early-Bird 7M VND · Coco Drama Scholarship",
-      title: "Enroll in AI SHORT DRAMA MAKER",
+      title: "Enroll in AI Short Drama Maker",
       subtitle: "Standard tuition 12,000,000 VND — Early-bird rate is only 7,000,000 VND/course with Coco Drama Scholarship supporting 7M VND. Complete the official form to reserve your seat.",
-      cta: "Open Official Registration Form (Google Form) ↗",
+      cta: "Open Official Registration Form (Google Form)",
       benefits: [
         "Early-bird tuition: 7,000,000 VND/course (Standard: 12,000,000 VND)",
         "Coco Drama Scholarship program supporting 7 Million VND tuition",
@@ -43,9 +42,9 @@ export function WorkshopRegisterForm({ locale, formUrl }: Props) {
     },
     zh: {
       badge: "早鸟特惠 700 万 · Coco Drama 奖学金",
-      title: "报名 AI SHORT DRAMA MAKER 实战营",
+      title: "报名 AI Short Drama Maker 实战营",
       subtitle: "标准学费 12,000,000 越南盾 — 开营早鸟仅需 7,000,000 越南盾/期，并享 Coco Drama Scholarship 700 万学费奖学金扶持。填写官方表单锁定席位。",
-      cta: "打开官方报名表单 (Google Form) ↗",
+      cta: "打开官方报名表单 (Google Form)",
       benefits: [
         "开班早鸟特惠学费：7,000,000 越南盾/期（原价 12,000,000 越南盾）",
         "Coco Drama Scholarship 奖学金支持 700 万越南盾学费资助",
@@ -59,9 +58,9 @@ export function WorkshopRegisterForm({ locale, formUrl }: Props) {
     },
     ko: {
       badge: "얼리버드 700만 VND · Coco Drama 장학금",
-      title: "AI SHORT DRAMA MAKER 수강 신청",
+      title: "AI Short Drama Maker 수강 신청",
       subtitle: "정규 수강료 12,000,000 VND — 얼리버드 혜택 적용 시 7,000,000 VND/과정 및 Coco Drama Scholarship 700만 VND 학비 장학 지원. 공식 양식을 작성해 주세요.",
-      cta: "공식 신청서 열기 (Google Form) ↗",
+      cta: "공식 신청서 열기 (Google Form)",
       benefits: [
         "개강 얼리버드 수강료: 7,000,000 VND/과정 (정규 학비 12,000,000 VND)",
         "Coco Drama Scholarship 장학 프로그램을 통한 700만 VND 학비 지원",
@@ -75,9 +74,9 @@ export function WorkshopRegisterForm({ locale, formUrl }: Props) {
     },
   }[locale] || {
     badge: "Ưu Đãi Khai Giảng 7 Triệu · Coco Drama Scholarship",
-    title: "Đăng Ký Khóa Học AI SHORT DRAMA MAKER",
+    title: "Đăng ký khóa học AI Short Drama Maker",
     subtitle: "Học phí gốc 12.000.000đ — Ưu đãi khai giảng chỉ còn 7.000.000đ/khóa.",
-    cta: "Mở Phiếu Đăng Ký Chính Thức (Google Form) ↗",
+    cta: "Mở Phiếu Đăng Ký Chính Thức (Google Form)",
     benefits: [
       "Học phí ưu đãi khai giảng: 7.000.000đ/khóa (Học phí gốc: 12.000.000đ)",
       "Chương trình Coco Drama Scholarship hỗ trợ học phí 7 triệu",

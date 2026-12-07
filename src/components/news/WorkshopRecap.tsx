@@ -9,33 +9,32 @@ const assets = "/news/workshop-2709/";
 const photos = ["session", "speaker", "portrait", "conversation", "listener", "ideas", "community"];
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
-function useTypewriter(title: [string, string], speed = 36) {
+function useTypewriter(title: [string, string], target: React.RefObject<HTMLElement | null>, speed = 36) {
   const [displayed1, setDisplayed1] = useState("");
   const [displayed2, setDisplayed2] = useState("");
   const [activeLine, setActiveLine] = useState<1 | 2>(1);
   const [isDone, setIsDone] = useState(false);
 
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setDisplayed1(title[0]);
-      setDisplayed2(title[1]);
-      setIsDone(true);
-      return;
-    }
+  const [line1, line2] = title;
 
-    setDisplayed1("");
-    setDisplayed2("");
-    setActiveLine(1);
-    setIsDone(false);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      timer = setTimeout(() => {
+        setDisplayed1(line1);
+        setDisplayed2(line2);
+        setIsDone(true);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
 
     let idx1 = 0;
     let idx2 = 0;
-    let timer: ReturnType<typeof setTimeout>;
 
     const typeLine1 = () => {
-      if (idx1 < title[0].length) {
+      if (idx1 < line1.length) {
         idx1++;
-        setDisplayed1(title[0].slice(0, idx1));
+        setDisplayed1(line1.slice(0, idx1));
         timer = setTimeout(typeLine1, speed + (Math.random() * 10 - 5));
       } else {
         setActiveLine(2);
@@ -44,19 +43,36 @@ function useTypewriter(title: [string, string], speed = 36) {
     };
 
     const typeLine2 = () => {
-      if (idx2 < title[1].length) {
+      if (idx2 < line2.length) {
         idx2++;
-        setDisplayed2(title[1].slice(0, idx2));
+        setDisplayed2(line2.slice(0, idx2));
         timer = setTimeout(typeLine2, speed + (Math.random() * 10 - 5));
       } else {
         setIsDone(true);
       }
     };
 
-    timer = setTimeout(typeLine1, 160);
+    // Chỉ bắt đầu gõ khi tiêu đề thật sự lọt vào màn hình, để người xem kịp thấy.
+    const el = target.current;
+    const start = () => { timer = setTimeout(typeLine1, 260); };
+    let observer: IntersectionObserver | undefined;
+    if (el && "IntersectionObserver" in window) {
+      observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer?.disconnect();
+          start();
+        }
+      }, { threshold: 0.5 });
+      observer.observe(el);
+    } else {
+      start();
+    }
 
-    return () => clearTimeout(timer);
-  }, [title[0], title[1], speed]);
+    return () => {
+      observer?.disconnect();
+      clearTimeout(timer);
+    };
+  }, [line1, line2, speed, target]);
 
   return { displayed1, displayed2, activeLine, isDone };
 }
@@ -64,7 +80,8 @@ function useTypewriter(title: [string, string], speed = 36) {
 export function WorkshopRecap({ locale }: { locale: Locale }) {
   const root = useRef<HTMLElement>(null);
   const t = workshopRecap[locale];
-  const { displayed1, displayed2, activeLine, isDone } = useTypewriter(t.title, 36);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const { displayed1, displayed2, activeLine, isDone } = useTypewriter(t.title, titleRef, 95);
 
   useEffect(() => {
     const article = root.current;
@@ -149,7 +166,7 @@ export function WorkshopRecap({ locale }: { locale: Locale }) {
         const half = 0.045;
         if (diff < -half) {
           word.style.opacity = "0.18";
-          word.style.color = "#8fa89b";
+          word.style.color = "#b3b3b3";
           word.style.transform = "translate3d(-24px, 8px, 0) scale(0.96)";
         } else if (diff >= -half && diff <= half) {
           const w = (diff + half) / (half * 2);
@@ -159,11 +176,11 @@ export function WorkshopRecap({ locale }: { locale: Locale }) {
           const scale = 0.96 + Math.sin(w * Math.PI) * 0.09;
           const op = 0.18 + smooth(w) * 0.82;
           word.style.opacity = `${op}`;
-          word.style.color = "#073e32";
+          word.style.color = "#000000";
           word.style.transform = `translate3d(${x.toFixed(1)}px, ${waveY.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
         } else {
           word.style.opacity = "1";
-          word.style.color = "#073e32";
+          word.style.color = "#000000";
           word.style.transform = "translate3d(0, 0, 0) scale(1) rotate(0deg)";
         }
       });
@@ -178,7 +195,7 @@ export function WorkshopRecap({ locale }: { locale: Locale }) {
         if (diff < -half) {
           // Waiting state: offset to left, softly dipped, muted sage
           word.style.opacity = "0.14";
-          word.style.color = "#8fa89b";
+          word.style.color = "#b3b3b3";
           word.style.filter = "blur(1.5px)";
           word.style.textShadow = "none";
           word.style.transform = "translate3d(-20px, 8px, 0) scale(0.95)";
@@ -192,14 +209,14 @@ export function WorkshopRecap({ locale }: { locale: Locale }) {
           const op = 0.14 + smooth(w) * 0.86;
 
           word.style.opacity = `${op.toFixed(2)}`;
-          word.style.color = "#047857"; // luminous emerald green highlight
+          word.style.color = "#000000"; // active word
           word.style.filter = "blur(0px)";
-          word.style.textShadow = "0 0 14px rgba(16, 185, 129, 0.4)";
+          word.style.textShadow = "none";
           word.style.transform = `translate3d(${x.toFixed(1)}px, ${waveY.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
         } else {
           // Landed & rested cleanly
           word.style.opacity = "1";
-          word.style.color = "#073e32";
+          word.style.color = "#000000";
           word.style.filter = "blur(0px)";
           word.style.textShadow = "none";
           word.style.transform = "translate3d(0, 0, 0) scale(1) rotate(0deg)";
@@ -316,17 +333,6 @@ export function WorkshopRecap({ locale }: { locale: Locale }) {
     window.scrollTo({ top: window.scrollY + gallery.getBoundingClientRect().top - top + target * distance, behavior: "smooth" });
   };
 
-  const scrollToVideo = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const article = root.current;
-    const video = article?.querySelector<HTMLElement>("#workshop-2709-video");
-    if (!video) return;
-    const top = 88;
-    window.scrollTo({
-      top: window.scrollY + video.getBoundingClientRect().top - top,
-      behavior: "smooth",
-    });
-  };
 
   return (
     <article ref={root} className="recap27" aria-labelledby="recap27-title">
@@ -334,13 +340,13 @@ export function WorkshopRecap({ locale }: { locale: Locale }) {
       <section className="recap27-hero">
         <div className="site-container recap27-hero-inner">
           <div className="recap27-kicker">
-            <span className="recap27-kicker-title">WORKSHOP RECAP</span>
+            <span className="recap27-kicker-title">Workshop recap</span>
             <span className="recap27-kicker-sep" aria-hidden="true">/</span>
             <time dateTime="2026-09-27" className="recap27-kicker-date">27.09.2026</time>
           </div>
 
           <div className="recap27-hero-center">
-            <h1 id="recap27-title" aria-label={`${t.title[0]} ${t.title[1]}`}>
+            <h1 ref={titleRef} id="recap27-title" aria-label={`${t.title[0]} ${t.title[1]}`}>
               <span className="recap27-title-line">
                 {displayed1}
                 {activeLine === 1 && !isDone && (
@@ -361,12 +367,6 @@ export function WorkshopRecap({ locale }: { locale: Locale }) {
             <p className="recap27-lead">{t.lead}</p>
           </div>
 
-          <div className="recap27-hero-bottom">
-            <a href="#workshop-2709-video" onClick={scrollToVideo}>
-              <span>{t.scroll}</span>
-              <span className="recap27-scroll-arrow" aria-hidden="true">↓</span>
-            </a>
-          </div>
         </div>
       </section>
 
@@ -399,7 +399,7 @@ export function WorkshopRecap({ locale }: { locale: Locale }) {
             <div className="recap27-story-left">
               <div className="recap27-story-kicker">
                 <span className="recap27-story-kicker-line" aria-hidden="true" />
-                <span className="recap27-story-kicker-text">01 / AI / STORYTELLING / COMMUNITY</span>
+                <span className="recap27-story-kicker-text">01 / AI · Storytelling · Community</span>
               </div>
               <h2 aria-label={t.intro} className="recap27-story-heading">
                 {t.intro.split(" ").map((word, i) => (

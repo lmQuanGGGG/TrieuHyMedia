@@ -192,7 +192,7 @@ export function WorkshopRecap19({ locale }: { locale: Locale }) {
           doc.style.transform = `translate3d(0, 0, ${currentZ}px) rotate(${currentRot}deg)`;
           doc.style.zIndex = i === activeIdx ? "50" : (activeScore > 0.05 ? "20" : "1");
           if (activeScore > 0.4) {
-            doc.style.boxShadow = `0 ${20 + activeScore * 20}px ${40 + activeScore * 30}px rgba(15, 23, 42, ${0.16 + activeScore * 0.14}), 0 4px 14px rgba(15, 23, 42, 0.08)`;
+            doc.style.boxShadow = `0 ${20 + activeScore * 20}px ${40 + activeScore * 30}px rgba(0, 0, 0, ${0.16 + activeScore * 0.14}), 0 4px 14px rgba(0, 0, 0, 0.08)`;
           } else {
             doc.style.boxShadow = "";
           }
@@ -284,7 +284,7 @@ export function WorkshopRecap19({ locale }: { locale: Locale }) {
         const hProgress = smooth((progress - start) / dur);
         word.style.opacity = `${0.18 + hProgress * 0.82}`;
         word.style.transform = `perspective(800px) translateY(${(1 - hProgress) * 22}px) rotateX(${(1 - hProgress) * -26}deg)`;
-        word.style.color = hProgress > 0.6 ? "#0f172a" : "#64748b";
+        word.style.color = hProgress > 0.6 ? "#000000" : "#666666";
       });
 
       // 4. Paragraph Word-by-Word Kinetic Illumination (0.16 to 0.74)
@@ -297,21 +297,21 @@ export function WorkshopRecap19({ locale }: { locale: Locale }) {
           // Future word: dim steel, slight blur
           word.style.opacity = "0.2";
           word.style.transform = "translateY(5px) scale(0.98)";
-          word.style.color = "#94a3b8";
+          word.style.color = "#999999";
           word.style.filter = "blur(1.2px)";
           word.style.textShadow = "none";
         } else if (diff >= -0.032 && diff <= 0.026) {
-          // Active reading wave: vivid illuminated cyan/blue
+          // Active reading wave
           word.style.opacity = "1";
           word.style.transform = "translateY(-2px) scale(1.05)";
-          word.style.color = "#0284c7";
+          word.style.color = "#000000";
           word.style.filter = "blur(0px)";
-          word.style.textShadow = "0 0 14px rgba(2, 132, 199, 0.4)";
+          word.style.textShadow = "none";
         } else {
           // Completed word: solid deep obsidian, sharp and crisp
           word.style.opacity = "1";
           word.style.transform = "translateY(0) scale(1)";
-          word.style.color = "#0f172a";
+          word.style.color = "#000000";
           word.style.filter = "blur(0px)";
           word.style.textShadow = "none";
         }
@@ -322,7 +322,7 @@ export function WorkshopRecap19({ locale }: { locale: Locale }) {
       if (storyQuote) {
         storyQuote.style.opacity = `${0.15 + qProgress * 0.85}`;
         storyQuote.style.transform = `translateY(${(1 - qProgress) * 16}px)`;
-        storyQuote.style.color = qProgress > 0.5 ? "#0284c7" : "#64748b";
+        storyQuote.style.color = qProgress > 0.5 ? "#000000" : "#666666";
       }
       if (quoteBar) {
         quoteBar.style.transform = `scaleY(${qProgress})`;
@@ -519,7 +519,7 @@ export function WorkshopRecap19({ locale }: { locale: Locale }) {
                 </span>
                 <h3>{t.lionTitles[index]}</h3>
                 <p>
-                  HỶ GARDEN — ĐÀ NẴNG <span>20.09.2026</span>
+                  Hỷ Garden · Đà Nẵng <span>20.09.2026</span>
                 </p>
                 <small>{t.lionCaptions[index]}</small>
               </div>
@@ -600,7 +600,7 @@ export function WorkshopRecap19({ locale }: { locale: Locale }) {
             <div className="recap19-story-left">
               <div className="recap19-story-kicker">
                 <span className="recap19-story-kicker-line" aria-hidden="true" />
-                <span className="recap19-story-kicker-text">01 / AI / STORYTELLING / COMMUNITY</span>
+                <span className="recap19-story-kicker-text">01 / AI · Storytelling · Community</span>
               </div>
 
               <h2 aria-label={t.intro} className="recap19-story-heading">

@@ -80,7 +80,7 @@ const koContent = {
   ...shared.ko,
   home: {
     eyebrow: "기업 공식 웹사이트", headline: "명확한 생각에서 출발하는 창의적 광고", intro: `${company.legalNameEn}는 베트남 다낭에 기반을 둔 합법 등록 광고 회사입니다. 명확한 커뮤니케이션 전략과 창의적인 콘텐츠, 실용적인 광고 솔루션으로 기업을 지원합니다.`, explore: "서비스 살펴보기",
-    overviewTitle: "TRIEU HY MEDIA 소개", overview: `${company.legalNameEn}는 ${company.registrationDateEn}에 등록되어 베트남 다낭 호아쑤언 지역에 본사를 두고 있습니다. 광고 분야에서 명확함, 책임감, 전문성을 바탕으로 활동합니다.`, overviewDetail: "회사 오피스, Hy Garden 커피 워크스페이스, CocoDrama와 같은 디지털 제품 개발을 한 공간에 연결해 집중적인 업무와 창의적인 대화를 지원합니다.", overviewImage: "TRIEU HY MEDIA 업무 공간", learnMore: "회사 더 알아보기",
+    overviewTitle: "Trieu Hy Media 소개", overview: `${company.legalNameEn}는 ${company.registrationDateEn}에 등록되어 베트남 다낭 호아쑤언 지역에 본사를 두고 있습니다. 광고 분야에서 명확함, 책임감, 전문성을 바탕으로 활동합니다.`, overviewDetail: "회사 오피스, Hy Garden 커피 워크스페이스, CocoDrama와 같은 디지털 제품 개발을 한 공간에 연결해 집중적인 업무와 창의적인 대화를 지원합니다.", overviewImage: "TRIEU HY MEDIA 업무 공간", learnMore: "회사 더 알아보기",
     hyGarden: { eyebrow: "업무 환경", title: "Hỷ Garden — 오피스와 커피 공간", description: "Hỷ Garden은 TRIEU HY MEDIA의 업무 공간과 커피숍이 함께 있는 곳입니다. 집중 업무, 팀 대화, 커피를 곁들인 만남을 위한 편안한 환경을 제공합니다.", note: "일과 소통, 일상의 연결이 자연스럽게 이어지는 실용적인 공간입니다.", cta: "Hỷ Garden 둘러보기", labels: ["TRIEU HY MEDIA 오피스", "커피 워크스페이스", "가든 환경", "상층 업무 공간"] },
     cocodrama: { eyebrow: "디지털 제품", title: "CocoDrama, 동남아 5개 시장을 위한 현지화 숏폼 스토리", description: "정식 라이선스 콘텐츠, 5개 언어 현지화, 구독 또는 광고 기반 에피소드 이용 방식을 제공합니다.", cta: "CocoDrama 살펴보기" },
     servicesTitle: "광고 및 커뮤니케이션 서비스", servicesIntro: "명확한 방향, 일관된 커뮤니케이션, 실용적인 크리에이티브 실행이 필요한 기업을 위한 집중 지원입니다.", approachTitle: "일하는 방식", approach: [["이해", "비즈니스 환경, 목표, 커뮤니케이션 요구를 먼저 듣습니다."], ["계획", "실용적인 방향과 우선순위, 명확한 업무 범위를 정합니다."], ["제작", "합의된 방향에 맞춰 콘텐츠와 자료를 제작합니다."], ["실행", "신중하게 진행을 조율하고 명확히 공유합니다."], ["검토", "결과와 피드백을 확인하고 필요한 부분을 다듬습니다."]], principlesTitle: "업무 원칙", principles: ["명확성", "책임감", "일관성", "창의성", "전문성"], companyTitle: "회사 정보", ctaTitle: "더 명확한 커뮤니케이션을 시작하세요", ctaText: "광고 및 기업 커뮤니케이션 문의는 TRIEU HY MEDIA로 연락해 주세요.", cta: "팀에 문의하기",
@@ -89,8 +89,8 @@ const koContent = {
   servicesPage: { eyebrow: "서비스", title: "서비스와 운영 분야", intro: "TRIEU HY MEDIA는 광고·커뮤니케이션 지원, CocoDrama 디지털 제품, Hỷ Garden 커피 워크스페이스 운영을 함께 전개합니다.", scope: "지원 범위", process: "기본 프로세스", discuss: "프로젝트 상담", visualTitle: "커뮤니케이션 서비스부터 디지털 제품과 공유 공간까지", visualLabels: ["창의적 기획과 방향 설정", "CocoDrama를 통한 디지털 제품 커뮤니케이션"] },
   workshopPage: {
     eyebrow: "실전 마스터클래스",
-    collaboration: "TRIỆU HỶ MEDIA × VŨ LEE | COCO DRAMA",
-    title: "AI SHORT DRAMA MAKER",
+    collaboration: "Triệu Hỷ Media × Vũ Lee | Coco Drama",
+    title: "AI Short Drama Maker",
     courseSubtitle: "AI 영화 제작 실전 마스터클래스",
     headline: "AI 영화 제작 실전 마스터클래스 — Vũ Lee 디렉터 & Triệu Hỷ Media와 함께하는 15회 실전 세션",
     welcome: "AI Short Drama Maker 전문 과정에 오신 것을 환영합니다!",
@@ -120,15 +120,15 @@ const koContent = {
     },
     instructors: [
       {
-        name: "VU LEE",
+        name: "Vu Lee",
         title: "발표자 · AI Film Director",
-        image: "/workshop/vulee-speaker.jpg",
+        image: "/workshop/vulee-class.jpg",
         bio: "GenAI, Veo 3, Seedance 2.0 및 시네마틱 파이프라인을 상업 영화 및 단편 애니메이션 제작에 도입한 선도적인 전문가.",
       },
       {
-        name: "HOÀ NGUYỄN",
+        name: "Hoà Nguyễn",
         title: "초청 게스트 · AI Creator · Hulk Nón Lá 채널 운영자",
-        image: "/workshop/workshop-attendees.jpg",
+        image: "/workshop/hoa-nguyen.jpg",
         bio: "수백만 조회수를 기록한 Hulk Nón Lá 채널의 대표 크리에이터로 비주얼 스토리텔링 및 바이럴 AI 영상 실전 제작 전문가.",
       },
     ],
@@ -136,13 +136,13 @@ const koContent = {
       { value: "15", label: "실전 수업 회차" },
       { value: "04", label: "집중 단계" },
       { value: "03", label: "주요 실습 프로젝트" },
-      { value: "성과", label: "기준을 충족한 수강생에게 주어지는 협업 기회" },
+      { value: "1", label: "나만의 영화 한 편" },
     ],
     formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdv3mJYRhMJVEKBOkpKrsDyB2xFT0VtI72YIRdY5zV5i_duGA/viewform?usp=send_form",
     ctaRegister: "참가 신청하기",
     openInNewTab: "새 탭에서 신청 양식 열기",
     scanQr: "모바일 QR 코드로 간편 신청",
-    curriculumTitle: "15회차 실전 로드맵",
+    curriculumTitle: "열다섯 회차 실전 로드맵",
     phases: [
       {
         phaseNumber: "01",
@@ -187,9 +187,9 @@ const koContent = {
     careerOutcomesTitle: "수료 후 진로 및 협업 기회",
     careerOutcomesSubtitle: "VULEE × TRIỆU HỶ | COCO DRAMA — 나만의 작품으로 실질적인 수익 창출",
     careerOptions: [
-      { direction: "방향 A", model: "독립 크리에이터", desc: "자체 제작 영화(90분 / 45화)를 Coco Drama 플랫폼에 판권 판매 또는 공식 배급 파트너십 체결.", income: "1,000만 ~ 1,500만 VND / 편" },
-      { direction: "방향 B", model: "공식 제작 파트너 (CTV)", desc: "Triệu Hỷ Media 및 Vu Lee의 브리프와 시나리오에 따라 4분 분량 source를 제작하며, Coco가 credit을 지원합니다.", income: "4분 source당 500,000 VND + Coco credit 지원" },
-      { direction: "방향 C", model: "제작 인력 협업", desc: "역량과 CTV·파트타임·풀타임 협업 방식에 따라 Triệu Hỷ Media 및 Vu Lee 팀과 함께합니다.", income: "월 500만 ~ 2,000만 VND" },
+      { direction: "A", model: "독립 크리에이터", desc: "자체 제작 영화(90분 / 45화)를 Coco Drama 플랫폼에 판권 판매 또는 공식 배급 파트너십 체결.", income: "1,000만 ~ 1,500만 VND / 편" },
+      { direction: "B", model: "공식 제작 파트너 (CTV)", desc: "Triệu Hỷ Media 및 Vu Lee의 브리프와 시나리오에 따라 4분 분량 source를 제작하며, Coco가 credit을 지원합니다.", income: "4분 source당 500,000 VND + Coco credit 지원" },
+      { direction: "C", model: "제작 인력 협업", desc: "역량과 CTV·파트타임·풀타임 협업 방식에 따라 Triệu Hỷ Media 및 Vu Lee 팀과 함께합니다.", income: "월 500만 ~ 2,000만 VND" },
     ],
     filmGenres: {
       promo: ["다낭·호이안", "베트남 문화", "관광", "사랑·우정", "무술·민족정신", "숏폼 플랫폼"],
@@ -217,7 +217,7 @@ const zhContent = {
     headline: "以清晰思路打造创意广告",
     intro: `${company.legalNameEn} 是一家位于越南岘港、依法注册的广告公司。我们通过清晰的传播策略、创意内容与务实的广告解决方案，为企业提供支持。`,
     explore: "探索我们的服务",
-    overviewTitle: "了解 TRIEU HY MEDIA",
+    overviewTitle: "了解 Trieu Hy Media",
     overview: `${company.legalNameEn} 于 ${company.registrationDateEn} 注册成立，总部位于越南岘港市和春坊。公司专注广告业务，坚持清晰、负责与专业的服务方式。`,
     overviewDetail: "我们的工作环境融合公司办公室、Hỷ Garden 咖啡工作空间，以及 CocoDrama 等数字产品的开发。这一环境支持专注工作、创意交流与务实执行。",
     overviewImage: "TRIEU HY MEDIA 办公空间",
@@ -278,8 +278,8 @@ const zhContent = {
   },
   workshopPage: {
     eyebrow: "实战特训营",
-    collaboration: "TRIỆU HỶ MEDIA × VŨ LEE | COCO DRAMA",
-    title: "AI SHORT DRAMA MAKER",
+    collaboration: "Triệu Hỷ Media × Vũ Lee | Coco Drama",
+    title: "AI Short Drama Maker",
     courseSubtitle: "AI 影视全流程制作实战营",
     headline: "AI 影视全流程制作实战营 — 携手导演 Vũ Lee 与 Triệu Hỷ Media 展开 15 节深度特训",
     welcome: "欢迎参加 AI Short Drama Maker 专业影视实战营！",
@@ -309,15 +309,15 @@ const zhContent = {
     },
     instructors: [
       {
-        name: "VU LEE",
+        name: "Vu Lee",
         title: "主讲人 · AI 电影导演",
-        image: "/workshop/vulee-speaker.jpg",
+        image: "/workshop/vulee-class.jpg",
         bio: "将 GenAI、Veo 3、Seedance 2.0 及电影级工业管线引入商业影视与动画短剧制作的领军专家。",
       },
       {
-        name: "HOÀ NGUYỄN",
+        name: "Hoà Nguyễn",
         title: "特邀嘉宾 · AI 创作者 · Hulk Nón Lá 频道主理人",
-        image: "/workshop/workshop-attendees.jpg",
+        image: "/workshop/hoa-nguyen.jpg",
         bio: "知名 AI 内容创作者，主理拥有百万播放量的 Hulk Nón Lá 频道，深谙视觉叙事与爆款 AI 视频实战制作。",
       },
     ],
@@ -325,13 +325,13 @@ const zhContent = {
       { value: "15", label: "实战课程课时" },
       { value: "04", label: "核心进阶阶段" },
       { value: "03", label: "大型实战项目" },
-      { value: "成果", label: "达到要求的学员可获得合作机会" },
+      { value: "1", label: "属于你自己的一部影片" },
     ],
     formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdv3mJYRhMJVEKBOkpKrsDyB2xFT0VtI72YIRdY5zV5i_duGA/viewform?usp=send_form",
     ctaRegister: "立即报名参加",
     openInNewTab: "在新标签页中打开报名表",
     scanQr: "手机扫码快速报名",
-    curriculumTitle: "15 节课程实战路线图",
+    curriculumTitle: "十五节课实战路线图",
     phases: [
       {
         phaseNumber: "01",
@@ -376,9 +376,9 @@ const zhContent = {
     careerOutcomesTitle: "毕业出路与商业变现机会",
     careerOutcomesSubtitle: "VULEE × TRIỆU HỶ | COCO DRAMA — 靠作品实现切实商业变现",
     careerOptions: [
-      { direction: "方向 A", model: "独立创作者 (Creator)", desc: "自选主题创作短剧（约90分钟/45集），Coco Drama 官方直接采购或联合发行。", income: "1000万 – 1500万 越盾 / 部" },
-      { direction: "方向 B", model: "签约创作者 (CTV)", desc: "按 Vu Lee / Triệu Hỷ 的 brief 与剧本制作 4 分钟 source，Coco 提供 credit 支持。", income: "500,000 越盾 / 4 分钟 source + Coco credit 支持" },
-      { direction: "方向 C", model: "制作团队合作", desc: "按能力及 CTV、兼职或全职合作方式，加入 Triệu Hỷ Media 与 Vu Lee 团队。", income: "500万 – 2000万 越盾 / 月" },
+      { direction: "A", model: "独立创作者 (Creator)", desc: "自选主题创作短剧（约90分钟/45集），Coco Drama 官方直接采购或联合发行。", income: "1000万 – 1500万 越盾 / 部" },
+      { direction: "B", model: "签约创作者 (CTV)", desc: "按 Vu Lee / Triệu Hỷ 的 brief 与剧本制作 4 分钟 source，Coco 提供 credit 支持。", income: "500,000 越盾 / 4 分钟 source + Coco credit 支持" },
+      { direction: "C", model: "制作团队合作", desc: "按能力及 CTV、兼职或全职合作方式，加入 Triệu Hỷ Media 与 Vu Lee 团队。", income: "500万 – 2000万 越盾 / 月" },
     ],
     filmGenres: {
       promo: ["岘港·会安", "历史", "越南文化", "文旅宣传", "爱情与友情", "武术精神"],
@@ -445,7 +445,7 @@ export const content = {
       headline: "Creative advertising built with clarity",
       intro: `${company.legalNameEn} is a legally registered advertising company based in Da Nang, Vietnam. We support businesses through thoughtful communication, creative content and practical advertising solutions.`,
       explore: "Explore our services",
-      overviewTitle: "About TRIEU HY MEDIA",
+      overviewTitle: "About Trieu Hy Media",
       overview: `${company.legalNameEn} was registered on ${company.registrationDateEn} and is headquartered in Hoa Xuan Ward, Da Nang City, Vietnam. The company operates in the advertising sector with a commitment to clarity, responsibility and professional service delivery.`,
       overviewDetail: "Our working environment brings together the company office, Hy Garden coffee workspace and the development of digital products such as CocoDrama. This setting supports focused work, creative discussion and practical delivery.",
       overviewImage: "The working office of TRIEU HY MEDIA",
@@ -506,8 +506,8 @@ export const content = {
     },
     workshopPage: {
       eyebrow: "Hands-on Masterclass",
-      collaboration: "TRIEU HY MEDIA × VU LEE | COCO DRAMA",
-      title: "AI SHORT DRAMA MAKER",
+      collaboration: "Trieu Hy Media × Vu Lee | Coco Drama",
+      title: "AI Short Drama Maker",
       courseSubtitle: "AI Film Production Masterclass",
       headline: "AI Film Production Masterclass — 15 hands-on studio sessions with Director Vu Lee & Trieu Hy Media",
       welcome: "Welcome to AI Short Drama Maker Masterclass!",
@@ -537,29 +537,29 @@ export const content = {
       },
       instructors: [
         {
-          name: "VU LEE",
+          name: "Vu Lee",
           title: "Speaker · AI Film Director",
-          image: "/workshop/vulee-speaker.jpg",
+          image: "/workshop/vulee-class.jpg",
           bio: "Pioneering expert applying GenAI, Veo 3, Seedance 2.0, and cinematic pipelines to commercial film and animated short drama production.",
         },
         {
-          name: "HOÀ NGUYỄN",
+          name: "Hoà Nguyễn",
           title: "Guest · AI Creator · Founder of Hulk Nón Lá",
-          image: "/workshop/workshop-attendees.jpg",
+          image: "/workshop/hoa-nguyen.jpg",
           bio: "Prominent AI content creator and founder of the multi-million-view channel Hulk Nón Lá, specializing in visual storytelling and viral AI video production.",
         },
       ],
       stats: [
-        { value: "15", label: "Hands-on Sessions" },
-        { value: "04", label: "Core Phases" },
-        { value: "03", label: "Major Projects" },
-        { value: "OUTCOMES", label: "Collaboration opportunities for qualifying learners" },
+        { value: "15", label: "Hands-on sessions" },
+        { value: "04", label: "Phases" },
+        { value: "03", label: "Major projects" },
+        { value: "1", label: "Film of your own" },
       ],
       formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdv3mJYRhMJVEKBOkpKrsDyB2xFT0VtI72YIRdY5zV5i_duGA/viewform?usp=send_form",
       ctaRegister: "Register for Masterclass",
       openInNewTab: "Open Registration Form in New Tab",
       scanQr: "Scan QR code to register on mobile",
-      curriculumTitle: "15-Session Curriculum Roadmap",
+      curriculumTitle: "Fifteen sessions, one roadmap",
       phases: [
         {
           phaseNumber: "01",
@@ -604,9 +604,9 @@ export const content = {
       careerOutcomesTitle: "Career Opportunities & Commercial Monetization",
       careerOutcomesSubtitle: "VULEE × TRIỆU HỶ | COCO DRAMA — Turn your film creations into sustainable income",
       careerOptions: [
-        { direction: "TRACK A", model: "INDEPENDENT CREATOR", desc: "Create original AI short series (90 mins / ~45 eps). Coco Drama acquires or co-releases your title.", income: "10M – 15M VND / Series" },
-        { direction: "TRACK B", model: "CONTRACT PRODUCER (CTV)", desc: "Produce a 4-minute source from briefs and scripts supplied by Vu Lee / Trieu Hy; Coco provides credit support.", income: "500,000 VND / 4-minute source + Coco credit support" },
-        { direction: "TRACK C", model: "PRODUCTION TEAM COLLABORATOR", desc: "Collaborate with Trieu Hy Media & Vu Lee according to capability and a CTV, part-time or full-time arrangement.", income: "5M – 20M VND / Month" },
+        { direction: "A", model: "Independent creator", desc: "Create original AI short series (90 mins / ~45 eps). Coco Drama acquires or co-releases your title.", income: "10M – 15M VND / Series" },
+        { direction: "B", model: "Contract producer (CTV)", desc: "Produce a 4-minute source from briefs and scripts supplied by Vu Lee / Trieu Hy; Coco provides credit support.", income: "500,000 VND / 4-minute source + Coco credit support" },
+        { direction: "C", model: "Production team", desc: "Collaborate with Trieu Hy Media & Vu Lee according to capability and a CTV, part-time or full-time arrangement.", income: "5M – 20M VND / Month" },
       ],
       filmGenres: {
         promo: ["Da Nang – Hoi An", "History", "Vietnamese Culture", "Tourism", "Romance & Friendship", "Martial Arts"],
@@ -671,7 +671,7 @@ export const content = {
       headline: "Giải pháp quảng cáo được xây dựng từ sự rõ ràng",
       intro: `${company.legalNameVi} là doanh nghiệp hoạt động trong lĩnh vực quảng cáo tại Thành phố Đà Nẵng, Việt Nam. Công ty hỗ trợ doanh nghiệp thông qua truyền thông rõ ràng, nội dung sáng tạo và các giải pháp quảng cáo thực tế.`,
       explore: "Khám phá dịch vụ",
-      overviewTitle: "Giới thiệu TRIEU HY MEDIA",
+      overviewTitle: "Giới thiệu Triệu Hỷ Media",
       overview: `${company.legalNameVi} được đăng ký hoạt động ngày ${company.registrationDateVi} và có trụ sở tại Phường Hòa Xuân, Thành phố Đà Nẵng, Việt Nam. Công ty hoạt động trong lĩnh vực quảng cáo với định hướng rõ ràng, trách nhiệm và chuyên nghiệp.`,
       overviewDetail: "Môi trường làm việc của công ty kết hợp văn phòng, không gian coffee workspace Hỷ Garden và hoạt động phát triển sản phẩm số như CocoDrama. Không gian này hỗ trợ làm việc tập trung, trao đổi sáng tạo và triển khai công việc thực tế.",
       overviewImage: "Văn phòng làm việc của TRIEU HY MEDIA",
@@ -731,15 +731,15 @@ export const content = {
       visualLabels: ["Lập kế hoạch và định hướng sáng tạo", "Truyền thông sản phẩm số qua CocoDrama"],
     },
     workshopPage: {
-      eyebrow: "Khóa Học Thực Chiến",
-      collaboration: "TRIỆU HỶ MEDIA × VŨ LEE | COCO DRAMA",
-      title: "AI SHORT DRAMA MAKER",
+      eyebrow: "Khóa học thực chiến",
+      collaboration: "Triệu Hỷ Media × Vũ Lee | Coco Drama",
+      title: "AI Short Drama Maker",
       courseSubtitle: "Khóa học sản xuất phim bằng AI",
       headline: "Khóa học sản xuất phim bằng AI — 15 buổi thực chiến cùng Đạo diễn Vũ Lee & Triệu Hỷ Media",
       welcome: "Chào mừng bạn đến với Khóa đào tạo AI Short Drama Maker!",
       description: "Quy trình làm phim chuẩn studio từ xây dựng ý tưởng, kịch bản phân cảnh, tạo hình nhân vật nhất quán, bối cảnh Veo 3, chuyển động Seedance 2.0 đến dựng phim, âm thanh và hoàn thiện phim ngắn cho nền tảng nội dung số hoặc video thương mại.",
       tuition: {
-        title: "Học Phí & Học Bổng Coco Drama",
+        title: "Học phí & học bổng Coco Drama",
         badge: "Tuyển sinh 2026",
         originalPrice: "12.000.000đ/khóa",
         originalPriceLabel: "Học phí gốc",
@@ -750,9 +750,9 @@ export const content = {
         scholarshipNote: "Chương trình Coco Drama Scholarship hỗ trợ học phí dành cho học viên đăng ký sớm và cam kết đồng hành sản xuất phim ngắn. Cơ hội được tài trợ credit AI và tham gia trực tiếp dự án Short Drama trên nền tảng Coco Drama.",
         duration: "15 buổi thực chiến",
         durationLabel: "Thời lượng",
-        location: "HỶ GARDEN - 15 Trung Lương 16, P. Hòa Xuân, Q. Cẩm Lệ, TP. Đà Nẵng",
+        location: "Hỷ Garden, 15 Trung Lương 16, Hòa Xuân, Cẩm Lệ, Đà Nẵng",
         locationLabel: "Địa điểm học",
-        outcomesTitle: "Cam Kết Đầu Ra Sau Khóa Học",
+        outcomesTitle: "Sau khóa học, bạn có",
         outcomes: [
           "Hoàn thiện 01 sản phẩm phim AI hoàn chỉnh sẵn sàng phát hành",
           "Sở hữu portfolio điện ảnh AI cá nhân chuẩn studio",
@@ -763,15 +763,15 @@ export const content = {
       },
       instructors: [
         {
-          name: "VU LEE",
+          name: "Vu Lee",
           title: "Nhà diễn giả · AI Film Director",
-          image: "/workshop/vulee-speaker.jpg",
+          image: "/workshop/vulee-class.jpg",
           bio: "Chuyên gia tiên phong trong việc ứng dụng công nghệ GenAI, Veo 3, Seedance 2.0 và quy trình điện ảnh vào sản xuất phim thương mại, phim hoạt hình và phim ngắn tại Việt Nam.",
         },
         {
-          name: "HOÀ NGUYỄN",
+          name: "Hoà Nguyễn",
           title: "Khách mời · AI Creator · Chủ kênh Hulk Nón Lá",
-          image: "/workshop/workshop-attendees.jpg",
+          image: "/workshop/hoa-nguyen.jpg",
           bio: "Nhà sáng tạo nội dung AI nổi bật, chủ sở hữu kênh Hulk Nón Lá với hàng triệu lượt xem, chuyên sâu về tư duy hình ảnh, kể chuyện trực quan và sản xuất video AI viral.",
         },
       ],
@@ -779,21 +779,21 @@ export const content = {
         { value: "15", label: "Buổi học thực chiến" },
         { value: "04", label: "Giai đoạn chuyên sâu" },
         { value: "03", label: "Bài thực hành lớn" },
-        { value: "ĐẦU RA", label: "Cơ hội hợp tác dành cho học viên đạt yêu cầu" },
+        { value: "1", label: "Bộ phim của riêng bạn" },
       ],
       formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdv3mJYRhMJVEKBOkpKrsDyB2xFT0VtI72YIRdY5zV5i_duGA/viewform?usp=send_form",
       ctaRegister: "Đăng ký tham gia ngay",
       openInNewTab: "Mở form đăng ký trên tab mới",
       scanQr: "Quét mã QR để đăng ký nhanh trên điện thoại",
-      curriculumTitle: "Lộ trình 15 Buổi Thực Chiến",
+      curriculumTitle: "Lộ trình mười lăm buổi",
       phases: [
         {
           phaseNumber: "01",
-          phaseTitle: "Khởi Động & Sản Xuất Kịch Bản",
+          phaseTitle: "Khởi động & kịch bản",
           sessions: [
             {
               sessionNumber: "01",
-              title: "Định Hướng Nghề Nghiệp & Chuẩn Bị Công Cụ",
+              title: "Định hướng nghề & chuẩn bị công cụ",
               tag: "Định hướng",
               items: [
                 "Định hướng nghề nghiệp trong ngành sản xuất phim AI",
@@ -806,7 +806,7 @@ export const content = {
             },
             {
               sessionNumber: "02",
-              title: "Quy Trình Sản Xuất Kịch Bản AI",
+              title: "Viết kịch bản với AI",
               tag: "Kịch bản",
               items: [
                 "Quy trình sản xuất kịch bản bằng ứng dụng chuyên dụng & cấu trúc kịch bản chuẩn điện ảnh",
@@ -818,7 +818,7 @@ export const content = {
             },
             {
               sessionNumber: "03",
-              title: "Storyboard AI & Phân Cảnh Chuyên Nghiệp",
+              title: "Storyboard & phân cảnh",
               tag: "Storyboard",
               items: [
                 "Sử dụng AI tạo storyboard từ kịch bản viết sẵn",
@@ -833,11 +833,11 @@ export const content = {
         },
         {
           phaseNumber: "02",
-          phaseTitle: "Tạo Nhân Vật & Dựng Bối Cảnh",
+          phaseTitle: "Nhân vật & bối cảnh",
           sessions: [
             {
               sessionNumber: "04",
-              title: "Tạo Nhân Vật, Đồng Bộ & Xây Dựng Studio",
+              title: "Tạo nhân vật & giữ nhân vật nhất quán",
               tag: "Nhân vật",
               items: [
                 "Tạo nhân vật AI sắc nét với biểu cảm phong phú",
@@ -849,7 +849,7 @@ export const content = {
             },
             {
               sessionNumber: "05",
-              title: "Tạo Bối Cảnh với Veo 3 & Đồng Nhất Cảnh Quay",
+              title: "Dựng bối cảnh với Veo 3",
               tag: "Veo 3",
               items: [
                 "Tạo bối cảnh điện ảnh chuyên nghiệp bằng Veo 3",
@@ -861,7 +861,7 @@ export const content = {
             },
             {
               sessionNumber: "06",
-              title: "Ứng Dụng Seedance 2.0",
+              title: "Chuyển động với Seedance 2.0",
               tag: "Seedance 2.0",
               items: [
                 "Làm chủ Seedance 2.0 trong sản xuất phim AI",
@@ -873,7 +873,7 @@ export const content = {
             },
             {
               sessionNumber: "07",
-              title: "Thực Hành 1 — Phim Ngắn Nền Tảng & Video Thương Mại (Bài TH #1)",
+              title: "Bài thực hành 1: phim ngắn hoặc video thương mại",
               tag: "Thực Hành 1",
               items: [
                 "Học viên chọn brief phim ngắn cho nền tảng nội dung số hoặc video thương mại",
@@ -887,11 +887,11 @@ export const content = {
         },
         {
           phaseNumber: "03",
-          phaseTitle: "Dựng Phim, Âm Thanh & Hoạt Hình",
+          phaseTitle: "Dựng phim, âm thanh & hoạt hình",
           sessions: [
             {
               sessionNumber: "08",
-              title: "Dựng Phim Kết Hợp Veo 3 & Seedance 2.0",
+              title: "Dựng phim từ Veo 3 & Seedance 2.0",
               tag: "Dựng phim",
               items: [
                 "Quy trình dựng phim tích hợp đa công cụ AI",
@@ -903,7 +903,7 @@ export const content = {
             },
             {
               sessionNumber: "09",
-              title: "Âm Thanh Chuyên Nghiệp: Voice AI, Music & SFX",
+              title: "Âm thanh: giọng nói, nhạc nền & SFX",
               tag: "Voice & SFX",
               items: [
                 "Kỹ thuật tạo giọng nói (voice) đồng nhất toàn dự án",
@@ -916,7 +916,7 @@ export const content = {
             },
             {
               sessionNumber: "10",
-              title: "Thực Hành 2 — Phim Ngắn Hoàn Chỉnh & Video Thương Mại (Bài TH #2)",
+              title: "Bài thực hành 2: phim ngắn hoàn chỉnh",
               tag: "Thực Hành 2",
               items: [
                 "Học viên phát triển phim ngắn nền tảng hoặc video thương mại từ bài TH1",
@@ -928,7 +928,7 @@ export const content = {
             },
             {
               sessionNumber: "11",
-              title: "Hoạt Hình Story & Style Transfer trong Veo 3",
+              title: "Hoạt hình Story & đổi phong cách trong Veo 3",
               tag: "Story & Style",
               items: [
                 "Quy trình sản xuất hoạt hình Story chuyên nghiệp",
@@ -942,11 +942,11 @@ export const content = {
         },
         {
           phaseNumber: "04",
-          phaseTitle: "Thực Hành & Hoàn Thiện",
+          phaseTitle: "Thực hành & hoàn thiện",
           sessions: [
             {
               sessionNumber: "12",
-              title: "Hậu Kỳ Chuyên Nghiệp: Color Grading & Xuất Video",
+              title: "Hậu kỳ: chỉnh màu & xuất video",
               tag: "Hậu Kỳ",
               items: [
                 "Kỹ thuật color grading điện ảnh cho video AI",
@@ -958,7 +958,7 @@ export const content = {
             },
             {
               sessionNumber: "13",
-              title: "Review & Hoàn Thiện Bài Thực Hành Story",
+              title: "Sửa & hoàn thiện bài Story",
               tag: "Review Story",
               items: [
                 "Review tổng thể bài hoạt hình Story từng học viên",
@@ -970,7 +970,7 @@ export const content = {
             },
             {
               sessionNumber: "14",
-              title: "Hoàn Thiện Bài Tốt Nghiệp — Phát Hành & Thương Mại",
+              title: "Hoàn thiện phim tốt nghiệp",
               tag: "Tốt Nghiệp",
               items: [
                 "Hoàn thiện phim ngắn cho nền tảng nội dung số hoặc video thương mại",
@@ -982,7 +982,7 @@ export const content = {
             },
             {
               sessionNumber: "15",
-              title: "Buổi Cuối — Thực Hành, Tổng Kết & Trao Chứng Chỉ",
+              title: "Buổi cuối: chiếu phim & trao chứng chỉ",
               tag: "Tổng Kết",
               items: [
                 "Học viên trình bày phim ngắn hoặc video thương mại tốt nghiệp",
@@ -995,24 +995,24 @@ export const content = {
           ],
         },
       ],
-      careerOutcomesTitle: "Đầu Ra Sau Tốt Nghiệp & Cơ Hội Hợp Tác",
+      careerOutcomesTitle: "Học xong, làm gì tiếp?",
       careerOutcomesSubtitle: "VULEE × TRIỆU HỶ | COCO DRAMA — Tạo thu nhập thực tế từ chính tác phẩm của bạn",
       careerOptions: [
         {
-          direction: "HƯỚNG A",
-          model: "CREATOR ĐỘC LẬP",
+          direction: "A",
+          model: "Tự làm phim",
           desc: "Tự làm phim, tự chọn chủ đề (90 phút ~ 45 tập). Coco Drama thu mua hoặc hợp tác phát hành trọn gói.",
           income: "10 – 15 triệu / Bộ phim",
         },
         {
-          direction: "HƯỚNG B",
-          model: "CỘNG TÁC VIÊN (CTV)",
+          direction: "B",
+          model: "Cộng tác viên sản xuất",
           desc: "Vu Lee / Triệu Hỷ giao brief và kịch bản; sản xuất source phim ngắn theo yêu cầu, Coco hỗ trợ credit.",
           income: "500.000đ / source 4 phút + Coco hỗ trợ credit",
         },
         {
-          direction: "HƯỚNG C",
-          model: "NHÂN SỰ SẢN XUẤT",
+          direction: "C",
+          model: "Vào đội sản xuất",
           desc: "Hợp tác cùng đội ngũ sản xuất Triệu Hỷ Media & Vu Lee theo năng lực và hình thức CTV, Part-time hoặc Full-time.",
           income: "5 – 20 triệu / tháng",
         },

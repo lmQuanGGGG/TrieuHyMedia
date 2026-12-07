@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageScrollFx } from "@/src/components/scroll/PageScrollFx";
 import { MenuCard } from "@/src/components/hy-garden/MenuCard";
 import { OrderWebview } from "@/src/components/hy-garden/OrderWebview";
 import { isLocale, type Locale } from "@/src/content/site";
@@ -72,6 +74,16 @@ const copy = {
   ko: { eyebrow: "커피 & 워크스페이스", title: "커피와 집중, 그리고 좋은 대화를 위한 정원 같은 공간.", intro: "Hỷ Garden은 여유롭고 편안한 카페 공간입니다. 집중해서 일하고, 친구를 만나고, 나만의 아침을 보내기에 좋습니다.", menu: "메뉴", menuIntro: "베트남 커피부터 과일차와 핸드드립 커피까지, 익숙한 메뉴를 정성껏 준비했습니다.", featured: "Hỷ Garden 추천", address: "15 Trung Luong 16", hours: "매일 운영 · 07:00–21:00", call: "예약 전화", explore: "전체 메뉴 보기", note: "가격은 매장 메뉴 기준입니다.", contact: "문의하기" },
 } as const;
 
+const spacePhotos = ["/hy-garden/front-yard.jpg", "/hy-garden/coffee-workspace.jpg", "/hy-garden/upstairs-workspace.jpg", "/hy-garden/trieu-hy-office.jpg"];
+
+/** Chữ cho các phần mới: góc quán chạy ngang và lời mời ghé quán. */
+const spaceCopy = {
+  vi: { windowLine: "Mở cửa là thấy vườn", title: "Mỗi góc một nhịp", intro: "Sân trước nhiều cây, tầng trệt để gặp gỡ, tầng trên yên tĩnh để làm việc.", captions: ["Sân trước", "Góc cà phê", "Tầng trên làm việc", "Văn phòng Triệu Hỷ"], visitTitle: "Ghé Hỷ Garden một buổi sáng" },
+  en: { windowLine: "Open the door to a garden", title: "A rhythm for every corner", intro: "A leafy front yard, a ground floor for meeting, and a quiet upstairs for work.", captions: ["Front yard", "Coffee corner", "Upstairs workspace", "Trieu Hy office"], visitTitle: "Spend a morning at Hy Garden" },
+  zh: { windowLine: "推门就是花园", title: "每个角落都有自己的节奏", intro: "绿意满满的前院、适合会面的一楼，以及安静专注的二楼。", captions: ["前院", "咖啡角", "二楼工作区", "Trieu Hy 办公室"], visitTitle: "来 Hỷ Garden 度过一个早晨" },
+  ko: { windowLine: "문을 열면 정원", title: "공간마다 다른 리듬", intro: "초록이 가득한 앞마당, 만남을 위한 1층, 조용히 일하는 2층.", captions: ["앞마당", "커피 코너", "2층 워크스페이스", "Trieu Hy 오피스"], visitTitle: "Hỷ Garden에서 아침을 보내세요" },
+} as const;
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
@@ -100,17 +112,72 @@ export default async function HyGardenPage({ params }: { params: Promise<{ local
   const locale: Locale = rawLocale;
   const t = copy[locale];
   const translate = (value: Translated) => value[locale] ?? value.en;
-  return <>
+  const space = spaceCopy[locale];
+  return <PageScrollFx className="hg">
     <link rel="preconnect" href="https://shopeefood.vn" />
     <link rel="dns-prefetch" href="https://shopeefood.vn" />
-    <section className="hy-hero">
-      <div className="site-container hy-hero-grid">
-        <div className="hy-hero-copy"><span className="eyebrow">{t.eyebrow}</span><h1>{t.title}</h1><p>{t.intro}</p><div className="hy-hero-actions"><a className="button-primary" href="#menu">{t.explore}</a><a className="button-secondary" href="tel:0399219143">{t.call}</a></div><div className="hy-hero-meta"><span>{t.address}</span><span>{t.hours}</span></div></div>
-        <figure className="hy-hero-image"><video autoPlay muted loop playsInline preload="metadata" poster="/api/telegram-file/BQACAgUAAxkDAAIRAWqDDgmr1EAirjVrYIPFXGhbW-hLAAJyIQACA5wZVNJt4CJY1URdPQQ"><source src="/api/telegram-file/BAACAgUAAxkDAAIRSWqDK6mXeV_nWpJH5ljIIZrSdZBbAAL1IQACA5wZVBwO8cKivTSCPQQ" type="video/mp4" /><source src="/hy-garden/hero-video.mp4" type="video/mp4" /></video></figure>
+
+    {/* 1. HERO: khung cửa sổ nhìn ra vườn, cuộn tới đâu cửa mở rộng tới đó rồi phủ kín màn hình */}
+    <section className="hg-hero" data-ws-hero>
+      <div className="hg-hero-stage">
+        <figure className="hg-window">
+          <Image src="/hy-garden/front-yard.jpg" alt={space.captions[0]} width={1448} height={1086} priority unoptimized />
+          <figcaption className="ws-vf-line">{space.windowLine}</figcaption>
+        </figure>
+        <div className="site-container hg-hero-copy">
+          <span className="eyebrow">{t.eyebrow}</span>
+          <h1 className="ws-title">{t.title}</h1>
+          <p className="hg-intro">{t.intro}</p>
+          <div className="ws-actions">
+            <a className="ws-button ws-button--solid" href="#menu">{t.explore}</a>
+            <a className="ws-button" href="tel:0399219143">{t.call}</a>
+          </div>
+          <p className="hg-meta"><span>{t.address}</span><span>{t.hours}</span></p>
+        </div>
       </div>
     </section>
-    <section className="hy-menu section-space" id="menu"><div className="site-container"><div className="hy-menu-intro"><span className="eyebrow">{t.menu}</span><h2>{t.menuIntro}</h2></div><div className="hy-menu-grid">{menu.map((group) => <section className="hy-menu-group" key={group.id}><h3>{translate(group.title)}</h3><ul>{group.items.map((item, index) => <li key={item.code}><MenuCard code={item.code} name={translate(item.name)} price={item.price} image={menuImages[item.code]} index={index} /></li>)}</ul></section>)}</div><p className="hy-menu-note">{t.note}</p></div></section>
+
+    {/* 2. GÓC QUÁN: ảnh thật chạy ngang theo cuộn */}
+    <section className="ws-strip hg-strip" data-ws-strip>
+      <div className="ws-strip-sticky">
+        <div className="site-container ws-strip-head">
+          <div>
+            <span className="eyebrow">Hỷ Garden</span>
+            <h2 className="ws-h2">{space.title}</h2>
+          </div>
+          <div className="ws-strip-side">
+            <p>{space.intro}</p>
+            <p className="ws-strip-counter"><b data-ws-counter>01</b> / 0{spacePhotos.length}</p>
+          </div>
+        </div>
+        <div className="ws-film">
+          <ol className="ws-track" data-ws-track>
+            {spacePhotos.map((photo, i) => (
+              <li key={photo} className="ws-frame hg-shot" data-ws-frame={`0${i + 1}`}>
+                <Image src={photo} alt={space.captions[i]} width={1448} height={1086} unoptimized />
+                <span>{space.captions[i]}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    {/* 3. THỰC ĐƠN */}
+    <section className="hy-menu ws-section hg-menu" id="menu"><div className="site-container"><div className="ws-head"><span className="eyebrow">{t.menu}</span><h2 className="ws-h2">{t.menu}</h2><p>{t.menuIntro}</p></div><div className="hy-menu-grid">{menu.map((group) => <section className="hy-menu-group" key={group.id}><h3>{translate(group.title)}</h3><ul>{group.items.map((item, index) => <li key={item.code}><MenuCard code={item.code} name={translate(item.name)} price={item.price} image={menuImages[item.code]} index={index} /></li>)}</ul></section>)}</div><p className="hy-menu-note">{t.note}</p></div></section>
     <OrderWebview locale={locale} />
-    <section className="hy-visit"><div className="site-container hy-visit-inner"><div><span className="eyebrow">Hỷ Garden</span><h2>Where ideas bloom</h2></div><div className="hy-visit-details"><p>{t.address}<br />{t.hours}</p><a href="tel:0399219143">0399 219 143</a><Link href={`/${locale}/contact`}>{t.contact} <span aria-hidden="true">↗</span></Link></div></div></section>
-  </>;
+
+    {/* 4. GHÉ QUÁN */}
+    <section className="ws-closing hg-visit">
+      <div className="site-container">
+        <span className="eyebrow">Hỷ Garden</span>
+        <h2 className="ws-h2" data-reveal>{space.visitTitle}</h2>
+        <p className="hg-visit-line">{t.address} · {t.hours}</p>
+        <div className="ws-actions hg-visit-actions">
+          <a className="ws-button ws-button--solid sv-closing-cta" href="tel:0399219143">0399 219 143</a>
+          <Link className="ws-button" href={`/${locale}/contact`}>{t.contact} <span className="ui-arrow" aria-hidden="true" /></Link>
+        </div>
+      </div>
+    </section>
+  </PageScrollFx>;
 }

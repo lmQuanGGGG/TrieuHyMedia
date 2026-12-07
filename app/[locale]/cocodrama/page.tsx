@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageScrollFx } from "@/src/components/scroll/PageScrollFx";
 import { getCocodramaContent } from "@/src/content/cocodrama";
 import { isLocale, type Locale } from "@/src/content/site";
 import { pageMetadata } from "@/src/lib/metadata";
@@ -25,33 +27,50 @@ export default async function CocodramaPage({ params }: { params: Promise<{ loca
   const locale: Locale = rawLocale;
   const t = getCocodramaContent(locale);
 
+  const label = {
+    languages: locale === "en" ? "Languages" : locale === "zh" ? "语言" : locale === "ko" ? "언어" : "Ngôn ngữ",
+    markets: locale === "en" ? "Markets" : locale === "zh" ? "市场" : locale === "ko" ? "시장" : "Thị trường",
+    scroll: locale === "en" ? "Scroll through the app" : locale === "zh" ? "滚动浏览应用" : locale === "ko" ? "스크롤해서 앱 둘러보기" : "Cuộn để xem từng màn hình",
+  };
+  const screens = [
+    { src: "/cocodrama/app-home-vi.webp", alt: t.imageLabels[1], width: 920, height: 1870 },
+    { src: "/cocodrama/app-player-vi.webp", alt: t.imageLabels[3], width: 920, height: 1870 },
+    { src: "/cocodrama/app-popular.png", alt: t.imageLabels[2], width: 1206, height: 2622 },
+    { src: "/cocodrama/app-explore.png", alt: t.imageLabels[3], width: 1206, height: 2622 },
+    { src: "/cocodrama/app-profile-vi.webp", alt: t.imageLabels[4], width: 920, height: 1870 },
+  ];
+
   return (
-    <>
-      <section className="coco-hero">
-        <div className="coco-orb" aria-hidden="true" />
-        <div className="site-container coco-hero-grid">
-          <div className={`coco-hero-copy coco-hero-copy--${locale}`}>
-            <div className="coco-logo-lockup">
-              <Image src="/cocodrama/app-icon.png" alt="CocoDrama" width={630} height={630} priority unoptimized />
-              <span>COCODRAMA</span>
+    <PageScrollFx className={`cc locale--${locale}`}>
+      {/* 1. HERO: ba màn hình điện thoại xếp sát nhau, cuộn thì xoè ra và màn giữa tiến lên */}
+      <section className="cc-hero" data-ws-hero>
+        <div className="cc-hero-stage">
+          <div className="site-container cc-hero-grid">
+            <div className="cc-hero-copy">
+              <div className="cc-lockup">
+                <Image src="/cocodrama/app-icon.png" alt="CocoDrama" width={630} height={630} priority unoptimized />
+                <span className="cc-lockup-text">
+                  <strong>CocoDrama</strong>
+                  <small>{t.eyebrow}</small>
+                </span>
+              </div>
+              <h1 className="ws-title">{t.title}</h1>
+              <p className="cc-intro">{t.intro}</p>
+              <ul className="cc-facts">{t.heroFacts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
             </div>
-            <span className="eyebrow">{t.eyebrow}</span>
-            <h1>{t.title}</h1>
-            <p>{t.intro}</p>
-            <ul className="coco-hero-facts">{t.heroFacts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
-          </div>
-          <div className="coco-device-scene" aria-label={t.imageLabels[1]} role="img" tabIndex={0}>
-            <div className="coco-device coco-device--left"><Image src="/cocodrama/app-popular.png" alt={t.imageLabels[2]} width={1206} height={2622} priority unoptimized /></div>
-            <div className="coco-device coco-device--center"><Image src="/cocodrama/app-home.png" alt={t.imageLabels[1]} width={1206} height={2622} priority unoptimized /></div>
-            <div className="coco-device coco-device--right"><Image src="/cocodrama/app-explore.png" alt={t.imageLabels[3]} width={1206} height={2622} priority unoptimized /></div>
+            <div className="cc-phones" role="img" aria-label={t.imageLabels[1]}>
+              <div className="cc-phone cc-phone--left"><Image src="/cocodrama/app-popular.png" alt="" width={1206} height={2622} priority unoptimized /></div>
+              <div className="cc-phone cc-phone--right"><Image src="/cocodrama/app-explore.png" alt="" width={1206} height={2622} priority unoptimized /></div>
+              <div className="cc-phone cc-phone--center"><Image src="/cocodrama/app-home.png" alt="" width={1206} height={2622} priority unoptimized /></div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="coco-download" aria-labelledby="coco-download-title">
+      <section className="coco-download cc-download" aria-labelledby="coco-download-title">
         <div className="site-container coco-download-grid">
           <div className="coco-download-heading">
-            <span className="eyebrow">COCODRAMA</span>
+            <span className="eyebrow">CocoDrama</span>
             <h2 id="coco-download-title">{t.downloadTitle}</h2>
             <p>{t.downloadIntro}</p>
           </div>
@@ -72,65 +91,108 @@ export default async function CocodramaPage({ params }: { params: Promise<{ loca
               </div>
               <Image src="/cocodrama/web-qr.png" alt={t.webQrAlt} width={320} height={320} />
             </article>
-            <article className="coco-download-card coco-download-card--apple">
+            <article className="coco-download-card">
               <div className="coco-download-copy">
                 <span className="coco-download-platform">iOS</span>
                 <h3>{t.appleStore}</h3>
-                <span className="coco-coming-soon" aria-label={t.comingSoon}>{t.comingSoon}</span>
+                <a href="https://apps.apple.com/vn/app/coco-drama/id6794604033?l=vi" className="button-primary" target="_blank" rel="noreferrer">{t.downloadApp}</a>
               </div>
-              <span className="coco-apple-mark" aria-hidden="true"></span>
+              <Image src="/cocodrama/app-store-qr.png" alt={t.appleQrAlt} width={370} height={370} />
             </article>
           </div>
         </div>
       </section>
 
-      <section className="section-space coco-overview">
-        <div className="site-container split-section">
-          <h2 className="section-title">{t.overviewTitle}</h2>
-          <p className="body-large">{t.overview}</p>
-        </div>
-      </section>
-
-      <section className="section-space rule">
+      {/* 2. TUYÊN BỐ: chữ được gõ ra theo cuộn */}
+      <section className="ws-section cc-statement-wrap">
         <div className="site-container">
-          <h2 className="section-title">{t.accessTitle}</h2>
-          <div className="coco-access-grid">
-            {t.accessItems.map(([title, description]) => <article key={title}><h3>{title}</h3><p>{description}</p></article>)}
+          <span className="eyebrow">{t.overviewTitle}</span>
+          <p className="cc-statement">{t.overview}</p>
+        </div>
+      </section>
+
+      {/* 3. CÁCH XEM: ba thẻ xếp chồng, cuộn tới thẻ sau trượt lên che thẻ trước */}
+      <section className="ws-section cc-access">
+        <div className="site-container cc-access-grid">
+          <div className="cc-access-head">
+            <span className="eyebrow">CocoDrama</span>
+            <h2 className="ws-h2">{t.accessTitle}</h2>
+          </div>
+          <ol className="cc-stack">
+            {t.accessItems.map(([title, description], index) => (
+              <li key={title} className="cc-stack-card" style={{ "--i": index } as CSSProperties}>
+                <span className="ws-frame-no">0{index + 1}</span>
+                <h3 className="sv-card-title">{title}</h3>
+                <p>{description}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* 4. BẢN ĐỊA HÓA: ngôn ngữ và thị trường chạy ngang ngược chiều */}
+      <section className="ws-genres cc-local">
+        <div className="site-container ws-head">
+          <span className="eyebrow">{label.markets} · {label.languages}</span>
+          <h2 className="ws-h2">{t.localizationTitle}</h2>
+          <p>{t.localizationIntro}</p>
+        </div>
+        {[
+          { label: label.languages, items: t.languages, dir: 1 },
+          { label: label.markets, items: t.markets, dir: -1 },
+        ].map((row) => (
+          <div key={row.label} className="ws-marquee-row">
+            <span className="ws-marquee-label">{row.label}</span>
+            <p className="ws-marquee" data-ws-marquee data-dir={row.dir}>
+              {[...row.items, ...row.items, ...row.items].map((item, i) => <span key={i}>{item}</span>)}
+            </p>
+          </div>
+        ))}
+      </section>
+
+      {/* 5. SẢN PHẨM: các màn hình ứng dụng chạy ngang theo cuộn */}
+      <section className="ws-strip cc-strip" data-ws-strip data-ws-center>
+        <div className="ws-strip-sticky">
+          <div className="site-container ws-strip-head">
+            <div>
+              <span className="eyebrow">CocoDrama</span>
+              <h2 className="ws-h2">{t.productTitle}</h2>
+            </div>
+            <div className="ws-strip-side">
+              <p>{t.productIntro}</p>
+              <p className="ws-strip-counter"><b data-ws-counter>01</b> / 0{screens.length} <span>· {label.scroll}</span></p>
+            </div>
+          </div>
+          <div className="ws-film">
+            <ol className="ws-track" data-ws-track>
+              {screens.map((screen, i) => (
+                <li key={screen.src} className="ws-frame cc-shot" data-ws-frame={`0${i + 1}`}>
+                  <Image src={screen.src} alt={screen.alt} width={screen.width} height={screen.height} unoptimized />
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>
 
-      <section className="section-space coco-localization">
-        <div className="site-container coco-localization-grid">
-          <div><h2 className="section-title">{t.localizationTitle}</h2><p>{t.localizationIntro}</p></div>
-          <div className="coco-language-list">
-            <div><span>{locale === "en" ? "Languages" : locale === "zh" ? "语言" : locale === "ko" ? "언어" : "Ngôn ngữ"}</span>{t.languages.map((language) => <strong key={language}>{language}</strong>)}</div>
-            <div><span>{locale === "en" ? "Markets" : locale === "zh" ? "市场" : locale === "ko" ? "시장" : "Thị trường"}</span>{t.markets.map((market) => <strong key={market}>{market}</strong>)}</div>
+      {/* 6. GÓI VÀ THANH TOÁN */}
+      <section className="ws-section cc-pay">
+        <div className="site-container cc-pay-grid">
+          <h2 className="ws-h2">{t.paymentsTitle}</h2>
+          <div>
+            <p className="sv-panel-desc">{t.payments}</p>
+            <p className="cc-pay-note">{t.paymentNote}</p>
           </div>
         </div>
       </section>
 
-      <section className="section-space rule">
+      {/* 7. LỜI KẾT */}
+      <section className="ws-closing">
         <div className="site-container">
-          <div className="section-heading-row"><div><h2 className="section-title">{t.productTitle}</h2></div><p>{t.productIntro}</p></div>
-          <div className="coco-product-gallery">
-            <figure className="coco-web-shot" data-tilt><Image src="/cocodrama/web-experience.jpg" alt={t.imageLabels[0]} width={844} height={1500} unoptimized /></figure>
-            <figure className="coco-mobile-shot" data-tilt><Image src="/cocodrama/app-home.png" alt={t.imageLabels[1]} width={1206} height={2622} unoptimized /></figure>
-            <figure className="coco-mobile-shot" data-tilt><Image src="/cocodrama/app-profile.png" alt={t.imageLabels[4]} width={1206} height={2622} unoptimized /></figure>
-          </div>
+          <h2 className="ws-h2" data-reveal>{t.ctaTitle}</h2>
+          <Link href={`/${locale}/contact`} className="ws-button ws-button--solid sv-closing-cta">{t.cta}</Link>
         </div>
       </section>
-
-      <section className="section-space coco-payments">
-        <div className="site-container split-section">
-          <h2 className="section-title">{t.paymentsTitle}</h2>
-          <div><p className="body-large">{t.payments}</p><p className="coco-payment-note">{t.paymentNote}</p></div>
-        </div>
-      </section>
-
-      <section className="closing-cta">
-        <div className="site-container"><h2>{t.ctaTitle}</h2><Link href={`/${locale}/contact`} className="button-primary">{t.cta}</Link></div>
-      </section>
-    </>
+    </PageScrollFx>
   );
 }

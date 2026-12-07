@@ -102,10 +102,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section className="section-space rule workshop-preview-section">
         <div className="site-container split-section">
           <div>
-            <span className="eyebrow">{t.workshopPage.eyebrow}</span>
-            <div className="workshop-brand-line">
-              <span>{t.workshopPage.collaboration ?? "TRIỆU HỶ MEDIA × VŨ LEE | COCO DRAMA"}</span>
-            </div>
+            <span className="eyebrow">{t.workshopPage.collaboration}</span>
             <h2 className="section-title">{t.workshopPage.title}</h2>
             {"courseSubtitle" in t.workshopPage && (
               <p className="workshop-preview-subtitle">{t.workshopPage.courseSubtitle}</p>
@@ -115,19 +112,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <p className="body-large">{t.workshopPage.headline}</p>
             <p className="workshop-preview-desc">{t.workshopPage.description}</p>
             {"tuition" in t.workshopPage && (
-              <div className="workshop-hero-scholarship-pill" style={{ marginBottom: "20px" }}>
-                <span className="pill-badge">{t.workshopPage.tuition.discountPriceLabel}</span>
-                <span className="pill-price">{t.workshopPage.tuition.discountPrice}</span>
-                <del className="pill-orig">{t.workshopPage.tuition.originalPrice}</del>
-                <span className="pill-sep">·</span>
-                <span className="pill-scholarship">{t.workshopPage.tuition.scholarshipSupport}</span>
-              </div>
+              <p className="workshop-preview-price">
+                <strong>{t.workshopPage.tuition.discountPrice}</strong>
+                <del>{t.workshopPage.tuition.originalPrice}</del>
+                <span>{t.workshopPage.tuition.scholarshipSupport}</span>
+              </p>
             )}
             <ul className="workshop-fact-list">
-              <li>15 Buổi thực chiến</li>
-              <li>Đạo diễn Vũ Lee giảng dạy</li>
-              <li>Học bổng Coco Drama 7 triệu</li>
-              <li>Hoàn thiện 01 phim AI & Portfolio</li>
+              {t.workshopPage.stats.map((stat) => (
+                <li key={stat.label}><strong>{stat.value}</strong><span>{stat.label}</span></li>
+              ))}
             </ul>
             <div className="workshop-preview-actions">
               <Link href={`/${locale}/workshop`} className="button-primary">

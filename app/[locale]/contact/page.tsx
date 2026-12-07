@@ -51,7 +51,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
               <a href={company.phoneHref}>{locale === "vi" ? company.phoneDisplay : company.phoneInternational}</a>
               <a href={`mailto:${company.email}`}>{company.email}</a>
               <a href={company.website}>{company.website}</a>
-              <a className="text-link maps-link" href={mapsUrl} target="_blank" rel="noreferrer">{t.contactPage.map} <span aria-hidden="true">↗</span></a>
+              <a className="text-link maps-link" href={mapsUrl} target="_blank" rel="noreferrer">{t.contactPage.map} <span className="ui-arrow" aria-hidden="true" /></a>
             </address>
           </div>
             <div>

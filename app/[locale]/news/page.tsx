@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { brushFont, playfairFont } from "@/src/lib/fonts";
+import { TeacherDay2011 } from "@/src/components/news/TeacherDay2011";
+import { teacherDay2011 } from "@/src/content/teacherDay2011";
 import { WorkshopRecap } from "@/src/components/news/WorkshopRecap";
 import { WorkshopRecap19 } from "@/src/components/news/WorkshopRecap19";
 import { workshopRecap } from "@/src/content/workshopRecap";
@@ -18,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = copy[locale];
-  return pageMetadata(locale, "/news", `${t.pageTitle} | ${company.brandName}`, workshopRecap[locale].lead);
+  return pageMetadata(locale, "/news", `${t.pageTitle} | ${company.brandName}`, teacherDay2011[locale].lead);
 }
 
 export default async function NewsPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -26,11 +29,12 @@ export default async function NewsPage({ params }: { params: Promise<{ locale: s
   if (!isLocale(locale)) notFound();
 
   return (
-    <div className="news-page">
-      <WorkshopRecap locale={locale} />
+    <div className={`news-page ${brushFont.variable}`}>
+      <TeacherDay2011 locale={locale} serifClassName={playfairFont.variable} />
       <div className="site-container news-archive-label">
         <span className="eyebrow">{workshopRecap[locale].archive}</span>
       </div>
+      <WorkshopRecap locale={locale} />
       <WorkshopRecap19 locale={locale} />
     </div>
   );
