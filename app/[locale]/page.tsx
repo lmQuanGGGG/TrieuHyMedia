@@ -21,11 +21,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   );
 }
 
-/** Năm mảng của công ty, mỗi mảng một ảnh: workshop, team sáng tạo, sếp tại buổi workshop (giữa, phóng kín màn hình), sự kiện văn hoá, app CocoDrama. */
+/** Năm mảng của công ty, mỗi mảng một ảnh: workshop, sếp tại buổi workshop, team sáng tạo (giữa, phóng kín màn hình), sự kiện văn hoá, app CocoDrama. */
 const heroDeck = [
   "/news/ai-workshop-session.jpg",
-  "/home/team-briefing.jpg",
   "/news/workshop-2709/ideas.webp",
+  "/home/team-briefing.jpg",
   "/news/lion-performance.jpg",
   "/cocodrama/app-home-vi.webp",
 ];
