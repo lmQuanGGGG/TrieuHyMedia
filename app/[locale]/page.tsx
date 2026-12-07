@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { CSSProperties } from "react";
 import { CompanyDetails } from "@/src/components/CompanyDetails";
+import { PageScrollFx } from "@/src/components/scroll/PageScrollFx";
 import { getContent, isLocale, type Locale } from "@/src/content/site";
 import { pageMetadata } from "@/src/lib/metadata";
 
@@ -19,6 +21,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   );
 }
 
+/** Năm mảng của công ty, mỗi mảng một ảnh: workshop, team sáng tạo, sếp tại buổi workshop (giữa, phóng kín màn hình), sự kiện văn hoá, app CocoDrama. */
+const heroDeck = [
+  "/news/ai-workshop-session.jpg",
+  "/home/team-briefing.jpg",
+  "/news/workshop-2709/ideas.webp",
+  "/news/lion-performance.jpg",
+  "/cocodrama/app-home-vi.webp",
+];
+
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: rawLocale } = await params;
   if (!isLocale(rawLocale)) notFound();
@@ -27,24 +38,31 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <section className="hero hero--office">
-        <div className="hero-background" aria-hidden="true">
-          <Image src="/hero-office-ambient.png" alt="" fill priority sizes="100vw" unoptimized />
-        </div>
-        <div className="site-container hero-content">
-          <div className="hero-copy">
-            <span className="eyebrow">{t.home.eyebrow}</span>
-            <h1 className="display-title">
-              {locale === "vi" ? <><span className="hero-title-line">Giải pháp quảng cáo</span><span className="hero-title-line">được xây dựng từ</span><span className="hero-title-line">sự rõ ràng</span></> : locale === "zh" ? <><span className="hero-title-line">以清晰思路</span><span className="hero-title-line">打造创意广告</span></> : <span className="hero-title-line">{t.home.headline}</span>}
-            </h1>
-            <p className="hero-intro body-large">{t.home.intro}</p>
-            <div className="hero-actions">
-              <Link href={`/${locale}/services`} className="button-primary">{t.home.explore}</Link>
-              <Link href={`/${locale}/contact`} className="button-secondary">{t.nav.contactUs}</Link>
+      {/* HERO: tiêu đề cọ + năm ảnh thật xoè ra; cuộn tiếp thì ảnh giữa phóng kín màn hình */}
+      <PageScrollFx className="hm">
+        <section className="hm-hero" data-ws-hero>
+          <div className="hm-stage">
+            <div className="site-container hm-head">
+              <span className="eyebrow">{t.home.eyebrow}</span>
+              <h1 className="ws-title hm-title">
+                {locale === "vi" ? <>Giải pháp quảng cáo <em>từ sự rõ ràng</em></> : locale === "zh" ? <>以清晰思路 <em>打造创意广告</em></> : t.home.headline}
+              </h1>
+              <div className="hm-actions">
+                <Link href={`/${locale}/services`} className="ws-button ws-button--solid">{t.home.explore} <span className="ui-arrow" aria-hidden="true" /></Link>
+                <Link href={`/${locale}/contact`} className="ws-button">{t.nav.contactUs}</Link>
+              </div>
+            </div>
+            <div className="hm-deck">
+              {heroDeck.map((src, i) => (
+                <figure key={src} className={`hm-card hm-card--${i}`} style={{ "--k": i - 2 } as CSSProperties}>
+                  <Image src={src} alt={i === 2 ? t.home.overviewImage : ""} width={900} height={1200} priority={i === 2} unoptimized />
+                  {i === 2 && <figcaption className="hm-card-copy"><p>{t.home.intro}</p></figcaption>}
+                </figure>
+              ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </PageScrollFx>
 
       <section className="garden-section rule">
         <div className="site-container garden-intro">
@@ -143,10 +161,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <p className="home-about-detail">{t.home.overviewDetail}</p>
           </div>
         </div>
-        <figure className="site-container home-about-image" data-tilt data-reveal>
-          <Image src="/hy-garden/trieu-hy-office.jpg" alt={t.home.overviewImage} width={1448} height={1086} unoptimized />
-          <figcaption>{t.home.overviewImage}</figcaption>
-        </figure>
       </section>
 
       <section className="section-space approach-section">

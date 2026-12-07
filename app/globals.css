@@ -6725,3 +6725,65 @@ a:hover > .ui-arrow { transform: translateX(4px); }
 }
 .ws-motion .cc-strip .cc-shot.is-active { z-index: 2; }
 @media (max-width: 760px) { .ws-motion .cc-strip .cc-shot { transform: none; opacity: 1; } }
+
+/* ============================================================
+   TRANG CHỦ — HERO (.hm): tiêu đề cọ, năm ảnh xoè ra, ảnh giữa phóng kín màn hình
+   ============================================================ */
+.hm-hero { --p: 0; position: relative; background: #fff; color: #000; }
+.hm-stage { position: relative; padding: 120px 0 60px; }
+.hm-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hm-title { max-width: 14em; margin: 14px auto 0; font-size: clamp(3rem, 6.4vw, 6.6rem); }
+.hm-title em { font-style: normal; color: var(--ws-accent); }
+.hm-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
+.hm-deck { position: relative; display: flex; justify-content: center; gap: 14px; margin-top: 50px; padding: 0 20px; overflow: hidden; }
+.hm-card { position: relative; flex: 0 0 auto; width: clamp(150px, 26vw, 240px); aspect-ratio: 3 / 4; margin: 0; overflow: hidden; border-radius: 18px; background: #111; box-shadow: 0 24px 50px rgba(0, 0, 0, .18); }
+.hm-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hm-card--2 img { object-position: 45% 42%; }
+.hm-card-copy { display: none; }
+@media (max-width: 760px) {
+  .hm-deck { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .hm-card { scroll-snap-align: center; width: 62vw; }
+}
+@media (min-width: 761px) {
+  .ws-motion .hm-hero { height: 280svh; }
+  .ws-motion .hm-stage { position: sticky; top: 0; height: 100svh; padding: 0; overflow: hidden; }
+  .ws-motion .hm-head {
+    position: absolute; z-index: 1; left: 0; right: 0; top: clamp(90px, 13svh, 140px);
+    --z: clamp(0, calc((var(--p) - .42) / .4), 1);
+    opacity: calc(1 - var(--z) * 2.4); transform: translateY(calc(var(--z) * -70px));
+  }
+  .ws-motion .hm-title { font-size: clamp(3rem, 5.6vw, 6rem); }
+  .ws-motion .hm-deck { position: absolute; inset: 0; display: block; margin: 0; padding: 0; overflow: visible; }
+  .ws-motion .hm-card {
+    /* --s: xoè ra (0 → 1), --z: ảnh giữa phóng to (0 → 1) */
+    --s: clamp(0, calc(var(--p) / .32), 1);
+    --z: clamp(0, calc((var(--p) - .42) / .4), 1);
+    --cw: min(230px, 14.5vw, 25svh);
+    --rot: calc(var(--k) * 5deg);
+    position: absolute; left: 50%; top: 67%; width: var(--cw);
+    transform: translate(-50%, -50%)
+      translateX(calc(var(--k) * var(--cw) * (.42 + .72 * var(--s)) + var(--k) * var(--z) * 40vw))
+      translateY(calc((var(--k) * var(--k)) * 10px * var(--s)))
+      rotate(calc(var(--rot) * (1 - var(--s) * .6) * (1 - var(--z))));
+    opacity: calc(1 - var(--z) * 1.6);
+    will-change: transform;
+  }
+  .ws-motion .hm-card--2 {
+    z-index: 2; opacity: 1; aspect-ratio: auto;
+    top: calc(67% - 17% * var(--z));
+    width: calc(var(--cw) * 1.12 + (100vw - var(--cw) * 1.12) * var(--z));
+    height: calc(var(--cw) * 1.12 * 4 / 3 + (100svh - var(--cw) * 1.12 * 4 / 3) * var(--z));
+    border-radius: calc(18px * (1 - var(--z)));
+    transform: translate(-50%, -50%);
+  }
+  .ws-motion .hm-card--2 img { object-position: 45% 44%; }
+  .ws-motion .hm-card-copy {
+    display: flex; align-items: flex-end; position: absolute; inset: 0; padding: 0 max(20px, calc((100vw - 1240px) / 2)) 9svh;
+    background: linear-gradient(to top, rgba(0, 0, 0, .82), rgba(0, 0, 0, .35) 45%, rgba(0, 0, 0, 0) 70%);
+    opacity: clamp(0, calc((var(--z) - .55) / .35), 1); pointer-events: none;
+  }
+  .ws-motion .hm-card-copy p { max-width: 34em; margin: 0; color: #fff; font-size: clamp(1rem, 1.3vw, 1.2rem); line-height: 1.7; text-shadow: 0 2px 18px rgba(0, 0, 0, .5); }
+}
+
+.hm-card--4 img { object-position: center top; }
+.hm-card--1 img { object-position: 34% center; }
