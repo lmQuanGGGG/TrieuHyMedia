@@ -6787,3 +6787,25 @@ a:hover > .ui-arrow { transform: translateX(4px); }
 
 .hm-card--4 img { object-position: center top; }
 .hm-card--1 img { object-position: 45% 42%; }
+
+/* ============================================================
+   TIN THÁNG 11 — ba tin video dọc (15/11, 13/11, 07/11)
+   ============================================================ */
+.nvs-story { padding: clamp(64px, 9vw, 120px) 0; }
+.nvs-story + .nvs-story { padding-top: 0; }
+.nvs-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); align-items: center; gap: clamp(32px, 7vw, 110px); }
+.nvs-story--flip .nvs-grid { grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); }
+.nvs-story--flip .nvs-copy { order: 2; }
+.nvs-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+.nvs-meta time { color: #b3261e; font-weight: 600; font-variant-numeric: tabular-nums; }
+.news-page .nvs h2 { margin: 0 0 22px; font-family: "Brush Digits", var(--font-brush), cursive; font-weight: 400; font-size: clamp(2.6rem, 4.6vw, 4.4rem); line-height: 1.25; letter-spacing: 0; font-size-adjust: .5; -webkit-text-stroke: .018em currentColor; paint-order: stroke fill; }
+.nvs-body { max-width: 34em; margin: 0; color: #333; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.75; }
+.nvs-phone { position: relative; margin: 0; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 28px; background: #0b0b0b; box-shadow: 0 30px 60px rgba(0, 0, 0, .18); }
+.nvs-phone video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.nvs-sound { position: absolute; right: 14px; bottom: 14px; padding: 8px 14px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .92); color: #111; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.nvs-sound[aria-pressed="true"] { background: #b3261e; color: #fff; }
+@media (max-width: 760px) {
+  .nvs-grid, .nvs-story--flip .nvs-grid { grid-template-columns: 1fr; }
+  .nvs-story--flip .nvs-copy { order: 0; }
+  .nvs-phone { width: min(100%, 340px); margin: 0 auto; }
+}
