@@ -17,7 +17,7 @@ export type NovemberStoriesCopy = {
   soundOff: string;
 };
 
-/** Ba tin tháng 11, xếp mới nhất trước: 15/11, 13/11, 07/11. */
+/** Ba tin tháng 11, xếp mới nhất trước: 15/11, 12/11, 07/11. */
 export const novemberStories: Record<Locale, NovemberStoriesCopy> = {
   vi: {
     stories: [
@@ -30,7 +30,7 @@ export const novemberStories: Record<Locale, NovemberStoriesCopy> = {
       },
       {
         id: "lop-ai",
-        date: "13.11.2026",
+        date: "12.11.2026",
         label: "Lớp AI Short Drama Maker",
         title: "Buổi học làm phim bằng AI",
         body: "Khoá học làm phim ngắn bằng AI trực tiếp đầu tiên tại Đà Nẵng cùng thầy Vu Lee. Mười buổi thực hành, từ ý tưởng, kịch bản, nhân vật đến video và hậu kỳ.",
@@ -57,7 +57,7 @@ export const novemberStories: Record<Locale, NovemberStoriesCopy> = {
       },
       {
         id: "lop-ai",
-        date: "13.11.2026",
+        date: "12.11.2026",
         label: "AI Short Drama Maker class",
         title: "Making films with AI",
         body: "Da Nang's first in-person AI short film course with teacher Vu Lee. Ten hands-on sessions, from idea, script and characters to video and post-production.",
@@ -84,7 +84,7 @@ export const novemberStories: Record<Locale, NovemberStoriesCopy> = {
       },
       {
         id: "lop-ai",
-        date: "13.11.2026",
+        date: "12.11.2026",
         label: "AI 短剧制作课",
         title: "用 AI 拍电影",
         body: "岘港首个线下 AI 短片课程，由 Vu Lee 老师授课。十节实践课，从创意、剧本、角色到视频与后期。",
@@ -111,7 +111,7 @@ export const novemberStories: Record<Locale, NovemberStoriesCopy> = {
       },
       {
         id: "lop-ai",
-        date: "13.11.2026",
+        date: "12.11.2026",
         label: "AI 숏드라마 메이커 수업",
         title: "AI로 영화 만들기",
         body: "Vu Lee 선생님과 함께하는 다낭 최초의 오프라인 AI 단편영화 과정. 아이디어, 대본, 캐릭터부터 영상과 후반 작업까지 열 번의 실습 수업입니다.",
