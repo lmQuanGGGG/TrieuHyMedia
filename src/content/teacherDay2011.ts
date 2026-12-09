@@ -1,7 +1,7 @@
 import type { Locale } from "./site";
 
 export type TeacherDayChapter = {
-  id: "ai-film" | "nature-artists";
+  id: "ai-film" | "sarah-english";
   teacher: string;
   subject: string;
   title: string;
@@ -43,7 +43,7 @@ export const teacherDay2011: Record<Locale, TeacherDayCopy> = {
         quote: "Tương lai được tạo nên từ những lựa chọn của ngày hôm nay.",
       },
       {
-        id: "nature-artists",
+        id: "sarah-english",
         teacher: "Cô Sarah",
         subject: "Lớp tiếng Anh",
         title: "Finding our voice",
@@ -75,7 +75,7 @@ export const teacherDay2011: Record<Locale, TeacherDayCopy> = {
         quote: "The future is built from the choices we make today.",
       },
       {
-        id: "nature-artists",
+        id: "sarah-english",
         teacher: "Teacher Sarah",
         subject: "English class",
         title: "Finding our voice",
@@ -107,7 +107,7 @@ export const teacherDay2011: Record<Locale, TeacherDayCopy> = {
         quote: "未来由今天的选择造就。",
       },
       {
-        id: "nature-artists",
+        id: "sarah-english",
         teacher: "Sarah 老师",
         subject: "英语课",
         title: "Finding our voice",
@@ -139,7 +139,7 @@ export const teacherDay2011: Record<Locale, TeacherDayCopy> = {
         quote: "미래는 오늘의 선택으로 만들어집니다.",
       },
       {
-        id: "nature-artists",
+        id: "sarah-english",
         teacher: "Sarah 선생님",
         subject: "영어 수업",
         title: "Finding our voice",

@@ -5,12 +5,12 @@ import type { Locale } from "@/src/content/site";
 import { teacherDay2011 } from "@/src/content/teacherDay2011";
 
 const assets = "/news/2011/";
-const heroCards = ["ai-film", "nature-artists", "tri-an"] as const;
+const heroCards = ["ai-film", "sarah-english", "tri-an"] as const;
 type VideoId = (typeof heroCards)[number];
 /** Ảnh trên thẻ xoè ở hero: 2 thẻ đầu là bìa thiệp tri ân, thẻ cuối là khung hình video. */
 const heroCovers: Record<VideoId, { src: string; bg?: string }> = {
   "ai-film": { src: "cover-vulee.jpg", bg: "#131d22" },
-  "nature-artists": { src: "cover-sarah.jpg", bg: "#3b1b2c" },
+  "sarah-english": { src: "cover-sarah.jpg", bg: "#3b1b2c" },
   "tri-an": { src: "tri-an.jpg" },
 };
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
