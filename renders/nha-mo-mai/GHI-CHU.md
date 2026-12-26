@@ -8,7 +8,7 @@ Thư mục này dựng hai cảnh bằng Blender (Cycles, chạy từ Python) r�
 - `nguon/`: mã dựng hình, nướng ánh sáng, xuất và so sánh.
 - `xem.mau.html`: trang xem thử, được chép thành `xem.html` trong từng thư mục `out-*`.
 
-Xem thử: trong `out-phong/` hoặc `out-nha/` chạy `python3 -m http.server 8000` rồi mở `http://localhost:8000/xem.html`. Mở thẳng bằng `file://` thì trình duyệt chặn đọc tệp.
+Xem thử: trong `out-phong/` hoặc `out-nha/` chạy `python3 -m http.server 8000` rồi mở `http://localhost:8000/xem.html`. Mở thẳng bằng `file://` thì trình duyệt chặn đọc tệp. Thêm `?nho` vào sau địa chỉ để nạp bản đồ ánh sáng nửa cỡ.
 
 ## Đọc tệp xuất
 
@@ -23,7 +23,11 @@ mau = beMat * tong_k( heSo_k * S_k ) + phat * anh * heSo[phatNhom]
 - `uv` tính từ mép trên ảnh, nạp ảnh không lật (`UNPACK_FLIP_Y` tắt). `uvDen` cũng vậy.
 - `heSo_k` có thể là một số hoặc ba số R, G, B.
 - Ảnh `den/*.webp` phải nạp nguyên trị, không đổi không gian màu, không nhân alpha, không mipmap, lọc tuyến tính.
-- `la` và `kinh` vẽ hai mặt; `la` bỏ điểm có alpha dưới 0,5; `kinh` trộn trong suốt, không ghi chiều sâu.
+- `dinh_k` tính trên những điểm nhóm k thật sự chiếu tới (sáng hơn 10% của mức), vì đèn vườn chỉ rọi sân, tính cả trong nhà thì mức quá thấp và chỗ sát bóng đèn bị cắt. Điểm vượt mức được hạ đều ba kênh nên không lệch màu.
+- `kinh` và `la` vẽ hai mặt, trộn **trong không gian tuyến tính**. Trộn thẳng lên canvas là trộn trên số sRGB, kính và tấm lợp mờ sẽ tối đi thấy rõ. `xem.html` vẽ vào khung `SRGB8_ALPHA8` khử răng cưa 4 mẫu rồi mới chép ra canvas.
+- `la` vẽ ba lượt: lượt 1 phần đặc, có ghi chiều sâu; lượt 2 trộn phần mép và phần xa; lượt 3 chỉ ghi chiều sâu chỗ lá dày, để kính vẽ sau không đè lên tán cây. Bỏ hẳn điểm có alpha dưới 0,5 cũng chạy, nhưng tán cây ở xa sẽ lấm tấm.
+- `kinh` vẽ sau cùng, không ghi chiều sâu. Tam giác của `la` và `kinh` đã xếp từ xa tới gần theo hướng nhìn của mốc `tong`.
+- Biến truyền sang fragment shader (`S`, `uv`, `uvDen`) nên khai báo `centroid`. Thiếu nó thì mép vật nhỏ hiện chấm đen hoặc chấm sáng khi bật khử răng cưa.
 
 Trường thêm ngoài khung đề bài, trang có thể bỏ qua:
 
@@ -31,6 +35,14 @@ Trường thêm ngoài khung đề bài, trang có thể bỏ qua:
 |---|---|
 | `vatlieu[].mo` | độ đục của kính, 0..1 |
 | `heSoMau` | bộ hệ số dùng cho hình so sánh và cho trang xem thử lúc mở |
+| `moc[].nhac` | cụm rời phải nhấc ở mốc đó |
+| `moc[].gio`, `moc[].heSo` | giờ trong ngày và hệ số bảy nhóm đèn của mốc đó |
+| `moc[].tanAnh` | trạng thái mái và đèn để tan vào ảnh thật, chỉ có ở mốc `anh-*` |
+| `moc[].qua` | điểm lái cho đường bay từ trên cao xuống góc ảnh |
+| `moc[].vua` | góc ngang và góc đứng nhỏ nhất vẫn thấy trọn nhà |
+| `moc[].nuongKhi` | cụm vắng mặt lúc nướng, chỉ dùng cho hình so sánh |
+| `gio`, `gioDau` | bảng giờ → hệ số đèn, và giờ lúc mở trang |
+| `nenMau` | màu giấy của nền, tuyến tính |
 
 ## Phòng chiếu (`out-phong/`)
 
@@ -49,30 +61,56 @@ Thêm bớt so với đề bài: hai xà gỗ ngang trần, cửa hai lớp bọ
 
 ### Cụm rời và cách nhấc
 
-- `mai-cafe`: mái và diềm xanh của quán. `mai-tren`: mái tầng trên, kể cả hộp che đầu cầu thang. `tang-tren`: cả tầng trên cùng đồ đạc. `tang-tren` luôn đi cùng `mai-tren`: đừng nhấc tầng trên mà để mái lại.
+- `mai-cafe`: mái và diềm xanh của quán. `mai-tren`: mái tầng trên, kể cả mái kính và hai mảng tường che đầu cầu thang. `tang-tren`: cả tầng trên cùng đồ đạc. `tang-tren` luôn đi cùng `mai-tren`: đừng nhấc tầng trên mà để mái lại.
+- Hai mảng tường bê tông cao phía sau và bên phải cầu thang đi cùng `tang-tren`, nên khi mái trên nhấc thì cầu thang vẫn có tường dựa như trong ảnh. Trần hành lang hạ thấp cũng đi cùng `tang-tren`.
 - Trong nhà nướng lúc các cụm che nó **đã nhấc hẳn đi**; mái, vỏ ngoài và sân nướng lúc nhà đóng kín. Vì vậy trong lúc mái đang bay lên, bóng dưới đất không đổi theo; nên cho mái mờ dần hoặc bay ra khỏi khung hình trong khoảng nửa giây đầu.
-- `moc[].nhac` ghi cụm nào phải nhấc ở mốc đó. Vào mốc `anh-cafe`, `anh-van-phong`, `anh-tren` thì máy đứng trong phòng, trần đã nhấc nên phía trên là nền trang; đèn chao và đèn ray treo trên xà mảnh nên vẫn ở nguyên chỗ như trong ảnh.
+- `moc[].nhac` ghi cụm nào phải nhấc ở mốc đó. `moc[].nuongKhi` ghi cụm nào vắng mặt lúc nướng, chỉ dùng cho hình so sánh.
 
 ### Giờ và nhóm đèn
 
 - `gio` là bảng giờ → hệ số bảy nhóm đèn, nội suy tuyến tính giữa hai dòng. Chạy `gio` từ 7 tới 21 là có trọn một ngày. `gioDau` là giờ lúc mở trang.
-- `moc[].gio` và `moc[].heSo` là giờ, hệ số hợp với ảnh thật của mốc đó.
+- `moc[].gio` và `moc[].heSo` là giờ và hệ số của mốc đó, lấy từ bảng trên.
 - Mặt đất tan dần vào `nen` ở 4 m sát mép. Nền trang nên tô đúng màu `nenMau * tong_k(heSo_k * nhom[k].nen)` (tuyến tính, rồi đổi sang sRGB) thì không thấy đường viền. Ban ngày ra màu giấy, 21 giờ ra xanh đêm.
 
 ### Mốc
 
 - Bốn mốc `anh-*` là máy quay giải từ ảnh thật, xem bảng ở dưới.
-- `tong` giữ đúng mắt và điểm nhìn của đề bài. Góc 32 độ thì mái và sàn gỗ bị cắt, vì nhà chiếm 43,5 độ bề ngang và 35,6 độ bề đứng, nên `gocNgang` để 60 độ (39,7 độ đứng ở khung 16:10). Khung dọc chỉ cần góc ngang từ 47 độ, khung ngang cần góc đứng từ 38 độ là thấy trọn nhà. Muốn phẳng hơn, giống ống kính dài, thì lùi mắt về (−18,9; −26,3; 18,6) với góc đứng 32 độ.
+- `tong` giữ đúng mắt và điểm nhìn của đề bài. Góc 32 độ thì mái và sàn gỗ bị cắt, vì nhà chiếm 43,5 độ bề ngang và 35,6 độ bề đứng, nên `gocNgang` để 60 độ (39,7 độ đứng ở khung 16:10). `moc[].vua` là `[47, 38]`: góc ngang nhỏ nhất cho khung dọc và góc đứng nhỏ nhất cho khung ngang mà vẫn thấy trọn nhà. Muốn phẳng hơn, giống ống kính dài, thì lùi mắt về (−18,9; −26,3; 18,6) với góc đứng 32 độ.
 - `cao-cafe`, `cao-van-phong`, `cao-tren` nhìn cùng hướng với ảnh thật của phòng, chúc khoảng 45 độ, để máy sà xuống `anh-*` không phải xoay vòng. `cao-van-phong` vì thế đứng ở phía sau nhà.
 - `tong-dem` là `tong` lúc 20 giờ 30.
 
+### Tan vào ảnh thật
+
+Bốn mốc `anh-*` có thêm `tanAnh`, là trạng thái giống ảnh nhất: `nhac` rỗng (các cụm đã hạ về chỗ cũ) và một bộ `heSo` riêng. Nên làm theo thứ tự này, `xem.html` cũng làm vậy khi bấm các nút góc ảnh:
+
+1. Mái đang nhấc, máy sà từ `cao-*` xuống `anh-*`. Ba mốc trong nhà có `qua` là điểm lái: bay theo đường Bézier bậc ba từ `cao` qua trung điểm của `cao` và `qua`, qua `qua`, tới `anh` thì máy không xuyên tường hay chạm xà. Bay thẳng thì góc văn phòng bị xuyên tường sau.
+2. Máy đứng yên trong phòng thì hạ các cụm về chỗ cũ. Lúc này mái về thành trần đen như ảnh, người xem không thấy nó bay ngang mặt.
+3. Trong khoảng 0,9 giây kéo hệ số đèn từ `heSo` sang `tanAnh.heSo`, rồi làm mờ sang ảnh thật.
+
+Bộ hệ số trong `tanAnh` do `nguon/khop_anh.py` dò: vẽ riêng từng nhóm đèn rồi tìm mức cho màu lệch ảnh ít nhất. Đối chiếu ở `so-sanh/doi-anh-*.jpg`, bên trái là ảnh, bên phải là khối 3D.
+
 ### Chỗ khác ảnh, biết trước
 
-- `anh-san`: phần nhìn xuyên kính vào trong quán thấy tường băng ghế và vòm cam, không phải tivi như ảnh, vì mặt bằng đặt sân ở cạnh dài của quán.
+Chia ảnh thành ô nhỏ rồi dò độ lệch từng ô với hình dựng lúc mái khép: trung vị 0,4% bề ngang ở quán và văn phòng, 0,9% ở tầng trên, 1,2% ở sân. Mép tường, mép bàn, cửa đo tay đều dưới 3%, trừ ba chỗ:
+
+- `anh-van-phong`: chân tường hành lang nhìn qua vách kính thấp hơn ảnh 3,7 tới 4,6%. Trong ảnh hành lang sâu khoảng 5 m, còn mặt bằng chỉ cho 2,2 m.
+- `anh-tren`: đường dầm phía trên vách kính lệch 4,0%.
+- `anh-san`: mép dưới cổng lưới xanh thấp hơn ảnh 4,6%.
+
+Hai chỗ khác nội dung vì mặt bằng không giống ảnh:
+
+- `anh-san`: nhìn xuyên kính vào quán thấy tường băng ghế và vòm cam, không phải tivi, vì mặt bằng đặt sân ở cạnh dài của quán.
+- `anh-van-phong`: qua cửa lưới xanh thấy vườn và nền trời, còn trong ảnh là sân đầy đèn vàng.
+
+### Làm khác đề bài
+
 - Tường trong bên trái quán ở Y = 4,72 (đề bài 4,5), đo từ ảnh mới khớp được băng ghế và bàn.
-- Cổng lưới xanh ở lối đá thấp hơn ảnh khoảng 6%.
-- Tường tầng trên cao tới Z = 6,4, hộp cầu thang tới 7,78 để đủ chỗ cho cầu thang thép như ảnh.
-- Giàn thép kéo tới X = 3 để che cả bàn ăn như ảnh.
+- Tường tầng trên cao tới Z = 6,4, hộp cầu thang tới 7,78 để đủ chỗ cho cầu thang thép như ảnh. Vế thang trên áp sát tường nên rộng 1,7 m.
+- Giàn thép kéo tới X = 3 để che cả bàn ăn như ảnh, và có vân như gỗ sơn cam nâu.
+- Hành lang có trần đen hạ thấp, dải gạch trên cửa, một tủ kỹ thuật cánh gỗ hẹp và một bình phong trắng đứng trước cổng lưới, đều để khớp phần nhìn qua vách kính ở `anh-van-phong`.
+- Bản đồ ánh sáng 1,58 cm một điểm cho sàn và tường (đề bài khoảng 1,4 cm), vì cả nhà cùng nằm trên một tấm 2048. Đất quanh nhà đúng 5 cm.
+- Khung kính, xà, chân bàn, bậc thang chia đoạn 40 tới 80 cm thay vì 25 cm, vì ánh sáng ở đó đổi chậm; nhờ vậy `dinh.bin` không vượt ngân sách. Chỗ nào nội suy sai nhiều thì đã tự chia thêm đỉnh (xem dưới). Mặt bàn, sàn, tường lớn nằm ở lưới `mat` nên bóng vẫn nét.
+- Trong 14 ảnh bề mặt, `la.webp` và `bien.webp` là tấm ghép nhiều hình nhỏ (lá, biển, tranh, bìa sách, màn hình) nên không lặp liền mép; mười hai tấm còn lại lặp được.
 
 ## Bản xem trước (khối xám)
 
@@ -80,16 +118,12 @@ Thêm bớt so với đề bài: hai xà gỗ ngang trần, cửa hai lớp bọ
 
 Máy quay của bốn ảnh được giải bằng bình phương tối thiểu từ các điểm đo trên ảnh (góc tường, mép trần, mép bàn, ray kính, thảm tròn):
 
-| Mốc | Mắt (m) | Hướng (từ +Y sang +X) | Chúc | Góc ngang | Lệch lớn nhất ở mép tường, bàn, cửa |
+| Mốc | Mắt (m) | Hướng (từ +Y sang +X) | Chúc | Góc ngang | Lệch lớn nhất lúc giải máy |
 |---|---|---|---|---|---|
 | anh-cafe | −7,43; 1,51; 1,57 | 89,1° | −5,8° | 73,1° | 1,0% |
 | anh-van-phong | 6,27; 7,20; 1,43 | 178,4° | −4,2° | 90,6° | 1,5% |
 | anh-tren | 3,10; 4,27; 4,71 | 87,1° | −6,4° | 85,8° | 2,0% |
-| anh-san | −0,60; −10,38; 1,70 | 0,2° | 0,2° | 75,8° | xem mục dưới |
-
-## Quyết định về mặt bằng
-
-- `anh-san` nhìn theo +Y đúng mặt bằng đã giao. Hộp kính, trụ gạch, diềm xanh, giàn, bộ sofa, bàn ăn trùng ảnh. Phần nhìn xuyên kính vào trong quán thì khác ảnh: ảnh thật chụp dọc phòng về phía tivi, còn mặt bằng đặt sân ở cạnh dài của quán nên nhìn vào sẽ thấy tường băng ghế.
+| anh-san | −0,60; −10,38; 1,70 | 0,2° | 0,2° | 75,8° | 4,6% (cổng lưới), còn lại dưới 2,5% |
 
 ## Cách dựng lại
 
@@ -101,4 +135,23 @@ python -W ignore phong.py nuong xuat ve      # nướng, xuất out-phong/, dự
 python so_sanh.py ../out-phong <thư mục tạm>/phong
 ```
 
-`nuong` lưu kết quả thô từng nhóm đèn vào thư mục tạm (biến `TAM`), nên `xuat` chạy lại được mà không phải nướng lại. Máy 4 nhân không card đồ hoạ nướng phòng chiếu hết khoảng 14 phút.
+### Ánh sáng ở lưới `dinh` được tính thế nào
+
+- Mỗi mặt được lấy mẫu cách nhau khoảng 9 cm. `min_sang.py` tìm giá trị ở từng đỉnh sao cho phép nội suy của card đồ hoạ ra gần các mẫu nhất, có chặn trên dưới để không sinh vệt đen cạnh bóng đèn.
+- Sau đó chia thêm tối đa 1.300 đỉnh ở những chỗ còn sai nhiều nhất khi nhìn từ mười mốc.
+- Mặt nào bị mái đóng áp sát thì tối đen lúc nướng (mặt trên khung kính, đầu xà chạm mép mái). Các mặt đó, và mặt quay vào trong nhà của khung kính, lấy ánh sáng lúc mái đã nhấc.
+
+Ngôi nhà, cũng trong `nguon/`:
+
+```
+export TAM=<thư mục tạm>
+python -W ignore be_mat_nha.py ../out-nha                    # 14 ảnh bề mặt
+SM=64 SD=160 THEM=1300 python -W ignore nha.py nuong xuat    # nướng 7 nhóm đèn, xuất out-nha/
+cp ../xem.mau.html ../out-nha/xem.html
+python khop_anh.py ../out-nha $TAM/khop giai                 # dò mức đèn theo ảnh, ghi khop-anh.json
+THEM=1300 python -W ignore nha.py xuat ve                    # đưa mức đèn vào canh.json, dựng hình Cycles
+python so_sanh.py ../out-nha $TAM/nha
+python khop_anh.py ../out-nha $TAM/khop doi
+```
+
+`nuong` lưu kết quả thô từng nhóm đèn vào thư mục tạm (biến `TAM`), nên `xuat` chạy lại được mà không phải nướng lại. Đổi hình vài món thì chạy `nha.py bu xuat`: chỉ món nào đổi trong lưới `dinh` mới nướng lại, hết khoảng 3 phút. Món trong lưới `mat` đổi chỗ nhưng không đổi cỡ thì thêm `MAT="tên-món"`; đổi cỡ thì bản đồ xếp lại nên phải nướng lại từ đầu. Máy 4 nhân không card đồ hoạ nướng phòng chiếu hết khoảng 14 phút, ngôi nhà khoảng 50 phút.

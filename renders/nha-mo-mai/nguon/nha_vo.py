@@ -224,7 +224,7 @@ def kinh_tang_tren(C):
     for a,b in zip(xs,xs[1:]): K.append(kinh_o(a+.03,b-.03,Z+.10,H3-.12,-.56))
     ys=[-.56,1.02,2.60,4.18,5.76,7.26]
     for y in ys: L.append(hop(1.13,1.20,y-.032,y+.032,Z+.02,H3-.08,T,**k))
-    L+=[hop(X0T,1.21,-.51,7.3,H3-.12,H3+.002,T,**k),hop(X0T,1.21,-.61,7.3,Z,Z+.10,T,**k),hop(1.14,1.19,-.56,7.26,Z+.98,Z+1.02,T,**k)]
+    L+=[hop(X0T,1.21,-.51,7.3,H3-.12,H3+.002,T,**k),hop(X0T-.003,1.21,-.61,7.3,Z,Z+.10,T,**k),hop(1.14,1.19,-.56,7.26,Z+.98,Z+1.02,T,**k)]
     for a,b in zip(ys,ys[1:]): K.append(kinh_x(1.165,a+.03,b-.03,Z+.10,H3-.12))
     L.append(hop(X0T-.006,1.20,7.29,7.456,Z-.10,H3,T,r=.004,chia=1.1,bo='-y'))      # nep goc che dau tuong gach phia tay
     C.them('khung-kinh-tren',L,roi=R); C.them('kinh-tren',K,loai='kinh',roi=R)

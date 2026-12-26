@@ -111,6 +111,7 @@ def dung():
     for f in(V.san_ngoai,V.vo_quan,V.cua_quan,V.mai_cafe,V.vo_van_phong,V.cua_luoi,V.vach_kinh,V.vo_tang_tren,V.kinh_tang_tren,V.mai_tren,nha_do.quan,nha_do.van_phong,nha_do.tang_tren,nha_san.san): f(C)
     C.cat_khuat(); nhom_den(); moc()
     C.ch={k:(lambda m,k=k:m['roi'] not in NK[k]) for k in NK}
+    C.muc={'den-vuon':5.,'den-nha':4.4}      # cao hon muc 99,7%: giu quang sang canh bong den tren xa va tren tuong
     C.hs=he_gio(7.); C.nen=NEN; C.nenmau=lin(GIAY)
     thieu={t for m in C.mon for t in ({a for q in m['mieng'] for a in q.mv} if m['khoi']=='mat' else {p.m for p in m['phan']})}-set(C.vl); assert not thieu,('thieu vat lieu',thieu)
 TRONG=[((-8.97,-1.47,-.1),(1.02,4.74,3.3)),((1.22,-.56,-.1),(9.02,7.32,3.3)),((1.165,-.56,3.3),(9.02,7.32,6.45))]      # long quan, long van phong va hanh lang, long tang tren
@@ -135,9 +136,15 @@ if __name__=='__main__':
                 if not E.get('MOC') or m['ten'] in E['MOC'].split(): C.ve(os.path.join(TAM,'thu-%s.png'%m['ten']),m,he_gio(float(gio)) if gio else m['heSo'],spp=spp,w=w,h=h,an=() if E.get('DONG') else tuple(m['nuongKhi'])); print('ve',m['ten'],flush=True)
     if 'nuong' in a: C.nuong(E['NHOM'].split() if E.get('NHOM') else None,spp_mat=int(E.get('SM',48)),spp_dinh=int(E.get('SD',128)),chs=E['CH'].split() if E.get('CH') else None)
     elif 'xuat' in a: C.lap()
+    if 'bu' in a and E.get('MAT'): C.nuong_bu_mat(E['MAT'].split(),spp=int(E.get('SM',64)))
     if 'bu' in a or 'nuong' in a: C.nuong_bu(E['NHOM'].split() if E.get('NHOM') else None,spp=int(E.get('SD',160)),trong=TRONG,bu={'':'B','tang-tren':'C'})
     if 'xuat' in a: xuat()
     if 've' in a:
         C.lap()
         for m in C.moc:
-            if not E.get('MOC') or m['ten'] in E['MOC'].split(): C.ve(os.path.join(TAM,'cycles-%s.png'%m['ten']),m,m['heSo'],spp=int(E.get('SPP',96)),an=tuple(m['nuongKhi'])); print('ve',m['ten'],flush=True)
+            if not E.get('MOC') or m['ten'] in E['MOC'].split():
+                p=os.path.join(TAM,'cycles-%s.png'%m['ten'])
+                if E.get('LAI') and os.path.exists(p[:-4]+'-trong.png'): os.replace(p[:-4]+'-trong.png',p)       # LAI=1: dung lai hinh trong nha da co, chi ghep lai phan ngoai troi
+                if not E.get('LAI') or not os.path.exists(p): C.ve(p,m,m['heSo'],spp=int(E.get('SPP',96)),an=tuple(m['nuongKhi']))
+                if m['nuongKhi']: C.ve_ngoai(p,m,m['heSo'],m['nuongKhi'],trong=TRONG,spp=int(E.get('SPP',96)),lai=bool(E.get('LAI')))
+                print('ve',m['ten'],flush=True)

@@ -7,11 +7,11 @@ def lech(a,b):
     A,B=[np.asarray(i.convert('L')).astype(float)/255 for i in(a,b)]; g=lambda q:np.hypot(*np.gradient(q)); Fa,Fb=np.fft.fft2(g(A)),np.fft.fft2(g(B)); R=Fa*np.conj(Fb); c=np.fft.ifft2(R/np.maximum(np.abs(R),1e-9)).real; y,x=np.unravel_index(c.argmax(),c.shape); y=y-A.shape[0] if y>A.shape[0]/2 else y; x=x-A.shape[1] if x>A.shape[1]/2 else x
     P,Q=[lin(np.asarray(i.convert('RGB')).astype(float)/255) for i in(a,b)]; D=np.abs(np.asarray(a.convert('RGB')).astype(float)-np.asarray(b.convert('RGB')).astype(float))
     return dict(dich=(int(x),int(y)),saiTB=round(float(D.mean()),2),sai95=round(float(np.percentile(D,95)),1),tiLeSang=round(float(Q.mean()/P.mean()),3))
-def ghep(a,b,ra,ten,nh):
+def ghep(a,b,ra,ten,nh,ghi=''):
     w,h=a.size; c=Image.new('RGB',(w*2+12,h+34),(244,241,234)); c.paste(a,(0,34)); c.paste(b,(w+12,34)); d=ImageDraw.Draw(c)
     try: f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',16)
     except OSError: f=ImageFont.load_default()
-    d.text((8,8),ten+' · Cycles dựng thẳng',fill=(27,36,34),font=f); d.text((w+20,8),'Vẽ lại bằng WebGL2 từ tệp xuất · sai trung bình %.1f/255, tỉ lệ sáng %.2f'%(nh['saiTB'],nh['tiLeSang']),fill=(27,36,34),font=f); c.save(ra+'.tam','JPEG',quality=90); os.replace(ra+'.tam',ra)
+    d.text((8,8),ten+' · Cycles dựng thẳng'+ghi,fill=(27,36,34),font=f); d.text((w+20,8),'Vẽ lại bằng WebGL2 từ tệp xuất · sai trung bình %.1f/255, tỉ lệ sáng %.2f'%(nh['saiTB'],nh['tiLeSang']),fill=(27,36,34),font=f); c.save(ra+'.tam','JPEG',quality=90); os.replace(ra+'.tam',ra)
 def chup(out,viec,tam,w=960,h=600,bang=False,nho=False):
     f=os.path.join(tam,'viec-%d.json'%os.getpid()); json.dump(dict(w=w,h=h,viec=viec,bang=bang,nho=int(nho)),open(f,'w')); r=subprocess.run(['node',os.path.join(os.path.dirname(os.path.abspath(__file__)),'chup.cjs'),out,f],capture_output=True,text=True); print(r.stdout.strip(),r.stderr.strip()[-600:]); os.remove(f); assert r.returncode==0
 if __name__=='__main__':
@@ -21,4 +21,4 @@ if __name__=='__main__':
     for v in viec:
         a=os.path.join(tam,'cycles-%s.png'%v['ten']); b=Image.open(v['ra']).convert('RGB')
         if not os.path.exists(a): print('thieu',a); continue
-        a=Image.open(a).convert('RGB'); tk[v['ten']]=lech(a,b); ghep(a,b,os.path.join(out,'so-sanh',v['ten']+'.jpg'),v['ten'],tk[v['ten']]); print(v['ten'],tk[v['ten']])
+        a=Image.open(a).convert('RGB'); tk[v['ten']]=lech(a,b); ghep(a,b,os.path.join(out,'so-sanh',v['ten']+'.jpg'),v['ten'],tk[v['ten']],', ngoài trời còn bóng mái (như lúc nướng)' if v.get('an') else ''); print(v['ten'],tk[v['ten']])
