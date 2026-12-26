@@ -67,6 +67,8 @@ mau  = cong(sang)
 
 Cần Python 3.11. Máy bốn nhân chạy hai tiến trình cùng lúc với `--luong 2`; thêm `--giu` thì chạy lại chỉ làm phần còn thiếu.
 
+Nét chì trên tờ phân cảnh lấy từ ảnh trong `public/`, kèm ảnh chiều sâu của chúng ở nhánh kệ đồ nghề (`renders/chieu-sau/`). Không có nhánh ấy thì mã vẫn chạy, chỉ là viền ở chỗ vật gần vật xa ít đậm hơn.
+
 ```bash
 pip install "bpy==4.5.*" numpy pillow scipy opencv-python-headless OpenEXR pyoidn
 ```
