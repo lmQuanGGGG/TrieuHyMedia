@@ -55,7 +55,7 @@
 .shelf-cell { --c: mod(var(--i), var(--cols)); --w: calc(100cqw / var(--cols)); position: relative; padding-top: calc(var(--w) * 1.42); padding-bottom: 26px; view-timeline: --cell block; }
 /* Tường sau lưng mỗi món sáng dần về giữa như có đèn rọi từ trên. */
 .shelf-cell::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--w) * 1.26); background: radial-gradient(72% 88% at 50% 8%, rgb(255 226 172 / 0.26), rgb(255 214 150 / 0.09) 52%, transparent 100%), linear-gradient(rgb(5 16 12 / 0.3), rgb(5 16 12 / 0) 40%); mask: linear-gradient(transparent, #000 26%); }
-.shelf-plank { position: absolute; inset: calc(var(--w) * 1.42 - var(--w) * 0.31) 0 auto; height: calc(var(--w) * 0.31); background: url("/fx/shelf/mat-ke.webp") calc(var(--i) * var(--w) * -1) 0 / auto 100% repeat-x; transform-origin: 50% 100%; }
+.shelf-plank { position: absolute; inset: calc(var(--w) * 1.42 - var(--w) * 0.31) -1px auto 0; height: calc(var(--w) * 0.31); background: url("/fx/shelf/mat-ke.webp") calc(var(--i) * var(--w) * -1) 0 / auto 100% repeat-x; transform-origin: 50% 100%; }
 .shelf-plank::before { content: ""; position: absolute; inset: 0; background: radial-gradient(64% 130% at 50% 62%, rgb(255 232 188 / 0.26), transparent 78%), linear-gradient(rgb(26 12 3 / 0.72), rgb(26 12 3 / 0.18) 58%, rgb(26 12 3 / 0.02)); }
 /* Cạnh trước của kệ, và bóng kệ đổ xuống tường. */
 .shelf-cell::after { content: ""; position: absolute; inset: calc(var(--w) * 1.42) 0 auto; height: calc(19px + var(--w) * 0.36); background:
