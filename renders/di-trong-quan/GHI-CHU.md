@@ -2,7 +2,7 @@
 
 Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc bàn dài, qua cửa gỗ và hành lang vào văn phòng TRIEU HY MEDIA, rồi nâng thẳng lên xuyên sàn tầng trên. Toàn bộ là khối dựng bằng Python, ánh sáng tính bằng Cycles (Blender), không dùng công cụ AI tạo ảnh. Kích thước và màu lấy từ bốn ảnh thật `public/hy-garden/front-yard.jpg`, `coffee-workspace.jpg`, `trieu-hy-office.jpg`, `upstairs-workspace.jpg`.
 
-**Tình trạng:** khối đã chốt (235.005 tam giác, `mesh.bin` 2,05 MB, trong đó 0,39 MB là màu dự phòng), không đổi nữa. Hình đang ra theo đợt, `views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`).
+**Tình trạng:** khối đã chốt (233.304 tam giác, `mesh.bin` 2,03 MB, trong đó 0,39 MB là màu dự phòng), không đổi nữa. Hình đang ra theo đợt, `views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`).
 
 - [x] Khối, vật liệu, ánh sáng, đường máy đã bắn tia kiểm tra
 - [x] Đợt 1: 16 hình ngang, đã lên thẳng 2240×1400
@@ -28,7 +28,7 @@ Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc
 - Mét. X sang phải, Y vào trong, Z lên. Dùng three.js thì đặt `camera.up = (0, 0, 1)` hoặc bọc cả cảnh trong một nhóm xoay −90 độ quanh X.
 - `mesh.bin`: vị trí uint16 ×3 theo hộp `min`..`max` từng lưới, mỗi khối dữ liệu canh theo bội số 4 byte; chỉ số u16 hoặc u32; little endian. `matrix` xếp theo cột. Tên và bố cục trường giống `renders/ke-do-nghe/out/scene.json`.
 - `p` trong `views.json`: với bộ `d` và `m` là tiến độ của mốc; với `fill` là tiến độ gần chỗ đặt máy nhất, dùng để biết nên tải hình bù nào trước, không dùng để tính trọng số.
-- `kind`: `static`; `glass` là kính trong (trang không vẽ, hình đã chứa sẵn phần phản chiếu); `tv` là màn hình trong quán, kèm `corners` trên trái, trên phải, dưới phải, dưới trái.
+- `kind`: `static`; `glass` là kính trong (trang không vẽ, hình đã chứa sẵn phần phản chiếu); riêng vách kính mặt tiền tầng trên (`kinh-tren`) là `static`, vì từ sân chỉ thấy trời soi trên kính, bỏ đi thì hình in lên đồ phía sau và vỡ mảng; `tv` là màn hình trong quán, kèm `corners` trên trái, trên phải, dưới phải, dưới trái.
 - Vòm trời là một nút `static` tên `troi`, bán kính 70 m: đặt `far` của máy quay từ 150 m. Máy có lúc cách vật chỉ 12 cm, nên `near` 0,05 m trở xuống.
 - **Vẽ cả hai mặt** (`side: DoubleSide`). Lá cây, chụp đèn, vải là mặt một lớp, và những tam giác không góc nào nhìn thấy đã được bỏ khỏi khối.
 - Ảnh gốc ở góc trên trái, điểm ảnh (i, j) phủ từ i tới i+1. Máy là lỗ kim, không méo, không viền tối, không loé, không nhoè.
@@ -36,7 +36,7 @@ Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc
 
 ### Lấy màu cho mỗi điểm
 
-Hai hàm `nhin_thay` và `lay_tu_hinh` trong `out/check.py` là bản mẫu, chép sang mã tô bóng được. Một hình dùng được cho điểm P khi P nằm trong khung và không bị che (P bị che khi xa hơn chỗ xa nhất trong ô 3×3 của bản đồ độ sâu quá 6 mm cộng 2 phần nghìn khoảng cách), cộng thêm:
+Các hàm `nhin_thay`, `lay_tu_hinh` và `mau_dinh` trong `out/check.py` là bản mẫu, chép sang mã tô bóng được. Một hình dùng được cho điểm P khi P nằm trong khung và không bị che (P bị che khi xa hơn chỗ xa nhất trong ô 3×3 của bản đồ độ sâu quá 6 mm cộng 2 phần nghìn khoảng cách), cộng thêm:
 
 - **Cùng mặt:** mắt của hình và mắt người xem ở cùng phía mặt phẳng của P (so dấu của `dot(n, mắt − P)`, `n` lấy từ đạo hàm vị trí). Thiếu điều kiện này thì màn hình máy tính dính màu nắp lưng, trong chụp đèn dính màu ngoài, vì các món đó chỉ dày vài mm.
 - **Sạch mép:** trong ô 3×3 quanh điểm ảnh đó của hình không có vật nào gần máy hơn P. Thiếu điều kiện này thì viền ghế, viền lá để lại vệt mảnh trên mặt bàn và sàn. Điểm không sạch chỉ còn trọng số 0,0001.
@@ -46,7 +46,14 @@ Trọng số theo tiến độ: `((nhỏ nhất + 0,004) / (|Δp| + 0,004))³`, 
 
 **Bộ nhớ và số ảnh nạp cùng lúc.** 4 hình chính cộng 8 hình bù, mỗi hình kèm bản đồ độ sâu, là 24 ảnh, vượt mức 16 mà nhiều máy cho một lần tô. Gộp theo cỡ vào mảng ảnh (`sampler2DArray`) thì chỉ còn 4: hình chính, hình bù và hai mảng độ sâu. Mỗi hình ngang chiếm 12,5 MB bộ nhớ đồ hoạ, hình dọc 8,3 MB, hình bù 4,9 MB, nên chỉ giữ những hình quanh `p` đang đứng. Máy yếu lấy 2 hình chính và 4 hình bù là đủ: phần trống tăng thêm chừng 0,3% khung, đã có màu dự phòng lo.
 
-**Màu dự phòng.** Sau tất cả các hình vẫn còn chừng nửa phần trăm khung là chỗ không hình nào chụp được: khe sau lá, gầm ghế, mép tường khuất. Mỗi lưới trong `scene.json` có thêm trường `color`: chỗ bắt đầu trong `mesh.bin` của 3 byte đỏ, lục, lam cho từng đỉnh, theo đúng thứ tự đỉnh, đã mã hoá y như hình. Nạp thành một thuộc tính đỉnh nữa (`new BufferAttribute(new Uint8Array(buf, color, vertices * 3), 3, true)`) rồi dùng khi tổng trọng số bằng 0, chỗ trống sẽ ra màu tường, màu lá thay vì vệt đen. Trang nào không cần thì bỏ qua trường này, phần vị trí và chỉ số vẫn y như kệ đồ nghề.
+**Màu dự phòng.** Sau tất cả các hình vẫn còn chừng nửa phần trăm khung là chỗ không hình nào chụp được: khe sau lá, gầm ghế, mép tường khuất. Mỗi lưới trong `scene.json` có thêm trường `color`: chỗ bắt đầu trong `mesh.bin` của 3 byte đỏ, lục, lam cho từng đỉnh, theo đúng thứ tự đỉnh, đã mã hoá y như hình. Nạp thành một thuộc tính đỉnh nữa (`new BufferAttribute(new Uint8Array(buf, color, vertices * 3), 3, true)`), rồi luôn trộn với một trọng số nền rất nhỏ, khỏi cần rẽ nhánh:
+
+```
+màu = (tổng(trọng số × màu hình) + n × màu đỉnh) / (tổng trọng số + n)
+n = 0,00005 cho mọi vật; n = 0,02 cho nút `troi`
+```
+
+Điểm nào hình thấy rõ thì không đổi. Điểm chỉ thấy sát mép vật khác thì hết vệt viền (viền lá in lên trời là lỗi dễ thấy nhất). Điểm không hình nào thấy thì ra màu tường, màu lá thay vì vệt đen. Hai số trên đo từ sáu góc dựng thật, là mức cho sai số thấp nhất. Trang nào không cần thì bỏ qua trường này, phần vị trí và chỉ số vẫn y như kệ đồ nghề.
 
 ### Chữ đè lên hình
 

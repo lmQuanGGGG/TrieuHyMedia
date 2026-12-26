@@ -6,15 +6,16 @@
     python check.py --goc           # thử thêm: đứng đúng mốc, chiếu hình của hai mốc bên cạnh
 
 Cách thử: đứng ở góc nằm GIỮA hai mốc máy, nơi không có hình nào dựng sẵn. Lấy khối trong mesh.bin làm hình học (bỏ kính),
-mỗi điểm ảnh lấy màu từ hai hình cùng bộ gần nhất (theo tiến độ p) nhìn thấy điểm đó, chỗ không hình nào thấy thì lấy từ hình bù
-gần nhất (thứ tự đầy đủ ở hàm lay_tu_hinh, chép nguyên sang mã tô bóng của trang được), rồi so với hình Cycles dựng thật ở đúng góc ấy (check/that-xx.webp). Khối lệch, ma trận sai, ảnh lật hay máy quay sai
-đều hiện ra ở đây dưới dạng xê dịch; khác biệt còn lại là ánh phản chiếu trên sàn bóng, kính và mặt sơn, vốn đổi theo góc nhìn."""
+mỗi điểm ảnh lấy màu từ bốn hình cùng bộ gần nhất (theo tiến độ p) nhìn thấy điểm đó, chỗ không hình nào thấy thì lấy từ hình bù,
+hình bù cũng không thấy thì lấy màu dự phòng của đỉnh (thứ tự đầy đủ ở hàm lay_tu_hinh, chép nguyên sang mã tô bóng của trang được),
+rồi so với hình Cycles dựng thật ở đúng góc ấy (check/that-xx.webp). Khối lệch, ma trận sai, ảnh lật hay máy quay sai đều hiện ra ở đây dưới dạng xê dịch; khác biệt còn lại là ánh phản chiếu trên sàn bóng, kính và mặt sơn, vốn đổi theo góc nhìn."""
 import sys, os, json, time
 import numpy as np
 from PIL import Image
 from multiprocessing import Pool
 
 O = os.path.dirname(os.path.abspath(__file__))
+NEN, NEN_TROI = 5e-5, 2e-2              # trọng số nền của màu dự phòng: mọi vật, và riêng vòm trời
 
 
 def doc_khoi():
@@ -39,6 +40,28 @@ def doc_khoi():
     V, T, K = np.vstack(V), np.vstack(T), np.concatenate(K)
     trong = np.array([d['kind'] == 'glass' for d in S['nodes']])[K]          # kính trong: trang không vẽ, bỏ khỏi phép thử khuất
     return V, T[~trong], K[~trong], S['nodes']
+
+
+def doc_mau():
+    """Màu dự phòng của từng đỉnh (cùng thứ tự đỉnh với doc_khoi) và trọng số nền của từng nút; khối chưa có trường `color` thì trả None."""
+    S = json.load(open(os.path.join(O, 'scene.json')))
+    M = S['meshes']
+    if any('color' not in m for m in M):
+        return None
+    B = np.fromfile(os.path.join(O, 'mesh.bin'), np.uint8)
+    C = np.concatenate([B[M[d['mesh']]['color']:][:M[d['mesh']]['vertices'] * 3].reshape(-1, 3) for d in S['nodes']]).astype(np.float32)
+    return C, np.array([NEN_TROI if d['name'] == 'troi' else NEN for d in S['nodes']])
+
+
+def mau_dinh(V, T, C, P, t):
+    """Màu đỉnh nội suy tới điểm P nằm trên tam giác t."""
+    a, b, c = (V[T[t, k]] for k in range(3))
+    n = np.cross(b - a, c - a)
+    d = (n * n).sum(1) + 1e-30
+    u, v = (np.cross(c - b, P - b) * n).sum(1) / d, (np.cross(a - c, P - c) * n).sum(1) / d
+    q = np.clip(np.stack([u, v, 1 - u - v], 1), 0, 1)
+    q /= q.sum(1, keepdims=True)
+    return sum(q[:, k:k + 1] * C[T[t, k]] for k in range(3))
 
 
 class May:
@@ -189,14 +212,17 @@ def nhin_thay(P, N, m, zs):
     return w, sx, sy
 
 
-def lay_tu_hinh(P, p, D, F, nguon, xa=.30, e=None, N=None, so=4):
+def lay_tu_hinh(P, p, D, F, nguon, xa=.30, e=None, N=None, so=4, nen=None):
     """Màu của các điểm P (pháp tuyến N) khi mắt ở e, tiến độ p. Trả màu, cờ có màu, cờ lấy chủ yếu từ hình bù.
 
     Trọng số của một hình = nhin_thay x ((gần nhất + 0,004) / (|p hình - p| + 0,004)) ^ 3, lấy `so` hình cùng bộ gần nhất theo p.
     Hình bù góp với hệ số 0,03 nên chỉ lộ ra ở chỗ hình chính không thấy hoặc chỉ thấy sát mép; lấy 8 hình bù gần nhất theo p (gần nhất
     theo đường chim bay thì đứng ở văn phòng lại vớ phải hình bù của tầng trên), chỗ nào vẫn trống mới hỏi tới các hình bù còn lại.
     Cùng mặt: mắt của hình phải ở cùng phía mặt phẳng với mắt người xem (nắp máy tính, chụp đèn, mặt bàn mỏng vài mm);
-    chỗ nào vẫn chưa có màu thì mới dùng các hình xa hơn, rồi chịu lấy màu của mặt bên kia (lá cây)."""
+    chỗ nào vẫn chưa có màu thì mới dùng các hình xa hơn, rồi chịu lấy màu của mặt bên kia (lá cây).
+
+    nen = (màu, trọng số): màu dự phòng của từng điểm luôn góp với một trọng số rất nhỏ. Điểm thấy rõ thì không đổi; điểm chỉ thấy sát mép
+    vật khác thì hết vệt viền; điểm không hình nào thấy thì lấy trọn màu này."""
     gom, tong, phu = np.zeros((len(P), 3)), np.zeros(len(P)), np.zeros(len(P))
     phia = np.sign(((e - P) * N).sum(1))
 
@@ -229,7 +255,10 @@ def lay_tu_hinh(P, p, D, F, nguon, xa=.30, e=None, N=None, so=4):
         them(v, 1e-4, True, tong == 0, True)
     for v in gan_p + bu_gan:
         them(v, 1e-5, False, tong == 0)
-    return gom / np.maximum(tong, 1e-12)[:, None], tong > 0, phu > .5 * np.maximum(tong, 1e-12)
+    co, bu = tong > 0, phu > .5 * np.maximum(tong, 1e-12)
+    if nen is not None:
+        gom, tong = gom + nen[1][:, None] * nen[0], tong + nen[1]
+    return gom / np.maximum(tong, 1e-12)[:, None], co, bu
 
 
 def phap_tuyen(V, T, t):
@@ -277,7 +306,7 @@ def nap():
     if 'V' not in _G:
         J = json.load(open(os.path.join(O, 'views.json')))
         V, T, K, N = doc_khoi()
-        _G.update(J=J, V=V, T=T, K=K, N=N)
+        _G.update(J=J, V=V, T=T, K=K, N=N, M=doc_mau())
     return _G
 
 
@@ -308,12 +337,16 @@ def mot(q):
     h, w = that.shape[:2]
     e = np.array(g['eye'], float)
     yy, xx, P, tri = diem_nhin(V, T, May(e, g['look'], g['fovX'], w, h))
-    mau, co, bu = lay_tu_hinh(P, g['p'], D, F, nguon, e=e, N=phap_tuyen(V, T, tri[yy, xx]))
+    t = tri[yy, xx]
+    nen = None if G['M'] is None else (mau_dinh(V, T, G['M'][0], P, t), G['M'][1][G['K'][t]])
+    mau, co, bu = lay_tu_hinh(P, g['p'], D, F, nguon, e=e, N=phap_tuyen(V, T, t), nen=nen)
+    phu = 100 * float(co.sum()) / (w * h)                   # phần khung có hình thấy; các số lệch dưới đây tính cả chỗ dùng màu dự phòng
+    ve = co if nen is None else np.ones(len(P), bool)
     chieu, mat, cb = np.zeros_like(that), np.zeros((h, w), bool), np.zeros((h, w), bool)
-    chieu[yy[co], xx[co]], mat[yy[co], xx[co]], cb[yy[bu], xx[bu]] = mau[co], True, True
+    chieu[yy[ve], xx[ve]], mat[yy[ve], xx[ve]], cb[yy[bu], xx[bu]] = mau[ve], True, True
     lech = np.abs(chieu - that).mean(2)
     d = xe_dich(that, chieu, mat, np.ones((h, w)), .90, 80)
-    kq = dict(ten=g['ten'], set=bo, p=g['p'], phu=round(100 * float(mat.mean()), 2), tu_hinh_bu=round(100 * float(cb.mean()), 2), lech_giua=round(float(np.median(lech[mat])), 2), lech=round(float(lech[mat].mean()), 2),
+    kq = dict(ten=g['ten'], set=bo, p=g['p'], phu=round(phu, 2), tu_hinh_bu=round(100 * float(cb.mean()), 2), lech_giua=round(float(np.median(lech[mat])), 2), lech=round(float(lech[mat].mean()), 2),
               hon24=round(100 * float((lech[mat] > 24).mean()), 2), xe=round(float(np.median(d)), 2), xe90=round(float(np.percentile(d, 90)), 2), so_o=len(d), rong=w)
     if hinh:
         ghi_so('so-%s.webp' % g['ten'], that, chieu, mat, lech)

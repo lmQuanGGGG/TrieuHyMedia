@@ -2,7 +2,7 @@
 """Màu dự phòng cho từng đỉnh: điểm nào không hình nào thấy thì trang tô bằng màu này, khỏi lộ vệt đen.   python mau_du_phong.py <out>
 Đọc mesh.bin, scene.json, views.json và các hình đã có. Rải điểm trên mọi tam giác, lấy màu trung bình từ các hình thấy điểm đó, dồn về đỉnh; đỉnh không ai thấy
 lấy màu loang từ đỉnh kề, tối đi một chút. Nối 3 byte (đỏ, lục, lam, mã hoá y như hình) cho mỗi đỉnh vào cuối mesh.bin, ghi chỗ bắt đầu vào trường `color`
-của từng lưới trong scene.json. Chạy lại được: phần màu cũ bị thay. Vị trí và chỉ số không đổi một byte nào."""
+của từng lưới trong scene.json. Vòm trời (nút `troi`) thì khớp một hàm mượt từ những điểm trời sạch. Chạy lại được: phần màu cũ bị thay. Vị trí và chỉ số không đổi một byte nào."""
 import sys, os, json, time, importlib.util
 import numpy as np
 from multiprocessing import Pool
@@ -26,6 +26,28 @@ def mot(q):
     ws, x, y = K.nhin_thay(P, N, m, K.to_sau(V, T, m)[0]); k = np.nonzero(ws)[0]; return k, ws[k].astype(np.float32), K.lay_mau(np.asarray(im.resize((w, h), Image.LANCZOS), np.float32), x[k], y[k]).astype(np.float32)
 
 
+def dac(d):
+    """Đa thức bậc ba của hướng nhìn, đủ cho dải màu trời."""
+    x, y, z = d.T; return np.stack([x ** i * y ** j * z ** k for i in range(4) for j in range(4 - i) for k in range(4 - i - j)], 1)
+
+
+def mau_troi(V, T, NT, k, L):
+    """Màu vòm trời ở từng đỉnh. Lấy từng điểm thì dính màu gỗ và lá ở mép, nên gom điểm trời cách mọi mép 5 điểm ảnh trong các hình ngoài sân, khớp một hàm mượt;
+    hướng nào không hình nào thấy thì lấy màu của hướng gần nhất đã thấy."""
+    from scipy import ndimage
+    from scipy.spatial import cKDTree
+    v = np.unique(T[NT == k]); g = (V[v].min(0) + V[v].max(0)) / 2; g[2] = 0; H, C, r = [], [], np.random.default_rng(5)
+    for q in L:
+        if q['eye'][1] > -2: continue
+        im = Image.open(os.path.join(O, q['file'])).convert('RGB'); w = 960 if im.width > im.height else 640; h = round(w * im.height / im.width); m = K.May(q['eye'], q['look'], q['fovX'], w, h); y, x, P, t = K.diem_nhin(V, T, m)
+        a = np.zeros((h, w), bool); a[y, x] = NT[t[y, x]] == k; b = ndimage.binary_erosion(a, iterations=5)[y, x]; i = np.nonzero(b)[0]
+        if len(i): i = r.choice(i, min(len(i), 3000), False); H.append(P[i] - g); C.append(np.asarray(im.resize((w, h), Image.LANCZOS), float)[y[i], x[i]])
+    H, C = np.concatenate(H), np.concatenate(C); H /= np.linalg.norm(H, axis=1, keepdims=True); A = dac(H); giu = np.ones(len(H), bool)
+    for _ in range(6):
+        he = np.linalg.lstsq(np.concatenate([A[giu], .5 * np.eye(A.shape[1])]), np.concatenate([C[giu], np.zeros((A.shape[1], 3))]), rcond=None)[0]; l = np.abs(A @ he - C).max(1); giu = l < max(6., 2.5 * np.median(l[giu]))
+    d = V[v] - g; d /= np.linalg.norm(d, axis=1, keepdims=True); c = dac(H[giu][cKDTree(H[giu]).query(d)[1]]) @ he; print('trời: %d điểm sạch, giữ %.0f%%, lệch giữa %.1f/255' % (len(H), 100 * giu.mean(), np.median(l[giu])), flush=True); return v, np.clip(c, 0, 255)
+
+
 _G = ()
 def nap(*a):
     global _G
@@ -41,10 +63,13 @@ def main():
     C, W = np.zeros((len(V), 3)), np.zeros(len(V))
     for j in range(3): g = B[co, j] * dt[co]; np.add.at(W, T[I[co], j], g); np.add.at(C, T[I[co], j], g[:, None] * mau)
     thay = W > 0; C[thay] /= W[thay, None]
+    for k, d in enumerate(S['nodes']):
+        if d['name'] == 'troi': v, c = mau_troi(V, T, NT, k, L); C[v] = c; W[v] = np.maximum(W[v], 1.); thay[v] = True
     # đỉnh trùng chỗ (cạnh gấp tách đỉnh) coi là kề nhau, rồi loang màu theo cạnh
     from scipy.sparse import coo_matrix
     from scipy.spatial import cKDTree
     node = np.repeat(np.arange(len(S['nodes'])), np.diff(dau)); u, g_ = np.unique(np.concatenate([np.round(V * 2000).astype(np.int64), node[:, None]], 1), axis=0, return_inverse=True); g_ = g_.reshape(-1); n = len(u)
+    troi = [k for k, d in enumerate(S['nodes']) if d['name'] == 'troi'][0]
     cw = np.bincount(g_, np.where(thay, W, 0), n); cc = np.stack([np.bincount(g_, np.where(thay, W * C[:, k], 0), n) for k in range(3)], 1); biet = cw > 0; cc[biet] /= cw[biet, None]
     e = np.concatenate([g_[T[:, [0, 1]]], g_[T[:, [1, 2]]], g_[T[:, [2, 0]]]]); e = np.concatenate([e, e[:, ::-1]]); A = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)).tocsr(); goc = biet.copy()
     for _ in range(400):
@@ -57,7 +82,7 @@ def main():
         for k in np.unique(u[con, 3]):
             a, b = np.nonzero(u[con, 3] == k)[0], np.nonzero((u[:, 3] == k) & biet)[0]
             if len(b): gx[a] = b[cKDTree(X[b]).query(X[con[a]])[1]]
-        a = gx < 0; b = np.nonzero(goc)[0]
+        a = gx < 0; b = np.nonzero(goc & (u[:, 3] != troi))[0]          # trừ vòm trời: khe sàn mà mượn màu trời thì thành vệt xanh
         if a.any(): gx[a] = b[cKDTree(X[b]).query(X[con[a]])[1]]
         cc[con] = cc[gx]
     cc[~goc] *= TOI; D = np.where(thay[:, None], C, cc[g_]); print('đỉnh có hình thấy %.1f%%, loang %.1f%%, mượn %.1f%%  %.0fs' % (100 * thay.mean(), 100 * (~goc & biet).mean(), 100 * len(con) / n, time.time() - t0), flush=True)
