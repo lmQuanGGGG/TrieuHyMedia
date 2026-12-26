@@ -115,42 +115,41 @@ export const mualanPhotos: RecapPhoto[] = [
   },
 ];
 
-export const workshopRecap19: Record<
-  Locale,
-  {
-    label: string;
-    date: string;
-    title: [string, string];
-    lead: string;
-    scroll: string;
-    intro: string;
-    story: string;
-    quote: string;
-    gallery: string;
-    galleryHint: string;
-    deckBadge: string;
-    deckTitle: [string, string];
-    captions: string[];
-    lionEyebrow: string;
-    lionTitle: string;
-    lionCopy: string;
-    lionGalleryHint: string;
-    lionBadge: string;
-    lionHeadTitle: [string, string];
-    lionCaptions: string[];
-    lionTitles: string[];
-    lionArchiveLabel: string;
-    lionOverviewLabel: string;
-    lionVenueName: string;
-    lionVenueAddress: string;
-    nextLabel: string;
-    nextTitle: string;
-    nextCopy: string;
-    cta: string;
-    previous: string;
-    next: string;
-  }
-> = {
+export type WorkshopRecap19Copy = {
+  label: string;
+  date: string;
+  title: [string, string];
+  lead: string;
+  scroll: string;
+  intro: string;
+  story: string;
+  quote: string;
+  gallery: string;
+  galleryHint: string;
+  deckBadge: string;
+  deckTitle: [string, string];
+  captions: string[];
+  lionEyebrow: string;
+  lionTitle: string;
+  lionCopy: string;
+  lionGalleryHint: string;
+  lionBadge: string;
+  lionHeadTitle: [string, string];
+  lionCaptions: string[];
+  lionTitles: string[];
+  lionArchiveLabel: string;
+  lionOverviewLabel: string;
+  lionVenueName: string;
+  lionVenueAddress: string;
+  nextLabel: string;
+  nextTitle: string;
+  nextCopy: string;
+  cta: string;
+  previous: string;
+  next: string;
+};
+
+export const workshopRecap19: Record<Locale, WorkshopRecap19Copy> = {
   vi: {
     label: "Workshop recap / 19.9",
     date: "19.09.2026",

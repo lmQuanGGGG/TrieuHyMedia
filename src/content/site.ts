@@ -1085,3 +1085,5 @@ export const content = {
 export function getContent(locale: Locale) {
   return content[locale];
 }
+
+export type SiteContent = ReturnType<typeof getContent>;

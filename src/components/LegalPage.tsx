@@ -1,24 +1,31 @@
+import { SunPaper } from "@/src/components/SunPaper";
 import { company } from "@/src/config/company";
 import type { Locale } from "@/src/content/site";
+import "./legal.css";
+
+const labels: Record<Locale, { kind: string; effective: string; contact: string; questions: string }> = {
+  vi: { kind: "Pháp lý", effective: "Ngày hiệu lực", contact: "Thông tin liên hệ", questions: "Mọi câu hỏi về nội dung này có thể gửi đến" },
+  en: { kind: "Legal", effective: "Effective date", contact: "Contact information", questions: "Questions about this document may be sent to" },
+  zh: { kind: "法律信息", effective: "生效日期", contact: "联系信息", questions: "有关本文件的问题可发送至" },
+  ko: { kind: "법적 고지", effective: "시행일", contact: "연락처", questions: "본 문서에 관한 문의는 다음 이메일로 보내 주세요:" },
+};
 
 export function LegalPage({ locale, title, intro, sections }: { locale: Locale; title: string; intro: string; sections: readonly (readonly [string, string])[] }) {
-  const legalCopy = locale === "en"
-    ? ["Legal", "Effective date", "Contact information", "Questions about this document may be sent to"]
-    : locale === "zh"
-      ? ["法律信息", "生效日期", "联系信息", "有关本文件的问题可发送至"]
-      : ["Pháp lý", "Ngày hiệu lực", "Thông tin liên hệ", "Mọi câu hỏi về nội dung này có thể gửi đến"];
+  const { kind, effective, contact, questions } = labels[locale];
   return (
-    <>
-      <section className="page-hero legal-hero"><div className="site-container"><span className="eyebrow">{legalCopy[0]}</span><h1 className="page-title">{title}</h1><p className="body-large page-intro">{intro}</p></div></section>
-      <section className="section-space rule">
-        <div className="site-container legal-layout">
-          <aside><p>{legalCopy[1]}</p><strong>{locale === "en" ? company.privacyEffectiveDate : company.privacyEffectiveDateVi}</strong></aside>
-          <div className="prose-copy">
-            {sections.map(([heading, copy]) => <section key={heading}><h2>{heading}</h2><p>{copy}</p></section>)}
-            <section><h2>{legalCopy[2]}</h2><p>{legalCopy[3]} <a href={`mailto:${company.email}`}>{company.email}</a>.</p></section>
-          </div>
+    <SunPaper>
+      <div className="wrap legal">
+        <header>
+          <p className="legal-kind">{kind}</p>
+          <h1 className="display">{title}</h1>
+          <p className="legal-date">{effective}<strong>{locale === "en" ? company.privacyEffectiveDate : company.privacyEffectiveDateVi}</strong></p>
+        </header>
+        <div className="legal-text">
+          <p className="lead">{intro}</p>
+          {sections.map(([heading, copy]) => <section key={heading}><h2 className="subtitle">{heading}</h2><p>{copy}</p></section>)}
+          <section><h2 className="subtitle">{contact}</h2><p>{questions} <a href={`mailto:${company.email}`}>{company.email}</a>.</p></section>
         </div>
-      </section>
-    </>
+      </div>
+    </SunPaper>
   );
 }

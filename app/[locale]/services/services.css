@@ -1,0 +1,67 @@
+/* Trang dịch vụ: kệ đồ nghề. Phần trên là bản tĩnh, phần trong @media là bản chạy theo cuộn. */
+.tools { display: flex; flex-direction: column; overflow-x: clip; }
+.tools > .stage-pin { display: contents; }
+.tools > .stage-mark { position: static; }
+.tools .stage-view { display: none; }
+.tools-text { padding: 0 var(--gut); }
+.tools-text--open { padding-top: calc(var(--bar) + 9vw); padding-bottom: 60px; }
+.tools-text--open .lead { max-width: 33em; margin-top: 26px; }
+.tools article.tools-text { display: grid; grid-template-columns: 1fr 1fr; gap: 40px var(--gap); align-items: center; padding-top: 46px; padding-bottom: 46px; border-top: 1px solid var(--line); }
+.tools-still { display: block; width: 100%; height: auto; }
+.tools-group { margin-bottom: 14px; font-size: 17px; font-weight: 560; color: var(--ink-2); }
+.tools-lead { max-width: 30em; margin-top: 16px; font-size: clamp(18px, 1.42vw, 22px); line-height: 1.5; }
+.tools-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; max-width: 580px; margin: 24px 0 0; }
+.tools-facts > div { padding-top: 13px; border-top: 1px solid var(--line); }
+.tools-facts dt { font-weight: 640; }
+.tools-facts dd { margin: 5px 0 0; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+.tools-go { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 26px; }
+.tools-text--end { padding-top: 70px; padding-bottom: 110px; }
+@media (max-width: 760px) {
+  .tools article.tools-text { grid-template-columns: 1fr; }
+  .tools-facts { grid-template-columns: 1fr; gap: 14px; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
+  .tools:not([data-flat]) { display: block; background: #dccfc1; }
+  .tools:not([data-flat]) > .stage-pin { display: block; }
+  .tools:not([data-flat]) > .stage-mark { position: absolute; }
+  .tools:not([data-flat]) .stage-view { display: block; }
+  .tools:not([data-flat]) .tools-still { display: none; }
+  /* Chữ đứng trên mặt kệ: mép dưới khối chữ nằm ngay trên vạch 75% khung hình (SHELF trong beats.ts). */
+  .tools:not([data-flat]) .tools-text,
+  .tools:not([data-flat]) article.tools-text { position: absolute; left: 0; bottom: calc(25lvh + 26px); display: block; width: 47vw; padding: 0 0 0 var(--gut); border: 0; }
+  .tools:not([data-flat]) .tools-text--open,
+  .tools:not([data-flat]) .tools-text--end { width: 56vw; }
+  .tools:not([data-flat]) .tools-facts { border-color: rgb(20 32 28 / 0.2); }
+  .tools:not([data-flat]) .tools-facts > div { border-color: rgb(20 32 28 / 0.22); }
+  .tools:not([data-flat]) .tools-facts dd,
+  .tools:not([data-flat]) .tools-group { color: #3b4742; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (max-height: 800px) and (min-aspect-ratio: 4/5) {
+  .tools:not([data-flat]) .title { font-size: min(4.3vw, 7.2svh); }
+  .tools:not([data-flat]) .tools-lead { margin-top: 10px; font-size: 17px; line-height: 1.42; }
+  .tools:not([data-flat]) .tools-group { margin-bottom: 8px; font-size: 15px; }
+  .tools:not([data-flat]) .tools-facts { margin-top: 16px; }
+  .tools:not([data-flat]) .tools-facts > div { padding-top: 9px; }
+  .tools:not([data-flat]) .tools-facts dd { margin-top: 2px; font-size: 15px; line-height: 1.4; }
+  .tools:not([data-flat]) .tools-go { margin-top: 18px; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4) {
+  .tools:not([data-flat]) .tools-facts { grid-template-columns: 1fr; gap: 12px; }
+}
+/* Màn dọc: đồ vật ở nửa trên, chữ nằm trên mảng tường dưới kệ. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (max-aspect-ratio: 4/5) {
+  .tools:not([data-flat]) .tools-text,
+  .tools:not([data-flat]) article.tools-text,
+  .tools:not([data-flat]) .tools-text--open,
+  .tools:not([data-flat]) .tools-text--end { --drift: 9px; bottom: calc(100lvh - 100svh + 22px); width: 100%; padding: 0 var(--gut); }
+  .tools:not([data-flat]) .tools-group { display: none; }
+  .tools:not([data-flat]) .tools-lead { margin-top: 8px; font-size: clamp(16px, 2.2vw, 21px); line-height: 1.4; }
+  .tools:not([data-flat]) .tools-facts { grid-template-columns: 1fr; gap: 8px; max-width: 640px; margin-top: 12px; }
+  .tools:not([data-flat]) .tools-facts > div { padding-top: 7px; }
+  .tools:not([data-flat]) .tools-facts dd { margin-top: 1px; font-size: clamp(15px, 1.9vw, 18px); line-height: 1.34; }
+  .tools:not([data-flat]) .tools-go { gap: 10px 18px; margin-top: 14px; }
+  .tools:not([data-flat]) .tools-go .btn { padding-inline: 16px; }
+  .tools:not([data-flat]) .tools-go .go { font-size: 15px; }
+  .tools:not([data-flat]) .tools-go .go .arrow { display: none; }
+}

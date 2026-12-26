@@ -1,22 +1,7 @@
 import type { Metadata } from "next";
-import { Geist, Noto_Sans_SC } from "next/font/google";
 import { company } from "@/src/config/company";
+import { hanFont, mainFont } from "@/src/lib/fonts";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin", "latin-ext"],
-  display: "swap",
-});
-
-// Keep the site typography consistent whenever Chinese copy is introduced.
-// Geist covers the Latin/Vietnamese interface; Noto Sans SC supplies CJK glyphs.
-const notoSansSC = Noto_Sans_SC({
-  variable: "--font-noto-sans-sc",
-  weight: "variable",
-  display: "swap",
-  preload: false,
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://trieuhymedia.net"),
@@ -68,11 +53,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${mainFont.variable} ${hanFont.variable}`} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://www.google.com" crossOrigin="anonymous" />
       </head>
-      <body className={`${geistSans.variable} ${notoSansSC.variable} antialiased`}>{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

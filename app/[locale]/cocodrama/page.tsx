@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PageScrollFx } from "@/src/components/scroll/PageScrollFx";
+import { Arrow } from "@/src/components/Arrow";
+import { FacadeStage } from "@/src/components/cocodrama/FacadeStage";
+import { PhonesStage } from "@/src/components/cocodrama/PhonesStage";
+import { Prompter } from "@/src/components/cocodrama/Prompter";
+import { SubtitleStage } from "@/src/components/cocodrama/SubtitleStage";
 import { getCocodramaContent } from "@/src/content/cocodrama";
 import { isLocale, type Locale } from "@/src/content/site";
+import { keep } from "@/src/lib/keep";
 import { pageMetadata } from "@/src/lib/metadata";
+import "./cocodrama.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -21,178 +26,89 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   );
 }
 
+/** Phần khung phim chiếu lên ô cửa đầu tiên: trái, trên, phải, dưới. */
+const CROP = [0.14, 0.055, 0.905, 0.625] as const;
+
+/** Chú thích năm màn hình, theo đúng thứ tự máy đứng trong cảnh. */
+const captions = {
+  en: ["Home and recommendations", "Popular short dramas", "Vertical player", "Explore", "User profile"],
+  vi: ["Trang chủ và đề xuất phim", "Phim ngắn phổ biến", "Trình xem dọc", "Khám phá", "Hồ sơ người dùng"],
+  zh: ["首页与内容推荐", "热门短剧", "竖屏观看", "探索", "用户个人资料"],
+  ko: ["홈 및 추천", "인기 숏드라마", "세로형 시청", "탐색", "사용자 프로필"],
+} as const satisfies Record<Locale, readonly string[]>;
+
 export default async function CocodramaPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: rawLocale } = await params;
   if (!isLocale(rawLocale)) notFound();
   const locale: Locale = rawLocale;
   const t = getCocodramaContent(locale);
-
-  const label = {
-    languages: locale === "en" ? "Languages" : locale === "zh" ? "语言" : locale === "ko" ? "언어" : "Ngôn ngữ",
-    markets: locale === "en" ? "Markets" : locale === "zh" ? "市场" : locale === "ko" ? "시장" : "Thị trường",
-    scroll: locale === "en" ? "Scroll through the app" : locale === "zh" ? "滚动浏览应用" : locale === "ko" ? "스크롤해서 앱 둘러보기" : "Cuộn để xem từng màn hình",
-  };
-  const screens = [
-    { src: "/cocodrama/app-home-vi.webp", alt: t.imageLabels[1], width: 920, height: 1870 },
-    { src: "/cocodrama/app-player-vi.webp", alt: t.imageLabels[3], width: 920, height: 1870 },
-    { src: "/cocodrama/app-popular.png", alt: t.imageLabels[2], width: 1206, height: 2622 },
-    { src: "/cocodrama/app-explore.png", alt: t.imageLabels[3], width: 1206, height: 2622 },
-    { src: "/cocodrama/app-profile-vi.webp", alt: t.imageLabels[4], width: 920, height: 1870 },
+  const ways = [
+    { platform: "Android", name: t.googlePlay, action: t.downloadApp, href: "https://play.google.com/store/apps/details?id=com.cocodrama.shorts.www&pli=1", qr: "/cocodrama/google-play-qr.png", alt: t.googleQrAlt, size: 320 },
+    { platform: "iOS", name: t.appleStore, action: t.downloadApp, href: "https://apps.apple.com/vn/app/coco-drama/id6794604033?l=vi", qr: "/cocodrama/app-store-qr.png", alt: t.appleQrAlt, size: 370 },
+    { platform: "Web", name: t.webApp, action: t.openWeb, href: "https://cocodrama.trieuhymedia.net/#/https://play.google.com/store/apps/details?id=com.cocodrama.shorts.www&pcampaignid=web_share", qr: "/cocodrama/web-qr.png", alt: t.webQrAlt, size: 320 },
   ];
 
   return (
-    <PageScrollFx className={`cc locale--${locale}`}>
-      {/* 1. HERO: ba màn hình điện thoại xếp sát nhau, cuộn thì xoè ra và màn giữa tiến lên */}
-      <section className="cc-hero" data-ws-hero>
-        <div className="cc-hero-stage">
-          <div className="site-container cc-hero-grid">
-            <div className="cc-hero-copy">
-              <div className="cc-lockup">
-                <Image src="/cocodrama/app-icon.png" alt="CocoDrama" width={630} height={630} priority unoptimized />
-                <span className="cc-lockup-text">
-                  <strong>CocoDrama</strong>
-                  <small>{t.eyebrow}</small>
-                </span>
-              </div>
-              <h1 className="ws-title">{t.title}</h1>
-              <p className="cc-intro">{t.intro}</p>
-              <ul className="cc-facts">{t.heroFacts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
-            </div>
-            <div className="cc-phones" role="img" aria-label={t.imageLabels[1]}>
-              <div className="cc-phone cc-phone--left"><Image src="/cocodrama/app-popular.png" alt="" width={1206} height={2622} priority unoptimized /></div>
-              <div className="cc-phone cc-phone--right"><Image src="/cocodrama/app-explore.png" alt="" width={1206} height={2622} priority unoptimized /></div>
-              <div className="cc-phone cc-phone--center"><Image src="/cocodrama/app-home.png" alt="" width={1206} height={2622} priority unoptimized /></div>
-            </div>
-          </div>
-        </div>
-      </section>
+    <>
+      <FacadeStage
+        film="/fx/coco/phim.webp"
+        crop={CROP}
+        waysTitle={t.accessTitle}
+        ways={t.accessItems}
+        head={(
+          <>
+            <p className="night-app">
+              <Image src="/cocodrama/app-icon.png" alt="" width={56} height={56} priority />
+              <span><strong>CocoDrama</strong><small>{t.eyebrow}</small></span>
+            </p>
+            <h1 className="title">{keep(t.title)}</h1>
+            <p className="lead">{t.intro}</p>
+            <ul className="night-facts">{t.heroFacts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
+            <a className="btn" href="#download">{t.downloadApp}<Arrow /></a>
+          </>
+        )}
+      />
 
-      <section className="coco-download cc-download" aria-labelledby="coco-download-title">
-        <div className="site-container coco-download-grid">
-          <div className="coco-download-heading">
-            <span className="eyebrow">CocoDrama</span>
-            <h2 id="coco-download-title">{t.downloadTitle}</h2>
-            <p>{t.downloadIntro}</p>
+      <section className="get" id="download" aria-labelledby="download-title">
+        <div className="wrap">
+          <div className="get-head">
+            <h2 className="title" id="download-title">{t.downloadTitle}</h2>
+            <p className="lead quiet">{t.downloadIntro}</p>
           </div>
-          <div className="coco-download-options">
-            <article className="coco-download-card">
-              <div className="coco-download-copy">
-                <span className="coco-download-platform">Android</span>
-                <h3>{t.googlePlay}</h3>
-                <a href="https://play.google.com/store/apps/details?id=com.cocodrama.shorts.www&pli=1" className="button-primary" target="_blank" rel="noreferrer">{t.downloadApp}</a>
-              </div>
-              <Image src="/cocodrama/google-play-qr.png" alt={t.googleQrAlt} width={320} height={320} />
-            </article>
-            <article className="coco-download-card">
-              <div className="coco-download-copy">
-                <span className="coco-download-platform">Web</span>
-                <h3>{t.webApp}</h3>
-                <a href="https://cocodrama.trieuhymedia.net/#/https://play.google.com/store/apps/details?id=com.cocodrama.shorts.www&pcampaignid=web_share" className="button-primary" target="_blank" rel="noreferrer">{t.openWeb}</a>
-              </div>
-              <Image src="/cocodrama/web-qr.png" alt={t.webQrAlt} width={320} height={320} />
-            </article>
-            <article className="coco-download-card">
-              <div className="coco-download-copy">
-                <span className="coco-download-platform">iOS</span>
-                <h3>{t.appleStore}</h3>
-                <a href="https://apps.apple.com/vn/app/coco-drama/id6794604033?l=vi" className="button-primary" target="_blank" rel="noreferrer">{t.downloadApp}</a>
-              </div>
-              <Image src="/cocodrama/app-store-qr.png" alt={t.appleQrAlt} width={370} height={370} />
-            </article>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. TUYÊN BỐ: chữ được gõ ra theo cuộn */}
-      <section className="ws-section cc-statement-wrap">
-        <div className="site-container">
-          <span className="eyebrow">{t.overviewTitle}</span>
-          <p className="cc-statement">{t.overview}</p>
-        </div>
-      </section>
-
-      {/* 3. CÁCH XEM: ba thẻ xếp chồng, cuộn tới thẻ sau trượt lên che thẻ trước */}
-      <section className="ws-section cc-access">
-        <div className="site-container cc-access-grid">
-          <div className="cc-access-head">
-            <span className="eyebrow">CocoDrama</span>
-            <h2 className="ws-h2">{t.accessTitle}</h2>
-          </div>
-          <ol className="cc-stack">
-            {t.accessItems.map(([title, description], index) => (
-              <li key={title} className="cc-stack-card" style={{ "--i": index } as CSSProperties}>
-                <span className="ws-frame-no">0{index + 1}</span>
-                <h3 className="sv-card-title">{title}</h3>
-                <p>{description}</p>
+          <ul className="get-list">
+            {ways.map((way) => (
+              <li key={way.platform}>
+                <Image className="get-qr" src={way.qr} alt={way.alt} width={way.size} height={way.size} />
+                <div>
+                  <p className="quiet">{way.platform}</p>
+                  <h3 className="subtitle">{way.name}</h3>
+                  <a className="btn" href={way.href} target="_blank" rel="noreferrer">{way.action}<Arrow /></a>
+                </div>
               </li>
             ))}
-          </ol>
+          </ul>
         </div>
       </section>
 
-      {/* 4. BẢN ĐỊA HÓA: ngôn ngữ và thị trường chạy ngang ngược chiều */}
-      <section className="ws-genres cc-local">
-        <div className="site-container ws-head">
-          <span className="eyebrow">{label.markets} · {label.languages}</span>
-          <h2 className="ws-h2">{t.localizationTitle}</h2>
-          <p>{t.localizationIntro}</p>
-        </div>
-        {[
-          { label: label.languages, items: t.languages, dir: 1 },
-          { label: label.markets, items: t.markets, dir: -1 },
-        ].map((row) => (
-          <div key={row.label} className="ws-marquee-row">
-            <span className="ws-marquee-label">{row.label}</span>
-            <p className="ws-marquee" data-ws-marquee data-dir={row.dir}>
-              {[...row.items, ...row.items, ...row.items].map((item, i) => <span key={i}>{item}</span>)}
-            </p>
-          </div>
-        ))}
-      </section>
+      <PhonesStage title={t.productTitle} intro={t.productIntro} captions={captions[locale]} alts={[t.imageLabels[1], t.imageLabels[2], t.imageLabels[3], t.imageLabels[3], t.imageLabels[4]]} />
 
-      {/* 5. SẢN PHẨM: các màn hình ứng dụng chạy ngang theo cuộn */}
-      <section className="ws-strip cc-strip" data-ws-strip data-ws-center>
-        <div className="ws-strip-sticky">
-          <div className="site-container ws-strip-head">
-            <div>
-              <span className="eyebrow">CocoDrama</span>
-              <h2 className="ws-h2">{t.productTitle}</h2>
-            </div>
-            <div className="ws-strip-side">
-              <p>{t.productIntro}</p>
-              <p className="ws-strip-counter"><b data-ws-counter>01</b> / 0{screens.length} <span>· {label.scroll}</span></p>
-            </div>
-          </div>
-          <div className="ws-film">
-            <ol className="ws-track" data-ws-track>
-              {screens.map((screen, i) => (
-                <li key={screen.src} className="ws-frame cc-shot" data-ws-frame={`0${i + 1}`}>
-                  <Image src={screen.src} alt={screen.alt} width={screen.width} height={screen.height} unoptimized />
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
+      <Prompter title={t.overviewTitle} text={t.overview} />
 
-      {/* 6. GÓI VÀ THANH TOÁN */}
-      <section className="ws-section cc-pay">
-        <div className="site-container cc-pay-grid">
-          <h2 className="ws-h2">{t.paymentsTitle}</h2>
+      <SubtitleStage title={t.localizationTitle} intro={t.localizationIntro} languages={t.languages} markets={t.markets} />
+
+      <section className="pay">
+        <div className="wrap pay-grid">
           <div>
-            <p className="sv-panel-desc">{t.payments}</p>
-            <p className="cc-pay-note">{t.paymentNote}</p>
+            <h2 className="subtitle">{t.paymentsTitle}</h2>
+            <p>{t.payments}</p>
+            <p className="small quiet">{t.paymentNote}</p>
+          </div>
+          <div className="pay-talk">
+            <h2 className="title">{keep(t.ctaTitle, "hợp tác", "nội dung số")}</h2>
+            <Link className="btn" href={`/${locale}/contact`}>{t.cta}<Arrow /></Link>
           </div>
         </div>
       </section>
-
-      {/* 7. LỜI KẾT */}
-      <section className="ws-closing">
-        <div className="site-container">
-          <h2 className="ws-h2" data-reveal>{t.ctaTitle}</h2>
-          <Link href={`/${locale}/contact`} className="ws-button ws-button--solid sv-closing-cta">{t.cta}</Link>
-        </div>
-      </section>
-    </PageScrollFx>
+    </>
   );
 }

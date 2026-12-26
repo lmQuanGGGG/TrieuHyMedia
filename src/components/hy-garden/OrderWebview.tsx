@@ -11,7 +11,7 @@ const platforms = [
     id: "grab",
     name: "GrabFood",
     url: "https://food.grab.com/vn/vi/restaurant/h%E1%BB%B7-garden-coffee-workspace-delivery/5-C8CGLLAUPA61G6",
-    preview: "/hy-garden/order-preview/grab-menu.png",
+    preview: "/fx/order/grab.webp",
     qr: "/hy-garden/order-qr/grab.svg",
     embeddable: false,
   },
@@ -20,14 +20,14 @@ const platforms = [
     name: "DeliveryK",
     url: "https://www.deliveryk.com/shops/15579",
     embeddable: true,
-    mobilePreview: "/hy-garden/order-preview/deliveryk-mobile.png",
+    mobilePreview: "/fx/order/deliveryk.webp",
     qr: "/hy-garden/order-qr/deliveryk.png",
   },
   {
     id: "ipos",
     name: "iPOS",
     url: "https://order.ipos.vn/menu?pos_parent=BRAND-XOOL&pos_id=163522",
-    preview: "/hy-garden/order-preview/ipos-menu.png",
+    preview: "/fx/order/ipos.webp",
     qr: "/hy-garden/order-qr/ipos.svg",
     embeddable: false,
   },
@@ -36,7 +36,7 @@ const platforms = [
     name: "ShopeeFood",
     url: "https://shopeefood.vn/da-nang/hy-garden-coffee-wordspace.kyaxua",
     embeddable: true,
-    mobilePreview: "/hy-garden/order-preview/shopee-mobile.png",
+    mobilePreview: "/fx/order/shopee.webp",
     qr: "/hy-garden/order-qr/shopee.png",
   },
 ] as const;
@@ -91,23 +91,23 @@ export function OrderWebview({ locale }: { locale: Locale }) {
   }, []);
 
   return (
-    <section className="hy-order hy-order--tabs" id="order">
-      <div className="site-container">
-        <div className="hy-order-heading hy-order-heading--tabs">
+    <section className="order" id="order">
+      <div className="wrap">
+        <div className="order-head">
           <div>
-            <span className="eyebrow">{t.eyebrow}</span>
-            <h2>{t.title}</h2>
+            <p className="order-kicker">{t.eyebrow}</p>
+            <h2 className="title">{t.title}</h2>
           </div>
-          <p>{t.intro}</p>
+          <p className="lead">{t.intro}</p>
         </div>
 
-        <div className="hy-order-shell hy-order-shell--tabs">
-          <div className="hy-order-tabs" role="tablist" aria-label={t.eyebrow}>
+        <div className="order-shell">
+          <div className="order-tabs" role="tablist" aria-label={t.eyebrow}>
             {platforms.map((platform) => (
               <button
                 aria-controls={`order-panel-${platform.id}`}
                 aria-selected={active.id === platform.id}
-                className="hy-order-tab"
+                className="order-tab"
                 id={`order-tab-${platform.id}`}
                 key={platform.id}
                 onClick={() => setActiveId(platform.id)}
@@ -119,46 +119,46 @@ export function OrderWebview({ locale }: { locale: Locale }) {
             ))}
           </div>
 
-          <div aria-labelledby={`order-tab-${active.id}`} className="hy-order-panel" id={`order-panel-${active.id}`} role="tabpanel">
+          <div aria-labelledby={`order-tab-${active.id}`} className="order-panel" id={`order-panel-${active.id}`} role="tabpanel">
             {active.embeddable && !useDirectMobileLink ? (
               <>
-                <div className="hy-order-frame hy-order-frame--live">
+                <div className="order-screen order-screen--live">
                   <iframe allow="clipboard-read; clipboard-write; fullscreen; payment" loading="eager" referrerPolicy="strict-origin-when-cross-origin" src={active.url} title={`Hỷ Garden on ${active.name}`} />
                 </div>
-                <div className="hy-order-fallback">
+                <div className="order-aside order-aside--live">
                   <span>{t.fallback}</span>
-                  <div className="hy-order-fallback-actions">
+                  <div className="order-aside-actions">
                     <a href={active.url} rel="noreferrer" target="_blank">{active.name}</a>
-                    <a aria-label={`${t.open}: ${active.name}`} className="hy-order-external-button" href={active.url} rel="noreferrer" target="_blank"><svg aria-hidden="true" className="external-link-icon" fill="none" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" /></svg></a>
+                    <a aria-label={`${t.open}: ${active.name}`} className="order-external" href={active.url} rel="noreferrer" target="_blank"><svg aria-hidden="true" className="external-link-icon" fill="none" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" /></svg></a>
                   </div>
                 </div>
               </>
             ) : active.embeddable ? (
-              <div className="hy-order-preview-panel hy-order-preview-panel--mobile-direct">
-                <a className="hy-order-platform-preview hy-order-platform-preview--large hy-order-platform-preview--mobile-direct" href={active.url} rel="noreferrer" target="_blank">
-                  {active.mobilePreview && <img alt={`${active.name} mobile order preview`} src={active.mobilePreview} />}
+              <div className="order-preview">
+                <a className="order-screen" href={active.url} rel="noreferrer" target="_blank">
+                  {active.mobilePreview && <img alt={`${active.name} mobile order preview`} height={790} loading="lazy" src={active.mobilePreview} width={1400} />}
                 </a>
-                <div className="hy-order-preview-footer">
-                  <p className="hy-order-preview-platform-name">{active.name}</p>
-                  <a className="hy-order-qr hy-order-qr--compact" href={active.url} rel="noreferrer" target="_blank">
-                    {active.qr && <img alt="" src={active.qr} />}
+                <div className="order-aside">
+                  <p className="order-name">{active.name}</p>
+                  <a className="order-qr" href={active.url} rel="noreferrer" target="_blank">
+                    {active.qr && <img alt="" height={248} loading="lazy" src={active.qr} width={248} />}
                     <span>{t.scan}</span>
                   </a>
-                  <a className="hy-order-direct-button" href={active.url} rel="noreferrer" target="_blank">{t.open}</a>
+                  <a className="btn" href={active.url} rel="noreferrer" target="_blank">{t.open}</a>
                 </div>
               </div>
             ) : (
-              <div className="hy-order-preview-panel">
-                <a className="hy-order-platform-preview hy-order-platform-preview--large" href={active.url} rel="noreferrer" target="_blank">
-                  <img alt={`${active.name} preview`} src={active.preview} />
+              <div className="order-preview">
+                <a className="order-screen" href={active.url} rel="noreferrer" target="_blank">
+                  <img alt={`${active.name} preview`} height={790} loading="lazy" src={active.preview} width={1400} />
                 </a>
-                <div className="hy-order-preview-footer">
-                  <p className="hy-order-preview-platform-name">{active.name}</p>
-                  <a className="hy-order-qr hy-order-qr--compact" href={active.url} rel="noreferrer" target="_blank">
-                    <img alt="" src={active.qr} />
+                <div className="order-aside">
+                  <p className="order-name">{active.name}</p>
+                  <a className="order-qr" href={active.url} rel="noreferrer" target="_blank">
+                    <img alt="" height={248} loading="lazy" src={active.qr} width={248} />
                     <span>{t.scan}</span>
                   </a>
-                  <a className="hy-order-direct-button" href={active.url} rel="noreferrer" target="_blank">{t.open}</a>
+                  <a className="btn" href={active.url} rel="noreferrer" target="_blank">{t.open}</a>
                 </div>
               </div>
             )}

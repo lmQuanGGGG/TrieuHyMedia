@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/src/components/Arrow";
 import type { Locale } from "@/src/content/site";
 
 interface Props {
@@ -90,37 +91,15 @@ export function WorkshopRegisterForm({ locale, formUrl }: Props) {
   };
 
   return (
-    <div className="workshop-native-card">
-      <div className="workshop-native-card-header">
-        <div className="card-badge-soft">{content.badge}</div>
-        <h3 className="card-native-title">{content.title}</h3>
-        <p className="card-native-subtitle">{content.subtitle}</p>
+    <>
+      <p className="call-badge">{content.badge}</p>
+      <h3 className="subtitle">{content.title}</h3>
+      <p>{content.subtitle}</p>
+      <ol>{content.benefits.map((benefit) => <li key={benefit}>{benefit}</li>)}</ol>
+      <div className="call-go">
+        <a className="btn" href={formUrl} target="_blank" rel="noopener noreferrer">{content.cta}<Arrow /></a>
+        <span>{content.hotlineText} <a href={`tel:${content.hotline.replace(/\s/g, "")}`}>{content.hotline}</a></span>
       </div>
-
-      <ul className="workshop-register-benefits">
-        {content.benefits.map((b, i) => (
-          <li key={i}>
-            <span>{b}</span>
-          </li>
-        ))}
-      </ul>
-
-      <div className="workshop-direct-cta-wrap">
-        <a
-          href={formUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="workshop-direct-submit-btn"
-        >
-          {content.cta}
-        </a>
-        <div className="workshop-hotline-inline">
-          <span>{content.hotlineText}</span>
-          <a href={`tel:${content.hotline.replace(/\s/g, "")}`}>
-            <strong>{content.hotline}</strong>
-          </a>
-        </div>
-      </div>
-    </div>
+    </>
   );
 }
