@@ -7,7 +7,7 @@ Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc
 - [x] Khối, vật liệu, ánh sáng, đường máy đã bắn tia kiểm tra
 - [x] Đợt 1: 16 hình ngang, đã lên thẳng 2240×1400
 - [x] Đợt 2: 16 hình dọc, đã lên thẳng 1080×1920
-- [ ] Đợt 3: 20 hình bù 1280×960
+- [x] Đợt 3: 20 hình bù 1280×960
 - [ ] Đợt 4: lượt dựng thứ hai cộng vào cho mịn, đè cùng tên cùng cỡ
 
 ## Tệp giao
