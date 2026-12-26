@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """Phép thử khối và hình có khớp nhau không. Chỉ cần numpy và Pillow:
 
-    python check.py            # ba góc nằm giữa hai mốc, chừng hai phút trên máy bốn nhân
+    python check.py            # ba góc nằm giữa hai mốc, chừng ba phút trên máy bốn nhân
     python check.py --hinh     # ghi thêm ảnh so sánh check/so-*.webp: hình thật | hình chiếu lên khối | sai khác x4
     python check.py --bu       # thử hình bù: chỗ hình bù và hình d cùng thấy có trùng nhau không
 
 Đứng ở chỗ nằm giữa hai mốc máy, nơi trang không có hình dựng sẵn, rồi so với hình Cycles dựng thật ở đúng chỗ ấy
 (check/that-*-a.webp và -b.webp, vị trí trong check/that.json). Hai phép đo:
-  1. Màu: lấy khối trong mesh.bin làm hình học, mỗi điểm ảnh lấy màu từ hai hình d gần nhất nhìn thấy điểm đó, làm y như trang:
+  1. Màu: lấy khối trong mesh.bin làm hình học, mỗi điểm ảnh lấy màu từ hai mốc kề hai bên, làm y như trang (cùng luật với shader trong ../xem/index.html):
      giải mã từng lớp về tuyến tính, chia mức phơi, cộng a + phim * b, rồi mã hoá lại để so. Chỗ không hình d nào thấy thì lấy hình bù. Đo ba lần: lớp a, lớp b, và tổng với phim xám 0,35.
   2. Viền: đường bao của từng món đồ trong khối phải nằm đúng chỗ hình thật đổi màu mạnh nhất. Bắt được vật đặt lệch từ khoảng 1 điểm ảnh,
      là thứ phép đo màu hầu như không thấy.
@@ -161,31 +161,61 @@ def diem_nhin(V, T, m):
     return j, i, m.e + z[:, None] * m.f + ((i + .5 - m.w / 2) / m.F * z)[:, None] * m.r - ((j + .5 - m.h / 2) / m.F * z)[:, None] * m.u, tri
 
 
-def lay_tu_hinh(P, eye, D, nguon, so=2):
-    """Màu tuyến tính hai lớp của các điểm P: mỗi điểm lấy từ hai hình có mắt gần 'eye' nhất nhìn thấy nó. Trả (n, 6) và cờ có màu."""
-    gom, tong, dem = np.zeros((len(P), 6)), np.zeros(len(P)), np.zeros(len(P), int)
+QUANH = ((0, 0), (1, 1), (-1, 1), (1, -1), (-1, -1))
+
+
+def phap(V, T):
+    """Pháp tuyến của từng tam giác."""
+    n = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
+    return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+
+
+def xet(P, n, m, zs):
+    """Hình của máy m (bản đồ 1/z là zs) thấy những điểm nào trong P (pháp tuyến n), và lấy màu ở đâu. Cùng một luật với hàm xet() trong ../xem/index.html.
+    So độ sâu với đúng mặt phẳng của P ở điểm giữa và bốn điểm chéo quanh đó, nới 3 mm cộng 0,5 mm mỗi mét. Sát đường bao thì dời chỗ lấy màu vào phía cùng mặt,
+    vì màu ngay ở đường bao đã lẫn hai vật: nền nằm cạnh vật gần hơn dời nhiều, mép của chính vật dời ít.
+    Trả: chỉ số điểm, x, y, hệ số (1 thấy, 0,05 chỉ thấy chỗ sát bên; nhân thêm phần giảm dần về 0 ở dải 10% sát mép khung hình nguồn)."""
+    sx, sy, sz = m.chieu(P)
+    k = np.nonzero((sz > .05) & (sx > .5) & (sx < m.w - .5) & (sy > .5) & (sy < m.h - .5))[0]
+    x, y, z, n = sx[k], sy[k], sz[k], n[k]
+    c = ((P[k] - m.e) * n).sum(1)
+    c = np.where(np.abs(c) < 1e-5, 1e-5, c)
+    gx, gy, iz = n @ m.r / (m.F * c), -(n @ m.u) / (m.F * c), 1 / z      # 1/z đổi bao nhiêu mỗi điểm ảnh trên mặt phẳng của P
+    nho = (.003 + .0005 * z) * iz * iz + .15 * (np.abs(gx) + np.abs(gy))
+    i, j = x.astype(int), y.astype(int)
+    lx, ly = i + .5 - x, j + .5 - y
+    so, dx, dy, giua, che = np.zeros(len(k)), np.zeros(len(k)), np.zeros(len(k)), None, np.zeros(len(k), bool)
+    for a, b in QUANH:
+        h = zs[np.clip(j + b, 0, m.h - 1), np.clip(i + a, 0, m.w - 1)] - iz - gx * (lx + a) - gy * (ly + b)
+        cung = np.abs(h) < nho
+        giua = cung if giua is None else giua
+        so += cung
+        dx += cung * (lx + a)
+        dy += cung * (ly + b)
+        che |= h >= nho
+    q = np.where(so < len(QUANH), np.where(che, 2., 1.2), 0) / np.maximum(so, 1)
+    dx, dy = dx * q, dy * q
+    q = np.minimum(1, np.where(che, 2.5, 1.2) / np.maximum(np.hypot(dx, dy), 1e-4))
+    r = np.clip(np.minimum(np.minimum(x, m.w - x) / m.w, np.minimum(y, m.h - y) / m.h) / .1, 0, 1)
+    he = np.where(giua, 1., .05) * np.maximum(r * r * (3 - 2 * r), .001)
+    t = so > 0
+    return k[t], np.clip(x + dx * q, 0, m.w)[t], np.clip(y + dy * q, 0, m.h)[t], he[t]
+
+
+def lay_tu_hinh(P, n, eye, D, nguon, so=2):
+    """Màu tuyến tính hai lớp của các điểm P (pháp tuyến n): trộn 'so' hình có mắt gần 'eye' nhất; điểm nào chúng đều không thấy thì mới tới hình kế tiếp.
+    Trả (n, 6) và cờ có màu."""
+    gom, tong = np.zeros((len(P), 6)), np.zeros(len(P))
     xa = lambda v: float(np.linalg.norm(np.array(v['eye']) - eye))
-    for v in sorted(D, key=xa):
-        con = np.nonzero(dem < so)[0]                       # những điểm chưa đủ hai hình
+    for i, v in enumerate(sorted(D, key=xa)):
+        con = np.arange(len(P)) if i < so else np.nonzero(tong <= 0)[0]
         if not len(con):
             break
-        A, m, zs = nguon(v)
-        sx, sy, sz = m.chieu(P[con])
-        tr = (sz > .02) & (sx > .5) & (sx < m.w - .5) & (sy > .5) & (sy < m.h - .5)
-        con, sx, sy, sz = con[tr], sx[tr], sy[tr], sz[tr]
-        i, j = np.clip(sx.astype(int), 0, m.w - 1), np.clip(sy.astype(int), 0, m.h - 1)
-        sau, gan = np.zeros(len(con)), np.full(len(con), 1e9)   # so với chỗ xa nhất trong ô 3x3 để mép không bị coi là khuất
-        for a in (-1, 0, 1):
-            for b in (-1, 0, 1):
-                z = 1 / np.maximum(zs[np.clip(j + a, 0, m.h - 1), np.clip(i + b, 0, m.w - 1)], 1e-6)
-                sau, gan = np.maximum(sau, z), np.minimum(gan, z)
-        c = sz < sau + .004 + .0015 * sz
-        con, sx, sy, sz, gan = con[c], sx[c], sy[c], sz[c], gan[c]
-        dinh = gan < sz - .02 - .01 * sz                    # nằm sát mép một vật gần hơn: màu ở đó đã lẫn màu vật ấy, chỉ dùng khi không còn hình nào khác
-        g = np.where(dinh, .002, 1) / (xa(v) + .02)
-        gom[con] += g[:, None] * lay_mau(A, sx, sy)
-        tong[con] += g
-        dem[con[~dinh]] += 1
+        A, m, zs = nguon(v, i < so)
+        k, x, y, g = xet(P[con], n[con], m, zs)
+        g = g / (xa(v) + .02)
+        gom[con[k]] += g[:, None] * lay_mau(A, x, y)
+        tong[con[k]] += g
     co = tong > 0
     return gom / np.maximum(tong, 1e-9)[:, None], co
 
@@ -312,15 +342,16 @@ def doc_lop(ds, w=None):
     return np.concatenate(ra, 2)
 
 
-def nguon(v, w=1120):
-    kho = G['kho']
-    if v['name'] not in kho:
+def nguon(v, net=False, w=1120):
+    """Hai lớp, máy và bản đồ sâu của một hình; net: nguyên cỡ, không thì thu về bề ngang w cho nhanh (chỉ để lấp chỗ khuất)."""
+    kho, k = G['kho'], (v['name'], net)
+    if k not in kho:
         while len(kho) > 5:
             del kho[next(iter(kho))]
-        A = doc_lop(v['layers'], w)
+        A = doc_lop(v['layers'], None if net else w)
         m = May(v['eye'], v['look'], v['fovX'], A.shape[1], A.shape[0])
-        kho[v['name']] = (A, m, to_sau(*G['khoi'][:2], m)[0])
-    return kho[v['name']]
+        kho[k] = (A, m, to_sau(*G['khoi'][:2], m)[0])
+    return kho[k]
 
 
 def hien(L, phim=PHIM):
@@ -330,29 +361,33 @@ def hien(L, phim=PHIM):
 
 
 def giua(q):
-    """Một chỗ nằm giữa hai mốc."""
+    """Một chỗ nằm giữa hai mốc. Chiếu ở cỡ gấp đôi rồi gộp bốn điểm làm một, như màn hình nét gấp đôi."""
     V, T, K, N = G['khoi']
     L = doc_lop([f'check/{q["name"]}-{c}.webp' for c in 'ab'])
     h, w = L.shape[:2]
-    m = May(q['eye'], q['look'], q['fovX'], w, h)
-    yy, xx, P, tri = diem_nhin(V, T, m)
-    mau, co = lay_tu_hinh(P, np.array(q['eye']), G['D'], nguon)
-    phu_d = 100 * float(co.sum()) / (h * w)
+    may = lambda t: May(q['eye'], q['look'], q['fovX'], t * w, t * h)
+    yy, xx, P, tri2 = diem_nhin(V, T, may(2))
+    n, eye = phap(V, T)[tri2[yy, xx]], np.array(q['eye'])
+    mau, co = lay_tu_hinh(P, n, eye, G['D'], nguon)
+    phu_d = 100 * float(co.sum()) / (4 * h * w)
     if G['bu'] and not co.all():                            # chỗ không mốc d nào thấy thì lấy hình bù, đúng như trang
         t = np.nonzero(~co)[0]
-        mau[t], co[t] = lay_tu_hinh(P[t], np.array(q['eye']), G['bu'], lambda v: nguon(v, 640))
-    C, mat = np.zeros_like(L), np.zeros((h, w), bool)
+        mau[t], co[t] = lay_tu_hinh(P[t], n[t], eye, G['bu'], lambda v, net: nguon(v, False, 640))
+    C, mat = np.zeros((2 * h, 2 * w, 6)), np.zeros((2 * h, 2 * w), bool)
     C[yy[co], xx[co]], mat[yy[co], xx[co]] = mau[co], True
+    phu = 100 * float(mat.mean())
+    gop = lambda a: (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
+    tri, mat = to_sau(V, T, may(1))[1], gop(mat.astype(float)) > .99
     loai = np.array([d['kind'] == 'tv' for d in N])
     man = noi((tri >= 0) & loai[K[np.maximum(tri, 0)]], 2)
     do = mat & ~man
-    kq = dict(name=q['name'], giua=q['giua'], phu_d=round(phu_d, 2), phu=round(100 * float(mat.mean()), 2))
-    TH, CH = hien(L), hien(C)
+    kq = dict(name=q['name'], giua=q['giua'], phu_d=round(phu_d, 2), phu=round(phu, 2))
+    TH, CH = hien(L), [gop(x) for x in hien(C)]
     for ten, t, c in zip(('a', 'b', 'tong'), TH, CH):
         e = np.abs(t - c).mean(2)
         kq[ten] = dict(lech=round(float(e[do].mean()), 2), xau=round(100 * float((e[do] > 24).mean()), 2))
     d = xe_dich(TH[2], CH[2], do, do, tin=.5)[1]
-    b = vien(TH[0], V, T, K, N, May(q['eye'], q['look'], q['fovX'], 2 * w, 2 * h))      # đo trên lớp a: mép màn hình trắng ở lớp b lấn át khung
+    b = vien(TH[0], V, T, K, N, may(2))      # đo trên lớp a: mép màn hình trắng ở lớp b lấn át khung
     r = [np.hypot(*v) for v in b.values()]
     kq.update(rong=w, so_o=len(d), xe=round(float(np.median(d)), 2) if len(d) else None, xe90=round(float(np.percentile(d, 90)), 2) if len(d) else None,
               vien=round(float(np.median(r)), 2) if r else None, vien_max=round(float(max(r)), 2) if r else None, vat=b)
@@ -369,7 +404,7 @@ def bu(v):
     L = doc_lop(v['layers'], 640)
     h, w = L.shape[:2]
     yy, xx, P, tri = diem_nhin(V, T, May(v['eye'], v['look'], v['fovX'], w, h))
-    mau, co = lay_tu_hinh(P, np.array(v['eye']), G['D'], nguon, 1)
+    mau, co = lay_tu_hinh(P, phap(V, T)[tri[yy, xx]], np.array(v['eye']), G['D'], lambda v, net: nguon(v), 1)
     C, mat = np.zeros_like(L), np.zeros((h, w), bool)
     C[yy[co], xx[co]], mat[yy[co], xx[co]] = mau[co], True
     t, c = hien(L)[2], hien(C)[2]

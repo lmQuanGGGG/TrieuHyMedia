@@ -122,6 +122,7 @@ def loa():
     cu.append((tien('gan', gan, 56), Rm, 3))
     cu.append((tien('non', nonl, 56), Rm, 4))
     cu.append((tien('chup', chup, 56), Rm, 4))
+    cu.append((tien('chan', [(.0672, -.0012), (.0510, -.0012)], 56), Rm, 1))       # vành chặn khuất sau viền cao su, để qua kẽ nối không nhìn thấu vào thùng loa
     # củ cao: phễu dẫn sóng, vòm lụa
     pheu = vat([(.0480, -.002), (.0480, .0018), (.0465, .0030), (.0405, .0032), (.0330, -.0022), (.0230, -.0088), (.0172, -.0112), (.0158, -.0112)], [0, .0006, .0006, .0015, .003, .002, .0004, 0], 3)
     vom = [(.0158, -.0112), (.0150, -.0098), (.0140, -.0100)] + [(.0140 * cos(a), -.0100 + .0072 * sin(a)) for a in np.linspace(.1, pi / 2, 8)]

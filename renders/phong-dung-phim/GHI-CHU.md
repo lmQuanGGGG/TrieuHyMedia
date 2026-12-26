@@ -15,6 +15,7 @@ Cảnh cho trang khoá học làm phim: phòng dựng phim ban đêm, một màn
 | `out/views.json` | mắt, điểm nhìn, cỡ, tiến độ, hai lớp của từng hình |
 | `out/check.py`, `out/check/` | phép thử khối khớp hình và ba góc thử giữa mốc |
 | `preview/` | năm góc cỡ nhỏ, đã cộng hai lớp với phim xám 0,35 |
+| `xem/index.html` | trang xem thử: cuộn là đi hết đường máy, WebGL2 thuần, đọc thẳng `out/`. Shader trong đó là phần nên chép sang trang thật |
 | `ma/` | mã dựng cảnh, vật liệu, dựng hình, xuất khối |
 
 `views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`). `p` là tiến độ cuộn của mốc; hình bù không nằm trên đường máy nên `p` là `null`.
@@ -40,6 +41,39 @@ mau  = cong(sang)
 - Khung dọc, 40% bên dưới: thảm và cạnh bàn, trung bình 5 tới 12 : 1. Dải 60 tới 75% chiều cao có giấy, núm xoay sáng ở mốc 02, 05, 06 nên cần một lớp phủ tối nhẹ; từ 80% trở xuống thì yên hẳn.
 - Phim sáng hay tối gần như không đổi độ sáng ở vùng chữ, trừ mốc 10 và 11 là lúc màn hình đã lấn hết khung.
 
+## Chiếu hình lên khối
+
+`xem/index.html` là bản chạy được của toàn bộ cách chiếu, đã đo với hình Cycles dựng thật ở ba góc giữa mốc. Mở bằng cách đứng ở gốc kho mã rồi chạy lệnh dưới, vào `http://localhost:8000/renders/phong-dung-phim/xem/` (thêm `?bo=m` để xem khung dọc):
+
+```bash
+python3 -m http.server 8000
+```
+
+Phần đáng chép là hai hàm `xet()` và `them()` trong shader. `out/check.py` dùng đúng luật ấy. Có năm điều làm nên khác biệt:
+
+1. **Trộn hai mốc kề nhau theo tiến độ cuộn.** Đang ở giữa mốc `i` và `i+1` với `s = (p - p_i) / (p_{i+1} - p_i)` thì trọng số là `1 - s` và `s`; điểm nào cả hai không thấy (trung bình 0,6% khung hình) thì lấy các mốc khác, cuối cùng mới tới hình bù. Đứng đúng mốc sẽ ra đúng hình đã dựng, và lúc đổi cặp màu không nhảy (đo tại mọi mốc: 0% điểm ảnh lệch quá 12/255). Nếu chọn hai hình gần nhất theo khoảng cách thì dọc đường ngang có 12 lần đổi cặp, mỗi lần tới 2% điểm ảnh nhảy quá 12/255, dễ thành chớp nhẹ trên mặt bóng.
+2. **So độ sâu với đúng mặt phẳng của điểm đang xét**, đừng nới một khoảng cố định. Giấy chỉ nằm cao hơn mặt bàn 1 tới 6 mm, nới 4 mm thì chỗ bàn khuất dưới giấy vẫn bị tính là thấy và ăn màu trắng của giấy, thành hàng chấm dọc mép. Pháp tuyến lấy từ `dFdx`, `dFdy` của vị trí; trên một mặt phẳng thì 1/z biến thiên đều theo điểm ảnh nên biết được độ sâu đúng ở từng điểm quanh đó. Nới 3 mm cộng 0,5 mm mỗi mét là vừa.
+3. **Dời chỗ lấy màu ở đường bao.** Màu ngay tại đường bao đã lẫn hai vật. Đọc độ sâu ở điểm giữa và bốn điểm chéo, điểm nào không cùng mặt phẳng thì dời chỗ lấy màu ra xa nó, nhiều nhất 2,5 điểm ảnh. Không làm thì khi máy đi sẽ hiện một nét ma chạy quanh loa, tai nghe, núm xoay.
+4. **Giảm dần trọng số ở dải 10% sát mép khung của hình nguồn**, nếu không mặt bàn bóng sẽ hiện một vệt thẳng nơi hình nguồn hết.
+5. **Vị trí phải nội suy kiểu `centroid`** khi bật khử răng cưa, nếu không điểm ở mép văng ra ngoài tam giác và lấy nhầm màu.
+
+Số đo trên trình duyệt, khung 1120×700, ba góc giữa mốc. "Thô" là phần điểm ảnh lệch gắt so với xung quanh, chính là chấm và răng cưa mắt nhìn thấy:
+
+| Cách | Lệch màu trên 255 | Thô |
+| --- | --- | --- |
+| Nới 4 mm, lấy ô 3×3 | 3,3 / 3,2 / 4,4 | 2,1 / 1,7 / 1,9% |
+| Luật trên, hình nguyên cỡ | 3,0 / 2,9 / 4,0 | 1,1 / 0,8 / 1,2% |
+| Luật trên, hình nguyên cỡ, vẽ gấp đôi rồi thu | 2,9 / 2,9 / 4,0 | 1,0 / 0,7 / 1,1% |
+| Luật trên, hình nạp ở bề ngang 1600 | 3,1 / 3,0 / 4,1 | 1,4 / 1,0 / 1,3% |
+| Luật trên, hình nạp ở bề ngang 1120 | 3,3 / 3,2 / 4,3 | 2,0 / 1,6 / 1,7% |
+
+Phần lệch màu còn lại là vệt bóng của đèn trên mặt bàn, nó đổi theo chỗ đứng nên trộn hai góc không thể ra đúng góc thứ ba; nó mềm và chuyển đều nên không lộ.
+
+- **Bản đồ sâu** vẽ một lần lúc nạp, từ chính `mesh.bin`, cùng cỡ với hình nguồn. Nửa cỡ thì mép dày lên gấp đôi.
+- **Bộ nhớ.** Nạp cả bộ `d` nguyên cỡ kèm mipmap là khoảng 400 MB bộ nhớ đồ hoạ, bản đồ sâu thêm 150 MB, hình bù 160 MB. Trang thật nên chỉ giữ ba, bốn mốc quanh chỗ đang cuộn ở nguyên cỡ và nạp hình bù nửa cỡ; hoặc nạp cả bộ ở bề ngang 1120, khoảng 100 MB. Thử nhanh bằng `?co=1120`.
+- **Kẽ nối li ti** giữa hai món có thể không hình nào thấy (trung bình 0,004% khung hình). Hàm `ke()` lấy màu ngay trước nó trong mốc kề, nhờ vậy dọc cả hai đường máy không còn điểm đen nào.
+- Hình bù chỉ nên dùng ở điểm không có hình `d` (hoặc `m`) nào thấy.
+
 ## Quy ước
 
 - Mét. X sang phải, Y vào trong, Z lên. Khối giữ nguyên hệ trục này, không xoay sang Y-up. Dùng three.js thì đặt `camera.up = (0, 0, 1)` hoặc bọc cả cảnh trong một nhóm xoay −90 độ quanh X.
@@ -47,10 +81,6 @@ mau  = cong(sang)
 - `kind`: `static`, `glass` (kính cửa, không vẽ), `tv` (mặt màn hình, `corners` là bốn góc theo mét: trên trái, trên phải, dưới phải, dưới trái).
 - Nút `num` là núm xoay, gốc toạ độ nằm giữa đáy núm, trục xoay là Z của nút: muốn núm quay theo cuộn thì xoay quanh trục ấy. Mặt núm là nhôm phay vòng đồng tâm nên quay vẫn hợp ánh sáng, chỉ có hõm ngón tay là đi theo.
 - Ảnh gốc ở góc trên trái, điểm ảnh (i, j) phủ từ i tới i+1. Máy là lỗ kim, không méo, không tối góc, không xoá phông, không nhoè.
-- **Nên trộn hai mốc kề nhau theo tiến độ cuộn.** Đang ở giữa mốc `i` và `i+1` với `s = (p - p_i) / (p_{i+1} - p_i)` thì trọng số là `1 - s` và `s`; điểm nào cả hai không thấy (trung bình 0,6% khung hình) thì lấy hai mốc gần nhất khác, cuối cùng mới tới hình bù. Đứng đúng mốc sẽ ra y hệt hình đã dựng, và lúc đổi cặp màu không nhảy (đo tại mọi mốc: 0% điểm ảnh lệch quá 12/255). Còn nếu cứ chọn hai hình gần nhất theo khoảng cách thì dọc đường ngang có 12 lần đổi cặp, mỗi lần tới 2% điểm ảnh nhảy quá 12/255, dễ thành chớp nhẹ trên mặt bóng. Nếu vẫn muốn theo khoảng cách thì nhân mỗi trọng số với `1 - d/d3`, `d3` là khoảng cách tới hình thứ ba nhìn thấy điểm ấy.
-- `check.py` lấy màu từ hai hình gần nhất nhìn thấy điểm, trọng số tỉ lệ nghịch với khoảng cách; ở chính giữa hai mốc thì hai cách trộn cho kết quả như nhau. So độ sâu thì nới 4 mm và lấy chỗ xa nhất trong ô 3×3 điểm quanh đó để mép vật không bị coi là khuất.
-- **Bỏ màu dính mép.** Điểm nền nằm ngay cạnh mép một vật gần hơn thì điểm ảnh ở đó đã lẫn màu của vật ấy; lấy nguyên thì khi máy đi sẽ hiện một nét mảnh như bóng ma chạy quanh loa, tai nghe, núm xoay, và quầng quanh bóng đèn ngoài vườn. Cách chữa: trong ô 3×3 điểm quanh nó của bộ đệm sâu, nếu chỗ gần nhất gần hơn điểm đang xét quá `0,02 + 0,01 z` mét thì nhân trọng số với 0,002 và không tính là một trong hai hình. Vết ma biến mất, lệch màu giảm chừng 5%.
-- Hình bù chỉ nên dùng ở điểm không có hình `d` (hoặc `m`) nào thấy.
 - Lá cây và giấy là mặt một lớp: vẽ cả hai mặt, đừng loại mặt sau.
 
 ## Tự quyết
