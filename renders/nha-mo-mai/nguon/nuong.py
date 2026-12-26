@@ -13,6 +13,7 @@ def srgb(c): c=np.clip(c,0,1); return np.where(c<=.0031308,c*12.92,1.055*c**(1/2
 class Canh:
     def __init__(s,ten,ra,tam,co_=2048,diem=.014):
         s.ten=ten;s.ra=ra;s.tam=tam;s.co=co_;s.diem=diem;s.vl={};s.tex=[];s.mon=[];s.den={};s.moc=[];s.ch={};s.hs={}
+        s.nen={};s.nenmau=np.ones(3)      # S cua tung nhom tren dat trong xa nha; mau dat (tuyen tinh)
         os.makedirs(ra,exist_ok=True);os.makedirs(tam,exist_ok=True)
     def vatlieu(s,ten,mau='#ffffff',anh=None,bong=0.,phat=None,phatNhom=None,mo=None,la=False,phim=None):
         """mau: sRGB. phat: mau phat sang tuyen tinh. mo: do duc cua kinh."""
@@ -30,7 +31,10 @@ class Canh:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         sc=bpy.context.scene; sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.max_bounces=8;c.diffuse_bounces=6;c.transparent_max_bounces=16;c.caustics_reflective=False;c.caustics_refractive=False
         c.sample_clamp_indirect=8; c.use_light_tree=True; sc.render.use_persistent_data=True; sc.view_settings.view_transform='Standard'; sc.view_settings.look='None'
-        s.bw=bpy.data.worlds.new('w'); sc.world=s.bw; s.bw.use_nodes=True
+        s.bw=bpy.data.worlds.new('w'); sc.world=s.bw; s.bw.use_nodes=True; nt=s.bw.node_tree; nt.nodes.clear(); N=nt.nodes.new
+        g=N('ShaderNodeBackground'); g.name='troi'; g2=N('ShaderNodeBackground'); g2.name='nen'; lp=N('ShaderNodeLightPath'); mx=N('ShaderNodeMixShader'); ra=N('ShaderNodeOutputWorld'); s.nut={'troi':g,'nen':g2,'mep':[]}
+        for n_ in(g,g2): n_.inputs[0].default_value=(0,0,0,1)
+        nt.links.new(lp.outputs['Is Camera Ray'],mx.inputs[0]); nt.links.new(g.outputs[0],mx.inputs[1]); nt.links.new(g2.outputs[0],mx.inputs[2]); nt.links.new(mx.outputs[0],ra.inputs[0])
         s.bm={}; s.anh={}
         for t in s.tex:
             im=bpy.data.images.load(os.path.join(s.ra,'tex',t+'.webp')); im.colorspace_settings.name='sRGB'; s.anh[t]=im
@@ -40,7 +44,9 @@ class Canh:
         for i,m in enumerate(s.mon):
             if m['khoi']=='mat': continue
             s.ob[i]=s._ob_dinh('%02d-%s'%(i,m['ten']),m); s.ob[i].visible_shadow=not m['khongbong']
-        for chn in {m['ch'] for m in s.mon if m['khoi']=='mat'}: s.ob['mat-'+chn]=s._ob_mat(chn)
+            if m['loai']=='kinh':        # kinh khong chan sang: chi may quay thay
+                for a in('visible_shadow','visible_diffuse','visible_transmission'): setattr(s.ob[i],a,False)
+        for kh in sorted({(m['ch'],m['roi']) for m in s.mon if m['khoi']=='mat'}): s.ob[kh]=s._ob_mat(*kh)
         s.bd={}
         for t,L in s.den.items(): s.bd[t]=[s._den(t,k,d) for k,d in enumerate(L)]
     def _bvl(s,t,v):
@@ -68,6 +74,12 @@ class Canh:
             else: em.inputs[0].default_value=(*v['phat'],1)
             ch=N('ShaderNodeMixShader'); den=N('ShaderNodeEmission'); den.inputs[1].default_value=0; K(lp.outputs['Is Camera Ray'],ch.inputs[0]); K(den.outputs[0],ch.inputs[1]); K(em.outputs[0],ch.inputs[2])
             ad=N('ShaderNodeAddShader'); K(kq,ad.inputs[0]); K(ch.outputs[0],ad.inputs[1]); kq=ad.outputs[0]; v['nutphat']=em
+        if v.get('mep'):          # mat dat: ra gan mep thi tan dan vao mau nen (chi tia may quay, chi khi dung hinh doi chieu)
+            mx_,my_,rong=v['mep']; ge=N('ShaderNodeNewGeometry'); ab=N('ShaderNodeVectorMath'); ab.operation='ABSOLUTE'; K(ge.outputs['Position'],ab.inputs[0]); sp=N('ShaderNodeSeparateXYZ'); K(ab.outputs[0],sp.inputs[0]); d=[]
+            for q,gh in((0,mx_),(1,my_)): z=N('ShaderNodeMath'); z.operation='SUBTRACT'; z.inputs[0].default_value=gh; K(sp.outputs[q],z.inputs[1]); d.append(z)
+            mi=N('ShaderNodeMath'); mi.operation='MINIMUM'; K(d[0].outputs[0],mi.inputs[0]); K(d[1].outputs[0],mi.inputs[1]); mr=N('ShaderNodeMapRange'); mr.interpolation_type='SMOOTHSTEP'; mr.inputs['From Min'].default_value=0; mr.inputs['From Max'].default_value=rong; mr.inputs['To Min'].default_value=1; mr.inputs['To Max'].default_value=0; K(mi.outputs[0],mr.inputs['Value'])
+            bt=N('ShaderNodeMath'); bt.operation='MULTIPLY'; bt.inputs[1].default_value=0; K(mr.outputs[0],bt.inputs[0]); lp=N('ShaderNodeLightPath'); b2=N('ShaderNodeMath'); b2.operation='MULTIPLY'; K(bt.outputs[0],b2.inputs[0]); K(lp.outputs['Is Camera Ray'],b2.inputs[1])
+            em=N('ShaderNodeEmission'); ms=N('ShaderNodeMixShader'); K(b2.outputs[0],ms.inputs[0]); K(kq,ms.inputs[1]); K(em.outputs[0],ms.inputs[2]); kq=ms.outputs[0]; s.nut['mep'].append((bt,em))
         K(kq,out.inputs[0]); m.cycles.emission_sampling='NONE' if hasattr(m.cycles,'emission_sampling') else m.cycles.emission_sampling
         return m
     def _luoi(s,ten,V,N,T,mats,mi,U,Ud=None):
@@ -92,11 +104,11 @@ class Canh:
         d,uvs,hopm,dung=xep(L,s.co,s.diem); s.xepkq=(d,dung,hopm)
         for q,u,h in zip(L,uvs,hopm): q.den=u; q.hop=h
         print('XEP %d mieng, %.2f cm/diem, dung %.0f%%'%(len(L),d*100,dung*100),flush=True)
-    def _ob_mat(s,chn):
-        L=[q for m in s.mon if m['khoi']=='mat' and m['ch']==chn for q in m['mieng']]; mats=sorted({t for q in L for t in q.mv}); vtm={t:i for i,t in enumerate(mats)}; o=np.cumsum([0]+[len(q.V) for q in L])
+    def _ob_mat(s,chn,roi=''):
+        L=[q for m in s.mon if m['khoi']=='mat' and m['ch']==chn and m['roi']==roi for q in m['mieng']]; mats=sorted({t for q in L for t in q.mv}); vtm={t:i for i,t in enumerate(mats)}; o=np.cumsum([0]+[len(q.V) for q in L])
         V=np.concatenate([q.V for q in L]);N=np.concatenate([q.N for q in L]);U=np.concatenate([q.U for q in L]);D=np.concatenate([q.den for q in L])/s.co; T=np.concatenate([q.T+o[i] for i,q in enumerate(L)]); mi=np.concatenate([np.array([vtm[t] for t in q.mv])[q.T[:,0]] for q in L])
         D=np.stack([D[:,0],1-D[:,1]],1)      # hang 0 la mep tren anh
-        return s._luoi('mat-'+chn,V,N,T,mats,mi,U,D)
+        return s._luoi('mat-%s-%s'%(chn,roi),V,N,T,mats,mi,U,D)
     def _den(s,nh,k,d):
         """d: dict(kieu, ...). Nang luong theo don vi Blender."""
         if d['kieu']=='TROI': return d
@@ -119,7 +131,7 @@ class Canh:
     # ------------------------------------------------ dieu khien nhom den / cau hinh
     def bat(s,heso):
         """heso: {nhom: he so}. Den cua nhom khac tat."""
-        nen=s.bw.node_tree.nodes['Background']; w=np.zeros(3)
+        nen=s.nut['troi']; w=np.zeros(3)
         for t,L in s.bd.items():
             h=np.broadcast_to(np.asarray(heso.get(t,0),float),(3,)); hm=float(h.max())
             for d in L:
@@ -134,7 +146,7 @@ class Canh:
         for i,m in enumerate(s.mon):
             if m['khoi']=='dinh': s.ob[i].hide_render=(not f(m)) or (m['loai']=='kinh' and not kinh and not m.get('chan'))
         for k,o in s.ob.items():
-            if isinstance(k,str): o.hide_render=not f(dict(ten=k,khoi='mat',loai='thuong',roi='',ch=k[4:]))
+            if isinstance(k,tuple): o.hide_render=not f(dict(ten='',khoi='mat',loai='thuong',roi=k[1],ch=k[0]))
     def kiem_chieu(s,tia=14,bao=True):
         """Do mat lat nguoc: tu mat truoc cua tung tam giac ban tia ngau nhien; neu phan lon cham mat sau cua vat khac thi mat truoc dang quay vao trong."""
         from mathutils.bvhtree import BVHTree
@@ -164,6 +176,7 @@ class Canh:
         for i,m in enumerate(s.mon):
             if m['khoi']!='dinh' or m['ch']!=chn: continue
             V,N,T=m['V'],m['N'],m['T']; A,B,C=V[T[:,0]],V[T[:,1]],V[T[:,2]]; g=np.cross(B-A,C-A); dt=np.linalg.norm(g,axis=1)/2; gn=g/np.maximum(2*dt[:,None],1e-12)
+            laT=np.array([bool(s.vl[a]['la']) for a in m['mats']])[m['mi']]
             canh=np.max(np.stack([np.linalg.norm(B-A,axis=1),np.linalg.norm(C-B,axis=1),np.linalg.norm(A-C,axis=1)]),0); cao=2*dt/np.maximum(canh,1e-9)
             lech=np.min(np.stack([(N[T[:,0]]*N[T[:,1]]).sum(1),(N[T[:,1]]*N[T[:,2]]).sum(1),(N[T[:,2]]*N[T[:,0]]).sum(1)]),0)
             vat=(cao<.009)&(lech<.75); k=np.clip(np.ceil(np.sqrt(dt*2)/ct),1,4).astype(int); k=np.maximum(k,np.clip(np.ceil(canh/.16),1,3).astype(int)); k[vat]=1
@@ -181,8 +194,11 @@ class Canh:
                     bc=np.tile(tri,(len(idx),1)); ti=np.repeat(idx,3)
                     P=(V[T[ti]]*bc[...,None]).sum(1); Q=(N[T[ti]]*bc[...,None]).sum(1); Q/=np.maximum(np.linalg.norm(Q,axis=1,keepdims=True),1e-9)
                     w=np.repeat(dt[idx],3)/len(con)/3*np.where(np.repeat(vat[idx],3),.05,1)
-                    hai=[1,-1] if m['loai']=='la' else [1]
-                    for sg in hai:
+                    for sg in(1,-1):
+                        if sg<0:
+                            q=laT[ti]
+                            if not q.any(): continue
+                            P,Q,w,bc,ti=P[q],Q[q],w[q],bc[q],ti[q]
                         O=gn[ti]*sg; Vv=P+O*.0004; Tt=np.arange(len(Vv)).reshape(-1,3)
                         if sg<0:    # dao chieu tam giac: doi cho hai dinh, ghi lai chi so
                             pm=np.arange(len(Vv)).reshape(-1,3)[:,[0,2,1]].ravel(); Vs.append(Vv[pm]);Ns.append(-Q[pm]); gh.append((i,ti[pm],bc[pm],w[pm]))
@@ -196,27 +212,30 @@ class Canh:
     def nuong(s,nhoms=None,spp_mat=64,spp_dinh=128,chs=None):
         """Nuong tung nhom, tung cau hinh; luu ket qua tho vao s.tam de xuat lai khong can nuong."""
         s.lap(); sc=bpy.context.scene; nhoms=nhoms or list(s.den); chs=chs or sorted({m['ch'] for m in s.mon})
+        for bt,_ in s.nut['mep']: bt.inputs[1].default_value=0
         im=bpy.data.images.new('bando',s.co,s.co,float_buffer=True,alpha=False); im.colorspace_settings.name='Non-Color'
         for b in s.bm.values():
             t=b.node_tree.nodes.new('ShaderNodeTexImage'); t.image=im; b.node_tree.nodes.active=t; t.select=True
         for chn in chs:
-            om=s.ob.get('mat-'+chn); od=s._mau_dinh(chn); s.cauhinh(chn)
+            oms=[(k,o) for k,o in s.ob.items() if isinstance(k,tuple) and k[0]==chn]; od=s._mau_dinh(chn); s.cauhinh(chn)
             if od is not None: print('CAU HINH',chn,'diem mau dinh',len(od.data.vertices),flush=True)
             for t in nhoms:
                 s.bat({t:1}); 
                 for q in sc.objects: q.select_set(False)
-                if om is not None:
-                    if od is not None: od.hide_render=True
+                if od is not None: od.hide_render=True
+                for kh,om in oms:
                     a=time.time(); om.select_set(True); bpy.context.view_layer.objects.active=om; om.data.uv_layers['den'].active=True; sc.cycles.samples=spp_mat; sc.render.bake.target='IMAGE_TEXTURES'
                     bpy.ops.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'},margin=0,use_clear=True,uv_layer='den')
                     B=np.empty(s.co*s.co*4,np.float32); im.pixels.foreach_get(B); B=B.reshape(s.co,s.co,4)[::-1,:,:3]
-                    np.save(os.path.join(s.tam,'mat-%s-%s.npy'%(chn,t)),B.astype(np.float16)); om.select_set(False); print('  mat %s %s %.0fs tb %.3f'%(chn,t,time.time()-a,B.mean()),flush=True)
+                    s._luu(s._tep(kh,t),B.astype(np.float16)); om.select_set(False); print('  mat %s%s %s %.0fs tb %.3f'%(*kh,t,time.time()-a,B.mean()),flush=True)
                 if od is not None:
                     a=time.time(); od.hide_render=False; od.select_set(True); bpy.context.view_layer.objects.active=od; sc.cycles.samples=spp_dinh; sc.render.bake.target='VERTEX_COLORS'
                     bpy.ops.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'},target='VERTEX_COLORS',use_clear=True)
                     B=np.empty(len(od.data.vertices)*4,np.float32); od.data.color_attributes['den'].data.foreach_get('color',B); B=B.reshape(-1,4)[:,:3]
-                    np.save(os.path.join(s.tam,'dinh-%s-%s.npy'%(chn,t)),B); od.select_set(False); od.hide_render=True; print('  dinh %s %s %.0fs tb %.3f'%(chn,t,time.time()-a,B.mean()),flush=True)
+                    s._luu(os.path.join(s.tam,'dinh-%s-%s.npy'%(chn,t)),B); od.select_set(False); od.hide_render=True; print('  dinh %s %s %.0fs tb %.3f'%(chn,t,time.time()-a,B.mean()),flush=True)
             if od is not None: bpy.data.objects.remove(od)
+    def _tep(s,kh,t): return os.path.join(s.tam,'mat-%s%s-%s.npy'%(kh[0],'_'+kh[1] if kh[1] else '',t))
+    def _luu(s,p,B): np.save(p+'.tam.npy',B); os.replace(p+'.tam.npy',p)
     # ------------------------------------------------ giai anh sang dinh
     def _giai(s,nhoms):
         """Binh phuong toi thieu: gia tri tai dinh sao cho noi suy trong tam giac khop cac diem mau."""
@@ -247,12 +266,12 @@ class Canh:
     def _bando(s,nhoms,khu=True):
         from pyoidn import Device,Filter,OIDN_FILTER_TYPE_RT_LIGHTMAP
         import pyoidn
-        L=[(m['ch'],q) for m in s.mon if m['khoi']=='mat' for q in m['mieng']]; ra=[]
+        L=[((m['ch'],m['roi']),q) for m in s.mon if m['khoi']=='mat' for q in m['mieng']]; ra=[]
         phu=np.zeros((s.co,s.co),bool)
         for c,q in L: x,y,w,h=q.hop; phu[y:y+h,x:x+w]=True
         s.phu=np.zeros((s.co,s.co),bool)
         for t in nhoms:
-            raw={c:np.load(os.path.join(s.tam,'mat-%s-%s.npy'%(c,t))).astype(np.float32) for c in {c for c,_ in L}}; B=np.zeros((s.co,s.co,3),np.float32)
+            raw={c:np.load(s._tep(c,t)).astype(np.float32) for c in {c for c,_ in L}}; B=np.zeros((s.co,s.co,3),np.float32)
             for c,q in L:
                 x,y,w,h=q.hop; K=raw[c][y:y+h,x:x+w].copy(); co_=K.sum(2)>0; full=co_.mean()
                 s.phu[y:y+h,x:x+w]|=co_
@@ -263,11 +282,15 @@ class Canh:
                 dv=Device(); dv.commit(); kq=np.zeros_like(B); ci=np.ascontiguousarray(B); f=Filter(dv,OIDN_FILTER_TYPE_RT_LIGHTMAP)
                 f.set_image('color',ci,pyoidn.OIDN_FORMAT_FLOAT3); f.set_image('output',kq,pyoidn.OIDN_FORMAT_FLOAT3); f.commit(); f.execute(); dv.wait(); e=dv.get_error()
                 assert not e and abs(kq.mean()/max(B.mean(),1e-9)-1)<.05,('khu hat hong',e,kq.mean(),B.mean()); f.release(); B=np.maximum(kq,0)
-                B=chua_vien(B,[q.hop for _,q in L],4)
-            ra.append(B)
+            for _,q in L:           # dat: mep tan vao gia tri nen de hoa vao nen trang
+                mp=s.vl[q.mv[0]].get('mep')
+                if not mp: continue
+                A=np.linalg.lstsq(np.c_[q.den,np.ones(len(q.den))],q.V[:,:2],rcond=None)[0]; x,y,w,h=q.hop; gx,gy=np.meshgrid(np.arange(x,x+w)+.5,np.arange(y,y+h)+.5); W=np.stack([gx,gy,np.ones_like(gx)],-1)@A
+                d=np.clip(np.minimum(mp[0]-np.abs(W[...,0]),mp[1]-np.abs(W[...,1]))/mp[2],0,1); f_=(1-d*d*(3-2*d))[...,None]; B[y:y+h,x:x+w]=B[y:y+h,x:x+w]*(1-f_)+np.array(s.nen.get(t,(0,0,0)),np.float32)*f_
+            B=chua_vien(B,[q.hop for _,q in L],4); ra.append(B)
         return ra
     # ------------------------------------------------ xuat
-    def xuat(s,nhoms=None,khu=True,nen_=None,ghi=True):
+    def xuat(s,nhoms=None,khu=True,nen_=None,them=None):
         from PIL import Image
         nhoms=nhoms or list(s.den); s._giai(nhoms); B=s._bando(nhoms,khu) if s.xepkq else []
         dinhk=[]
@@ -309,7 +332,7 @@ class Canh:
         r=lambda a,k=5:[round(float(x),k) for x in a]
         js=dict(v=2,hop=dict(min=r(lo,6),max=r(hi,6)),nhom=[dict(ten=t,dinh=round(dinhk[k],5),nen=r(nen[k])) for k,t in enumerate(nhoms)],anh=['tex/%s.webp'%t for t in s.tex],
             vatlieu=[dict(ten=v,anh=s.tex.index(s.vl[v]['anh']) if s.vl[v]['anh'] is not None else -1,mau=r(s.vl[v]['mau']),bong=s.vl[v]['bong'],phat=r(s.vl[v]['phat']),phatNhom=nhoms.index(s.vl[v]['phatNhom']) if s.vl[v]['phatNhom'] in nhoms else -1,**({'mo':s.vl[v]['mo']} if s.vl[v]['mo'] is not None else {})) for v in vli],
-            bando=dict(co=s.co,tep=tepden),mat=kho.get('mat'),dinh=kho.get('dinh'),mon=js_mon,moc=s.moc,heSoMau=s.hs)
+            bando=dict(co=s.co,tep=tepden),mat=kho.get('mat'),dinh=kho.get('dinh'),mon=js_mon,moc=s.moc,heSoMau=s.hs,**(them or {}))
         p=os.path.join(s.ra,'canh.json'); open(p+'.tam','w').write(json.dumps(js,ensure_ascii=False,indent=1)); os.replace(p+'.tam',p); s.js=js
         tong=0
         for g,_,f in os.walk(s.ra):
@@ -320,10 +343,12 @@ class Canh:
     # ------------------------------------------------ hinh Cycles doi chieu
     def ve(s,ra,moc,heso,chn=None,kinh=True,w=960,h=600,spp=64,an=()):
         sc=bpy.context.scene; s.bat(heso); s.cauhinh(chn,kinh=kinh) if chn else s.cauhinh('',kinh=kinh)
+        mn=s.nenmau*sum((np.asarray(s.nen[t],float)*np.asarray(heso.get(t,0),float) for t in s.nen),np.zeros(3)); s.nut['nen'].inputs[0].default_value=(*mn,1)
+        for bt,em in s.nut['mep']: bt.inputs[1].default_value=1; em.inputs[0].default_value=(*mn,1)
         for i,m in enumerate(s.mon):
             if m['khoi']=='dinh' and (m['roi'] in an or m['ten'] in an): s.ob[i].hide_render=True
         for k,o in s.ob.items():
-            if isinstance(k,str) and k[4:] in an: o.hide_render=True
+            if isinstance(k,tuple) and k[1] in an: o.hide_render=True
         c=bpy.data.cameras.new('m'); o=bpy.data.objects.new('m',c); sc.collection.objects.link(o); d=Vector(moc['nhin'])-Vector(moc['mat']); o.location=moc['mat']; o.rotation_euler=d.to_track_quat('-Z','Y').to_euler(); c.sensor_fit='HORIZONTAL'; c.angle=math.radians(moc['gocNgang']); c.clip_start=.03;c.clip_end=200
         sc.camera=o; sc.cycles.samples=spp; sc.cycles.use_adaptive_sampling=True; sc.cycles.adaptive_threshold=.02; sc.cycles.use_denoising=True; sc.cycles.denoiser='OPENIMAGEDENOISE'; sc.render.resolution_x=w;sc.render.resolution_y=h;sc.render.resolution_percentage=100;sc.render.image_settings.file_format='PNG';sc.render.filepath=ra; sc.render.film_transparent=False
         bpy.ops.render.render(write_still=True); bpy.data.objects.remove(o)

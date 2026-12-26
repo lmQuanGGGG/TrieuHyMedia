@@ -139,8 +139,8 @@ def bang_bien():
     # man hinh COCO: nen trang, bieu tuong that cat thanh dang rong
     I,d,w,h=o('tv',(250,250,248)); ic=Image.open(os.path.join(GOC,'public','cocodrama','app-icon.png')).convert('RGBA'); b=Image.new('RGBA',ic.size,(255,255,255,255)); b.alpha_composite(ic); a=np.asarray(b.convert('RGB')).astype(int); m=(a.max(2)-a.min(2))>60; ys,xs=np.where(m); x0,x1,y0,y1=np.percentile(xs,.5),np.percentile(xs,99.5),np.percentile(ys,.5),np.percentile(ys,99.5); W=x1-x0; yc=(y0+y1)/2-.02*W; hh=W/1.78; c=b.convert('RGB').crop((int(x0),int(yc-hh/2),int(x1),int(yc+hh/2))).resize((int(300*K),int(300/1.78*K)),Image.LANCZOS); ma=Image.new('L',c.size,0); ImageDraw.Draw(ma).rounded_rectangle([0,0,c.width-1,c.height-1],radius=34*K,fill=255); I.paste(c,((w*K-c.width)//2,(h*K-c.height)//2),ma); dan('tv',I)
     # bien HY GARDEN tren tuong trang: vong logo that + chu
-    nen=tuple(int(TRANG[k:k+2],16) for k in(1,3,5)); I,d,w,h=o('hy',nen); lg=Image.open(os.path.join(GOC,'public','company-logo.png')).convert('RGB'); a=np.asarray(lg).astype(float); do=np.clip((a.max(2)-a.min(2)*.55-52)/38,0,1); do=np.where(a[...,2]>a[...,0]+18,np.clip((a[...,1]-105)/30,0,1),do); mk=Image.fromarray((do*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1)); k=128*K/lg.height; lg=lg.resize((int(lg.width*k),int(lg.height*k)),Image.LANCZOS); mk=mk.resize(lg.size,Image.LANCZOS); I.paste(lg,(4*K,8*K),mk)
-    d.text((152*K,20*K),'HỶ',font=f('Inter-ExtraBold',60),fill=(203,104,42)); x=152*K+d.textlength('HỶ ',font=f('Inter-ExtraBold',60)); d.text((x,20*K),'GARDEN',font=f('Inter-ExtraBold',60),fill=(92,112,46)); fo=f('Inter-SemiBold',16.5); t='COFFEE & WORK SPACE'; xx=212*K
+    nen=tuple(int(TRANG[k:k+2],16) for k in(1,3,5)); I,d,w,h=o('hy',nen); lg=Image.open(os.path.join(GOC,'public','company-logo.png')).convert('RGB'); a=np.asarray(lg).astype(float); do=np.clip((a.max(2)-a.min(2)*.55-52)/38,0,1); do=np.where(a[...,2]>a[...,0]+18,np.clip((a[...,1]-105)/30,0,1),do); xanh=np.clip((a[...,1]-a[...,2]-14)/16,0,1)*np.clip((a[...,1]-a[...,0]+12)/14,0,1); do=np.maximum(do,xanh); mk=Image.fromarray((do*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1)); k=128*K/lg.height; lg=lg.resize((int(lg.width*k),int(lg.height*k)),Image.LANCZOS); mk=mk.resize(lg.size,Image.LANCZOS); I.paste(lg,(4*K,8*K),mk)
+    d.text((150*K,23*K),'HỶ',font=f('Inter-ExtraBold',55),fill=(203,104,42)); x=150*K+d.textlength('HỶ ',font=f('Inter-ExtraBold',55)); d.text((x,23*K),'GARDEN',font=f('Inter-ExtraBold',55),fill=(92,112,46)); fo=f('Inter-SemiBold',16.5); t='COFFEE & WORK SPACE'; xx=212*K
     for ch in t: d.text((xx,101*K),ch,font=fo,fill=(58,56,50)); xx+=d.textlength(ch,font=fo)+2.4*K
     d.line([(154*K,112*K),(200*K,112*K)],fill=(58,56,50),width=2*K); d.line([(xx+6*K,112*K),(xx+52*K,112*K)],fill=(58,56,50),width=2*K); dan('hy',I)
     # tranh truu tuong trong van phong
@@ -191,12 +191,20 @@ def bang_bien():
                 for z in(38,84): d.ellipse([(x0+z)*K,(y0+20)*K,(x0+z+20)*K,(y0+40)*K],outline=(52,56,60),width=2*K); d.arc([(x0+z-12)*K,(y0+40)*K,(x0+z+32)*K,(y0+96)*K],180,360,fill=(52,56,60),width=2*K)
             for z in range(2): d.line([(x0*K,(y0+90+z*12)*K),((x0+r.uniform(60,124))*K,(y0+90+z*12)*K)],fill=(120,124,128),width=2*K)
     dan('bang',I)
-    # goc vuon du phong: mat go ban
-    I,d,w,h=o('vd',(140,100,64)); dan('vd',I); I,d,w,h=o('trang',nen); dan('trang',I)
+    # man hinh dung phim, o trang, o dien
+    I,d,w,h=o('vd',(24,26,28)); fm=Image.open(os.path.join(GOC,'public','cocodrama','app-player-vi.webp')).convert('RGB'); ww,hh=fm.size; fm=fm.crop((0,72,ww,72+int(ww*16/9))); c=fm.resize((int(80*K),int(142*K)),Image.LANCZOS); d.rectangle([92*K,8*K,276*K,154*K],fill=(12,13,14)); I.paste(c,(144*K,10*K)); d.rectangle([8*K,8*K,84*K,154*K],fill=(34,37,39)); d.rectangle([284*K,8*K,360*K,154*K],fill=(34,37,39))
+    for j in range(4):
+        for i in range(2): t_=fm.crop((int(ww*(.1+.1*i)),int(hh*(.08+.14*j)),int(ww*(.8+.1*i)),int(hh*(.2+.14*j)))).resize((int(32*K),int(24*K)),Image.LANCZOS); I.paste(t_,(int((13+i*36)*K),int((14+j*34)*K)))
+    for j in range(9): d.rectangle([290*K,(16+j*15)*K,(290+r.integers(24,60))*K,(20+j*15)*K],fill=(96,102,104))
+    for j,(m_,y0_) in enumerate((((87,101,82),166),((160,84,50),182),((58,80,110),198),((58,80,110),214),((120,112,92),230))):
+        xx=30
+        while xx<352: L_=int(r.integers(16,62)); L_=min(L_,356-xx); d.rectangle([xx*K,y0_*K,(xx+L_-2)*K,(y0_+12)*K],fill=tuple(int(q*r.uniform(.85,1.12)) for q in m_)); xx+=L_+(int(r.integers(4,26)) if r.random()<.25 else 0)
+        d.rectangle([8*K,y0_*K,26*K,(y0_+12)*K],fill=(46,50,52))
+    d.line([(196*K,160*K),(196*K,244*K)],fill=(236,230,216),width=int(1.4*K)); dan('vd',I); I,d,w,h=o('trang',nen); dan('trang',I)
     I,d,w,h=o('odien',(30,30,31)); [d.rounded_rectangle([(8+q*30)*K,20*K,(30+q*30)*K,64*K],radius=4*K,fill=(16,16,17),outline=(70,70,72),width=K) for q in range(3)]; dan('odien',I)
     return lin(np.asarray(im.resize((S,S),Image.LANCZOS)).astype(float)/255)
 if __name__=='__main__':
-    import sys; ra=sys.argv[1]; T={'gach':(gach,72),'qua-tram':(qua_tram,70),'go':(go_sang,72),'van-san':(van_san,72),'xuong-ca':(xuong_ca,72),'be-tong':(be_tong,66),'da-lat':(da_lat,70),'tham':(tham_soi,58),'dat':(dat,60),'vo-cay':(vo_cay,64)}
+    import sys; ra=sys.argv[1]; T={'gach':(gach,72),'qua-tram':(qua_tram,70),'go':(go_sang,72),'van-san':(van_san,72),'xuong-ca':(xuong_ca,72),'be-tong':(be_tong,66),'da-lat':(da_lat,70),'tham':(tham_soi,58),'dat':(dat,60),'vo-cay':(vo_cay,64),'vua':(vua,60)}
     for t in(sys.argv[2:] or list(T)+['la','bien']):
         if t=='la': B,Q=bang_la(); luu(ra,'la',B,q=78,alpha=Q)
         elif t=='bien': luu(ra,'bien',bang_bien(),q=88)
