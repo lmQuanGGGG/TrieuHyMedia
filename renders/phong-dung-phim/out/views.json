@@ -13,7 +13,7 @@
   {"name": "d-09", "set": "d", "ready": true, "fovX": 62.0, "size": [1600, 1000], "eye": [0.1, -0.86, 1.32], "look": [-0.1, 0.66, 1.04], "p": 0.82, "layers": ["views/d-09-a.webp", "views/d-09-b.webp"]},
   {"name": "d-10", "set": "d", "ready": true, "fovX": 62.0, "size": [1600, 1000], "eye": [0.2, -0.35, 1.22], "look": [0.2, 0.72, 1.18], "p": 0.91, "layers": ["views/d-10-a.webp", "views/d-10-b.webp"]},
   {"name": "d-11", "set": "d", "ready": true, "fovX": 62.0, "size": [1600, 1000], "eye": [0.22, -0.04, 1.2], "look": [0.22, 0.72, 1.2], "p": 1.0, "layers": ["views/d-11-a.webp", "views/d-11-b.webp"]},
-  {"name": "m-00", "set": "m", "ready": false, "fovX": 50.0, "size": [1080, 1920], "eye": [0.15, -3.6, 1.6], "look": [0.2, 0.7, 1.1], "p": 0.0, "layers": ["views/m-00-a.webp", "views/m-00-b.webp"]},
+  {"name": "m-00", "set": "m", "ready": true, "fovX": 50.0, "size": [1080, 1920], "eye": [0.15, -3.6, 1.6], "look": [0.2, 0.7, 1.1], "p": 0.0, "layers": ["views/m-00-a.webp", "views/m-00-b.webp"]},
   {"name": "m-01", "set": "m", "ready": true, "fovX": 50.0, "size": [1080, 1920], "eye": [0.1, -1.9, 1.5], "look": [0.2, 0.7, 0.95], "p": 0.1, "layers": ["views/m-01-a.webp", "views/m-01-b.webp"]},
   {"name": "m-02", "set": "m", "ready": true, "fovX": 50.0, "size": [1080, 1920], "eye": [-0.15, -0.45, 1.46], "look": [0.12, 0.55, 0.72], "p": 0.2, "layers": ["views/m-02-a.webp", "views/m-02-b.webp"]},
   {"name": "m-03", "set": "m", "ready": true, "fovX": 50.0, "size": [1080, 1920], "eye": [0.2, -0.47, 1.42], "look": [0.22, 0.55, 0.72], "p": 0.45, "layers": ["views/m-03-a.webp", "views/m-03-b.webp"]},
