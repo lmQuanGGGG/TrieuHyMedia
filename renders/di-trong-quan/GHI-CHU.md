@@ -61,8 +61,9 @@ Khung dọc cùng 16 tiến độ, tự lùi 0,6 tới 1,2 m ở chỗ lùi đư
 - **Đồ dời so với ảnh thật:** vài ghế quanh bàn dài, một ghế mây tầng trên được dời 20 tới 40 cm, một ghế mây bên trái tầng trên bỏ hẳn, để đường máy thông và góc chữ ở các mốc dừng là mặt phẳng yên.
 - **Khối giao nhẹ hơn khối dựng:** giảm lưới tới khi lệch tối đa 2,4 tới 3,6 mm (đo hai chiều), rồi bỏ những tam giác không lọt vào khung nào. Phép thử bỏ khuất đứng ở mọi hình và 101 chỗ dọc mỗi đường, xê dịch 15 cm, khung rộng hơn hình thật (đủ cho màn 4:3 và điện thoại 9:20). Máy của trang nhích theo chuột trong 15 cm thì vẫn đủ khối.
 - **Nét mảnh chỉ có trong hình:** chữ, logo, dây tóc bóng đèn, viền và đường may, phím máy tính, sợi mây đan (khối giao là một tấm phẳng đúng chỗ).
-- **Ánh sáng:** khoảng 18:30, trời xanh thẫm, mọi đèn bật, 2700 tới 3000 K. Trong nhà có thêm vài đèn tấm mềm áp trần, không thấy trong hình, để chỗ tối vẫn nhìn rõ. Kính và màn hình bỏ qua chấm phản chiếu của bóng đèn, vì chấm đó dính vào trần và tường khi chiếu hình lên khối; phản chiếu của căn phòng trên kính vẫn có.
+- **Ánh sáng:** khoảng 18:30, trời xanh thẫm, mọi đèn bật, 2700 tới 3000 K. Đèn trong quán hơi trắng hơn văn phòng và tầng trên, vì gạch bông và tường ở `coffee-workspace.jpg` gần trung tính. Trong nhà có thêm vài đèn tấm mềm áp trần, không thấy trong hình, để chỗ tối vẫn nhìn rõ. Kính và màn hình bỏ qua chấm phản chiếu của bóng đèn, vì chấm đó dính vào trần và tường khi chiếu hình lên khối; phản chiếu của căn phòng trên kính vẫn có.
 - **Hình ngoài sân ấm hơn mắt thường một chút**, theo đúng `front-yard.jpg`.
+- **Đèn cây góc cầu thang tầng trên** không rọi vào dầm thang, để dầm thang giữ khối đen như `upstairs-workspace.jpg`; vầng sáng ấm vẫn đổ xuống tường và hai ghế xanh.
 - **Logo COCO và khung hình ứng dụng** trên màn hình lấy từ ảnh có sẵn trong `public/`. Chữ trên bìa sách, áp phích, bảng phân cảnh vẽ bằng mã.
 - **Hình bù chọn bằng máy** (`nguon/chon_bu.py`): đứng ở 61 chỗ dọc mỗi đường, gom những mặt không hình nào thấy, rồi lần lượt chọn chỗ đặt máy gỡ được nhiều nhất.
 
@@ -94,4 +95,16 @@ python dung.py --ra ../out/views --kho /tmp/kho --bo d --so 0 1 2 3 4 5 6 7 8 9 
 
 ```bash
 python xuat.py ../out --chi-views && python ../out/check.py --hinh
+```
+
+Sửa nhỏ thì không phải dựng lại cả bộ. `va.py` dựng lại một ô rồi ghép vào kho; `ghi_lai.py` mã hoá lại từ kho ra cỡ tuỳ ý:
+
+```bash
+python va.py /tmp/kho 1 14 2 d-11:735,445,1435,830 && python ghi_lai.py /tmp/kho ../out/views 2240 1400 d-11
+```
+
+Chỉ đổi màu vài đèn thì ghi màu cũ vào `cu` của đèn đó (xem `den.py`), rồi dựng riêng phần chênh. Ánh sáng cộng được, nên hình cũ cộng phần chênh đúng bằng hình dưới đèn mới (thử ở mốc 06: lệch dưới 1/255), nhanh gấp bốn:
+
+```bash
+python dung.py --ra ../out/views --kho /tmp/kho --bo d --so 6 --mau 4 --hat 1 --luong 2 --chenh
 ```

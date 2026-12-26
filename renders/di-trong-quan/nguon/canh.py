@@ -56,6 +56,12 @@ class Canh:
         for i, d in enumerate(s.den):
             o = s._den(i, d)
             if d.get('bong') and len(kg.objects): o.light_linking.receiver_collection = kg
+            if d.get('khong'):      # đèn này không rọi vào các món kể tên
+                kr = bpy.data.collections.new('khong-roi-%d' % i)
+                for x in s.ob:
+                    if x['loai'] in ('kinh', 'tv') or x.name.split('.')[0] in d['khong']: kr.objects.link(x)
+                for x in kr.collection_objects: x.light_linking.link_state = 'EXCLUDE'
+                o.light_linking.receiver_collection = kr
         bpy.context.view_layer.update(); return s
     def _luoi(s, ten, P, sac=None):
         me = bpy.data.meshes.new(ten); o = np.cumsum([0] + [len(p.V) for p in P]); V = np.concatenate([p.V for p in P]); N_ = np.concatenate([p.N for p in P]); U = np.concatenate([p.U for p in P]); T = np.concatenate([p.T + o[i] for i, p in enumerate(P)]); mi = np.concatenate([np.full(len(p.T), i) for i, p in enumerate(P)]); nt = len(T)
@@ -77,6 +83,18 @@ class Canh:
             if 'ngang' in d: z = -h.normalized(); x = Vector(d['ngang']); x = (x - z * x.dot(z)).normalized(); o.rotation_euler = Matrix((x, z.cross(x), z)).transposed().to_euler()
             else: o.rotation_euler = h.to_track_quat('-Z', 'Y').to_euler()
         return o
+
+    def chi_chenh(s):
+        """Tắt mọi nguồn sáng, chỉ để đèn đã chỉnh sắc toả đúng phần chênh (mới trừ cũ). Ánh sáng cộng được, nên hình cũ cộng hình này là hình dưới đèn mới."""
+        for i, d in enumerate(s.den):
+            o = bpy.data.objects['den-%s-%d' % (d['nhom'], i)]
+            if 'cu' in d: o.data.color = [max(0., a - b) for a, b in zip(d['mau'], d['cu'])]
+            else: o.hide_render = True
+        for t in [m.node_tree for m in bpy.data.materials if m.node_tree] + [bpy.context.scene.world.node_tree]:
+            for n in t.nodes:
+                if n.type in ('EMISSION', 'BACKGROUND'):
+                    for l in list(n.inputs['Strength'].links): t.links.remove(l)
+                    n.inputs['Strength'].default_value = 0.
 
     # -------------------------------------------------- trời: ánh sáng chung; vòm trời nhìn thấy là khối riêng (nha_ngoai.py)
     def troi(s, tren=(.050, .085, .165), chan=(.12, .14, .19), k=1.):

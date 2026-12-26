@@ -86,16 +86,16 @@ def hon(s, seed, m='da-cuoi', nu=8, nv=5, det=(1., .8, .62), sd=.12):
     r = np.random.default_rng(seed); a = np.array(det) * r.uniform(.8, 1.2, 3) * s; w = r.normal(0, 1, (4, 3)); u = np.linspace(0, 2 * math.pi, nu + 1); v = np.linspace(0, math.pi, nv + 1); D = np.stack([np.sin(v)[:, None] * np.cos(u), np.sin(v)[:, None] * np.sin(u), np.repeat(np.cos(v)[:, None], nu + 1, 1)], -1); k = 1 + sd * np.sin(2.1 * (D @ w.T) + np.arange(4)).sum(-1) / 1.8; P = D * k[..., None]; g = r.uniform(0, 6.3); c, q = math.cos(g), math.sin(g); P = P * a; n = P / a ** 2; n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9); R = np.array([[c, q, 0], [-q, c, 0], [0, 0, 1]]); V = P.reshape(-1, 3) @ R; N = n.reshape(-1, 3) @ R; return Phan(V, N, V[:, :2] / .4, sua_chieu(V, N, luoi_o(nu, nv)), m)
 def cay_ban(kieu=0, r=.056, h=.100, m='chau-xam', seed=1):
     """Chậu cây nhỏ trên bàn: 0 dứa cảnh, 1 huyết dụ, 2 ráng, 3 lan chi."""
-    z = h - .036; L = chau(r, h, m, day=.006, seed=seed)
-    if kieu == 0: L += la_xoe_that(26, .150, .026, seed, (6, 80), 'mac', 40, 4, 'la-non', z, .005)
-    elif kieu == 1: L += la_xoe_that(24, .150, .030, seed, (6, 74), 'mac', 46, 4, 'la-cam', z, .005)
-    elif kieu == 2: L += bien(rang(24, .21, seed, 'la-cay', 10, kl=1), dich(0, 0, z))
-    else: L += bien(co_la(34, .19, seed, 'la-co', .008, .018), dich(0, 0, z))
+    z = h - .036; L = chau(r, h, m, day=.006, seed=seed); g = [ong([(0, 0, z - .004), (0, 0, z + .022)], [.011, .008], 'cuong-la', n=8, uv=.3, nap=False)]      # g: gốc nhô khỏi đất, lá xoè ngang miệng chậu
+    if kieu == 0: L += g + gac_vanh(la_xoe_that(26, .150, .026, seed, (6, 80), 'mac', 40, 4, 'la-non', z + .020, .005), h, r, .006)
+    elif kieu == 1: L += g + gac_vanh(la_xoe_that(24, .150, .030, seed, (6, 74), 'mac', 46, 4, 'la-cam', z + .020, .005), h, r, .006)
+    elif kieu == 2: L += vat_vanh(bien(rang(24, .21, seed, 'la-cay', 10, kl=1), dich(0, 0, z + .006)), h, r, .006, z)
+    else: L += gac_vanh(bien(co_la(34, .19, seed, 'la-co', .008, .018), dich(0, 0, z)), h, r, .006)
     return L
 def cay_agave_to(r=.105, h=.140, m='chau-xam', seed=5):
     """Cụm dứa cảnh ba khóm giữa bàn dài như ảnh quán."""
     L = chau(r, h, m, day=.010, r2=r * .82, seed=seed); z = h - .038
-    for i, (x, y, k, d) in enumerate(((0, 0, 30, .215), (.050, .030, 18, .150), (-.045, -.036, 18, .150))): L += bien(la_xoe_that(k, d, .034 if i == 0 else .028, seed + i, (4, 80), 'mac', 42, 4, 'la-non', 0, .006), dich(x, y, z))
+    for i, (x, y, k, d) in enumerate(((0, 0, 30, .215), (.050, .030, 18, .150), (-.045, -.036, 18, .150))): L += [ong([(x, y, z - .004), (x, y, z + .024)], [.013, .009], 'cuong-la', n=8, uv=.3, nap=False)] + gac_vanh(bien(la_xoe_that(k, d, .034 if i == 0 else .028, seed + i, (4, 80), 'mac', 42, 4, 'la-non', 0, .006), dich(x, y, z + .022)), h, r, .010)
     return L
 
 

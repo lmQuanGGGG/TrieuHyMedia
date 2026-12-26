@@ -101,8 +101,10 @@ def vo_quan(C):
     # tam song: xanh dem canh cua so, xam trong vom va canh vom
     A=[dat_song(tam_song(.55,1.46,.05,.011,'song-dem',3.2,0,uv=1.),'-x',1.0)]                                     # Y -1.46..-.55
     A.append(dat_song(tam_song(-.19,1.0,.045,.012,'song-xam',3.2,0,uv=1.,tron=True),'-y',YQ1))
-    A.append(dat_song(tam_song(-1.50,-.41,.045,.010,'song-xam',2.52-1.18,1.18,uv=1.,tron=True),'-y',YQ1-.002))
+    A.append(dat_song(tam_song(-1.50,-.41,.045,.010,'song-xam',2.61-1.18,1.18,uv=1.,tron=True),'-y',YQ1-.002))
     C.them('tam-song',A,'mat',ch='B')
+    # nep tran: che dau tam song va mu tuong o cho giap tran
+    C.them('nep-tran',[hop(.976,.9995,-1.449,-.55,3.150,3.1994,'song-dem',r=.003,chia=.6,uv=1.),hop(-.19,.9995,4.698,4.7195,3.150,3.1994,'song-xam',r=.003,chia=.6,uv=1.)],ch='B')
     # dai ton song xanh phia tren kinh (mat trong)
     s=tam_song(2.68,3.18,.0625,.022,'ton-xanh',4.35,0,uv=1.,tron=True); M=np.eye(4); M[:3,:3]=np.array([[0,0,-1.],[0,-1.,0],[1.,0,0]]); s=quay_mieng(s,M@np.eye(4)); s.V[:,0]+=.30; s.V[:,1]+=YQ0+.06; C.them('ton-xanh',[s],'mat',ch='B')
     # ngoai: tuong be tong truoc, tru gach goc, tuong bac, tuong dong
@@ -177,12 +179,12 @@ def cua_luoi(C):
     X='thep-xanh'; k=dict(r=.004,chia=.9); L=[];K=[]
     xs=(5.27,6.10,6.99,7.90); zs=(.61,1.13,1.67,2.18)
     for x in xs: L.append(hop(x-.032,x+.032,-.595,-.525,0,2.70,X,**k))
-    L+=[hop(5.24,7.93,-.595,-.525,2.64,2.70,X,**k),hop(5.24,7.93,-.595,-.525,0,.07,X,**k)]+[hop(5.27,7.90,-.585,-.535,z-.024,z+.024,X,**k) for z in zs]
+    L+=[hop(5.24,7.93,-.5938,-.5262,2.64,2.70,X,**k),hop(5.24,7.93,-.5938,-.5262,0,.07,X,**k)]+[hop(5.27,7.90,-.585,-.535,z-.024,z+.024,X,**k) for z in zs]
     for a,b in zip(xs,xs[1:]): K.append(kinh_o(a+.03,b-.03,.07,2.64,-.56))
     for x in(6.93,7.05): L.append(thanh((x,-.50,.92),(x,-.50,1.22),.009,'thep-den',n=6))
     xs=(2.53,2.96,3.39)
     for x in xs: L.append(hop(x-.028,x+.028,-.59,-.53,0,2.14,X,**k))
-    L+=[hop(2.50,3.42,-.59,-.53,2.08,2.14,X,**k),hop(2.50,3.42,-.59,-.53,0,.06,X,**k)]+[hop(2.53,3.39,-.58,-.54,z-.02,z+.02,X,**k) for z in(.50,1.02,1.55)]
+    L+=[hop(2.50,3.42,-.5888,-.5312,2.08,2.14,X,**k),hop(2.50,3.42,-.5888,-.5312,0,.06,X,**k)]+[hop(2.53,3.39,-.58,-.54,z-.02,z+.02,X,**k) for z in(.50,1.02,1.55)]
     for a,b in zip(xs,xs[1:]): K.append(kinh_o(a+.026,b-.026,.06,2.08,-.56))
     L+=[thanh((x,-.64,.92),(x,-.64,1.20),.009,'inox',n=6) for x in(2.91,3.01)]
     C.them('cua-luoi',L); C.them('kinh-cua-luoi',K,loai='kinh')

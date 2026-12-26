@@ -24,5 +24,5 @@ for muc in sys.argv[5:]:
     if a + h < H: v[-8:] *= r[::-1, None]
     if b > 0: v[:, :8] *= r
     if b + w < W: v[:, -8:] *= r[::-1]
-    A[a:a + h, b:b + w] += v[..., None] * (c - A[a:a + h, b:b + w]); np.savez(f + '.tam.npz', c=np.minimum(A, 60000).astype(np.float16), mau=z['mau']); os.replace(f + '.tam.npz', f)
+    A[a:a + h, b:b + w] += v[..., None] * (c - A[a:a + h, b:b + w]); np.savez(f + '.tam.npz', **{k: z[k] for k in z.files if k != 'c'}, c=np.minimum(A, 60000).astype(np.float16)); os.replace(f + '.tam.npz', f)
     print('%s ô %dx%d đặt ở (%d,%d), xin (%d,%d), lệch nền %.4f' % (ten, w, h, b, a, x0, y0, d), flush=True)

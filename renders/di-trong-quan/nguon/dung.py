@@ -30,7 +30,8 @@ def gop(kho, ten, dich, co, phoi, q):
 if __name__ == '__main__':
     A = argparse.ArgumentParser(); a = A.add_argument
     a('--ra', default='.'); a('--bo', default='d'); a('--so', type=int, nargs='*'); a('--may', type=float, nargs='*', help='mắt(3) điểm nhìn(3) góc, lặp lại'); a('--ten', nargs='*'); a('--co', type=int, nargs=2, default=(640, 400)); a('--mau', type=int, default=24); a('--nguong', type=float, default=.03); a('--it', type=int, default=12); a('--luong', type=int, default=0); a('--cat', type=float, nargs=4); a('--duoi', default='webp'); a('--exr', action='store_true'); a('--bo-qua', action='store_true'); a('--phoi', type=float, default=E0); a('--q', type=int, default=89); a('--khong-khu', action='store_true'); a('--kho', help='thư mục giữ lượt dựng còn hạt để cộng dồn'); a('--hat', type=int, default=3); a('--co-ra', type=int, nargs=2); a('--giua', type=float, nargs='*', help='góc giữa mốc theo tiến độ p, để check.py so: ghi that-<bộ>-<p>.webp và goc.json')
-    a = A.parse_args(); t = time.time(); C = nha.dung_canh(); C.lap(); C.troi(); canh.cai_dat(*a.co, a.mau, a.nguong, a.luong, a.it, not a.khong_khu); print('dựng khối %.1fs, %d vật' % (time.time() - t, len(C.ob)), flush=True); os.makedirs(a.ra, exist_ok=True)
+    a('--chenh', action='store_true', help='chỉ dựng phần sáng chênh do đổi sắc đèn, cộng vào các lượt đã có trong --kho')
+    a = A.parse_args(); t = time.time(); C = nha.dung_canh(); C.lap(); C.troi(); C.chi_chenh() if a.chenh else None; canh.cai_dat(*a.co, a.mau, a.nguong, a.luong, a.it, not a.khong_khu); print('dựng khối %.1fs, %d vật' % (time.time() - t, len(C.ob)), flush=True); os.makedirs(a.ra, exist_ok=True)
     V = [('%s-%02d' % (a.bo, i), *duong.hinh(a.bo, i)) for i in a.so or []] + [((a.ten or [])[k] if a.ten and k < len(a.ten) else 'x%d' % k, a.may[7 * k:7 * k + 3], a.may[7 * k + 3:7 * k + 6], a.may[7 * k + 6]) for k in range(len(a.may or []) // 7)]
     if a.giua:
         fx = duong.FOV_D if a.bo == 'd' else duong.FOV_M; g = os.path.join(a.ra, 'goc.json'); J = {x['ten']: x for x in (json.load(open(g)) if os.path.exists(g) else [])}
@@ -41,6 +42,13 @@ if __name__ == '__main__':
         os.makedirs(a.kho, exist_ok=True); bpy.context.scene.cycles.seed = a.hat
         for ten, e, l, f in V:
             p = os.path.join(a.kho, '%s.h%d.npz' % (ten, a.hat)); khoa = p + '.dang'
+            if a.chenh:
+                if not os.path.exists(p) or 'chenh' in np.load(p): continue
+                try: os.close(os.open(khoa, os.O_CREAT | os.O_EXCL))
+                except FileExistsError: continue
+                t = time.time(); z = np.load(p); A_ = z['c'].astype(np.float32); canh.cai_dat(A_.shape[1], A_.shape[0], a.mau, a.nguong, a.luong, a.it, True); tam = '%s/%s.%d.exr' % (a.kho, ten, os.getpid()); c = np.maximum(canh.dung_tuyen_tinh(e, l, f, tam), 0)
+                np.savez(p + '.tam.npz', c=np.minimum(A_ + c, 60000).astype(np.float16), mau=z['mau'], chenh=1); os.replace(p + '.tam.npz', p); os.remove(tam); os.remove(khoa); gop(a.kho, ten, os.path.join(a.ra, ten + '.' + a.duoi), a.co_ra or (A_.shape[1], A_.shape[0]), a.phoi, a.q)
+                print('%s chênh %.0fs  tb %.4f' % (ten, time.time() - t, c.mean()), flush=True); continue
             if os.path.exists(p): continue
             try: os.close(os.open(khoa, os.O_CREAT | os.O_EXCL))      # tiến trình kia đang dựng hình này
             except FileExistsError: continue

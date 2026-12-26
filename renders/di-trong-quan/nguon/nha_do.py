@@ -75,7 +75,7 @@ def bien_hop(C):
     k=dict(r=.004,chia=.5,uv=.9); f=.062
     L+=[hop(0,W,H-f,H,0,d+.02,g,go=0,**k),hop(0,W,0,f,0,d+.02,g,go=0,**k),hop(0,f,f,H-f,0,d+.02,g,go=1,**k),hop(W-f,W,f,H-f,0,d+.02,g,go=1,**k)]
     b=.021
-    def ngang(s0,s1,t): L.append(hop(X(s0),X(s1),Z(t)-b,Z(t)+b,.004,d,g,go=0,**k))
+    def ngang(s0,s1,t): L.append(hop(X(s0),X(s1),Z(t)-b,Z(t)+b,.004,d+.0012,g,go=0,**k))
     def dung(s,t0,t1): L.append(hop(X(s)-b,X(s)+b,Z(t1),Z(t0),.004,d,g,go=1,**k))
     ngang(.03,.795,.250); ngang(.20,.785,.812); ngang(.03,.215,.785); dung(.443,.05,.25); dung(.800,.05,.46); dung(.218,.25,.95); dung(.787,.46,.95); ngang(.787,.97,.462); dung(.51,.812,.95)
     # tam khung phim co nut phat va o rang cua
@@ -117,7 +117,7 @@ def cau_thang():
     # tay vin va song
     tv=lambda P:[thanh_vuong(P[i],P[i+1],.045,.028,T,r=.004,chia=.8) for i in range(len(P)-1)]
     ax=lambda x:h*(1+(x-X0)/bx)      # mui bac ve mot
-    L+=tv([(X0-.04,Ya,1.10),(xl+.03,Ya,ax(xl)+.93-.03)])+tv([(X2+.025,Yc,a(Yc)+1.02),(X2+.025,y1-.10,a(y1-.10)+1.02)]); L.append(hop(xl+.0,xl+.05,Ya-.025,Ya+.025,zl-.2,ax(xl)+.93,T,r=.004,chia=.6))
+    L+=tv([(X0-.04,Ya,1.10),(xl+.03,Ya,ax(xl)+.93-.03)])+tv([(X2+.025,Yc,a(Yc)+1.02),(X2+.025,y1-.10,a(y1-.10)+1.02)]); L.append(hop(xl+.0,xl+.05,Ya-.0275,Ya+.0275,zl-.2,ax(xl)+.93,T,r=.004,chia=.6))
     for x in np.arange(X0+.09,xl-.02,.111): L.append(thanh((x,Ya,ax(x)-.02),(x,Ya,1.10+(x-X0+.04)*(ax(xl)+.90-1.10)/(xl+.03-X0+.04)-.01),.0065,T,n=4,chia=1.2,nap=False))
     for y in np.arange(Yc-.10,y1-.09,-.118): L.append(thanh((X2+.025,y,a(y)+.12),(X2+.025,y,a(y)+1.01),.0065,T,n=4,chia=1.2,nap=False))
     return L
