@@ -20,8 +20,8 @@ import vat_lieu as vl
 from chung import GOC, MM, TAM, Nut, ap_dung, lam_sach, luoi, rong, tien
 
 N_ANH = 1200
-KHUNG = 176.0                               # bề ngang khung, mm
-TAM_KINH = (62.0, 62.0)                     # tâm kính tính từ góc trên trái khung, mm
+KHUNG = 186.0                               # bề ngang khung, mm (chừa chỗ cho bóng ở đuôi tay cầm)
+TAM_KINH = (62.5, 62.5)                     # tâm kính tính từ góc trên trái khung, mm
 R_KINH, R_VANH = 45.0, 52.5
 CAO = 9.0                                   # cao mặt vành trên mặt bàn
 XOAY = -45.0                                # hướng tay cầm (độ, 0 = sang phải, âm = xuống dưới)
@@ -194,7 +194,7 @@ def main():
     if a.ghep:
         from PIL import Image
         from ghep import ghi
-        from mau import cham, doc
+        from mau import cham, doc, srgb
         V, K, B1, B0 = [doc(os.path.join(a.ghep, t + ".exr")) for t in ("vat", "kinh", "nen_co", "nen_khong")]
         n = V.shape[0]; k = n / KHUNG
         yy, xx = np.mgrid[0:n, 0:n].astype(np.float32) + 0.5
@@ -203,17 +203,19 @@ def main():
         # vệt phản sáng: đổi độ chói thành độ phủ, để đặt lên nền nào cũng ra ánh sáng chứ không ra sương
         L = np.maximum(K[..., :3], 0) * 1.25; m = L.max(2)
         phu = 0.42 * (1 - np.exp(-m * 1.35)) * (r < R_KINH + 0.6)
-        mau_k = cham(L / np.maximum(m, 1e-4)[..., None] * 0.86, 1.0)
+        mau_k = srgb(L / np.maximum(m, 1e-4)[..., None])                                                # trắng lạnh hẳn, để trên giấy sáng vẫn là vệt sáng
         # mép kính dày: quầng tối mảnh sát vành
         ria = np.clip((r - (R_KINH - 5.5)) / 5.5, 0, 1); toi = 0.34 * ria ** 2.6 * (r < R_KINH + 0.6)
         a_kinh = phu + toi * (1 - phu); C_kinh = mau_k * phu[..., None]                                   # nhân sẵn
-        C_vat = cham(V[..., :3] / np.maximum(A, 1e-3)[..., None], 1.25) * A[..., None]
+        C_vat = cham(V[..., :3] / np.maximum(A, 1e-3)[..., None], 1.06) * A[..., None]
         At = A + a_kinh * (1 - A); C = C_vat + C_kinh * (1 - A)[..., None]
         ra = a.dich; os.makedirs(ra, exist_ok=True)
         ghi(os.path.join(ra, "lup.webp"), np.clip(C / np.maximum(At, 1e-3)[..., None], 0, 1), At, 88)
         Y = np.array([0.2126, 0.7152, 0.0722], np.float32)
         b = np.clip(1 - (B1[..., :3] @ Y) / np.maximum(B0[..., :3] @ Y, 1e-5), 0, 1)                    # phần sáng bị kính lúp che mất
         b = np.clip(b - 0.012, 0, 1) / 0.988                                                          # bỏ lớp mờ gần bằng 0 trải khắp khung
+        mep = np.minimum.reduce([xx, yy, n - xx, n - yy]) / n                                          # tắt êm trước mép hình, không để lộ đường cắt
+        b = 0.80 * b * np.clip(mep / 0.035, 0, 1) ** 2 * (3 - 2 * np.clip(mep / 0.035, 0, 1))
         nen = np.array([0.055, 0.050, 0.046], np.float32)                                               # bóng ngả ấm, không đen tuyền
         ghi(os.path.join(ra, "lup-bong.webp"), np.broadcast_to(nen, (n, n, 3)).copy(), b, 80)
         o = {"_giai_thich": "Hai hình cùng khung 1200×1200, đặt chồng khít lên nhau. tam và ban_kinh tính theo phần trăm bề ngang hình (hình vuông nên bề cao như nhau).",
