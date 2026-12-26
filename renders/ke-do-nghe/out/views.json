@@ -383,7 +383,7 @@
   {
    "file": "views/fill-00.webp",
    "set": "fill",
-   "ready": false,
+   "ready": true,
    "fovX": 60,
    "size": [
     1600,
@@ -723,7 +723,7 @@
   {
    "file": "views/fill-17.webp",
    "set": "fill",
-   "ready": false,
+   "ready": true,
    "fovX": 60,
    "size": [
     1600,

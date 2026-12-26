@@ -203,6 +203,42 @@ def chu_in(d, x, y, w, rs, cao=8, m=(120, 114, 106)):
         c += l + cao * .8
 
 
+def _cung(cx, cy, rx, ry, a0, a1, n=9):
+    return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / (n - 1))), cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / (n - 1)))) for i in range(n)]
+
+
+NET_MAY = [  # nét rời để ghép ngẫu nhiên thành ô chữ: phần tròn, rồi phần thẳng
+    [_cung(.46, .5, .44, .5, 0, 360, 13), _cung(.5, .5, .46, .5, 48, 312), _cung(.42, .5, .46, .5, 228, -48), [(0, 0)] + _cung(.46, .55, .46, .45, 180, 0) + [(.92, 0)],
+     [(0, 1)] + _cung(.46, .45, .46, .45, 180, 360) + [(.92, 1)], _cung(.46, .74, .36, .26, 20, 250, 7) + _cung(.46, .26, .36, .26, 70, -160, 7), [(0, 0)] + _cung(.5, .6, .5, .4, 180, 40, 6)],
+    [[(.02, 0), (.02, 1)], [(.9, 0), (.9, 1)], [(.06, .52), (.86, .52)], [(.46, 0), (.46, 1)], [(.1, 0), (.8, 0)], [(.05, 1), (.85, 1)]]]
+
+
+def chu_may(d, x, y, w, rs, cao, m=(52, 49, 46), hoa=False, dam=1.0, so=0):
+    """Dòng chữ đánh máy nhìn từ xa: mỗi ô đều nhau có vài nét ghép ngẫu nhiên, đọc không ra chữ gì.
+    x, y: góc trái, chân dòng; cao: cao chữ thường (điểm ảnh); mỗi ô rộng 1,4 lần cao chữ thường.
+    so: đúng chừng ấy ô liền nhau, nằm giữa bề rộng w."""
+    o = 1.40 * cao
+    c = x + (w - so * o + .28 * o) / 2 if so else x
+    be = max(1, int(round(cao * .15 * dam)))
+    while c < x + w:
+        n = so or int(rs.choice([1, 2, 3, 4, 5, 6, 7, 8], p=[.05, .16, .22, .20, .15, .11, .07, .04]))
+        for _ in range(n):
+            if c + o > x + w:
+                return
+            h = cao * (1.32 if hoa else 1.0)
+            tron, thang = NET_MAY
+            for q in [tron[rs.randint(len(tron))]] * (rs.rand() < .8) + [thang[j] for j in rs.choice(len(thang), 1 + (rs.rand() < .25), replace=False)]:
+                d.line([(c + u * o * .72, y - v * h) for u, v in q], fill=m, width=be)
+            r = rs.rand()
+            if not hoa and r < .26:                                 # nét vươn lên hoặc thòng xuống
+                t = c + (.0 if r < .13 else .66) * o
+                d.line([(t, y), (t, y - 1.5 * cao)] if r < .19 else [(t, y - cao), (t, y + .45 * cao)], fill=m, width=be)
+            c += o
+        if so:
+            return
+        c += o
+
+
 CANH = [  # (ảnh, tên chiều sâu, vùng cắt)
     ('public/home/careers-shoot.webp', 'careers-shoot', None),
     ('public/home/team-briefing.jpg', 'team-briefing', None),
@@ -276,26 +312,32 @@ def kich_ban():
         W, H = 210 * R, 297 * R
         im = Image.fromarray((giay_nen(H, W, rs, mau) * 255).astype(np.uint8))
         d = ImageDraw.Draw(im)
-        m = (118, 112, 104)
+        c = 1.8 * R                                                 # chữ đánh máy cỡ 12: thường cao 1,8 mm, dòng cách 4,23 mm
+        def dong(x, y, w, **k):
+            chu_may(d, x * R, y * R, w * R, rs, k.pop('cao', 1.8) * R, **k)
         if bia:
-            for y, w, c in ((112, 78, 5.2), (122, 46, 3.2), (150, 34, 2.6), (157, 52, 2.6), (240, 40, 2.2), (246, 32, 2.2)):
-                chu_mo(d, (105 - w / 2 + 6) * R, y * R, w * R, rs, c * R, (92, 86, 80))
-            net_tay(d, (62 * R, 134 * R), (160 * R, 134 * R), rs, 3, (130, 124, 116), 1, .6)
+            dong(105 - 32, 112, 64, cao=2.15, hoa=True, dam=1.5)
+            d.line([(73 * R, 114.4 * R), (137 * R, 114.4 * R)], fill=(64, 60, 57), width=int(.5 * R))
+            for y, w in ((133, 26), (143, 44), (232, 50), (236.3, 38)):
+                dong(105 - w / 2, y, w)
         else:
             y = 28
-            while y < 272:
+            dong(178, 18, 8)
+            while y < 268:
                 k = rs.choice(4, p=[.16, .34, .20, .30])
                 if k == 0:
-                    chu_mo(d, 36 * R, y * R, rs.uniform(48, 92) * R, rs, 2.5 * R, (78, 74, 70)); y += 9
+                    dong(38, y, rs.uniform(48, 92), hoa=True, dam=1.25); y += 8.46
                 elif k == 1:
-                    for _ in range(rs.randint(2, 5)):
-                        chu_mo(d, 36 * R, y * R, rs.uniform(118, 146) * R, rs, 2.2 * R, m); y += 4.9
-                    y += 4.5
+                    n = rs.randint(2, 6)
+                    for i in range(n):
+                        dong(38, y, rs.uniform(132, 150) if i < n - 1 else rs.uniform(30, 120)); y += 4.23
+                    y += 4.23
                 else:
-                    chu_mo(d, 92 * R, y * R, rs.uniform(18, 34) * R, rs, 2.4 * R, (84, 80, 76)); y += 4.9
-                    for _ in range(rs.randint(1, 4)):
-                        chu_mo(d, 66 * R, y * R, rs.uniform(52, 84) * R, rs, 2.2 * R, m); y += 4.9
-                    y += 4.5
+                    dong(94, y, rs.uniform(16, 34), hoa=True); y += 4.23
+                    n = rs.randint(1, 5)
+                    for i in range(n):
+                        dong(64, y, rs.uniform(72, 88) if i < n - 1 else rs.uniform(18, 74)); y += 4.23
+                    y += 4.23
         luu(im.filter(ImageFilter.GaussianBlur(.6)), ten)
     trang('kb-bia.png', (.955, .94, .90), True)
     trang('kb-trang.png', (.955, .94, .90))
@@ -317,21 +359,24 @@ def lich_quay():
         c = c if c.min() > 180 else ha(c, .72)
         x = i * w
         d.rectangle((x, 0, x + w, h), fill=tuple(int(min(255, v)) for v in c))
-        toi = c.mean() < 125
-        m = tuple(int(v + (225 - v) * .50) if toi else int(v * .56) for v in c)
-        d.rectangle((x + 12, 26, x + w - 12, 130), outline=m, width=4)
-        for k in range(rs.randint(1, 3)):
-            d.line([(x + 30, 60 + k * 30), (x + w - 28, 56 + k * 30)], fill=m, width=9)
-        y = 190
-        while y < h - 90:
-            l = rs.uniform(30, 150)
-            if rs.rand() < .72:
-                P = [(x + w / 2 + rs.uniform(-9, 9), y + l * t) for t in np.linspace(0, 1, max(3, int(l / 7)))]
-                d.line(P, fill=m, width=3)
-            y += l + rs.uniform(26, 70)
-            if rs.rand() < .22:
-                d.line([(x + 4, y), (x + w - 4, y)], fill=m, width=3)
-                y += 26
+        toi = c @ (.30, .59, .11) < 112
+        m = tuple(int(v + (238 - v) * .74) if toi else int(v * .34) for v in c)
+        ke = tuple(int(v + (225 - v) * .45) if toi else int(v * .60) for v in c)
+        # số cảnh trong khung, ngày đêm, số trang; giữa là số vai theo hàng của cột đầu bảng; dưới là bối cảnh viết dọc
+        d.rectangle((x + 12, 26, x + w - 12, 104), outline=ke, width=3)
+        chu_may(d, x, 74, w, rs, 13, m, True, 1.3, so=rs.randint(1, 4))
+        chu_may(d, x, 142, w, rs, 10, m, True, so=rs.randint(2, 5))
+        for j in range(1, 13):
+            y = 60 + j * 92
+            if j > 1 and rs.rand() < .34:
+                chu_may(d, x, y + 34, w, rs, 11.5, m, True, 1.15, so=rs.randint(1, 3))
+            if j in (1, 12):
+                d.line([(x + 5, y + 60), (x + w - 5, y + 60)], fill=ke, width=2)
+        doc = Image.new('RGB', (h - 1276 - 56, w - 12), tuple(int(min(255, v)) for v in c))
+        dd = ImageDraw.Draw(doc)
+        chu_may(dd, 6, 34, doc.width * rs.uniform(.50, .92), rs, 11.5, m, True, 1.3)
+        chu_may(dd, 6, 62, doc.width * rs.uniform(.55, .98), rs, 10.5, m)
+        im.paste(doc.rotate(90, expand=True), (x + 6, 1262))
     a = np.asarray(im).astype(np.float32) / 255
     a *= (1 + .05 * (nhieu(h, n * w, 40, rs) - .5) + .05 * (nhieu(h, n * w, 3, rs) - .5))[..., None]
     luu(a, 'lich-dai.png')
@@ -342,7 +387,8 @@ def lich_quay():
     for j in range(20):
         y = 60 + j * 92
         d.line([(14, y + 60), (W - 14, y + 60)], fill=(168, 158, 142), width=3)
-        chu_mo(d, 34, y + 26, rs.uniform(150, 330), rs, 24, (96, 90, 82))
+        chu_may(d, 26, y + 36, 32, rs, 12, (84, 79, 72), True)
+        chu_may(d, 84, y + 36, rs.uniform(130, 300), rs, 12.5, (70, 66, 60), rs.rand() < .8, 1.1)
     luu(im, 'lich-dau.png')
 
 

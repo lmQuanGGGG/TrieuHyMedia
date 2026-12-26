@@ -2,7 +2,7 @@
 
 Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, mỗi trạm một món đồ nghề làm phim. Mọi khối và mọi hình vẽ trên giấy đều dựng bằng mã (thư mục `ma/`), không dùng công cụ AI tạo ảnh. Ảnh thật chỉ có hai chỗ: màn hình kiểm tra ở trạm 3 (`public/home/careers-shoot.webp`) và điện thoại ở trạm 6 (`public/cocodrama/app-player-vi.webp`).
 
-**Tình trạng:** khối đã chốt. Bộ 19 hình đang ở cỡ 1024×1152 để ghép trang, sau đó tới hình bù, cuối cùng bản 2048×2304 đè cùng tên. `views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`).
+**Tình trạng:** khối và 19 hình cỡ 1024×1152 trong `out/` khớp nhau, ghép trang được ngay. Đang đẩy dần hình bù, sau đó tới bản 2048×2304 đè cùng tên. Khi soi cỡ lớn, vài món đã được hạ và tựa lại cho chạm hẳn mặt kệ (dời tối đa 3 cm), nên khối mới sẽ thay cùng một lượt với bản nét; định dạng và tên tệp giữ nguyên. `views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`).
 
 ## Tệp giao
 
@@ -27,7 +27,7 @@ Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, m
   1. Chiếu điểm vào ba hình `d` gần nhất. Hình nào thấy: độ sâu của điểm không vượt chỗ xa nhất trong ô 3×3 điểm ảnh quanh đó quá 4 mm + 0,15 %.
   2. Trong các hình thấy, lấy hai hình gần nhất thấy *sạch*, tức trong ô 3×3 đó không có vật nào đứng trước hơn 3 cm; trọng số tỉ lệ nghịch với khoảng cách tới máy của hình và nhạt dần trong 20 % sát hai mép trái phải của hình, để không lộ đường nối trên mặt gỗ bóng.
   3. Không hình nào thấy sạch thì mới lấy hình thấy sát viền. Bỏ qua bước này thì viền vật phía trước in thành nét mảnh lên tường phía sau.
-  4. Không hình `d` nào thấy thì mới dùng hình bù, chọn trong bốn hình có `look` gần đó nhất.
+  4. Không hình `d` nào thấy thì mới dùng hình bù, cũng tối đa hai hình và cùng cách tính trọng số. Điểm thấp hơn 0,92 m (dưới kệ, sàn) chỉ xét hai hình bù chụp từ dưới kệ (`eye` có z < 0,9) có `look` gần điểm đó nhất; điểm cao hơn chỉ xét ba hình bù nhìn đồ vật (`eye` có z > 0,9) có `look` gần nhất. Tách hai nhóm như vậy vì hình dưới kệ có `look` nằm sát đồ vật nhưng không thấy gì trên kệ.
 - `ma/xem/` là trang thử WebGL2 chạy thẳng trên các tệp trong `out/`, có sẵn mã tô bóng cho cách lấy màu trên. Chỗ màu hồng là chỗ không hình nào thấy.
 - Lá cây, nơ và ruy băng là mặt một lớp: vẽ cả hai mặt, đừng loại mặt sau.
 
@@ -39,10 +39,11 @@ Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, m
 - Hai màn hình được bù ngược đường cong màu nên ảnh trong đó nhìn đúng như ảnh gốc.
 - Nắng: phương vị 47 độ từ trái, cao 33 độ, bóng song cửa thiết kế riêng cho từng trạm. Một số trạm có thêm bóng cành cây ngoài cửa nên sáng mỗi nơi một khác.
 - Tấm chắn nắng và dải trời phía sau máy không xuất khối, máy quay không thấy.
-- Hai mươi hình bù chọn bằng máy: lấy mẫu mặt khối, tìm chỗ không mốc nào thấy, rồi lần lượt chọn vị trí máy che được nhiều nhất, chia đều cho tám trạm (`ma/bu.json`). Phần còn khuất chủ yếu là mặt trong giữa các tờ giấy, không góc nào thấy được.
+- 22 hình bù chọn bằng máy (`ma/chon_bu.py`, kết quả ở `ma/bu.json`): 14 hình nhìn đồ vật và 8 hình chụp ngược từ dưới kệ. Máy tìm chỗ không mốc nào thấy, ưu tiên những chỗ sẽ lộ ra ngay trên đường máy đi, rồi lần lượt chọn vị trí che được nhiều nhất. Tính theo quy tắc lấy màu ở trên, chỗ còn hở dọc đường máy dưới 0,03 % khung hình, đều nằm trong khe giữa các tờ giấy.
 - Tia sáng dội lần hai dùng màu phẳng của từng vật liệu thay cho vân chi tiết, nhanh gần gấp đôi; đo ở trạm 5 thì chỉ lệch trung bình 0,5 trên 255. Đặt `CHAM=1` nếu muốn tính đủ.
 - Vết trét tay trên tường là một ảnh cao độ phủ trọn 19 m, không lặp lại chỗ nào.
-- `check.py` đo hai thứ: màu (hai hình gần nhất chiếu lên khối so với hình dựng thật) và viền (đường bao từng vật trong khối so với nét trong hình thật). Chỉ đo màu thì không đủ: đồ vật dời 5 tới 10 mm vẫn cho màu gần như cũ. Đã cố tình làm sai để thử: dời đồ vật 5 mm, nâng cả cảnh 4 mm, góc máy sai 1,2 %, ma trận xếp sai chiều, lần nào cũng báo `XEM LẠI`.
+- `check.py` đo ba thứ ở mỗi chỗ giữa hai mốc, so hình chiếu lên khối với hình Cycles dựng thật tại đó: màu; xê dịch của các mảng hình; và viền, tức đường bao từng vật tính từ khối có nằm đúng chỗ hình thật đổi màu hay không. Chỉ đo màu thì không đủ: đồ vật dời 5 tới 10 mm vẫn cho màu gần như cũ. Đã cố tình làm sai để thử: dời đồ vật 3 mm, 5 mm, nâng cả cảnh 4 mm, góc máy sai 1,2 %, ma trận xếp sai chiều, lần nào cũng báo `XEM LẠI`.
+- Mọi món đều đã đo bằng mã là chạm mặt kệ hoặc tựa vào tường, vật bên cạnh, hở không quá 0,2 mm, nên phóng to không thấy đồ lơ lửng.
 - Tờ phân cảnh vẽ chì sinh từ ảnh thật của công ty: tách nét theo ảnh và theo ảnh chiều sâu của `renders/chieu-sau/`, rồi rung nét như vẽ tay.
 
 ## Chạy lại
@@ -58,11 +59,11 @@ python ma/hinh_ve.py $TEX
 ```
 
 ```bash
-python ma/dung.py --ra out/views --so 0 1 2 3 --co 2048 2304 --mau 64
+python ma/dung.py --ra out/views --so 0 1 2 3 --co 2048 2304 --mau 36 --nguong .04 --it 8 --luong 2 --bo-qua
 ```
 
 ```bash
-python ma/dung.py --ra out/views --bu 0 1 2 3 --co 1600 1600 --mau 32
+python ma/dung.py --ra out/views --bu 0 1 2 3 --co 1600 1600 --mau 22 --nguong .04 --it 8 --luong 2 --bo-qua
 ```
 
 ```bash
