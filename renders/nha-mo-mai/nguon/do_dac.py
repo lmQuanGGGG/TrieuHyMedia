@@ -23,12 +23,12 @@ def lap_o(P,o,nu,nv,m):
         for i in range(nu): L.append(tam_anh([g(i/nu,j/nv),g((i+1)/nu,j/nv),g((i+1)/nu,(j+1)/nv),g(i/nu,(j+1)/nv)],o_uv(o),m))
     return L
 # ------------------------------------------------ ghe
-def ghe_vo(m,mc='thep-den'):
+def ghe_vo(m,mc='thep-den',m2=None):
     """Ghe vo boc nem cua quan, chan thep manh."""
     pr=np.array([(.232,.438,.196),(.17,.462,.226),(.03,.442,.238),(-.12,.436,.240),(-.205,.475,.240),(-.248,.580,.238),(-.264,.700,.226),(-.270,.815,.186)])
     def f(u,v):
         y,z,w=nsp(pr,v); s=2*u-1; b=min(1,max(0,(v-.50)/.18)); return (w*s*(1+.02*b),y+.105*b*s*s-.02*(1-b)*s**4*(1 if v<.15 else 0),z+(1-b)*.040*s*s-(.045*s**4 if v>.93 else 0))
-    L=vo_day(f,6,9,lambda a,b:.040*(1-.35*abs(2*a-1)**3),m,uv=.5)
+    L=vo_day(f,6,9,lambda a,b:.040*(1-.35*abs(2*a-1)**3),m,uv=.5,m2=m2)
     return L+chan_xien([(-.15,.14,-.205,.205),(.15,.14,.205,.205),(-.15,-.13,-.205,-.225),(.15,-.13,.205,-.225)],.435,mc)+[ong([(-.15,.14,.425),(-.15,-.13,.415),(.15,-.13,.415),(.15,.14,.425)],.007,mc,n=4,kin=True)]
 def sao(n,r,m,z=.075,banh=None,ho=.03,goc=0,m2=None):
     """Chan xoay hinh sao n canh, co banh xe neu banh."""

@@ -12,7 +12,7 @@ def vat_lieu():
     v('oc-cho','#ffffff','oc-cho',bong=.22); v('oc-cho-dam',(.80,.76,.73),'oc-cho',bong=.2); v('oc-cho-sang',(1,1,1),'oc-cho',bong=.3)
     v('ni-den',nhuom('#1f2123','vua'),'vua'); v('tran',nhuom('#33393d','vua'),'vua'); v('vach-man',nhuom('#1d262e','nhung'),'nhung')
     v('nhung-dem',nhuom('#35496a','nhung'),'nhung',bong=.05); v('tham',nhuom('#40454f','tham'),'tham')
-    v('vai-cam',nhuom('#b4583a','vai'),'vai'); v('vai-dem',nhuom('#3a4b63','vai'),'vai'); v('vai-kem',nhuom('#d9cdb8','vai'),'vai'); v('vai-reu',nhuom('#5c6f62','vai'),'vai')
+    v('vai-cam',nhuom('#ad5a40','vai'),'vai'); v('vai-dem',nhuom('#3a4b63','vai'),'vai'); v('vai-kem',nhuom('#d9cdb8','vai'),'vai'); v('vai-reu',nhuom('#5c6f62','vai'),'vai')
     v('dong','#8f6a37',None,bong=.75); v('dong-toi','#5d4424',None,bong=.6); v('chan-den','#141312',None,bong=.3); v('long-coc','#0b0a0a',None)
     v('chao',nhuom('#7d7058','vai'),'vai',phat=(.70,.45,.235),phatNhom='den-tuong',la=True); v('bong-den','#ffffff',None,phat=(3.2,2.2,1.25),phatNhom='den-tuong')
     v('man','#050505',None,phat=(1,1,1),phatNhom='man-giua',phim=PHIM); v('thuy-tinh','#b9c2c0',None,bong=.95,mo=.22); v('ruou','#8a3d12',None,bong=.8)
@@ -82,7 +82,7 @@ def man_hinh():
 # ------------------------------------------------ ghe doi
 def nem_kenh(w,prof,n,m,sau=.018,uv=.5,K=4,tat=None):
     """Tam dem may kenh doc: prof la duong (y,z) di tu duoi truoc len dinh roi ra sau; n kenh deu nhau theo be ngang."""
-    P=np.array(prof,float); s=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]); t=np.gradient(P,axis=0); nn=np.stack([-t[:,1],t[:,0]],1); nn/=np.linalg.norm(nn,axis=1,keepdims=True)
+    P=np.array(prof,float); s=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]); t=np.gradient(P,axis=0); nn=np.stack([t[:,1],-t[:,0]],1); nn/=np.linalg.norm(nn,axis=1,keepdims=True)   # ra phia trai khi di doc ho so
     us=[];hh=[];dh=[]
     for i in range(n):
         for j in range(K):
@@ -156,13 +156,13 @@ def den_tuong():
         z=cao(y)*.0+1.92; xw=s*(X-.022); x=s*(X-.165); t=-s
         L.append(hop(xw,xw+t*.016,y-.045,y+.045,z-.17,z+.10,'dong',r=.004,bo='-x' if s<0 else '+x'))
         L.append(xoay([(0,0),(.018,0),(.018,.010),(.010,.016),(0,.016)],12,'dong',vat=.0015).bien(dich(xw+t*.016,y,z-.10)@quay('y',90*t)))
-        L.append(ong(muot([(xw+t*.03,y,z-.10),(xw+t*.085,y,z-.105),(x-t*.012,y,z-.085),(x,y,z-.03),(x,y,z+.015)],4),.0065,'dong',n=8))
+        L.append(ong(muot([(xw+t*.03,y,z-.10),(xw+t*.085,y,z-.105),(x-t*.012,y,z-.085),(x,y,z-.03),(x,y,z+.015)],3),.0065,'dong',n=6))
         L.append(xoay([(0,.012),(.021,.012),(.021,.020),(.014,.026),(.014,.060),(0,.060)],12,'dong',vat=.0015).bien(dich(x,y,z)))
         L.append(xoay([(.0,.062),(.013,.064),(.024,.085),(.026,.100),(.020,.118),(0,.128)],12,'bong-den',goc=80).bien(dich(x,y,z)))
         # chao vai: hai mat + vien tren duoi, ba nan giu
         r0,r1,z0,z1=.092,.066,z+.015,z+.185
         S.append(xoay([(r0,0),(r0*.74+r1*.26,.26*(z1-z0)),(r0*.48+r1*.52,.52*(z1-z0)),(r0*.24+r1*.76,.76*(z1-z0)),(r1,z1-z0)],22,'chao',uv=.235).bien(dich(x,y,z0)))
-        for r,zz in((r0,z0),(r1,z1)): L.append(xoay([(r-.003,-.004),(r+.0022,-.004),(r+.0022,.004),(r-.003,.004)],22,'dong-toi',vat=.001).bien(dich(x,y,zz)))
+        for r,zz in((r0,z0),(r1,z1)): L.append(xoay([(r-.003,-.004),(r+.0022,-.004),(r+.0022,.004),(r-.003,.004)],22,'dong-toi',vat=.001,goc=100).bien(dich(x,y,zz)))
         for a in(20,140,260): L.append(thanh((x,y,z+.060),(x+math.cos(math.radians(a))*(r0*.62+r1*.38-.003),y+math.sin(math.radians(a))*(r0*.62+r1*.38-.003),z+.075),.0016,'dong-toi',n=4))
     C.them('den-tuong',L); C.them('chao-den',S,loai='la',khongbong=True)
 def cua():
@@ -198,6 +198,7 @@ def dung():
 if __name__=='__main__':
     a=sys.argv[1:] or ['nuong','xuat','ve']; hs=dung()
     v=sum(len(p.V) for m in C.mon if m['khoi']=='dinh' for p in m['phan']); print('DINH',v,{m['ten']:sum(len(p.V) for p in m['phan']) for m in C.mon if m['khoi']=='dinh'})
+    if 'chieu' in a: C.lap(); C.kiem_chieu()
     if 'thu' in a:
         C.lap(); 
         ch=os.environ.get('MOC','').split(); cam=os.environ.get('CAM')

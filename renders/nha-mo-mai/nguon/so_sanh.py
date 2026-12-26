@@ -13,7 +13,7 @@ def ghep(a,b,ra,ten,nh):
     except OSError: f=ImageFont.load_default()
     d.text((8,8),ten+' · Cycles dựng thẳng',fill=(27,36,34),font=f); d.text((w+20,8),'Vẽ lại bằng WebGL2 từ tệp xuất · sai trung bình %.1f/255, tỉ lệ sáng %.2f'%(nh['saiTB'],nh['tiLeSang']),fill=(27,36,34),font=f); c.save(ra+'.tam','JPEG',quality=90); os.replace(ra+'.tam',ra)
 def chup(out,viec,tam,w=960,h=600,bang=False):
-    f=os.path.join(tam,'viec-%d.json'%os.getpid()); json.dump(dict(w=w,h=h,viec=viec,bang=bang),open(f,'w')); r=subprocess.run(['node',os.path.join(os.path.dirname(os.path.abspath(__file__)),'chup.js'),out,f],capture_output=True,text=True); print(r.stdout.strip(),r.stderr.strip()[-600:]); os.remove(f); assert r.returncode==0
+    f=os.path.join(tam,'viec-%d.json'%os.getpid()); json.dump(dict(w=w,h=h,viec=viec,bang=bang),open(f,'w')); r=subprocess.run(['node',os.path.join(os.path.dirname(os.path.abspath(__file__)),'chup.cjs'),out,f],capture_output=True,text=True); print(r.stdout.strip(),r.stderr.strip()[-600:]); os.remove(f); assert r.returncode==0
 if __name__=='__main__':
     out,tam=sys.argv[1:3]; J=json.load(open(os.path.join(out,'canh.json'))); os.makedirs(os.path.join(out,'so-sanh'),exist_ok=True); viec=json.load(open(os.path.join(tam,'viec.json'))) if os.path.exists(os.path.join(tam,'viec.json')) else [dict(ten=m['ten'],moc=m['ten'],he=J['heSoMau']) for m in J['moc']]
     for v in viec: v['ra']=os.path.join(tam,'gl-%s.png'%v['ten'])

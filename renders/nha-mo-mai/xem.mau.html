@@ -45,14 +45,14 @@ async function chay(){
  const [mat,dinh,film,...anh]=await Promise.all([lay(J.mat.tep),lay(J.dinh.tep),J.mon.some(m=>m.loai==="man")?lay("phim-mau.webp","anh").catch(()=>null):null,...J.anh.map(t=>lay(t,"anh")),...J.bando.tep.map(t=>lay(t,"anh"))]);
  // ---- chương trình vẽ
  const VS=`#version 300 es
- precision highp float;layout(location=0)in vec4 aVt;layout(location=1)in vec3 aPt;layout(location=2)in vec2 aUv;layout(location=3)in vec2 aUvDen;layout(location=4)in vec4 aDen[8];
+ precision highp float;precision highp int;layout(location=0)in vec4 aVt;layout(location=1)in vec3 aPt;layout(location=2)in vec2 aUv;layout(location=3)in vec2 aUvDen;layout(location=4)in vec4 aDen[8];
  uniform mat4 uPV;uniform vec3 uLo,uHi,uNhac;uniform vec3 uHe[8];uniform float uDinh[8];uniform int uSo;uniform bool uLaMat;
  out vec2 vUv,vUvDen;out vec3 vS,vP,vN;flat out int vVl;
  void main(){vec3 p=mix(uLo,uHi,(aVt.xyz+32767.)/65534.)+uNhac;vP=p;vN=aPt;vUv=aUv;vUvDen=aUvDen;vVl=int(aVt.w+.5);vS=vec3(0);
   if(!uLaMat)for(int k=0;k<uSo;k++){vec3 d=aDen[k].rgb;vS+=d*d*uDinh[k]*uHe[k];}
   gl_Position=uPV*vec4(p,1);}`.replace("aDen[8]","aD0;layout(location=5)in vec4 aD1;layout(location=6)in vec4 aD2;layout(location=7)in vec4 aD3;layout(location=8)in vec4 aD4;layout(location=9)in vec4 aD5;layout(location=10)in vec4 aD6;layout(location=11)in vec4 aD7").replace("vS=vec3(0);","vS=vec3(0);vec4 aDen[8]=vec4[8](aD0,aD1,aD2,aD3,aD4,aD5,aD6,aD7);");
  const FS=`#version 300 es
- precision highp float;precision highp sampler2DArray;in vec2 vUv,vUvDen;in vec3 vS,vP,vN;flat in int vVl;
+ precision highp float;precision highp int;precision highp sampler2DArray;in vec2 vUv,vUvDen;in vec3 vS,vP,vN;flat in int vVl;
  uniform sampler2DArray uAnh,uBanDo;uniform sampler2D uVl,uFilm;uniform vec3 uHe[8];uniform float uDinh[8];uniform int uSo,uLoai,uXem;uniform bool uLaMat;uniform vec3 uMat;out vec4 ra;
  vec3 ma(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(1e-6)),vec3(1./2.4))-.055,step(.0031308,c));}
  void main(){vec4 a=texelFetch(uVl,ivec2(0,vVl),0),b=texelFetch(uVl,ivec2(1,vVl),0);vec4 t=vec4(1);vec2 dx=dFdx(vUv),dy=dFdy(vUv);

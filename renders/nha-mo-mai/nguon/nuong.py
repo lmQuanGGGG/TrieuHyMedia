@@ -135,6 +135,28 @@ class Canh:
             if m['khoi']=='dinh': s.ob[i].hide_render=(not f(m)) or (m['loai']=='kinh' and not kinh and not m.get('chan'))
         for k,o in s.ob.items():
             if isinstance(k,str): o.hide_render=not f(dict(ten=k,khoi='mat',loai='thuong',roi='',ch=k[4:]))
+    def kiem_chieu(s,tia=14,bao=True):
+        """Do mat lat nguoc: tu mat truoc cua tung tam giac ban tia ngau nhien; neu phan lon cham mat sau cua vat khac thi mat truoc dang quay vao trong."""
+        from mathutils.bvhtree import BVHTree
+        Vs=[];Ts=[];nh=[];o=0
+        for i,m in enumerate(s.mon):
+            if m['loai'] in('la',): continue
+            if m['khoi']=='dinh': V,T=m['V'],m['T']; ml=[m['mats'][k] for k in m['mi']]
+            else:
+                oo=np.cumsum([0]+[len(q.V) for q in m['mieng']]); V=np.concatenate([q.V for q in m['mieng']]); T=np.concatenate([q.T+oo[k] for k,q in enumerate(m['mieng'])]); ml=[q.mv[t[0]] for q in m['mieng'] for t in q.T]
+            Vs.append(V);Ts.append(T+o);o+=len(V);nh+=[(m['ten'],a) for a in ml]
+        V=np.concatenate(Vs);T=np.concatenate(Ts); b=BVHTree.FromPolygons(V.tolist(),T.tolist(),all_triangles=True); A,B,C=V[T[:,0]],V[T[:,1]],V[T[:,2]]; g=np.cross(B-A,C-A); dt=np.linalg.norm(g,axis=1)/2; n=g/np.maximum(2*dt[:,None],1e-12); c=(A+B+C)/3; r=np.random.default_rng(1); D=r.normal(size=(tia,3)); D/=np.linalg.norm(D,axis=1,keepdims=True); xau={}
+        def trong(p,h):
+            k=0
+            for d in D:
+                q=d+h*1.02; q=q/np.linalg.norm(q); hit=b.ray_cast(p,q,60)
+                if hit[0] is not None and float(np.dot(n[hit[2]],q))>0: k+=1
+            return k/tia
+        for i in np.where(dt>2e-6)[0]:
+            if trong(c[i]+n[i]*2e-4,n[i])>.6 and trong(c[i]-n[i]*2e-4,-n[i])<.45: xau[nh[i]]=xau.get(nh[i],0)+dt[i]
+        L=sorted(xau.items(),key=lambda q:-q[1])
+        if bao: print('MAT NGUOC',len(L),[(k[0],k[1],round(v,4)) for k,v in L[:24]],flush=True)
+        return L
     # ------------------------------------------------ nuong
     def _mau_dinh(s,chn,ct=.09):
         """Luoi mau: thu nho moi tam giac con ve tam roi nhac len 0,4 mm; moi dinh la mot diem lay mau."""
@@ -238,11 +260,9 @@ class Canh:
                 B[y:y+h,x:x+w]=K
             B=chua_vien(B,[q.hop for _,q in L],4)
             if khu:
-                with Device() as dv:
-                    dv.commit(); kq=np.zeros_like(B); ci=np.ascontiguousarray(B)
-                    with Filter(dv,OIDN_FILTER_TYPE_RT_LIGHTMAP) as f:
-                        f.set_image('color',ci); f.set_image('output',kq); f.commit(); f.execute()
-                    dv.wait(); B=np.maximum(kq,0)
+                dv=Device(); dv.commit(); kq=np.zeros_like(B); ci=np.ascontiguousarray(B); f=Filter(dv,OIDN_FILTER_TYPE_RT_LIGHTMAP)
+                f.set_image('color',ci,pyoidn.OIDN_FORMAT_FLOAT3); f.set_image('output',kq,pyoidn.OIDN_FORMAT_FLOAT3); f.commit(); f.execute(); dv.wait(); e=dv.get_error()
+                assert not e and abs(kq.mean()/max(B.mean(),1e-9)-1)<.05,('khu hat hong',e,kq.mean(),B.mean()); f.release(); B=np.maximum(kq,0)
                 B=chua_vien(B,[q.hop for _,q in L],4)
             ra.append(B)
         return ra

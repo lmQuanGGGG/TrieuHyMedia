@@ -1,4 +1,4 @@
-// Chụp xem.html bằng Chromium không đầu (SwiftShader). Dùng: node chup.js <thư mục out-*> <viec.json>
+// Chụp xem.html bằng Chromium không đầu (SwiftShader). Dùng: node chup.cjs <thư mục out-*> <viec.json>
 // viec.json: {"w":960,"h":600,"viec":[{"ra":"/duong/hinh.png","moc":"anh-cafe" | "cam":{mat,nhin,gocNgang},"he":{...},"nhac":{...},"an":[...],"kieu":0}]}
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 (async()=>{

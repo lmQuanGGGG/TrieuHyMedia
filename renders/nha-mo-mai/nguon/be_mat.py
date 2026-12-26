@@ -67,6 +67,6 @@ def luu(ra,ten,A,q=78,alpha=None):
 def tb(ra,ten): return np.array(json.load(open(os.path.join(ra,'tex','.tb.json')))[ten])
 def bo_phong(ra):
     luu(ra,'oc-cho',go('#8a5f41','#3a2114',seed=3,vong=6,doc=10,lo_=.8),q=74)
-    luu(ra,'nhung',nhung(),q=66); luu(ra,'vai',vai(n=150),q=62); luu(ra,'tham',tham_long(),q=60); luu(ra,'vua',vua(),q=66)
+    luu(ra,'nhung',nhung(),q=66); luu(ra,'vai',vai(n=150),q=50); luu(ra,'tham',tham_long(),q=42); luu(ra,'vua',vua(),q=66)
 if __name__=='__main__':
     import sys; ra=sys.argv[1]; bo_phong(ra)
