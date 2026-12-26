@@ -26,7 +26,7 @@ export function WalkStage({ head, title, intro, corners }: Props) {
     <section ref={root} className="stage walk dark" data-tone="dark" style={{ "--travel": 700 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/garden/v2/cho" flat={["/fx/garden/v2/mo.webp", "/fx/garden/v2/mo-doc.webp"]} first />
+          <Still at="/fx/garden/v3/cho" flat={["/fx/garden/v3/mo.webp", "/fx/garden/v3/mo-doc.webp"]} first />
         </div>
         <div className="walk-head" data-cue={`-1 ${HEAD} 0.035`} style={{ "--on": 1 }}>{head}</div>
         <div className="walk-corners">

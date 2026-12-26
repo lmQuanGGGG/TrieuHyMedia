@@ -119,7 +119,7 @@ const lifted = (item: Item, p: number): { shift?: Vec3; hide?: boolean } | undef
 };
 
 const HouseScene: Make<undefined> = async (canvas) => {
-  const gl = open(canvas, { antialias: false }), house = await baked(gl, "/fx/house/v1", OWN, { small: Math.min(window.innerWidth, window.innerHeight) < 600, soft: true });
+  const gl = open(canvas, { antialias: false }), house = await baked(gl, "/fx/house/v2", OWN, { small: Math.min(window.innerWidth, window.innerHeight) < 600, soft: true });
   const room = frame(gl), last = build(gl, FULL, LAST), full = sheet(gl), { nhom: groups, gio: hours = [], nenMau: paper = [0.9, 0.88, 0.82] } = house.sheet;
   let width = 1, height = 1;
 

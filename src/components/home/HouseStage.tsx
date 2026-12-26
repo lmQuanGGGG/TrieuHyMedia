@@ -39,7 +39,7 @@ export function HouseStage({ eyebrow, title, description, note, cta, href, rooms
     <section ref={root} className="stage house" data-tone="light" style={{ "--travel": 640 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/house/v1/cho" flat={["/fx/house/v1/mo.webp", "/fx/house/v1/mo-doc.webp"]} />
+          <Still at="/fx/house/v2/cho" flat={["/fx/house/v2/mo.webp", "/fx/house/v2/mo-doc.webp"]} />
         </div>
         <div className="house-text">
           <div className="house-hello" data-cue={`-1 ${HELLO} 0.04`} style={{ "--on": 1 }}>
