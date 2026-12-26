@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { brushFont, playfairFont } from "@/src/lib/fonts";
 import { TeacherDay2011 } from "@/src/components/news/TeacherDay2011";
 import { NovemberStories } from "@/src/components/news/NovemberStories";
 import { teacherDay2011 } from "@/src/content/teacherDay2011";
@@ -30,8 +29,8 @@ export default async function NewsPage({ params }: { params: Promise<{ locale: s
   if (!isLocale(locale)) notFound();
 
   return (
-    <div className={`news-page ${brushFont.variable}`}>
-      <TeacherDay2011 locale={locale} serifClassName={playfairFont.variable} />
+    <div className="news-page">
+      <TeacherDay2011 locale={locale} serifClassName="" />
       <NovemberStories locale={locale} />
       <div className="site-container news-archive-label">
         <span className="eyebrow">{workshopRecap[locale].archive}</span>

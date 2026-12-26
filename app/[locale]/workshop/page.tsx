@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { WorkshopScrollFx } from "@/src/components/workshop/WorkshopScrollFx";
-import { brushFont } from "@/src/lib/fonts";
 import { WorkshopRegisterForm } from "@/src/components/workshop/WorkshopRegisterForm";
 import { company } from "@/src/config/company";
 import { getContent, isLocale, type Locale } from "@/src/content/site";
@@ -250,7 +249,7 @@ export default async function WorkshopPage({ params }: { params: Promise<{ local
 
   return (
     <WorkshopScrollFx>
-      <div className={brushFont.variable}>
+      <div>
         {/* 1. HERO: khung ngắm máy quay chiếu lớp học thật, cuộn thì phóng to kín màn hình */}
         <section className="ws-hero" data-ws-hero>
           <div className="ws-hero-stage">
