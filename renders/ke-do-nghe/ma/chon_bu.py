@@ -15,6 +15,9 @@ sys.path.insert(0, ra)
 import check
 
 MOC = [-1.6, -.7] + [float(x) for x in range(16)] + [15.8]
+# Chỗ đặt tay, thêm vào sau các chỗ máy chọn. Lòng loa ở trạm 1: tôn mỏng hơn dung sai độ sâu nên phép chọn ở dưới tưởng hình chỉ thấy mặt ngoài
+# là đã thấy mặt trong. Từ đây thấy trọn lòng loa, hướng nhìn chỉ lệch 5 độ so với máy đi giữa trạm 0 và 1 nên men không đổi màu.
+THEM = [((1.6, -1.2, 1.28), (2.3, -.18, 1.08))]
 
 
 def lay_mau(V, T, K, N, rs):
@@ -119,5 +122,5 @@ if __name__ == '__main__':
         print(i, tuple(tuple(round(float(v), 2) for v in q) for q in U[j]), 'lỗ trên đường %.1f%%, chung %.0f%%' % (100 * da[:n][duoc[:n]].mean(), 100 * (da * w).sum() / w.sum()), flush=True)
     chon += range(8)
     t = os.path.join(D, 'bu.json')
-    json.dump([dict(eye=[round(float(v), 3) for v in U[j][0]], look=[round(float(v), 3) for v in U[j][1]]) for j in chon], open(t + '.tam', 'w'), indent=0)
+    json.dump([dict(eye=[round(float(v), 3) for v in U[j][0]], look=[round(float(v), 3) for v in U[j][1]]) for j in chon] + [dict(eye=list(e), look=list(l)) for e, l in THEM], open(t + '.tam', 'w'), indent=0)
     os.replace(t + '.tam', t)
