@@ -40,10 +40,12 @@
 @media (max-aspect-ratio: 4/5) {
   .lens-head { inset-inline: var(--gut); justify-content: flex-start; width: auto; padding-top: calc(var(--bar) + clamp(14px, 5svh, 64px)); }
   .lens-head .display { margin: 10px 0 24px; font-size: min(14.4vw, 7.4svh); }
-  .lens:not([data-flat]) .lens-intro { inset-inline: var(--gut); width: auto; padding-bottom: clamp(24px, 5svh, 60px); font-size: 15.5px; line-height: 1.5; }
-  .lens:not([data-flat]) .lens-about { grid-template-columns: 1fr; align-content: center; gap: clamp(16px, 3svh, 32px); }
-  .lens:not([data-flat]) .lens-photo { grid-row: 1; height: clamp(110px, 100svh - 500px, 58vw); }
-  .lens:not([data-flat]) .lens-text { gap: 12px; font-size: 15.5px; line-height: 1.5; }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
+    .lens:not([data-flat]) .lens-intro { inset-inline: var(--gut); width: auto; padding-bottom: clamp(24px, 5svh, 60px); font-size: 15.5px; line-height: 1.5; }
+    .lens:not([data-flat]) .lens-about { grid-template-columns: 1fr; align-content: center; gap: clamp(16px, 3svh, 32px); }
+    .lens:not([data-flat]) .lens-photo { grid-row: 1; height: clamp(110px, 100svh - 500px, 58vw); }
+    .lens:not([data-flat]) .lens-text { gap: 12px; font-size: 15.5px; line-height: 1.5; }
+  }
 }
 
 /* ---- cách làm việc: tờ storyboard */
@@ -118,11 +120,15 @@
 .room-name { display: none; }
 
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
-  .room:not([data-flat]) .room-name { position: absolute; left: var(--gut); top: calc(100svh - clamp(28px, 5svh, 52px)); display: flex; align-items: center; gap: 12px; margin-top: -44px; font-size: 21px; font-weight: 640; font-stretch: 78%; }
-  .room:not([data-flat]) .room-name img { border-radius: 10px; }
-  .room:not([data-flat]) .room-text { position: absolute; left: 0; top: 0; align-content: center; width: min(50vw, 720px); height: 100svh; padding-block: var(--bar) 0; }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
+    .room:not([data-flat]) .room-name { position: absolute; left: var(--gut); top: calc(100svh - clamp(28px, 5svh, 52px)); display: flex; align-items: center; gap: 12px; margin-top: -44px; font-size: 21px; font-weight: 640; font-stretch: 78%; }
+    .room:not([data-flat]) .room-name img { border-radius: 10px; }
+    .room:not([data-flat]) .room-text { position: absolute; left: 0; top: 0; align-content: center; width: min(50vw, 720px); height: 100svh; padding-block: var(--bar) 0; }
+  }
   /* Tấm tối sau chữ: ánh phim đổi màu liên tục, chữ thì lúc nào cũng phải rõ. */
-  .room:not([data-flat]) .room-text::before { content: ""; position: absolute; z-index: -1; inset: 0 -14vw 0 0; background: linear-gradient(90deg, rgb(9 6 5 / 0.46), rgb(9 6 5 / 0.4) 50%, rgb(9 6 5 / 0)); }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
+    .room:not([data-flat]) .room-text::before { content: ""; position: absolute; z-index: -1; inset: 0 -14vw 0 0; background: linear-gradient(90deg, rgb(9 6 5 / 0.46), rgb(9 6 5 / 0.4) 50%, rgb(9 6 5 / 0)); }
+  }
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (max-aspect-ratio: 4/5) {
   .room:not([data-flat]) .room-text { align-content: end; gap: 12px; width: 100%; max-width: 720px; padding-bottom: clamp(18px, 4svh, 48px); }
@@ -177,8 +183,11 @@
   .slate-stats strong { font-size: 2.5em; }
   .slate-stats span { font-size: 0.94em; line-height: 1.15; }
   .slate-sub { padding: 0.5em 0.8em; font-size: 1.04em; }
-  .slate:not([data-flat]) .slate-text { align-content: end; gap: 12px; width: 100%; padding-bottom: clamp(18px, 4svh, 48px); }
-  .slate:not([data-flat]) .slate-text::before { inset: 22svh 0 -20lvh; background: linear-gradient(0deg, rgb(12 20 17 / 0.94) 62%, transparent); }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
+    .slate:not([data-flat]) .slate-text { align-content: end; gap: 12px; width: 100%; max-width: none; padding-bottom: clamp(18px, 4svh, 48px); }
+    .slate:not([data-flat]) .slate-text > * { max-width: 600px; }
+    .slate:not([data-flat]) .slate-text::before { inset: 22svh 0 -20lvh; background: linear-gradient(0deg, rgb(12 20 17 / 0.94) 62%, transparent); }
+  }
 }
 @media (max-width: 760px) {
   .slate-text .subtitle { font-size: 22px; line-height: 1.2; }
@@ -214,8 +223,10 @@
 .sign-text .btn { margin-top: 8px; }
 
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
-  .sign:not([data-flat]) .sign-text { position: absolute; left: 0; top: 0; align-content: center; width: min(35vw, 560px); height: 100svh; padding-right: 0; padding-block: var(--bar) 0; }
-  .sign:not([data-flat]) .sign-text .title { font-size: clamp(34px, 3.7vw, 60px); }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
+    .sign:not([data-flat]) .sign-text { position: absolute; left: 0; top: 0; align-content: center; width: min(35vw, 560px); height: 100svh; padding-right: 0; padding-block: var(--bar) 0; }
+    .sign:not([data-flat]) .sign-text .title { font-size: clamp(34px, 3.7vw, 60px); }
+  }
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (max-aspect-ratio: 4/5) {
   .sign:not([data-flat]) .sign-text { align-content: end; width: 100%; padding-right: var(--gut); padding-bottom: clamp(24px, 6svh, 72px); }
