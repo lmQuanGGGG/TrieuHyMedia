@@ -1,0 +1,17 @@
+{
+ "_giai_thich": "Hai hình cùng khung 1200×1200, đặt chồng khít lên nhau. tam và ban_kinh tính theo phần trăm bề ngang hình (hình vuông nên bề cao như nhau).",
+ "rong": 1200,
+ "cao": 1200,
+ "tam": {
+  "x": 30.051,
+  "y": 30.051
+ },
+ "ban_kinh": 22.525,
+ "ban_kinh_vanh_ngoai": 26.515,
+ "huong_tay_cam_do": 45.0,
+ "px": {
+  "x": 360.6,
+  "y": 360.6,
+  "r": 270.3
+ }
+}
