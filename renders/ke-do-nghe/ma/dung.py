@@ -99,7 +99,7 @@ def man_hinh_san():
     nguoc_mau(hinh_ve.tim('public/cocodrama/app-player-vi.webp'), T + '/dt.exr', 460, None, .012, .92)
 
 
-def cai_dat(w, h, mau, nguong=.02, luong=0, khu=True):
+def cai_dat(w, h, mau, nguong=.02, luong=0, khu=True, it=16):
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
     c = sc.cycles
@@ -107,7 +107,7 @@ def cai_dat(w, h, mau, nguong=.02, luong=0, khu=True):
     c.samples = mau
     c.use_adaptive_sampling = True
     c.adaptive_threshold = nguong
-    c.adaptive_min_samples = min(16, mau)
+    c.adaptive_min_samples = min(it, mau)
     c.use_denoising = khu
     if khu:
         c.denoiser = 'OPENIMAGEDENOISE'
@@ -180,12 +180,28 @@ def dung(dich, eye, look, fovx, cat=None):
     if cat:                                        # x0 y0 x1 y1 từ góc trên trái
         r.border_min_x, r.border_max_x, r.border_max_y, r.border_min_y = cat[0], cat[2], 1 - cat[1], 1 - cat[3]
     t = time.time()
-    p = dich + '.dang.png'
+    p = f'{dich}.{os.getpid()}.dang.png'
     r.filepath = p
     bpy.ops.render.render(write_still=True)
     s = ghi_webp(p, dich)
     os.remove(p)
     print(f'{os.path.basename(dich)} {s} {time.time() - t:.0f}s', flush=True)
+
+
+def da_xong(dich, co):
+    """Tệp đã có, đúng cỡ đang dựng; hoặc một tiến trình khác còn sống đang dựng nó."""
+    from PIL import Image
+    import glob
+    for p in glob.glob(glob.escape(dich) + '.*.dang.png'):
+        try:
+            os.kill(int(p.split('.')[-3]), 0)
+            return True
+        except (OSError, ValueError):
+            pass
+    try:
+        return Image.open(dich).size == tuple(co)
+    except OSError:
+        return False
 
 
 if __name__ == '__main__':
@@ -201,11 +217,12 @@ if __name__ == '__main__':
     A.add_argument('--co', type=int, nargs=2, default=(512, 576))
     A.add_argument('--mau', type=int, default=48)
     A.add_argument('--nguong', type=float, default=.02)
+    A.add_argument('--it', type=int, default=16, help='số mẫu ít nhất trước khi xét dừng sớm')
     A.add_argument('--luong', type=int, default=0)
     A.add_argument('--cat', type=float, nargs=4)
     A.add_argument('--ten', default='')
     A.add_argument('--duoi', default='webp')
-    A.add_argument('--bo-qua', action='store_true', help='bỏ qua tệp đã có')
+    A.add_argument('--bo-qua', action='store_true', help='bỏ qua tệp đã có đúng cỡ; hai tiến trình có thể nhận cùng danh sách, ngược chiều nhau')
     a = A.parse_args()
     T = os.environ['TEX']
     if not os.path.exists(T + '/man-kiem.exr') or not os.path.exists(T + '/dt.exr'):
@@ -213,7 +230,7 @@ if __name__ == '__main__':
     import canh
     t = time.time()
     canh.dung_canh(range(8) if a.tram is None else a.tram)
-    cai_dat(a.co[0], a.co[1], a.mau, a.nguong, a.luong)
+    cai_dat(a.co[0], a.co[1], a.mau, a.nguong, a.luong, it=a.it)
     print(f'dựng khối {time.time() - t:.1f}s', flush=True)
     os.makedirs(a.ra, exist_ok=True)
     viec = []
@@ -231,6 +248,7 @@ if __name__ == '__main__':
         viec.append((a.ten or 'tuy-y', a.tam[:3], a.tam[3:]))
     for n, e, l in viec:
         d = os.path.join(a.ra, n + '.' + a.duoi)
-        if a.bo_qua and os.path.exists(d):
+        if a.bo_qua and da_xong(d, a.co):
             continue
+        open(f'{d}.{os.getpid()}.dang.png', 'wb').close()          # giữ chỗ cho tiến trình kia biết
         dung(d, e, l, a.fov, a.cat)

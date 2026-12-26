@@ -801,12 +801,15 @@ def tram6(X):
         for q in f['faces']:
             q.material_index = m
     cat((0, 0, -.092), (0, 0, -1), 1)               # đáy phẳng để đứng
-    # nhát dao gọt vát quanh miệng
-    for i in range(11):
-        g = i * 360 / 11 + rs.uniform(-7, 7)
-        ng, d = 45 + rs.uniform(-4, 4), .0955 + rs.uniform(-.0014, .0014)
+    # nhát dao gọt vát quanh miệng: to nhỏ, nông sâu, nghiêng mỗi nhát một khác; đo độ sâu từ mặt vỏ chưa gọt
+    goc_ = [v.co.copy() for v in bm.verts]
+    def got(g, ng, sau):
         n = Vector((math.cos(RAD(g)) * math.sin(RAD(ng)), math.sin(RAD(g)) * math.sin(RAD(ng)), math.cos(RAD(ng))))
-        cat(n * d, n, 1)
+        cat(n * (max(v.dot(n) for v in goc_) - sau), n, 1)
+    for g, ng, sau in ((10, 56, .0082), (66, 60, .0070), (119, 53, .0092), (170, 58, .0076), (222, 57, .0112), (281, 53, .0066), (333, 58, .0088)):
+        got(g, ng, sau)
+    for g, sau in ((38, .0052), (92, .0044), (145, .0050), (198, .0056), (255, .0060), (308, .0046), (351, .0050)):     # vạt góc sát miệng
+        got(g, 33, sau)
     zc = .0880
     cat((0, 0, zc), (.02, .01, 1), 1)
     # khoét miệng tròn: thay mặt đỉnh bằng vành phẳng, thành sọ, cùi trắng, mặt nước
@@ -831,8 +834,18 @@ def tram6(X):
             q.material_index = m
     bm.faces.new(vong[-1]).material_index = 4
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    # lớp vỏ non xanh nhạt lộ ra thành dải mảnh sát mép vỏ
+    got_ = [q for q in bm.faces if q.material_index == 1 and .1 < q.normal.z < .95]
+    bmesh.ops.inset_individual(bm, faces=got_, thickness=.0017, depth=0, use_even_offset=True)
+    trong = set(got_)
+    for q in list(bm.faces):
+        if q.material_index == 1 and q not in trong and .1 < q.normal.z < .95 and any(r.material_index == 0 for e_ in q.edges for r in e_.link_faces):
+            q.material_index = 5
     dua = tu_bm('dua', bm, False)
-    ob = dat('dua', dua, [V.vo_dua(), V.xo_dua(), V.son_bong('#5B4632', .7), V.son_bong('#F6F3EA', .28, coat=.3), V.long_('#DDE0D2', .04)], Tr(X + .300, -.232, ZK + .0920) @ Rz(20), tron=28)
+    ob = dat('dua', dua, [V.vo_dua(), V.xo_dua(), V.son_bong('#5B4632', .7), V.son_bong('#F6F3EA', .28, coat=.3), V.long_('#DDE0D2', .04), V.vo_non()], Tr(X + .300, -.232, ZK + .0920) @ Rz(20), tron=28)
+    for q in dua.polygons:                          # mặt dao phẳng, gờ giữa hai nhát phải sắc
+        if q.material_index in (1, 5):
+            q.use_smooth = False
     # đế gỗ tròn
     dat('de-dua', tien('de-dua', vat([(0, 0), (.0560, 0), (.0585, .003), (.0585, .010), (.0560, .0125), (0, .0125)], [0, .001, .002, .003, .001, 0], 2), 48), V.go_sang('#9C6D42', '#6E4727', .45, 'x'), Tr(X + .300, -.232, ZK - .0002), tron=35)
     ob.matrix_world = Tr(X + .300, -.232, ZK + .0920 + .0121) @ Rz(20)
@@ -902,53 +915,86 @@ def tram6(X):
 
 
 # ================================================================= trạm 7: phin cà phê, chậu cây, chìa khoá phòng
-def la(ten, L, W, cong=.25, gap=.25, nu=6, nv=4):
-    """Một chiếc lá: phiến bầu nhọn, gập theo gân, uốn xuống. Dọc +X."""
-    VV, U, F = [], [], []
-    for i in range(nu + 1):
+def la(ten, cuong, dai, W, g0, g1, g2, lan=0., gon=1., pha=0., nu=24, nv=8):
+    """Một chiếc lá liền cuống, vươn theo +X từ gốc toạ độ: cả thân lá nằm trên một đường cong uốn đều.
+    cuong, dai: chiều dài cuống và phiến; g0 g1 g2: góc ngả (độ, tính từ phương đứng) ở gốc, cuối cuống, mũi lá."""
+    def huong(g): return Vector((math.sin(RAD(g)), 0, math.cos(RAD(g))))
+    nc = 14
+    P, G = [Vector((0, 0, 0))], [g0]
+    for i in range(1, nc + 1):
+        t = i / nc
+        g = g0 + (g1 - g0) * t ** 1.7
+        P.append(P[-1] + huong((g + G[-1]) / 2) * cuong / nc)
+        G.append(g)
+    Q, GQ = [P[-1].copy()], [g1]
+    for i in range(1, nu + 1):
         u = i / nu
-        w = W * (math.sin(math.pi * min(1, u * .96 + .02) ** .80) ** .85) * (1 - .10 * u)
+        g = g1 + (g2 - g1) * (1 - (1 - u) ** 1.35)
+        Q.append(Q[-1] + huong((g + GQ[-1]) / 2) * dai / nu)
+        GQ.append(g)
+    VV, U, F, ch = [], [], [], []
+    for i, (p, g) in enumerate(zip(Q, GQ)):
+        u = i / nu
+        w = W / 2 * 2.68 * max(u, 1e-4) ** .55 * (1 - u) ** .95 * (1 - .30 * max(0, (u - .80) / .20) ** 2)
+        w = max(w, .0007 * (1 - u) + .0002)
+        t = huong(g)
+        ng = Vector((-t.z, 0, t.x)) if t.z < 0 else Vector((-t.z, 0, t.x))           # pháp tuyến mặt trên lá
+        ng = ng if ng.z > 0 or g > 90 else -ng
+        bx = Vector((0, 1, 0))
+        q = Matrix.Rotation(RAD(lan * min(1, u * 1.6)), 3, t)
+        ng, bx = q @ ng, q @ bx
+        gap = RAD(30 - 20 * u)
         for k in range(nv + 1):
-            s = (k / nv - .5) * 2
-            VV.append((L * (u - cong * .25 * u * u), s * w / 2, -cong * L * u * u + gap * abs(s) * w / 2 + .012 * L * math.sin(u * 7 + s * 2)))
+            s_ = (k / nv - .5) * 2
+            cao_ = w * (math.sin(gap) * abs(s_) ** 1.15 - .16 * s_ * s_) + gon * .0021 * abs(s_) ** 2.2 * math.sin(u * 15 + (1.7 if s_ > 0 else 0) + pha) * min(1, 6 * u * (1 - u))
+            VV.append(p + bx * (s_ * w * math.cos(gap)) + ng * cao_)
             U.append((u, k / nv))
     for i in range(nu):
         for k in range(nv):
             a = i * (nv + 1) + k
             F.append((a, a + nv + 1, a + nv + 2, a + 1))
-    return luoi(ten, VV, F, uv=U)
+            ch.append(0)
+    # cuống tròn thon, gốc bẹ rộng, chạy tiếp dưới gân giữa một đoạn
+    nl = 5
+    tim = P + [Q[i] - Vector((0, 0, .0004)) for i in range(1, nl + 1)]
+    gg = G + GQ[1:nl + 1]
+    n0 = len(VV)
+    for i, (p, g) in enumerate(zip(tim, gg)):
+        v = i / nc
+        r = (.0034 * max(0, 1 - v * 3.2) ** 1.5 + .0019 - .0006 * min(1, v)) * (1 if i <= nc else max(.08, 1 - (i - nc) / nl))
+        t = huong(g)
+        n1 = Vector((-t.z, 0, t.x))
+        for k in range(8):
+            z = 2 * math.pi * k / 8
+            VV.append(p + n1 * (math.cos(z) * r) + Vector((0, 1, 0)) * (math.sin(z) * r))
+            U.append((min(1, v), k / 8))
+    for i in range(len(tim) - 1):
+        for k in range(8):
+            a, b_ = n0 + i * 8 + k, n0 + i * 8 + (k + 1) % 8
+            F.append((a, b_, b_ + 8, a + 8))
+            ch.append(1)
+    return luoi(ten, VV, F, uv=U, chat=ch)
 
 
 def chau_cay(X, Y):
-    rs = random.Random(17)
+    rs = random.Random(23)
     ho = vat([(0, 0), (.0430, 0), (.0465, .003), (.0560, .0980), (.0565, .1040), (.0535, .1045), (.0520, .1030), (.0500, .0880), (0, .0880)], [0, .002, .003, .004, .0015, .0012, .002, 0, 0], 3)
     ch = [1 if a[1] <= .0885 and b[1] <= .0885 and a[1] > .05 and max(a[0], b[0]) <= .0502 else 0 for a, b in zip(ho, ho[1:])]
     dat('chau', tien('chau', ho, 56, chat=ch), [V.gom('#AAB79A', .6), V.dat_trong()], Tr(X, Y, ZK), tron=35)
-    lm = [la('la-a', .102, .064, .30, .26), la('la-b', .084, .056, .22, .30), la('la-c', .064, .044, .40, .26)]
-    vl = V.la_cay()
-    than = V.son_bong('#6D7F4A', .55)
-    ds = []
-    z0 = ZK + .087
-    n = 0
-    for i in range(19):
-        g = i * 137.5 + rs.uniform(-12, 12)
-        ng = 10 + 50 * (i / 18) ** .8 + rs.uniform(-6, 6)          # độ ngả khỏi phương đứng
-        L = .232 - .135 * (i / 18) + rs.uniform(-.015, .015)
-        d = Vector((math.cos(RAD(g)), math.sin(RAD(g)), 0))
-        if d.y > .55:                                              # tránh chạm tường
-            d.y *= .6
-        a = Vector((X, Y, z0)) + d * .008
-        m = a + d * L * .30 * math.sin(RAD(ng)) + Vector((0, 0, L * .55))
-        b = a + d * L * math.sin(RAD(ng)) + Vector((0, 0, L * math.cos(RAD(ng))))
-        P = duong_cong([a, m, b], 6)
-        ds.append((ong('c', P, lambda t: .0027 * (1 - .22 * t), 8), Matrix(), None))
-        t = (P[-1] - P[-2]).normalized()
-        h = Vector((d.x, d.y, 0)).normalized()
-        ngoc = rs.uniform(-8, 26)
-        M = Matrix.Translation(b) @ h.to_track_quat('X', 'Z').to_matrix().to_4x4() @ Ry(ngoc - 8) @ Rx(rs.uniform(-22, 22))
-        dat(f'la-{n:02d}', lm[0 if i < 6 else 1 if i < 14 else 2], vl if n < 3 or True else None, M, tron=60)
-        n += 1
-    dat('cuong', gop('cuong', ds), than, tron=60)
+    # bảy dáng lá dùng chung lưới: từ lá non đứng thẳng tới lá già rủ ra ngoài
+    DL = [('la-a', .175, .125, .046, 2, 14, 74, 10, .6, 0.), ('la-b', .190, .140, .054, 4, 24, 98, -14, .9, 1.), ('la-c', .150, .135, .056, 7, 36, 112, 18, 1., 2.),
+          ('la-d', .125, .128, .054, 10, 46, 120, -20, 1.1, 3.), ('la-e', .098, .118, .050, 14, 56, 128, 14, 1., 4.), ('la-f', .110, .092, .036, 3, 18, 66, -8, .5, 5.), ('la-g', .070, .100, .044, 18, 64, 126, -12, 1., 6.)]
+    lm = [la(*d) for d in DL]
+    vl = [V.la_cay(), V.cuong_la()]
+    z0 = ZK + .0865
+    # (dáng, hướng độ, cách tâm, tỉ lệ, nghiêng thêm)
+    BO = [(0, 250, .004, 1.00, 0), (1, 158, .007, 1.00, 0), (1, 20, .007, .96, 0), (0, 80, .006, .92, -2), (2, 205, .011, 1.00, 0), (2, 322, .011, .98, 0), (1, 285, .010, .90, 3),
+          (3, 176, .015, 1.00, 0), (3, 352, .015, .96, 0), (2, 248, .013, .86, 6), (3, 232, .016, .92, 0), (3, 300, .016, .95, 0), (5, 120, .008, 1.05, 0), (5, 50, .009, 1.00, 0),
+          (4, 196, .020, 1.00, 0), (4, 338, .020, .92, 0), (6, 262, .021, .96, 0), (4, 218, .021, .88, 4), (6, 312, .021, .90, 0), (5, 330, .010, .95, 4), (5, 214, .010, .98, 2), (0, 132, .008, .84, 2), (0, 8, .009, .82, 4)]
+    for n, (d, g, r, tl, ng) in enumerate(BO):
+        g += rs.uniform(-6, 6)
+        M = Tr(X, Y, z0) @ Rz(g) @ Tr(r, 0, 0) @ Ry(ng) @ Rx(rs.uniform(-5, 5)) @ Matrix.Diagonal((tl, tl * rs.uniform(.94, 1.06), tl * rs.uniform(.96, 1.04), 1))
+        dat(f'la-{n:02d}', lm[d], vl, M, tron=70)
 
 
 def tram7(X):

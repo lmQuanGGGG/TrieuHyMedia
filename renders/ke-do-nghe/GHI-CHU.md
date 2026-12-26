@@ -2,7 +2,7 @@
 
 Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, mỗi trạm một món đồ nghề làm phim. Mọi khối và mọi hình vẽ trên giấy đều dựng bằng mã (thư mục `ma/`), không dùng công cụ AI tạo ảnh. Ảnh thật chỉ có hai chỗ: màn hình kiểm tra ở trạm 3 (`public/home/careers-shoot.webp`) và điện thoại ở trạm 6 (`public/cocodrama/app-player-vi.webp`).
 
-**Tình trạng:** mới có `preview/` bốn trạm và mã dựng. Khối, bộ 19 hình, hình bù và bản nét đẩy lên dần theo đúng tên ở bảng dưới.
+**Tình trạng:** khối đã chốt. Bộ 19 hình đang ở cỡ 1024×1152 để ghép trang, sau đó tới hình bù, cuối cùng bản 2048×2304 đè cùng tên. `views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`).
 
 ## Tệp giao
 
@@ -22,20 +22,26 @@ Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, m
 - `mesh.bin`: vị trí uint16 ×3 theo hộp `min`..`max` của từng lưới, mỗi khối dữ liệu canh theo bội số 4 byte; chỉ số u16 hoặc u32; little endian. `matrix` xếp theo cột.
 - `scene.json` có thêm hai trường ngoài yêu cầu: `name` và `station` (0 tới 7, chỉ vật thuộc trạm mới có). Không cần thì bỏ qua.
 - Ảnh gốc ở góc trên trái, điểm ảnh (i, j) phủ từ i tới i+1. Máy là lỗ kim hoàn hảo, không méo ống kính.
-- `kind`: `glass` là ly và ba tấm phim lọc (hình đã chứa sẵn cả phần nhìn xuyên qua, cứ chiếu như mặt đục); `tv` là màn hình kiểm tra và điện thoại, muốn chiếu phim thật thì thay đúng hai mặt này.
+- `kind`: `glass` là ly và ba tấm phim lọc (hình đã chứa sẵn cả phần nhìn xuyên qua, cứ chiếu như mặt đục); `tv` là màn hình kiểm tra và điện thoại, muốn chiếu phim thật thì thay đúng hai mặt này. Không có vật `sky`: máy không nhìn thấy cửa sổ hay trời.
+- Mỗi điểm lấy màu từ hai hình gần nhất nhìn thấy nó, trọng số tỉ lệ nghịch với khoảng cách tới máy của hình; so độ sâu thì nới 4 mm và lấy chỗ xa nhất trong ô 3×3 điểm quanh đó để mép vật không bị coi là khuất. `check.py` làm đúng như vậy, chép cách làm ở đó sang mã tô bóng được.
+- Hình bù chỉ nên dùng ở điểm không có hình `d` nào thấy.
+- Lá cây, nơ và ruy băng là mặt một lớp: vẽ cả hai mặt, đừng loại mặt sau.
 
 ## Tự quyết
 
-- Nét mảnh dưới 4 mm chỉ có trong hình: chữ, vạch khắc, dây da ống ngắm, dây đồng hồ, đèn báo trên màn hình.
+- Nét mảnh dưới 4 mm chỉ có trong hình: chữ, vạch khắc và gờ khía trên ống ngắm, khoen đồng hồ, khoen chìa khoá, đèn báo trên màn hình, rãnh cắm phim lọc. Dây da ống ngắm và ruy băng đồng hồ là dây dẹt bản rộng nên có trong khối.
+- Phim lọc màu làm thành tấm cứng dày 3 mm cắm trên đế gỗ, để mép có bề dày bắt sáng thay vì tờ phim mỏng.
 - Đường cong màu Khronos PBR Neutral, phơi sáng −0,42, giống nhau ở mọi hình. Đã thử mười hai cách; cách này giữ tường ấm như giấy mà màu công ty không bị xỉn. Màu sơn, giấy mẫu được hạ sáng 0,62 lần để khi có nắng thì nhìn ra đúng mã màu công ty.
 - Hai màn hình được bù ngược đường cong màu nên ảnh trong đó nhìn đúng như ảnh gốc.
 - Nắng: phương vị 47 độ từ trái, cao 33 độ, bóng song cửa thiết kế riêng cho từng trạm. Một số trạm có thêm bóng cành cây ngoài cửa nên sáng mỗi nơi một khác.
 - Tấm chắn nắng và dải trời phía sau máy không xuất khối, máy quay không thấy.
+- Hai mươi hình bù chọn bằng máy: lấy mẫu mặt khối, tìm chỗ không mốc nào thấy, rồi lần lượt chọn vị trí máy che được nhiều nhất, chia đều cho tám trạm (`ma/bu.json`). Phần còn khuất chủ yếu là mặt trong giữa các tờ giấy, không góc nào thấy được.
+- Tia sáng dội lần hai dùng màu phẳng của từng vật liệu thay cho vân chi tiết, nhanh gần gấp đôi; đo ở trạm 5 thì chỉ lệch trung bình 0,5 trên 255. Đặt `CHAM=1` nếu muốn tính đủ.
 - Tờ phân cảnh vẽ chì sinh từ ảnh thật của công ty: tách nét theo ảnh và theo ảnh chiều sâu của `renders/chieu-sau/`, rồi rung nét như vẽ tay.
 
 ## Chạy lại
 
-Cần Python 3.11, `pip install bpy==4.5.* numpy pillow scipy`.
+Cần Python 3.11, `pip install bpy==4.5.* numpy pillow scipy opencv-python-headless`. Trên máy 4 nhân, chạy hai tiến trình cùng lúc với `--luong 2`; thêm `--bo-qua` thì chạy lại chỉ làm phần còn thiếu.
 
 ```bash
 export TEX=/tmp/ke-tex
@@ -50,7 +56,23 @@ python ma/dung.py --ra out/views --so 0 1 2 3 --co 2048 2304 --mau 64
 ```
 
 ```bash
+python ma/dung.py --ra out/views --bu 0 1 2 3 --co 1600 1600 --mau 32
+```
+
+```bash
 python ma/xuat.py out
+```
+
+So khối đã xuất với cảnh trong Blender bằng cách bắn tia:
+
+```bash
+python ma/kiem_khoi.py out
+```
+
+Dựng hình thật ở chỗ giữa hai mốc rồi so với hình chiếu lên khối:
+
+```bash
+python ma/dung.py --ra out/check --dau that- --mat 0.5 1.5 2.5 --co 512 576 --mau 40
 ```
 
 ```bash

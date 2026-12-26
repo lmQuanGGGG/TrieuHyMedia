@@ -61,12 +61,13 @@ def vua():
         mk = mk * mk * (3 - 2 * mk)
         ngh = rs.uniform(-.10, .10) * v / B + rs.uniform(-.05, .05) * u / L
         go = np.exp(-((np.abs(v) - B / 2 + 8) / 9.) ** 2) * du * (rs.uniform(.0, .045) if rs.rand() < .35 else 0)
+        keo = np.interp(v + 6 * n, np.linspace(-R, R, R), nd.gaussian_filter1d(rs.randn(R), 1.1))      # vệt kéo mảnh dọc theo nhát bay
         yy, xx = (np.arange(-R, R) + int(cy)) % H, (np.arange(-R, R) + int(cx)) % W
         q = a[np.ix_(yy, xx)]
-        moi = .55 * nd.uniform_filter(q, 41) + .45 * (.5 + rs.uniform(-.09, .09)) + ngh
+        moi = .55 * nd.uniform_filter(q, 41) + .45 * (.5 + rs.uniform(-.09, .09)) + ngh + rs.uniform(.0015, .0065) * keo
         a[np.ix_(yy, xx)] = q * (1 - mk * .82) + moi * mk * .82 + go
     soc = nhieu(H, W, (3, 60), rs, True) - .5
-    a = a + .016 * soc + .02 * (nhieu(H, W, 7, rs, True) - .5)
+    a = a + .002 * soc + .012 * (nhieu(H, W, 9, rs, True) - .5)
     a = nd.gaussian_filter(a, .8, mode='wrap')
     lo, hi = np.percentile(a, .3), np.percentile(a, 99.7)
     a = np.clip((a - lo) / (hi - lo), 0, 1)

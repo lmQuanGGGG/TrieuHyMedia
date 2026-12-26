@@ -43,11 +43,11 @@
   {
    "file": "views/d-02.webp",
    "set": "d",
-   "ready": false,
+   "ready": true,
    "fovX": 46,
    "size": [
-    2048,
-    2304
+    1024,
+    1152
    ],
    "eye": [
     0.0,
@@ -83,11 +83,11 @@
   {
    "file": "views/d-04.webp",
    "set": "d",
-   "ready": false,
+   "ready": true,
    "fovX": 46,
    "size": [
-    2048,
-    2304
+    1024,
+    1152
    ],
    "eye": [
     2.0,
@@ -123,11 +123,11 @@
   {
    "file": "views/d-06.webp",
    "set": "d",
-   "ready": false,
+   "ready": true,
    "fovX": 46,
    "size": [
-    2048,
-    2304
+    1024,
+    1152
    ],
    "eye": [
     4.0,
@@ -163,11 +163,11 @@
   {
    "file": "views/d-08.webp",
    "set": "d",
-   "ready": false,
+   "ready": true,
    "fovX": 46,
    "size": [
-    2048,
-    2304
+    1024,
+    1152
    ],
    "eye": [
     6.0,
@@ -203,11 +203,11 @@
   {
    "file": "views/d-10.webp",
    "set": "d",
-   "ready": false,
+   "ready": true,
    "fovX": 46,
    "size": [
-    2048,
-    2304
+    1024,
+    1152
    ],
    "eye": [
     8.0,
@@ -243,11 +243,11 @@
   {
    "file": "views/d-12.webp",
    "set": "d",
-   "ready": false,
+   "ready": true,
    "fovX": 46,
    "size": [
-    2048,
-    2304
+    1024,
+    1152
    ],
    "eye": [
     10.0,
@@ -378,6 +378,406 @@
     15.8,
     0.0,
     1.45
+   ]
+  },
+  {
+   "file": "views/fill-00.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    1.49,
+    -0.05,
+    1.5
+   ],
+   "look": [
+    2.44,
+    -0.17,
+    1.06
+   ]
+  },
+  {
+   "file": "views/fill-01.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    15.14,
+    -0.24,
+    1.3
+   ],
+   "look": [
+    14.44,
+    -0.17,
+    1.06
+   ]
+  },
+  {
+   "file": "views/fill-02.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    -0.26,
+    -0.05,
+    1.5
+   ],
+   "look": [
+    0.44,
+    -0.17,
+    1.06
+   ]
+  },
+  {
+   "file": "views/fill-03.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    9.5,
+    -2.5,
+    0.34
+   ],
+   "look": [
+    9.5,
+    -0.05,
+    0.7
+   ]
+  },
+  {
+   "file": "views/fill-04.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    5.5,
+    -2.5,
+    0.34
+   ],
+   "look": [
+    5.5,
+    -0.05,
+    0.7
+   ]
+  },
+  {
+   "file": "views/fill-05.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    9.14,
+    -0.05,
+    1.5
+   ],
+   "look": [
+    8.44,
+    -0.17,
+    1.06
+   ]
+  },
+  {
+   "file": "views/fill-06.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    13.5,
+    -2.5,
+    0.34
+   ],
+   "look": [
+    13.5,
+    -0.05,
+    0.7
+   ]
+  },
+  {
+   "file": "views/fill-07.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    9.74,
+    -0.05,
+    1.5
+   ],
+   "look": [
+    10.44,
+    -0.17,
+    1.06
+   ]
+  },
+  {
+   "file": "views/fill-08.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    0.5,
+    -2.5,
+    0.34
+   ],
+   "look": [
+    0.5,
+    -0.05,
+    0.7
+   ]
+  },
+  {
+   "file": "views/fill-09.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    3.0,
+    -2.5,
+    0.34
+   ],
+   "look": [
+    3.0,
+    -0.05,
+    0.7
+   ]
+  },
+  {
+   "file": "views/fill-10.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    15.5,
+    -2.5,
+    0.34
+   ],
+   "look": [
+    15.5,
+    -0.05,
+    0.7
+   ]
+  },
+  {
+   "file": "views/fill-11.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    11.5,
+    -2.5,
+    0.34
+   ],
+   "look": [
+    11.5,
+    -0.05,
+    0.7
+   ]
+  },
+  {
+   "file": "views/fill-12.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    0.19,
+    -0.62,
+    1.92
+   ],
+   "look": [
+    0.34,
+    -0.15,
+    1.0
+   ]
+  },
+  {
+   "file": "views/fill-13.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    13.14,
+    -0.05,
+    1.25
+   ],
+   "look": [
+    12.44,
+    -0.17,
+    1.06
+   ]
+  },
+  {
+   "file": "views/fill-14.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    7.0,
+    -2.5,
+    0.34
+   ],
+   "look": [
+    7.0,
+    -0.05,
+    0.7
+   ]
+  },
+  {
+   "file": "views/fill-15.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    4.69,
+    -0.62,
+    1.92
+   ],
+   "look": [
+    4.54,
+    -0.15,
+    1.0
+   ]
+  },
+  {
+   "file": "views/fill-16.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    1.74,
+    -0.24,
+    1.3
+   ],
+   "look": [
+    2.44,
+    -0.17,
+    1.06
+   ]
+  },
+  {
+   "file": "views/fill-17.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    -0.51,
+    -0.24,
+    1.3
+   ],
+   "look": [
+    0.44,
+    -0.17,
+    1.06
+   ]
+  },
+  {
+   "file": "views/fill-18.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    -0.5,
+    -2.5,
+    0.34
+   ],
+   "look": [
+    -0.5,
+    -0.05,
+    0.7
+   ]
+  },
+  {
+   "file": "views/fill-19.webp",
+   "set": "fill",
+   "ready": false,
+   "fovX": 60,
+   "size": [
+    1600,
+    1600
+   ],
+   "eye": [
+    5.74,
+    -0.05,
+    1.5
+   ],
+   "look": [
+    6.44,
+    -0.17,
+    1.06
    ]
   }
  ],

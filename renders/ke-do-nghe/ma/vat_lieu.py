@@ -178,8 +178,8 @@ def tuong_vua():
     mau = s.tron(s.doi(h, .25, .75, .0, .55), mau, '#F7F4EE')
     mau = s.tron(s.doi(t2, .58, .8, 0, .28), mau, '#E2DACB')
     cao = s.toan('ADD', s.toan('MULTIPLY', h, 1.0), s.toan('MULTIPLY', min_, .05))
-    b1 = s.go(cao, .55, .0065)
-    b2 = s.go(hat, .10, .0006, b1)
+    b1 = s.go(cao, 1., .0118)
+    b2 = s.go(hat, .36, .0006, b1)
     return s.xong(s.bs(mau, s.doi(t2, .3, .7, .78, .92), 0, b2, Specular_IOR_Level=.3), '#F0EBE1')
 
 
@@ -443,21 +443,38 @@ def da_thuoc(mau='#22332C', nham=.52):
 
 
 @nho
-def la_cay(m1='#3F5E35', m2='#6E8B4E', trong=.35):
+def la_cay(m1='#2C4A28', m2='#567A3C', trong=.26):
+    """Lá xanh bóng nhẹ: gân giữa sáng, gân bên mờ cong về mũi, mặt dưới nhạt, mỗi lá một sắc."""
     s = N('la')
-    u = s.n('TexCoord').outputs['UV']
-    x = s.n('SeparateXYZ', {'Vector': u})
-    g = s.toan('ABSOLUTE', s.toan('SUBTRACT', x.outputs[1], .5))
+    x = s.n('SeparateXYZ', {'Vector': s.n('TexCoord').outputs['UV']})
+    u, g = x.outputs[0], s.toan('ABSOLUTE', s.toan('SUBTRACT', x.outputs[1], .5))
     ov = s.n('ObjectInfo').outputs['Random']
     o = s.toa()
-    k = s.nhieu(o, 40, 3)
-    c = s.tron(s.doi(k, .3, .75), m1, m2)
-    c = s.tron(s.doi(g, .0, .035, .75, 0), c, '#A9BC86')
-    c = s.tron(s.toan('MULTIPLY', ov, .4), c, '#2E4A2C')
-    ph = s.go(s.toan('SUBTRACT', 1, s.doi(g, 0, .05)), .3, .0012, s.go(k, .25, .002))
-    p = s.bs(c, .42, 0, ph, Specular_IOR_Level=.45)
-    t = s.n('BsdfTranslucent', {'Color': s.tron(.5, c, '#A8C25A'), 'Normal': ph}).outputs[0]
-    return s.xong(s.n('MixShader', {0: trong, 1: p, 2: t}).outputs[0])
+    k = s.nhieu(o, 34, 4, .6)
+    f = s.toan('FRACT', s.toan('ADD', s.toan('SUBTRACT', s.toan('MULTIPLY', u, 11), s.toan('MULTIPLY', s.toan('POWER', g, .8), 7.5)), s.toan('MULTIPLY', k, .35)))
+    gan = s.doi(s.toan('ABSOLUTE', s.toan('SUBTRACT', f, .5)), .40, .5, 0, 1, True)          # 1 ở đúng đường gân bên
+    c = s.tron(s.doi(k, .28, .76), m1, m2)
+    c = s.tron(s.toan('MULTIPLY', gan, .34), c, '#87A463')
+    c = s.tron(s.doi(g, .008, .040, .85, 0), c, '#A9BE84')
+    c = s.tron(s.toan('MULTIPLY', ov, .42), c, '#6F9148')
+    c = s.tron(s.doi(u, .90, 1.0, 0, .45), c, '#A79A58')
+    sau = s.n('NewGeometry').outputs['Backfacing']
+    c = s.tron(s.toan('MULTIPLY', sau, .45), c, '#8FA874')
+    cao = s.toan('ADD', s.toan('MULTIPLY', gan, -.55), s.doi(g, 0, .05, -1, 0))
+    ph = s.go(cao, .45, .0011, s.go(k, .18, .0022))
+    p = s.bs(c, s.doi(k, .3, .7, .30, .44), 0, ph, Specular_IOR_Level=.5, Coat_Weight=.12, Coat_Roughness=.22)
+    t = s.n('BsdfTranslucent', {'Color': s.tron(.55, c, '#9CBB4E'), 'Normal': ph}).outputs[0]
+    return s.xong(s.n('MixShader', {0: trong, 1: p, 2: t}).outputs[0], '#4A6B38')
+
+
+@nho
+def cuong_la():
+    """Cuống: gốc nhạt, lên cao đậm dần."""
+    s = N('cuong-la')
+    z = s.n('SeparateXYZ', {'Vector': s.toa()}).outputs[2]
+    c = s.doc(s.doi(z, 0, .13), [(0, '#B4BF92'), (.25, '#87A062'), (1, '#4F7038')])
+    d = s.nhieu(s.n('Mapping', {'Vector': s.toa(), 'Scale': (500, 500, 30)}).outputs[0], 1, 2)
+    return s.xong(s.bs(c, .42, 0, s.go(d, .2, .0005), Specular_IOR_Level=.45), '#7C9658')
 
 
 @nho
@@ -526,14 +543,25 @@ def vo_dua():
 
 @nho
 def xo_dua():
-    """Mặt gọt: xơ dừa trắng ngà, thớ dọc, hơi sẫm sát vỏ."""
+    """Mặt gọt: xơ dừa non trắng ngà, thớ chạy theo nhát dao, chỗ khô ngả nâu nhạt."""
     s = N('xo-dua')
     o = s.toa()
-    d = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (240, 240, 22)}).outputs[0], 1, 4, .65)
-    k = s.nhieu(o, 26, 4, .6)
-    c = s.tron(s.doi(d, .34, .72), '#F1E8D2', '#D9C6A0')
-    c = s.tron(s.doi(k, .55, .80, 0, .22), c, '#CDB48C')
-    return s.xong(s.bs(c, .72, 0, s.go(d, .45, .0009), Specular_IOR_Level=.3))
+    d = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (330, 330, 26)}).outputs[0], 1, 4, .7)
+    t = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (90, 90, 9)}).outputs[0], 1, 3, .6)
+    k = s.nhieu(o, 14, 3, .5)
+    c = s.tron(s.doi(d, .36, .70), '#F3ECD9', '#D8C7A2')
+    c = s.tron(s.doi(t, .50, .74, 0, .50), c, '#C3A878')
+    c = s.tron(s.doi(k, .52, .74, 0, .20), c, '#CDB991')
+    return s.xong(s.bs(c, .74, 0, s.go(d, .55, .0011, s.go(t, .35, .0016)), Specular_IOR_Level=.3), '#EBE0C8')
+
+
+@nho
+def vo_non():
+    """Lớp ngay dưới vỏ xanh: vàng lục nhạt."""
+    s = N('vo-non')
+    o = s.toa()
+    d = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (300, 300, 30)}).outputs[0], 1, 3, .6)
+    return s.xong(s.bs(s.tron(s.doi(d, .3, .7), '#C9CC8E', '#A9B26A'), .6, 0, s.go(d, .3, .0008), Specular_IOR_Level=.3))
 
 
 @nho
