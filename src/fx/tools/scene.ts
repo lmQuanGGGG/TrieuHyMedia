@@ -28,6 +28,8 @@ const STOPS: readonly Stop[] = [
   [14.42, 1.0, 0.76, 0.44],
   [16.12, 1.24, 1.05, 0.2],
 ];
+/** Máy đứng cao bằng đúng chỗ đã dựng hình: thấp hơn một chút là hở ra dải tường ngay dưới mép kệ mà không hình nào chụp. */
+const EYE = 1.455;
 /** Mặt đồ vật cách tường chừng này; mặt kệ cao chừng này; từ mặt kệ tới mép dưới của nó, nhìn từ chỗ máy đứng, dày chừng này. */
 const FRONT = -0.2, BOARD = 0.95, THICK = 0.13;
 
@@ -54,8 +56,8 @@ vec3 finish(vec3 c[LAYERS], vec3 at, vec3 normal, int kind) {
 
 const ToolsScene: Make<ToolsData> = async (canvas, { top }) => {
   const gl = open(canvas), small = window.matchMedia("(max-width: 760px), (hover: none)").matches;
-  const eyeAt = (x: number): Vec3 => [x, -2.3, 1.42];
-  const room = await views(gl, { folder: "/fx/tools/v1", size: 1024, set: "d", main: small ? 3 : 5, fill: 1, start: eyeAt(STOPS[0][0]), own: OWN });
+  const eyeAt = (x: number): Vec3 => [x, -2.3, EYE];
+  const room = await views(gl, { folder: "/fx/tools/v2", size: small ? 1536 : 2048, set: "d", main: small ? 4 : 5, fill: 3, fillSize: small ? 1024 : 1600, broad: true, thin: ({ name, station }) => station !== undefined || name.startsWith("ke-sat"), start: eyeAt(STOPS[0][0]), own: OWN });
   const leaves = texture(gl, branches(), { repeat: true });
   void room.warm();
   let aspect = 1.6, high = 900;
@@ -84,7 +86,7 @@ const ToolsScene: Make<ToolsData> = async (canvas, { top }) => {
       if (portrait) tall = mix(upright[i][0], upright[i + 1][0], slide) * pull;
       else tall = Math.min(tall, (i === 0 ? mix(3.4, 2.2, slide) : 2.2) / aspect);
       const board = portrait ? mix(upright[i][1], upright[i + 1][1], slide) : SHELF, side = portrait ? 0 : i === 0 ? mix(0.36, 0.38, slide) : 0.38;
-      const deep = 2.3 + FRONT, eye: Vec3 = [Math.min(15.8, x - (portrait ? 0 : 0.12)) - tilt.x * 0.07, -2.3, 1.42 + tilt.y * 0.03];
+      const deep = 2.3 + FRONT, eye: Vec3 = [Math.min(15.8, x - (portrait ? 0 : 0.12)) - tilt.x * 0.07, -2.3, EYE + tilt.y * 0.01];
       const look: Vec3 = [eye[0] + (x - eye[0]) * 0.5, 0, eye[2]], opening = 2 * Math.atan(tall / 2 / deep);
       // Dời tâm ống kính cho món đồ nằm đúng chỗ trống cạnh khối chữ và mặt kệ nằm đúng vạch.
       const half = tall / 2, across = (x - eye[0] - ((look[0] - eye[0]) * deep) / 2.3) / (half * aspect), up = (BOARD - eye[2]) / half;

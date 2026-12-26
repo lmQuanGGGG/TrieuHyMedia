@@ -74,6 +74,13 @@ type Options = {
   fill?: number;
   /** Mượn thêm hình của các bộ khung khác làm hình lấp, cho cửa sổ rộng hơn hẳn khung đã dựng (máy tính bảng dựng đứng). */
   borrow?: boolean;
+  /**
+   * Khung trang rộng hơn hẳn khung hình (máy trượt ngang dọc một dãy dài): phần rìa lấy từ những tấm chụp ở xa, hình bù chỉ vào chỗ
+   * không tấm chính nào thấy, và hai tấm giáp nhau tan vào nhau trên một dải rộng.
+   */
+  broad?: boolean;
+  /** Vật có phần mảnh hơn một ô của bản đồ chiều sâu (dây, cuống lá), cần vẽ kỹ hơn vào bản đồ. */
+  thin?: (node: Node) => boolean;
   /** Chỗ máy đứng lúc mở cảnh, để nạp trước đúng mấy hình ở đó. */
   start: Vec3;
   /** GLSL riêng của cảnh, phải có `vec3 finish(vec3 c[LAYERS], vec3 at, vec3 normal, int kind)`. */
@@ -89,7 +96,8 @@ const NEAR = 0.04, FAR = 90;
 const VERTEX = `#version 300 es
 layout(location = 0) in vec3 aAt;
 uniform mat4 uNode, uCamera, uMove;
-out vec3 vAt, vHere;
+// centroid: điểm ảnh nằm vắt ngang mép vật thì lấy chỗ ở trong mép, không thì vị trí văng ra ngoài vật và lấy nhầm màu nền.
+centroid out vec3 vAt, vHere;
 invariant gl_Position;
 void main() {
   vec4 at = uNode * vec4(aAt, 1.0), here = uMove * at;
@@ -102,12 +110,12 @@ const BLANK = `#version 300 es
 precision mediump float;
 void main() {}`;
 
-const fragment = (main: number, fill: number, layers: number, own: string, each: string) => `#version 300 es
+const fragment = (main: number, fill: number, layers: number, own: string, each: string, broad: boolean) => `#version 300 es
 precision highp float;
 precision highp int;
 precision highp sampler2DArray;
 #define LAYERS ${layers}
-in vec3 vAt, vHere;
+centroid in vec3 vAt, vHere;
 uniform sampler2DArray uPhoto, uDeep, uSpare, uSpareDeep;
 uniform mat4 uShot[${main}], uFill[${fill}];
 uniform float uShare[${main}], uGain[${main}], uPart[${main}], uHelp[${fill}];
@@ -120,15 +128,17 @@ out vec4 color;
 float reach(float d) { return ${((2 * FAR * NEAR) / (FAR - NEAR)).toFixed(7)} / (${((FAR + NEAR) / (FAR - NEAR)).toFixed(7)} - (d * 2.0 - 1.0)); }
 
 // Hình có nhìn thấy điểm này không. x: có thấy; y: thấy sạch, tức quanh đó không có vật nào đứng trước nó; z: vật đứng trước cách nó bao xa.
+// lean: phía không bị vật nào đứng trước, tính theo khung hình; lùi về phía đó mà lấy màu thì không dính viền của vật ấy.
 // Mặt nằm xiên thì chính nó đã xa gần khác nhau giữa hai điểm ảnh liền kề; phải trừ phần đó đi, không thì mặt bàn nhìn chéo bị tưởng là có vật che.
 // Bản đồ chiều sâu do card vẽ nên gốc ở dưới, còn hình thì gốc ở trên.
-vec3 see(sampler2DArray deep, float layer, vec2 uv, float far1, vec2 dot1) {
+vec3 see(sampler2DArray deep, float layer, vec2 uv, float far1, vec2 dot1, out vec2 lean) {
   uv.y = 1.0 - uv.y;
   vec2 gx = dFdx(uv), gy = dFdy(uv);
   float wx = dFdx(far1), wy = dFdy(far1), det = gx.x * gy.y - gx.y * gy.x;
   vec2 slope = abs(det) < 1e-14 ? vec2(0.0) : vec2(wx * gy.y - wy * gx.y, wy * gx.x - wx * gy.x) / det * dot1;
   slope = clamp(slope, -0.12 * far1, 0.12 * far1);
-  float most = 0.0, least = 1e9;
+  float most = 0.0, least = 1e9, open = 0.0, bare = 0.0;
+  lean = vec2(0.0);
   for (int i = 0; i < 5; i++) {
     vec2 off = i == 0 ? vec2(0.0) : vec2(i < 3 ? 1.6 : -1.6, (i & 1) == 0 ? 1.6 : -1.6);
     // Bản đồ ghi chiều sâu ở giữa ô, nên phần trừ tính từ giữa ô chứ không phải từ điểm đang xét.
@@ -136,16 +146,26 @@ vec3 see(sampler2DArray deep, float layer, vec2 uv, float far1, vec2 dot1) {
     float q = reach(textureLod(deep, vec3(cell * dot1, layer), 0.0).r) - dot(slope, cell - uv / dot1);
     most = max(most, q);
     least = min(least, q);
+    float clear = step(far1 - 0.02, q);
+    if (i == 0) bare = clear;
+    lean += off * clear;
+    open += clear;
   }
+  lean /= max(open, 1.0);
+  // Vật che mảnh như sợi dây nằm đúng giữa, hai bên đều trống: tránh sang một bên.
+  if (bare < 0.5 && dot(lean, lean) < 0.3) lean.x += 1.2;
+  lean *= dot1 * vec2(0.7, -0.7);
   return vec3(step(far1, most + 0.004 + 0.0015 * far1), 1.0 - smoothstep(0.02, 0.045, far1 - least), max(0.0, far1 - least));
 }
 
 // Sát mép một vật đứng trước thì màu trong hình có thể lem màu vật đó. Nhìn từ gần chỗ chụp thì vết lem nằm khuất dưới chính vật ấy nên vẫn tin được;
-// nhìn từ chỗ khác thì vết lem trượt ra thành một đường viền lơ lửng: trượt quá nửa độ thì thôi không dùng.
-float hold(vec3 at, vec3 from, float far1, float gap) {
+// nhìn từ chỗ khác thì vết lem trượt ra thành một đường viền lơ lửng. Đây là góc nó trượt: quá một điểm ảnh thì lấy màu lùi ra khỏi mép, quá nửa độ thì thôi không dùng.
+float slip(vec3 at, vec3 from, float far1, float gap) {
   vec3 off = from - uEye, ray = normalize(at - uEye);
-  return 1.0 - smoothstep(0.004, 0.010, gap * length(off - ray * dot(off, ray)) / (far1 * max(far1 - gap, 0.05)));
+  return gap * length(off - ray * dot(off, ray)) / (far1 * max(far1 - gap, 0.05));
 }
+float hold(float slid) { return 1.0 - smoothstep(0.004, 0.010, slid); }
+float step1(float slid) { return smoothstep(0.0003, 0.0014, slid); }
 
 // Chỗ chụp tấm hình và mắt người xem có ở cùng một phía của mặt này không. Khác phía thì tấm đó chụp mặt lưng (nắp máy tính, mặt ngoài chụp đèn),
 // chỉ dùng tới khi không còn tấm nào khác.
@@ -175,11 +195,11 @@ void borrow(sampler2DArray photo, sampler2DArray deep, int k, mat4 shot, mat3 ra
   if (power.x <= 0.0 || c.w < 0.05) return;
   vec2 uv = c.xy / c.w * 0.5 + 0.5, held = clamp(uv, 0.03, 0.97);
   float fair = alike(at, normal, from) / (1.0 + 40.0 * dot(uv - held, uv - held));
-  for (int i = 0; i < 12; i++) {
-    float turn = float(i) * 2.4, out1 = 0.012 * float(i);
+  for (int i = 0; i < ${broad ? 28 : 12}; i++) {
+    float turn = float(i) * 2.4, out1 = ${broad ? "(0.0036 + 0.06 * length(uv - held))" : "0.012"} * float(i);
     vec2 to = clamp(held + out1 * vec2(cos(turn), sin(turn)), 0.02, 0.98);
     vec3 found = from + reach(textureLod(deep, vec3(to, float(k)), 0.0).r) * (ray * vec3(to * 2.0 - 1.0, 1.0));
-    float close = fair / (1.0 + 0.3 * float(i * i)), flush = exp(-abs(dot(normal, found - at)) / (0.004 + 0.006 * c.w)), w = power.x * close * (flush + 0.00004);
+    float close = fair / (1.0 + ${broad ? "0.06" : "0.3"} * float(i * i)), flush = exp(-abs(dot(normal, found - at)) / (0.004 + 0.006 * c.w)), w = power.x * close * (flush + 0.00004);
     for (int l = 0; l < LAYERS; l++) loan[l] += each(textureLod(photo, vec3(to.x, 1.0 - to.y, float(k * LAYERS + l)), lod).rgb) * (w * power.y);
     owed += w * power.z;
     same += close * flush;
@@ -193,29 +213,33 @@ void main() {
   for (int l = 0; l < LAYERS; l++) sum[l] = vec3(0.0);
   // whole: sức nặng nếu khung hình nào cũng rộng vô tận; cover: điểm này nằm sâu trong khung của một hình chính tới đâu (0 ngay mép, 1 hẳn bên trong).
   // front: có tấm nào chụp rõ đúng mặt đang nhìn không, hay chỉ có những tấm chụp mặt lưng của nó hoặc dính viền của vật đứng trước.
-  float weight = 0.0, whole = 0.0, cover = 0.0, front = 0.0;
+  // best: tấm hình chính thấy chỗ này rõ nhất thì rõ tới đâu, không kể nó chụp ở gần hay xa.
+  float weight = 0.0, whole = 0.0, cover = 0.0, front = 0.0, best = 0.0;
   for (int k = 0; k < ${main}; k++) {
     vec4 c = uShot[k] * vec4(at, 1.0);
     vec2 uv = c.xy / c.w * 0.5 + 0.5;
     uv.y = 1.0 - uv.y;
     vec2 dx = dFdx(uv), dy = dFdy(uv), side = min(uv, 1.0 - uv);
-    float inside = smoothstep(0.0, 0.045, min(side.x, side.y));
+    float inside = ${broad ? "smoothstep(0.0, 0.045, side.y) * pow(smoothstep(0.0, 0.2, side.x), 2.0)" : "smoothstep(0.0, 0.045, min(side.x, side.y))"};
     if (uShare[k] > 0.0 && c.w > 0.05 && inside > 0.0) {
-      vec3 s = see(uDeep, float(k), uv, c.w, uGrain);
+      vec2 lean;
+      vec3 s = see(uDeep, float(k), uv, c.w, uGrain, lean);
       // Thấy nhưng sát mép vật khác thì chỉ được nói nhỏ, để viền vật phía trước không in lên tường phía sau.
-      float still = hold(at, uFrom[k], c.w, s.z), facing = alike(at, normal, uFrom[k]), seen = uShare[k] * s.x * (s.y + 0.0004 * still) * facing, w = seen * inside * fine(at, normal, uFrom[k]);
+      float slid = slip(at, uFrom[k], c.w, s.z), still = hold(slid), facing = alike(at, normal, uFrom[k]), clear = s.x * (s.y + 0.0004 * still) * facing, seen = uShare[k] * clear, sharp = inside * fine(at, normal, uFrom[k]), w = seen * sharp;
+      best = max(best, s.y * clear * sharp);
       whole += seen;
       if (w > 0.0 && facing > 0.5 && max(s.y, still) > 0.4) front = 1.0;
-      cover = max(cover, inside * step(0.0001, seen));
+      cover = max(cover, inside * step(0.0001, ${broad ? "clear" : "seen"}));
       if (w > 0.0) {
+        uv += lean * step1(slid);
         for (int l = 0; l < LAYERS; l++) sum[l] += each(textureGrad(uPhoto, vec3(uv, float(k * LAYERS + l)), dx, dy).rgb) * (w * uGain[k]);
         weight += w * uPart[k];
       }
     }
   }
   // Gần mép khung thì hình bù vào dần dần, không thì mắt thấy ngay một đường kẻ chỗ hai tấm giáp nhau.
-  float edge = 0.3 * (1.0 - cover) * whole, helped = 0.0;
-  if (weight < 0.03 || cover < 0.999) {
+  float edge = 0.3 * (1.0 - cover) * whole, helped = 0.0, spare = ${broad ? "0.002 * (1.0 - smoothstep(0.02, 0.25, best))" : "0.002"};
+  if ((weight < 0.03 || cover < 0.999) && spare + edge > 0.0) {
     for (int k = 0; k < ${fill}; k++) {
       vec4 c = uFill[k] * vec4(at, 1.0);
       vec2 uv = c.xy / c.w * 0.5 + 0.5;
@@ -223,10 +247,12 @@ void main() {
       vec2 side = min(uv, 1.0 - uv);
       float inside = smoothstep(0.0, 0.03, min(side.x, side.y));
       if (uHelp[k] > 0.0 && c.w > 0.05 && inside > 0.0) {
-        vec3 s = see(uSpareDeep, float(k), uv, c.w, uFillGrain);
-        float still = hold(at, uAside[k], c.w, s.z), facing = alike(at, normal, uAside[k]), w = uHelp[k] * inside * s.x * (s.y + 0.02 * still) * (0.002 + edge) * facing * fine(at, normal, uAside[k]);
+        vec2 lean;
+        vec3 s = see(uSpareDeep, float(k), uv, c.w, uFillGrain, lean);
+        float slid = slip(at, uAside[k], c.w, s.z), still = hold(slid), facing = alike(at, normal, uAside[k]), w = uHelp[k] * inside * s.x * (s.y + 0.02 * still) * (spare + edge) * facing * fine(at, normal, uAside[k]);
         if (w > 0.0 && facing > 0.5 && max(s.y, still) > 0.4) front = 1.0;
         if (w > 0.0) {
+          uv += lean * step1(slid);
           for (int l = 0; l < LAYERS; l++) sum[l] += each(textureLod(uSpare, vec3(uv, float(k * LAYERS + l)), 0.0).rgb) * w;
           helped += w;
         }
@@ -294,16 +320,26 @@ type Rack = {
   rays: Float32Array;
 };
 
+/** Dời cả khung hình đi một chút trên màn (phần của nửa bề ngang và nửa bề cao). */
+const nudge = (view: Mat4, x: number, y: number): Mat4 => {
+  const to = new Float32Array(view);
+  for (let i = 0; i < 16; i += 4) {
+    to[i] += x * view[i + 3];
+    to[i + 1] += y * view[i + 3];
+  }
+  return to;
+};
+
 const IDENTITY = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
 export type Views = Awaited<ReturnType<typeof views>>;
 
-export async function views(gl: WebGL2RenderingContext, { folder, pictures = "views", size, fillSize = size, set, layers = 1, main = 4, fill = 3, borrow = false, start, own, each = "c", kinds = ["static", "tv", "glass", "sky"] }: Options) {
+export async function views(gl: WebGL2RenderingContext, { folder, pictures = "views", size, fillSize = size, set, layers = 1, main = 4, fill = 3, borrow = false, broad = false, thin, start, own, each = "c", kinds = ["static", "tv", "glass", "sky"] }: Options) {
   const [sheet, raw] = await Promise.all([
     fetch(`${folder}/canh.json`).then((answer) => answer.json() as Promise<Sheet>),
     bytes(`${folder}/mesh.bin`),
   ]);
-  const program = build(gl, VERTEX, fragment(main, fill, layers, own, each)), depth = build(gl, VERTEX, BLANK);
+  const program = build(gl, VERTEX, fragment(main, fill, layers, own, each, broad)), depth = build(gl, VERTEX, BLANK);
 
   // ---- khối
   const store = gl.createBuffer(), corners = gl.createBuffer();
@@ -340,9 +376,10 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     }
     return out.every((count) => count < 8);
   };
-  const paint = (on: Program, view: Mat4, move?: Look["move"], round = -1) => {
+  const paint = (on: Program, view: Mat4, move?: Look["move"], round = -1, only?: (node: Node) => boolean) => {
     gl.uniformMatrix4fv(on.at("uCamera"), false, view);
     nodes.forEach(({ node, matrix, kind }, index) => {
+      if (only && !only(node)) return;
       const to = move?.(node, index);
       if (to === null || !shown(view, to ? times(to, matrix) : matrix)) return;
       const info = sheet.meshes[node.mesh];
@@ -358,7 +395,7 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
 
   // ---- hình
   const target = gl.createFramebuffer(), big = gl.createFramebuffer(), half = gl.createFramebuffer(), store2 = (count: number, wide: number, aspect: number): Rack => {
-    const tall = Math.round(wide / aspect), levels = Math.min(7, 1 + Math.floor(Math.log2(Math.max(wide, tall)))), deepWide = Math.min(1024, wide), deepTall = Math.round(deepWide / aspect);
+    const tall = Math.round(wide / aspect), levels = Math.min(7, 1 + Math.floor(Math.log2(Math.max(wide, tall)))), deepWide = wide > 1600 ? 1536 : Math.min(1024, wide), deepTall = Math.round(deepWide / aspect);
     const photo = gl.createTexture(), deep = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, photo);
@@ -424,6 +461,14 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     gl.clear(gl.DEPTH_BUFFER_BIT);
     depth.use();
     paint(depth, view);
+    // Dây, cuống lá mảnh hơn một ô thì lần vẽ nào cũng có chỗ lọt qua khe: vẽ thêm bốn lần, mỗi lần lệch nửa ô về một góc.
+    // Bốn bản lệch lùi ra sau chừng một phân, không thì chính món đó bị tưởng là đang nấp sau bản lệch của mình.
+    if (thin) {
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(1, 1800);
+      for (let i = 0; i < 4; i += 1) paint(depth, nudge(view, (i & 1 ? 1 : -1) / to.deepWide, (i & 2 ? 1 : -1) / to.deepTall), undefined, -1, thin);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(before[0], before[1], before[2], before[3]);
     to.cameras.set(view, slot * 16);
