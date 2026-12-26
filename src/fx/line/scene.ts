@@ -28,8 +28,8 @@ export type LineData = {
 const OFF = 0.075, SAG = 0.03, SPAN = 2.3;
 const SUN: Sun = { toward: [0.78, 0.52, 1], middle: [0, 0, 0], half: 1.6, deep: 4, wide: 0.05, color: [2.05, 1.62, 1.12], sky: [0.50, 0.515, 0.54], bounce: [0.38, 0.31, 0.26] };
 const WOOD = 0, ROPE = 1, METAL = 2;
-/** Độ võng của dây ở chỗ x; dây dưới lệch nhịp so với dây trên để đinh không trùng nhau. */
-const LATE = 1.3, rope = (x: number, row = 0) => { const t = (((x - row * LATE) / SPAN) % 1 + 1) % 1; return -SAG * 4 * t * (1 - t); };
+/** Độ võng của dây ở chỗ x; dây dưới lệch nhịp so với dây trên để đinh không trùng nhau. SPANS: số nhịp để dây đi quá món cuối cùng. */
+const LATE = 1.3, SPANS = Math.ceil((Math.max(ACROSS.last, DOWN.last) + 0.6) / SPAN), rope = (x: number, row = 0) => { const t = (((x - row * LATE) / SPAN) % 1 + 1) % 1; return -SAG * 4 * t * (1 - t); };
 
 const SHARED = `
 ${FILMIC}
@@ -194,7 +194,7 @@ const LineScene: Make<LineData> = async (canvas, data) => {
   part(() => slab(shell, 0.0155, 0.062, 0.011, 0.003, 0.0025, WOOD, 2));
   part(() => slab(shell, 0.014, 0.014, 0.16, 0.006, 0.002, METAL, 3));
   part(() => {
-    const first = shell.data.length / 9, steps = 220, from = -SPAN, to = SPAN * 3;
+    const first = shell.data.length / 9, steps = 55 * (SPANS + 1), from = -SPAN, to = SPAN * SPANS;
     for (let i = 0; i <= steps; i += 1) for (let j = 0; j < 6; j += 1) {
       const x = mix(from, to, i / steps), a = (j / 6) * Math.PI * 2;
       shell.data.push(x, rope(x) + Math.cos(a) * 0.0033, Math.sin(a) * 0.0033, 0, Math.cos(a), Math.sin(a), i, j, ROPE);
@@ -271,7 +271,7 @@ const LineScene: Make<LineData> = async (canvas, data) => {
           gl.uniform1f(program.at("uFrom"), row ? LATE : -99);
           show(place([row * LATE, y, OFF]), 2);
           gl.uniform1f(program.at("uFrom"), -99);
-          for (let i = row ? 0 : -1; i <= 3; i += 1) if (Math.abs(i * SPAN + row * LATE - x) < wide / 2 + 0.4) show(place([i * SPAN + row * LATE, y, OFF / 2 - 0.035]), 1);
+          for (let i = row ? 0 : -1; i <= SPANS; i += 1) if (Math.abs(i * SPAN + row * LATE - x) < wide / 2 + 0.4) show(place([i * SPAN + row * LATE, y, OFF / 2 - 0.035]), 1);
         });
         for (const item of near) {
           const y = plan.lines[item.row] + rope(item.x, item.row), spots = item.kind === "cloth" ? [-0.46, -0.155, 0.155, 0.46] : [-0.33, 0.33];

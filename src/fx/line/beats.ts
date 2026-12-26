@@ -12,7 +12,7 @@ export type Hung = {
   /** Dây trên hay dây dưới; màn ngang chỉ có một dây. */
   row: 0 | 1;
 };
-/** Tỉ lệ ngang trên cao của bảy tấm ảnh. */
+/** Tỉ lệ ngang trên cao của từng tấm ảnh. Bề rộng và chỗ treo tự tính theo đây, nên thêm bớt ảnh hay đổi hướng ảnh chỉ cần sửa dòng này. */
 const SHAPES = [1.5, 1.4724, 0.6667, 0.6667, 0.6667, 0.6667, 1.4634] as const;
 export type Plan = {
   hung: readonly Hung[];
@@ -36,21 +36,26 @@ function across(): Plan {
   hung.push({ kind: "sheet", n: 0, x: x + 0.34, wide: 0.68, high: 0.86, row: 0 });
   x += 0.68 + 0.14;
   const from = x;
-  let row = 0;
-  for (const wide of [0.70, 0.70, 0.45, 0.45, 0.45, 0.45, 0.70]) {
-    hung.push(shot(row, x, wide, 0, rim, foot));
+  SHAPES.forEach((shape, n) => {
+    const wide = shape > 1 ? 0.70 : 0.45;
+    hung.push(shot(n, x, wide, 0, rim, foot));
     x += wide + gap;
-    row += 1;
-  }
+  });
   hung.push({ kind: "sheet", n: 1, x: x + 0.05 + 0.31, wide: 0.62, high: 0.86, row: 0 });
   return { hung, lines: [0.43], rim, foot, type: 0.0262, heading: [from, -0.235, 1.48], last: x + 0.05 + 0.31 };
 }
 function down(): Plan {
   const rim = 0.018, foot = 0.125, hung: Hung[] = [{ kind: "cloth", n: 0, x: 0, wide: 0.74, high: 0.414, row: 0 }, { kind: "sheet", n: 0, x: 0.82, wide: 0.74, high: 1.2, row: 0 }];
-  hung.push(shot(0, 1.27, 0.66, 0, rim, foot), shot(2, 2.0, 0.39, 0, rim, foot), shot(4, 2.46, 0.39, 0, rim, foot), shot(6, 2.92, 0.66, 0, rim, foot));
-  hung.push(shot(1, 1.94, 0.66, 1, rim, foot), shot(3, 2.68, 0.39, 1, rim, foot), shot(5, 3.15, 0.39, 1, rim, foot));
-  hung.push({ kind: "sheet", n: 1, x: 4.02, wide: 0.74, high: 1.1, row: 0 });
-  return { hung, lines: [0.6, -0.22], rim, foot, type: 0.0305, heading: [1.27, -0.27, 0.6], last: 4.02 };
+  // Tấm chẵn treo dây trên, tấm lẻ treo dây dưới, sau dòng tựa.
+  const next: [number, number] = [1.27, 1.94];
+  SHAPES.forEach((shape, n) => {
+    const row = n % 2 === 0 ? 0 : 1, wide = shape > 1 ? 0.66 : 0.39;
+    hung.push(shot(n, next[row], wide, row, rim, foot));
+    next[row] += wide + (row ? 0.08 : 0.07);
+  });
+  const last = Math.max(...next) + 0.37;
+  hung.push({ kind: "sheet", n: 1, x: last, wide: 0.74, high: 1.1, row: 0 });
+  return { hung, lines: [0.6, -0.22], rim, foot, type: 0.0305, heading: [1.27, -0.27, 0.6], last };
 }
 export const ACROSS = across(), DOWN = down();
 /** Quãng cuộn máy đi dọc dây. */
