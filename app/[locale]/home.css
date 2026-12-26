@@ -97,29 +97,32 @@
   .glass-foot .btn { width: 100%; }
 }
 
-/* ---- CocoDrama: màn nhung khép thành khung dọc */
-.curtain { background: #04070c; }
-.curtain-still { object-position: 50% 33%; }
-.curtain-text { display: grid; justify-items: start; gap: 16px; max-width: 620px; padding: 48px var(--gut) 72px; }
-.curtain-text .title { font-size: clamp(30px, 3.3vw, 54px); line-height: 1.12; }
-.curtain-text .btn { margin-top: 10px; }
-.curtain-name { display: none; }
+/* ---- CocoDrama: phòng chiếu riêng */
+.room { background: #0b0705; }
+.room-text { display: grid; justify-items: start; gap: 16px; max-width: 620px; padding: 48px var(--gut) 72px; }
+.room-text .title { font-size: clamp(30px, 3.3vw, 54px); line-height: 1.12; }
+.room-text .btn { margin-top: 10px; }
+.room-text .small { text-shadow: 0 0 14px rgb(9 6 5 / 0.9), 0 0 4px rgb(9 6 5 / 0.7); }
+.room-name { display: none; }
 
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
-  .curtain:not([data-flat]) .curtain-name { position: absolute; left: var(--gut); top: calc(100svh - clamp(28px, 5svh, 52px)); display: flex; align-items: center; gap: 12px; margin-top: -44px; font-size: 21px; font-weight: 640; font-stretch: 78%; }
-  .curtain:not([data-flat]) .curtain-name img { border-radius: 10px; }
-  .curtain:not([data-flat]) .curtain-text { position: absolute; left: 0; top: 0; align-content: center; width: min(54vw, 720px); height: 100svh; padding-block: var(--bar) 0; }
+  .room:not([data-flat]) .room-name { position: absolute; left: var(--gut); top: calc(100svh - clamp(28px, 5svh, 52px)); display: flex; align-items: center; gap: 12px; margin-top: -44px; font-size: 21px; font-weight: 640; font-stretch: 78%; }
+  .room:not([data-flat]) .room-name img { border-radius: 10px; }
+  .room:not([data-flat]) .room-text { position: absolute; left: 0; top: 0; align-content: center; width: min(50vw, 720px); height: 100svh; padding-block: var(--bar) 0; }
+  /* Tấm tối sau chữ: ánh phim đổi màu liên tục, chữ thì lúc nào cũng phải rõ. */
+  .room:not([data-flat]) .room-text::before { content: ""; position: absolute; z-index: -1; inset: 0 -14vw 0 0; background: linear-gradient(90deg, rgb(9 6 5 / 0.46), rgb(9 6 5 / 0.4) 50%, rgb(9 6 5 / 0)); }
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (max-aspect-ratio: 4/5) {
-  .curtain:not([data-flat]) .curtain-text { align-content: end; gap: 12px; width: 100%; max-width: 720px; padding-bottom: clamp(18px, 4svh, 48px); }
+  .room:not([data-flat]) .room-text { align-content: end; gap: 12px; width: 100%; max-width: 720px; padding-bottom: clamp(18px, 4svh, 48px); }
+  .room:not([data-flat]) .room-text::before { inset: 44% auto -20% 0; width: 100vw; background: linear-gradient(180deg, rgb(9 6 5 / 0), rgb(9 6 5 / 0.78) 32%, rgb(9 6 5 / 0.9)); }
 }
 @media (max-width: 760px) {
-  .curtain-text .title { font-size: 26px; }
-  .curtain-text > p:not(.small) { font-size: 15.5px; line-height: 1.5; }
-  .curtain-text .btn { width: 100%; margin-top: 4px; }
+  .room-text .title { font-size: 26px; }
+  .room-text > p:not(.small) { font-size: 15.5px; line-height: 1.5; }
+  .room-text .btn { width: 100%; margin-top: 4px; }
 }
-@media not ((prefers-reduced-motion: no-preference) and (min-height: 541px)) { .curtain-still { height: min(70vh, 560px); } }
-.curtain[data-flat] .curtain-still { height: min(70vh, 560px); }
+@media not ((prefers-reduced-motion: no-preference) and (min-height: 541px)) { .room .stage-still { height: min(70vh, 560px); } }
+.room[data-flat] .stage-still { height: min(70vh, 560px); }
 
 /* ---- workshop: bảng cờ-lắp. Cỡ chữ trên bảng tính theo bề rộng bảng (em), do cảnh đặt. */
 .slate { background: #3f4643; }

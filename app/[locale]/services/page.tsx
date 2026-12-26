@@ -95,7 +95,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
         contact: `/${locale}/contact?service=${service.id}`,
       }))}
       words={c.words}
-      film={locale === "vi" ? "/fx/curtain/xem-vi.webp" : "/fx/curtain/xem.webp"}
+      film={locale === "vi" ? "/fx/coco/xem-vi.webp" : "/fx/coco/xem.webp"}
       labels={{ scope: t.scope, process: t.process, discuss: t.discuss, daily: c.daily, self: c.self }}
       closing={{ title: c.closingTitle, cta: c.closingCta, href: `/${locale}/contact` }}
     />

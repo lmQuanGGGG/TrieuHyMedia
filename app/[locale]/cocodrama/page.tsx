@@ -51,7 +51,7 @@ export default async function CocodramaPage({ params }: { params: Promise<{ loca
   return (
     <>
       <FacadeStage
-        film="/fx/curtain/phim.webp"
+        film="/fx/coco/phim.webp"
         crop={CROP}
         waysTitle={t.accessTitle}
         ways={t.accessItems}

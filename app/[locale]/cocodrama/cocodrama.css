@@ -92,7 +92,7 @@
 
 /* ---- phụ đề năm thứ tiếng */
 .subs { background: #04080c; }
-.subs-film { height: 74vw; max-height: 720px; background: url("/fx/curtain/phim-vi.webp") 50% 24% / cover no-repeat; }
+.subs-film { height: 74vw; max-height: 720px; background: url("/fx/coco/phim-vi.webp") 50% 24% / cover no-repeat; }
 .subs-head { padding: 34px var(--gut) 0; }
 .subs-head .lead { max-width: 29em; margin-top: 18px; }
 .subs-lines { margin: 0; padding: 30px var(--gut) 64px; list-style: none; }

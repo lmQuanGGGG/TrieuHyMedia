@@ -3,10 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Arrow } from "@/src/components/Arrow";
 import { CompanyDetails } from "@/src/components/CompanyDetails";
-import { CurtainStage } from "@/src/components/home/CurtainStage";
 import { FocusStage } from "@/src/components/home/FocusStage";
 import { GlassStage } from "@/src/components/home/GlassStage";
 import { LensStage } from "@/src/components/home/LensStage";
+import { RoomStage } from "@/src/components/home/RoomStage";
 import { SignStage } from "@/src/components/home/SignStage";
 import { SlateStage } from "@/src/components/home/SlateStage";
 import { StoryboardStage } from "@/src/components/home/StoryboardStage";
@@ -37,8 +37,8 @@ const gardenViews = [
 
 /** Phim và màn hình thật của CocoDrama: bản tiếng Việt cho trang tiếng Việt, bản quốc tế cho các tiếng còn lại. */
 const cocoReel = {
-  vi: { film: "/fx/curtain/phim-vi.webp", screens: ["/fx/curtain/xem-vi.webp", "/fx/curtain/chu-vi.webp", "/fx/curtain/xem.webp"], hold: 0.35 },
-  world: { film: "/fx/curtain/phim.webp", screens: ["/fx/curtain/xem.webp", "/fx/curtain/chu.webp", "/fx/curtain/pho-bien.webp"], hold: 0.27 },
+  vi: { film: "/fx/coco/phim-vi.webp", screens: ["/fx/coco/xem-vi.webp", "/fx/coco/chu-vi.webp", "/fx/coco/xem.webp"] },
+  world: { film: "/fx/coco/phim.webp", screens: ["/fx/coco/xem.webp", "/fx/coco/chu.webp", "/fx/coco/pho-bien.webp"] },
 } as const;
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -78,7 +78,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         href={`/${locale}/hy-garden`}
         views={gardenViews.map(({ name, photo, hold }) => ({ label: t.home.hyGarden.labels[name], photo, hold }))}
       />
-      <CurtainStage {...t.home.cocodrama} {...(locale === "vi" ? cocoReel.vi : cocoReel.world)} href={`/${locale}/cocodrama`} />
+      <RoomStage {...t.home.cocodrama} {...(locale === "vi" ? cocoReel.vi : cocoReel.world)} href={`/${locale}/cocodrama`} />
       <SlateStage
         collaboration={t.workshopPage.collaboration}
         title={t.workshopPage.title}
