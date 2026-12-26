@@ -721,7 +721,6 @@ def tram5(X):
     canh = V.son_bong('#3A3834', .6)
     dai = []
     while x + bd < W / 2 - b - .004 and i < 40:
-        c = (i * 5 + 3) % 24
         if i in (7, 15, 22):                       # vạch ngăn ngày: dải đen hẹp
             t = tam_anh('ngan', .0078, hh, .0026)
             dat(f'ngan-{i}', t, [V.son_bong('#1B1C1C', .45), canh], M @ Tr(x + .0039, y0, -.0014), tron=20)
@@ -731,16 +730,16 @@ def tram5(X):
             t = tam_anh(f'dai-{i}', bd, lh, .0024)
             uv = t.uv_layers['UV']
             for l in uv.data:
-                l.uv = ((c + .02 + .96 * l.uv[0]) / 24, l.uv[1])
+                l.uv = ((i + .02 + .96 * l.uv[0]) / 32, l.uv[1])
             dy = rs.uniform(-.0025, .0025) + (.030 if i == 12 else -.0 if i != 18 else -.018)
             dat(f'dai-{i:02d}', t, [nam, canh], M @ Tr(x + bd / 2, y0 + dy, -.0014 + (.0022 if i in (12, 18) else 0)) @ Rz(rs.uniform(-.25, .25) + (2.2 if i == 12 else 0)), tron=20)
             x += bd + .0011
         i += 1
     # hai dải rời nằm trên kệ
-    for k, (c, xx, yy, a) in enumerate(((4, .20, -.235, 6), (9, .30, -.285, -11))):
+    for k, (c, xx, yy, a) in enumerate(((30, .20, -.235, 6), (31, .30, -.285, -11))):
         t = tam_anh(f'dai-roi-{k}', bd, .300, .0024)
         for l in t.uv_layers['UV'].data:
-            l.uv = ((c + .02 + .96 * l.uv[0]) / 24, l.uv[1])
+            l.uv = ((c + .02 + .96 * l.uv[0]) / 32, l.uv[1])
         dat(f'dai-roi-{k}', t, [nam, canh], Tr(X + xx, yy, ZK + .0026 + k * .0026) @ Rz(-90 + a) @ Tr(0, -.15, 0), tron=20)
     # đồng hồ bấm giờ treo ở góc phải bảng bằng dây dù
     Q = M @ Tr(W / 2 - .078, H * .375, .0195) @ Rz(4)

@@ -348,14 +348,16 @@ def kich_ban():
 
 # ---------------------------------------------------------------- bảng lịch quay
 def lich_quay():
-    """Từng dải nam châm: nền màu trầm, ô số cảnh, các vạch chữ mờ. Một ảnh gồm 24 dải đứng."""
+    """Từng dải nam châm: nền màu trầm, ô số cảnh, các vạch chữ mờ. Một ảnh gồm 32 dải đứng, dải thứ i trên bảng lấy cột i
+    nên không dải nào trùng nội dung; hai cột cuối cho hai dải rời trên kệ."""
     rs = np.random.RandomState(8)
-    n, w, h = 24, 88, 1900
+    n, w, h = 32, 88, 1900
     im = Image.new('RGB', (n * w, h))
     d = ImageDraw.Draw(im)
     bang = [(226, 219, 202), (150, 160, 136), (164, 104, 74), (38, 66, 60), (190, 162, 108), (138, 66, 58), (84, 102, 118), (226, 219, 202), (72, 92, 78), (184, 166, 146)]
     for i in range(n):
-        c = np.array(bang[(i * 7 + i // 5) % len(bang)]) * rs.uniform(.93, 1.03)
+        k = {30: 4, 31: 9}.get(i, (i * 5 + 3) % 24)
+        c = np.array(bang[(k * 7 + k // 5) % len(bang)]) * rs.uniform(.93, 1.03)
         c = c if c.min() > 180 else ha(c, .72)
         x = i * w
         d.rectangle((x, 0, x + w, h), fill=tuple(int(min(255, v)) for v in c))
