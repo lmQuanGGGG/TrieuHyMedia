@@ -9,6 +9,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
+from scipy import ndimage as ndi
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out")
 LOI = []
@@ -70,11 +71,12 @@ def bo_khung(ten, W, H, N, moc, tran_mb, vung):
         if k <= moc[0]:
             x0, x1, y0, y1 = [int(round(v / 100 * n)) for v, n in zip(vung, (W, W, H, H))]
             v = y[y0:y1, x0:x1]; chu_tb.append(float(v.mean())); chu_dinh.append(float(np.percentile(v, 99.5)))
-        # chớp: sai phân bậc hai theo thời gian ở độ sáng đã gộp ô 8x8 (chỉ xét đoạn máy trôi chậm)
-        o = y[:H // 8 * 8, :W // 8 * 8].reshape(H // 8, 8, W // 8, 8).mean((1, 3)); truoc.append(o)
+        # chớp: sai phân bậc hai theo thời gian ở độ sáng gộp ô 8x8, chỉ xét ô phẳng (viền vật xê dịch theo máy nên không tính), đoạn máy trôi chậm
+        o = (y * a / 255)[:H // 8 * 8, :W // 8 * 8].reshape(H // 8, 8, W // 8, 8).mean((1, 3)) * 255; truoc.append(o)
         if k >= 2 and (k <= moc[0] or dung + 2 <= k <= day):
-            s = np.abs(truoc[-3] - 2 * truoc[-2] + truoc[-1]) * 255
-            chop.append((float(np.sqrt((s ** 2).mean())), k))
+            g = truoc[-2]; phang = ndi.maximum_filter(g, 3) - ndi.minimum_filter(g, 3) < 6
+            s = np.abs(truoc[-3] - 2 * g + truoc[-1])[phang]
+            chop.append((float(np.sqrt((s ** 2).mean())), k - 1, float(np.percentile(s, 99.9))))
         if len(truoc) > 3:
             truoc.pop(0)
     xet(not sai_co, f"{ten}: mọi khung {W}x{H}" + (f", sai {sai_co[:6]}" if sai_co else ""))
@@ -87,7 +89,8 @@ def bo_khung(ten, W, H, N, moc, tran_mb, vung):
     xet(max(a[0, 0], a[0, -1], a[-1, 0], a[-1, -1]) == 0 and a.max() == 0, f"{ten}: khung cuối trống cả bốn góc")
     xet(max(chay)[0] < 0.002, f"{ten}: cháy trắng nhiều nhất {max(chay)[0] * 100:.3f}% (khung {max(chay)[1]:03d})")
     xet(max(chu_tb) < 0.28, f"{ten}: vùng chữ sáng trung bình {min(chu_tb) * 100:.1f} tới {max(chu_tb) * 100:.1f}%, đỉnh 99,5% là {max(chu_dinh) * 100:.0f}%")
-    xet(max(chop)[0] < 0.9, f"{ten}: chớp ở đoạn trôi chậm nhiều nhất {max(chop)[0]:.2f}/255 (khung {max(chop)[1]:03d})")
+    giua = float(np.median([c[0] for c in chop]))
+    xet(max(chop)[0] < 1.0 and max(chop)[0] < 1.5 * giua, f"{ten}: vùng phẳng không chớp, lệch {giua:.2f}/255, khung nhiều nhất {max(chop)[0]:.2f} (khung {max(chop)[1]:03d}), đỉnh 99,9% là {max(c[2] for c in chop):.1f}")
 
 
 def nghi():
