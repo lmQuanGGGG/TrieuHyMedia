@@ -69,6 +69,7 @@ Khung dọc cùng 16 tiến độ, tự lùi 0,6 tới 1,2 m ở chỗ lùi đư
 - **Cây đứng góc tường ngả về phía thoáng**, lá trong chậu gác lên miệng chậu: mã tự xoay và dựng từng tàu lá tới khi không còn cắt qua tường, tủ hay thành chậu (`ne`, `gac_vanh`, `vat_vanh` trong `nguon/cay.py`).
 - **Ánh sáng:** khoảng 18:30, trời xanh thẫm, mọi đèn bật, 2700 tới 3000 K. Đèn trong quán hơi trắng hơn văn phòng và tầng trên, vì gạch bông và tường ở `coffee-workspace.jpg` gần trung tính. Trong nhà có thêm vài đèn tấm mềm áp trần, không thấy trong hình, để chỗ tối vẫn nhìn rõ. Kính và màn hình bỏ qua chấm phản chiếu của bóng đèn, vì chấm đó dính vào trần và tường khi chiếu hình lên khối; phản chiếu của căn phòng trên kính vẫn có.
 - **Hình ngoài sân ấm hơn mắt thường một chút**, theo đúng `front-yard.jpg`.
+- **Nệm ngoài sân** dùng vải lanh be riêng (`vai-san`), không dùng chung vải ghế kem trong quán: dưới đèn sân vải kem ngả vàng chanh, còn trong `front-yard.jpg` nệm là màu be.
 - **Đèn cây góc cầu thang tầng trên** không rọi vào dầm thang, để dầm thang giữ khối đen như `upstairs-workspace.jpg`; vầng sáng ấm vẫn đổ xuống tường và hai ghế xanh.
 - **Logo COCO và khung hình ứng dụng** trên màn hình lấy từ ảnh có sẵn trong `public/`. Chữ trên bìa sách, áp phích, bảng phân cảnh vẽ bằng mã.
 - **Hình bù chọn bằng máy** (`nguon/chon_bu.py`): đứng ở 61 chỗ dọc mỗi đường, gom những mặt không hình nào thấy, rồi lần lượt chọn chỗ đặt máy gỡ được nhiều nhất.

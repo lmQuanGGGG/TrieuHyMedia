@@ -24,7 +24,7 @@ def day_cang(T, D, n, r, m, chan=2):
 
 
 # ------------------------------------------------------------------ bộ ghế ngoài sân: khung gỗ, lưng căng dây, nệm vải thô
-def ghe_day(mg='go-teak', mn='vai-kem', goi=True, seed=0):
+def ghe_day(mg='go-teak', mn='vai-san', goi=True, seed=0):
     """Ghế ăn ngoài sân: vành gỗ ôm lưng liền tay, dây căng dọc, nệm có viền, gối tựa."""
     T = lam_tron([(.262, .225, .620), (.276, .06, .648), (.262, -.12, .700), (.165, -.255, .752), (0, -.290, .766), (-.165, -.255, .752), (-.262, -.12, .700), (-.276, .06, .648), (-.262, .225, .620)], 8); D = T * [.90, .90, 0] + [0, .004, .415]; L = [quet(T, .024, .034, mg, 24, 2.6, uv=.5), ong(D, .0095, mg, n=10, uv=.5)]
     k = (T[:, 1] < .19); L += day_cang(T[k], D[k], 74, .0036, 'day-thung'); k = T[:, 1] > .10
@@ -32,13 +32,13 @@ def ghe_day(mg='go-teak', mn='vai-kem', goi=True, seed=0):
     for s in (-1, 1): L.append(chan_go((s * .260, .212, .622), (s * .236, .236, 0), .0165, .0115, mg, .003)); L.append(chan_go((s * .186, -.252, .748), (s * .224, -.292, 0), .0145, .0110, mg, .004)); L.append(thanh_vuong((s * .236, .20, .385), (s * .222, -.23, .385), .018, .034, mg, r=.004))
     if goi: L += bien(goi_vai(.42, .36, mn, seed=seed % 3, day=3.6), dich(.01 * (seed % 3 - 1), -.178, .640) @ quay('x', 14) @ quay('z', 180 + 5 * (seed % 3 - 1)) @ quay('y', 3 * (seed % 3 - 1)))
     return L
-def ghe_banh_day(mg='go-teak', mn='vai-kem', seed=0):
+def ghe_banh_day(mg='go-teak', mn='vai-san', seed=0):
     """Ghế bành ngoài sân cùng bộ."""
     T = lam_tron([(.362, .325, .560), (.382, .10, .578), (.365, -.12, .630), (.262, -.315, .708), (.10, -.385, .742), (-.10, -.385, .742), (-.262, -.315, .708), (-.365, -.12, .630), (-.382, .10, .578), (-.362, .325, .560)], 8); D = T * [.92, .92, 0] + [0, 0, .262]; L = [quet(T, .030, .042, mg, 24, 2.6, uv=.5), ong(D, .012, mg, n=10, uv=.5)]; k = T[:, 1] < .29; L += day_cang(T[k], D[k], 92, .0038, 'day-thung')
     L += [hop(-.335, .335, -.30, .32, .225, .268, mg, r=.008, chia=.2, uv=.8, go=0)] + [p.bien(dich(0, .02, .333)) for p in nem(.62, .62, .128, mn, .040, .016, seed + 5, .034)]
     for s in (-1, 1): L.append(chan_go((s * .360, .312, .560), (s * .352, .345, 0), .0205, .0140, mg, .004)); L.append(chan_go((s * .285, -.310, .700), (s * .305, -.375, 0), .0185, .0135, mg, .005)); L.append(thanh_vuong((s * .345, .30, .246), (s * .318, -.32, .246), .022, .042, mg, r=.005))
     L += bien(goi_vai(.54, .48, mn, seed=3 + seed % 2, day=4.4), dich(.0, -.215, .625) @ quay('x', 17) @ quay('z', 180 + (6 if seed % 2 else -5)) @ quay('y', -4 if seed % 2 else 3)); return L
-def sofa_san(w=2.32, mg='go-teak', mn='vai-kem'):
+def sofa_san(w=2.32, mg='go-teak', mn='vai-san'):
     """Sofa ngoài sân: khung gỗ đặc, tay phẳng bo tròn, một nệm dài hai múi, bảy gối xếp lệch nhau."""
     h = w / 2; L = [hop(-h + .03, h - .03, -.36, .37, .195, .250, mg, r=.008, uv=.9, go=0, chia=.3)] + [p.bien(dich(0, .025, .330)) for p in nem(w - .17, .71, .155, mn, .046, .016, 8, .036)]
     for s in (-1, 1):
