@@ -345,7 +345,7 @@ def giua(q):
         e = np.abs(t - c).mean(2)
         kq[ten] = dict(lech=round(float(e[do].mean()), 2), xau=round(100 * float((e[do] > 24).mean()), 2))
     d = xe_dich(TH[2], CH[2], do, do, tin=.5)[1]
-    b = vien(TH[2], V, T, K, N, May(q['eye'], q['look'], q['fovX'], 2 * w, 2 * h))
+    b = vien(TH[0], V, T, K, N, May(q['eye'], q['look'], q['fovX'], 2 * w, 2 * h))      # đo trên lớp a: mép màn hình trắng ở lớp b lấn át khung
     r = [np.hypot(*v) for v in b.values()]
     kq.update(rong=w, so_o=len(d), xe=round(float(np.median(d)), 2) if len(d) else None, xe90=round(float(np.percentile(d, 90)), 2) if len(d) else None,
               vien=round(float(np.median(r)), 2) if r else None, vien_max=round(float(max(r)), 2) if r else None, vat=b)
