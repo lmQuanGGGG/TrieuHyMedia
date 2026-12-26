@@ -2,6 +2,8 @@
 
 Cảnh cho trang khoá học làm phim: phòng dựng phim ban đêm, một màn hình lớn trên bàn, máy đi từ cả căn phòng tới lúc màn hình phủ kín khung. Mọi khối, mọi vân gỗ gạch vải và mọi trang giấy đều sinh bằng mã trong `ma/`, dựng bằng Blender Cycles. Không dùng công cụ AI tạo ảnh, không tải vật liệu ngoài. Ảnh thật chỉ có hai chỗ, đều của công ty: sân vườn ngoài cửa (`public/hy-garden/front-yard.jpg`, làm tối và mờ nhẹ) và nét chì trên sáu tờ phân cảnh (tách nét từ ảnh hậu trường trong kho mã).
 
+**Tình trạng: đủ bộ.** 12 góc ngang 2240×1400, 7 góc dọc 1080×1920, 12 hình bù 1280×960, mỗi góc hai lớp, tất cả đã là bản nét (9 MB cả bộ). `check.py` khớp 3/3 góc giữa mốc, 12/12 hình bù.
+
 ## Tệp giao
 
 | Tệp | Nội dung |
@@ -15,7 +17,7 @@ Cảnh cho trang khoá học làm phim: phòng dựng phim ban đêm, một màn
 | `preview/` | năm góc cỡ nhỏ, đã cộng hai lớp với phim xám 0,35 |
 | `ma/` | mã dựng cảnh, vật liệu, dựng hình, xuất khối |
 
-`views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`). Hình được đẩy theo từng đợt, bản nét đè cùng tên. `p` là tiến độ cuộn của mốc; hình bù không nằm trên đường máy nên `p` là `null`.
+`views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`). `p` là tiến độ cuộn của mốc; hình bù không nằm trên đường máy nên `p` là `null`.
 
 ## Cộng hai lớp và phim trên màn hình
 
@@ -45,7 +47,8 @@ mau  = cong(sang)
 - `kind`: `static`, `glass` (kính cửa, không vẽ), `tv` (mặt màn hình, `corners` là bốn góc theo mét: trên trái, trên phải, dưới phải, dưới trái).
 - Nút `num` là núm xoay, gốc toạ độ nằm giữa đáy núm, trục xoay là Z của nút: muốn núm quay theo cuộn thì xoay quanh trục ấy. Mặt núm là nhôm phay vòng đồng tâm nên quay vẫn hợp ánh sáng, chỉ có hõm ngón tay là đi theo.
 - Ảnh gốc ở góc trên trái, điểm ảnh (i, j) phủ từ i tới i+1. Máy là lỗ kim, không méo, không tối góc, không xoá phông, không nhoè.
-- Mỗi điểm lấy màu từ hai hình gần nhất nhìn thấy nó, trọng số tỉ lệ nghịch với khoảng cách tới máy của hình; so độ sâu thì nới 4 mm và lấy chỗ xa nhất trong ô 3×3 điểm quanh đó để mép vật không bị coi là khuất. `check.py` làm đúng như vậy.
+- **Nên trộn hai mốc kề nhau theo tiến độ cuộn.** Đang ở giữa mốc `i` và `i+1` với `s = (p - p_i) / (p_{i+1} - p_i)` thì trọng số là `1 - s` và `s`; điểm nào cả hai không thấy (trung bình 0,6% khung hình) thì lấy hai mốc gần nhất khác, cuối cùng mới tới hình bù. Đứng đúng mốc sẽ ra y hệt hình đã dựng, và lúc đổi cặp màu không nhảy (đo tại mọi mốc: 0% điểm ảnh lệch quá 12/255). Còn nếu cứ chọn hai hình gần nhất theo khoảng cách thì dọc đường ngang có 12 lần đổi cặp, mỗi lần tới 2% điểm ảnh nhảy quá 12/255, dễ thành chớp nhẹ trên mặt bóng. Nếu vẫn muốn theo khoảng cách thì nhân mỗi trọng số với `1 - d/d3`, `d3` là khoảng cách tới hình thứ ba nhìn thấy điểm ấy.
+- `check.py` lấy màu từ hai hình gần nhất nhìn thấy điểm, trọng số tỉ lệ nghịch với khoảng cách; ở chính giữa hai mốc thì hai cách trộn cho kết quả như nhau. So độ sâu thì nới 4 mm và lấy chỗ xa nhất trong ô 3×3 điểm quanh đó để mép vật không bị coi là khuất.
 - **Bỏ màu dính mép.** Điểm nền nằm ngay cạnh mép một vật gần hơn thì điểm ảnh ở đó đã lẫn màu của vật ấy; lấy nguyên thì khi máy đi sẽ hiện một nét mảnh như bóng ma chạy quanh loa, tai nghe, núm xoay, và quầng quanh bóng đèn ngoài vườn. Cách chữa: trong ô 3×3 điểm quanh nó của bộ đệm sâu, nếu chỗ gần nhất gần hơn điểm đang xét quá `0,02 + 0,01 z` mét thì nhân trọng số với 0,002 và không tính là một trong hai hình. Vết ma biến mất, lệch màu giảm chừng 5%.
 - Hình bù chỉ nên dùng ở điểm không có hình `d` (hoặc `m`) nào thấy.
 - Lá cây và giấy là mặt một lớp: vẽ cả hai mặt, đừng loại mặt sau.
@@ -56,10 +59,10 @@ mau  = cong(sang)
 - **Ghế** đặt ở X −1,86, Y −0,66, xoay lưng về phía máy: ở góc đầu nó đứng thành khối tối bên trái, từ mốc 02 trở đi không vướng đường máy.
 - **Đèn trần** là bốn đầu rọi trên hai thanh ray, rất yếu, cùng một mảng sáng dịu phía sau máy: đêm nhưng vẫn nhìn rõ từng món. Mảng sáng này không được soi vào mặt kính màn hình và kính cửa (light linking), nếu không kính sẽ hiện một hình chữ nhật trắng.
 - **Chữ trên giấy**: kịch bản là lời thoại tự viết, chữ máy đánh; bảng lắp dựng ghi nhãn tiếng Việt, số viết phấn. Không tên hiệu nào trên đồ vật. Mọi chữ, vạch khắc, gờ khía, đường chỉ may, ren lưới dưới 4 mm chỉ có trong hình.
-- **Gạch và sàn**: hình dựng từng viên gạch có mạch lõm, từng thanh sàn vát mép; khối xuất là mặt phẳng thay thế nằm giữa mặt gạch và đáy mạch, lệch xa nhất 3,6 mm.
+- **Gạch và sàn**: hình dựng từng viên gạch có mạch lõm, từng thanh sàn vát mép; khối xuất là mặt phẳng thay thế nằm giữa mặt gạch và đáy mạch, lệch xa nhất 3,6 mm. Tường, sàn, trần chờm qua cạnh nhau 2 cm (phần chờm luôn khuất), nên lúc vẽ lại khối không lọt chấm li ti nào ở góc phòng: đếm 50 khung dọc hai đường máy ra 0 điểm.
 - **Khối giản lược**: mỗi món được rút gọn tới mức thưa nhất mà mặt vẫn lệch dưới 0,3 mm (đồ trên bàn), 0,8 mm (ghế), 2 mm (bóng đèn ngoài vườn), đo hai chiều với lưới gốc. Vì vậy cả phòng chỉ khoảng 80 nghìn tam giác, `mesh.bin` 0,7 MB.
-- **Vườn** là tấm ảnh đặt xa 5 m và hai dây bóng đèn thật treo ở giữa, nên khi máy đi vẫn thấy có chiều sâu.
-- **Hình bù** chọn bằng máy (`ma/chon_bu.py`): đi dọc hai đường máy, gom mọi điểm trên khối mà không mốc nào thấy, rồi lần lượt chọn chỗ đặt máy che được nhiều nhất; ba tấm đầu luôn chúc xuống mặt bàn. Riêng tấm 03 chọn lại (`--thay 3`): chỗ chọn lần đầu đứng sát tường và nhìn quá xiên, mạch gạch lõm in lên mặt phẳng bị lệch vài điểm ảnh; chỗ mới đứng trên màn hình, chúc xuống khoảng tường phía sau. Trước khi có hình bù, ở chỗ giữa mốc còn hở trung bình 0,26% khung hình (nhiều nhất 1,2%); có hình bù thì còn 0,02% (nhiều nhất 0,3%).
+- **Vườn** là tấm ảnh đặt xa 5 m và hai dây bóng đèn thật treo ở giữa, nên khi máy đi vẫn thấy có chiều sâu. Phòng kính phía xa trong ảnh giữ nguyên đèn và bàn ghế, chỉ xoá bảng tên trên tường và tắt màn hình treo ở đó để không tên hiệu nào lọt vào cảnh.
+- **Hình bù** chọn bằng máy (`ma/chon_bu.py`): đi dọc hai đường máy, gom mọi điểm trên khối mà không mốc nào thấy, rồi lần lượt chọn chỗ đặt máy che được nhiều nhất. Ba tấm luôn có: 00 và 02 chúc xuống mặt bàn, 01 đứng ngoài cửa nhìn trọn khu vườn, vì nan cửa che mất những dải vườn hẹp mà không mốc nào nhìn qua được. Riêng tấm 03 chọn lại (`--thay 3`) để nhìn tường gạch thẳng hơn: nhìn quá xiên thì mạch gạch lõm in lên mặt phẳng bị lệch vài điểm ảnh. Không có hình bù thì dọc đường còn hở trung bình 0,15% khung hình (nhiều nhất 0,7%); có hình bù thì còn 0,003% (nhiều nhất 0,05%).
 - **Khử hạt** bằng OIDN chạy ngoài Blender, từng lớp đèn một, có lớp màu nền và pháp tuyến đã lọc trước. Bỏ bước lọc trước thì thảm và thớ gỗ bị vuốt nhoè.
 - Nhóm đèn tách riêng lúc dựng (đèn bàn, đèn kệ, đèn ray, vườn, sáng dịu, màn hình). Mức góp vào lớp a chỉnh ở đầu `ma/ghep.py`, không phải dựng lại hình.
 

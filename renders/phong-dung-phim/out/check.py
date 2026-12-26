@@ -125,10 +125,8 @@ def to_sau(V, T, may, gan=.02):
         t = np.broadcast_to(I[n, None], m.shape)[m]
         s = np.argsort(v, kind='stable')
         o, v, t = o[s], v[s], t[s]
-        zn, tn = np.zeros(W * H), np.full(W * H, -1, np.int64)
-        zn[o], tn[o] = v, t                                # trùng chỗ thì giá trị sau (gần hơn) thắng
-        c = zn > zb
-        zb[c], tb[c] = zn[c], tn[c]
+        c = v > zb[o]
+        zb[o[c]], tb[o[c]] = v[c], t[c]                    # trùng chỗ thì giá trị sau (gần hơn) thắng
 
     lw = np.ceil(np.log2(np.maximum(w, 1))).astype(int)
     lh = np.ceil(np.log2(np.maximum(h, 1))).astype(int)
