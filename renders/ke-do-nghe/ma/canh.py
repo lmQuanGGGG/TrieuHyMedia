@@ -369,8 +369,8 @@ def tram0(X):
     B = [V.giay_in('bang-3.png'), V.giay('#D8D2C4', 0), V.giay_in('bang-1.png'), V.giay_in('bang-2.png')]
     # tờ lớn A2 phía sau, tờ A3 vẽ khung lớn phía trước, một tờ A3 nữa ló ra
     dat('bang-a2', tam_anh('bang-a2', .594, .42, .0022), [B[0], B[1]], tua(X + .335, -.100, 13.2, 1.2, .594), tron=20)
-    dat('bang-a3', tam_anh('bang-a3', .42, .297, .0020), [B[3], B[1]], tua(X + .632, -.128, 14.5, 5.2, .42), tron=20)
-    dat('bang-a3b', tam_anh('bang-a3b', .42, .297, .0020), [B[2], B[1]], tua(X + .575, -.150, 16.5, -3.4, .42), tron=20)
+    dat('bang-a3', tam_anh('bang-a3', .42, .297, .0020), [B[3], B[1]], tua(X + .632, -.1060, 14.5, 5.2, .42), tron=20)
+    dat('bang-a3b', tam_anh('bang-a3b', .42, .297, .0020), [B[2], B[1]], tua(X + .575, -.1207, 16.5, -3.4, .42), tron=20)
     # tập tờ rời nằm trên kệ
     rs = random.Random(3)
     g = V.giay('#EFE9DB', .05)
@@ -471,7 +471,7 @@ def tram1(X):
     kem, cam, trg = V.men('#EDE3CC'), V.men('#C6572B', .16), V.men('#E4D8BE', .2)
     # nằm nghiêng trên kệ: miệng loa hướng về phía chữ bên trái, quay một phần ra máy
     ng_ = math.degrees(math.asin((Rb + .0044 - .048) / (L - .002)))
-    M = Tr(X + .235, -.290, ZK + .1462) @ Rz(27) @ Ry(90 + ng_) @ Rz(90) @ Tr(0, 0, 0) @ Rx(180) @ Tr(0, 0, -L)
+    M = Tr(X + .235, -.290, ZK + .1450) @ Rz(27) @ Ry(90 + ng_) @ Rz(90) @ Tr(0, 0, 0) @ Rx(180) @ Tr(0, 0, -L)
     dat('loa', me, [kem, cam, trg, V.thep('#A9A49A', .35)], M, tron=38)
 
 
@@ -546,8 +546,8 @@ def nap_but(ten, M):
 def tram2(X):
     rs = random.Random(7)
     # tập đứng tựa tường, bìa quay ra máy
-    tap_kich_ban('kb-dung', tua(X + .245, -.135, 15, -1.6, .21, ZK + .0064), .024, ((.20, 1, 2), (.50, 2, 2), (.76, 3, 2)), rs)
-    tap_kich_ban('kb-dung-2', tua(X + .425, -.098, 11.5, 3.0, .21, ZK + .0032), .015, ((.35, 3, 2), (.70, 2, 1)), rs, bia='kb-trang.png')
+    tap_kich_ban('kb-dung', tua(X + .245, -.1121, 15, -1.6, .21, ZK + .0064), .024, ((.20, 1, 2), (.50, 2, 2), (.76, 3, 2)), rs)
+    tap_kich_ban('kb-dung-2', tua(X + .425, -.0751, 11.5, 3.0, .21, ZK + .0032), .015, ((.35, 3, 2), (.70, 2, 1)), rs, bia='kb-trang.png')
     # chồng nằm: cạnh dài quay ra máy
     z = ZK
     for i, (d, a, dx, dy, m) in enumerate(((.030, -3.5, .0, .0, ((.16, 1, 2), (.48, 2, 3), (.80, 3, 2))), (.021, 4.0, .008, -.004, ((.28, 3, 2), (.66, 1, 2))), (.026, -1.2, -.006, .005, ((.30, 2, 2), (.62, 1, 3), (.84, 3, 1))))):
@@ -661,11 +661,11 @@ def tram4(X):
     # quạt mẫu màu: 6 màu công ty, mỗi màu hai thẻ
     thu = ['dem', 'reu', 'xam', 'giay', 'cam', 'do']
     w, h = .068, .285
-    px, pz = X + .268, ZK + .0386
+    px, pz = X + .268, ZK + .0360
     canh = V.giay('#E9E3D5', 0)
     ds = []
     N = 12
-    M0 = Tr(px, -.080, pz) @ Rx(90 - 14)
+    M0 = Tr(px, -.0610, pz) @ Rx(90 - 14)
     me = None
     bo = chu_nhat_bo(w, h, .006, 4, (0, h / 2 - .020))
     for i in range(N):
@@ -682,7 +682,7 @@ def tram4(X):
         c = thu[i // 2]
         dat(f'the-mau-{i:02d}', t, V.giay_in(f'mau-{c}.png' if i % 2 == 0 else f'dac-{c}.png', .02, .55, .4), M0 @ Rz(a), tron=30)
     ch = tien('chot', vat([(0, .0040), (.0060, .0036), (.0085, .0010), (.0088, 0)], [0, .002, .001, 0], 3), 24)
-    dat('chot-quat', ch, V.dong_thau(.2, .25), M0 @ Tr(0, 0, .0166), tron=40)
+    dat('chot-quat', ch, V.dong_thau(.2, .25), M0 @ Tr(0, 0, .0152), tron=40)
     # ba tấm phim lọc cứng dày 3 mm cắm trong đế gỗ xẻ rãnh, so le để nắng xuyên từng tấm hắt màu riêng lên tường
     dx, dy = X + .672, -.150
     Md = Tr(dx, dy, ZK) @ Rz(-16)
@@ -700,7 +700,7 @@ def tram4(X):
 # ================================================================= trạm 5: bảng lịch quay, đồng hồ bấm giờ
 def tram5(X):
     W, H = .640, .430
-    M = tua(X + .400, -.092, 9.5, -.9, W, ZK + .0021)
+    M = tua(X + .400, -.092, 9.5, -.9, W, ZK + .0015)
     nen = V.son_bong('#2A2D2B', .5)
     khung = V.go_sang('#7C5636', '#533521', .42)
     b, d = .020, .020
@@ -891,7 +891,7 @@ def tram6(X):
     dat('no', gop('no', ds), rb, K, tron=70)
     # điện thoại dựng trên giá gỗ nhỏ
     w, h, t = .0780, .1630, .0082
-    Mt = Tr(X + .548, -.218, ZK + .0215) @ Rz(-9) @ Rx(90 - 13)
+    Mt = Tr(X + .548, -.218, ZK + .0180) @ Rz(-9) @ Rx(90 - 13)
     bm = bmesh.new()
     vs = [bm.verts.new((x, y, 0)) for x, y in chu_nhat_bo(w, h, .0120, 9, (0, h / 2))]
     f = bm.faces.new(vs)
@@ -911,7 +911,7 @@ def tram6(X):
     # giá: đế gỗ có rãnh và lưng đỡ
     G = Tr(X + .548, -.218, ZK) @ Rz(-9)
     dat('gia-dt', gop('gia-dt', [(hop('g', .086, .078, .0165, .0028, 3), Tr(0, .012, 0), None), (hop('g2', .086, .0120, .0075, .0022, 3), Tr(0, -.0210, .0145), None),
-                               (hop('g3', .046, .0080, .092, .0022, 3), Tr(0, .0205, .0120) @ Rx(-13), None)]), V.go_sang('#7E5636', '#54361F', .4), G, tron=35)
+                               (hop('g3', .046, .0080, .092, .0022, 3), Tr(0, .0112, .0120) @ Rx(-13), None)]), V.go_sang('#7E5636', '#54361F', .4), G, tron=35)
 
 
 # ================================================================= trạm 7: phin cà phê, chậu cây, chìa khoá phòng
@@ -1032,7 +1032,7 @@ def tram7(X):
     for x, y in chu_nhat_bo(W, Hh, .009, 6, (0, Hh / 2)):
         P.append((x * (1 - .34 * max(0, (y - Hh * .70) / (Hh * .30))), y))
     the = tam('the', P, .0070, .0014, 2)
-    Mk = Tr(X + .600, -.2935, ZK + .0010) @ Rz(17) @ Rx(90 - 17) @ Rz(-3.5)
+    Mk = Tr(X + .600, -.2654, ZK - .0004) @ Rz(17) @ Rx(90 - 17)
     dat('the-go', the, V.go_sang('#A87B4F', '#7A5231', .42, 'y'), Mk, tron=35)
     lo = tien('lo', vat([(.0032, -.0004), (.0036, .0008), (.0052, .0007), (.0056, 0)], [0, .0003, .0003, 0], 2), 24)
     dg = V.dong_thau(.20, .35)

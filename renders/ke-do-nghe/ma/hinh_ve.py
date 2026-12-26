@@ -194,6 +194,15 @@ def chu_mo(d, x, y, w, rs, cao=9, m=(120, 114, 106), tu=None):
         c += l + cao * rs.uniform(.6, 1.0)
 
 
+def chu_in(d, x, y, w, rs, cao=8, m=(120, 114, 106)):
+    """Dòng chữ in cỡ nhỏ: từng từ là một vạch ngắn đều nét, không đọc được."""
+    c = x
+    while c < x + w - cao:
+        l = min(rs.uniform(1.4, 4.2) * cao, x + w - c)
+        d.rectangle((c, y, c + l, y + cao * .62), fill=m)
+        c += l + cao * .8
+
+
 CANH = [  # (ảnh, tên chiều sâu, vùng cắt)
     ('public/home/careers-shoot.webp', 'careers-shoot', None),
     ('public/home/team-briefing.jpg', 'team-briefing', None),
@@ -361,8 +370,8 @@ def mau_mau():
             if k == 'giay':
                 m = np.array([[244, 241, 234], [236, 230, 218], [226, 217, 200]][j], float)
             d.rectangle((24, y0, W - 24, y1), fill=tuple(int(v) for v in m))
-        chu_mo(d, 34, 1180, 190, rs, 22, (96, 92, 86))
-        chu_mo(d, 34, 1226, 120, rs, 18, (140, 134, 126))
+        chu_in(d, 30, 1152, 130, rs, 13, (112, 107, 100))
+        chu_in(d, 30, 1176, 84, rs, 10, (150, 144, 136))
         a = np.asarray(im).astype(np.float32) / 255
         a *= (1 + .025 * (nhieu(H, W, 2.6, rs) - .5) + .02 * (nhieu(H, W, 120, rs) - .5))[..., None]
         luu(a, f'mau-{k}.png')
@@ -371,7 +380,8 @@ def mau_mau():
         im = Image.fromarray((b * 255).astype(np.uint8))
         d = ImageDraw.Draw(im)
         d.rectangle((0, 0, W, 1330), fill=tuple(int(v) for v in (c if k == 'giay' else ha(c, .62))))
-        chu_mo(d, 40, 1392, 170, rs, 20, (110, 106, 98))
+        chu_in(d, 26, 1352, 96, rs, 11, (124, 119, 111))         # nằm trên chốt đồng, không bị chốt đè
+        chu_in(d, 26, 1372, 62, rs, 9, (156, 150, 142))
         b = np.asarray(im).astype(np.float32) / 255
         b *= (1 + .03 * (nhieu(H, W, 2.6, rs) - .5) + .03 * (nhieu(H, W, 120, rs) - .5))[..., None]
         luu(b, f'dac-{k}.png')

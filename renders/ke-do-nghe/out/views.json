@@ -423,7 +423,7 @@
   {
    "file": "views/fill-02.webp",
    "set": "fill",
-   "ready": false,
+   "ready": true,
    "fovX": 60,
    "size": [
     1600,
@@ -743,7 +743,7 @@
   {
    "file": "views/fill-18.webp",
    "set": "fill",
-   "ready": false,
+   "ready": true,
    "fovX": 60,
    "size": [
     1600,
@@ -763,7 +763,7 @@
   {
    "file": "views/fill-19.webp",
    "set": "fill",
-   "ready": false,
+   "ready": true,
    "fovX": 60,
    "size": [
     1600,
@@ -783,7 +783,7 @@
   {
    "file": "views/fill-20.webp",
    "set": "fill",
-   "ready": false,
+   "ready": true,
    "fovX": 60,
    "size": [
     1600,
