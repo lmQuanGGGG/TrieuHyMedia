@@ -170,9 +170,10 @@ def lay_tu_hinh(P, x, D, nguon, xa=2.6, tam='eye'):
             c = tr & (sz < sau + .004 + .0015 * sz)
             if sach:
                 c &= sz < truoc + .03
-            g = 1 / (cach(v) + .02)
             k = con[c]
-            gom[k] += g * lay_mau(A, sx[c], sy[c])
+            t = np.clip(np.minimum(sx[c], m.w - sx[c]) / (.2 * m.w), 0, 1)
+            g = (t * t * (3 - 2 * t) + .001) / (cach(v) + .02)      # nhạt dần về hai mép hình để không lộ đường nối
+            gom[k] += g[:, None] * lay_mau(A, sx[c], sy[c])
             tong[k] += g
             dem[k] += 1
     co = tong > 0
