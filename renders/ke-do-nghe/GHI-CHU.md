@@ -2,7 +2,7 @@
 
 Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, mỗi trạm một món đồ nghề làm phim. Mọi khối và mọi hình vẽ trên giấy đều dựng bằng mã (thư mục `ma/`), không dùng công cụ AI tạo ảnh. Ảnh thật chỉ có hai chỗ: màn hình kiểm tra ở trạm 3 (`public/home/careers-shoot.webp`) và điện thoại ở trạm 6 (`public/cocodrama/app-player-vi.webp`).
 
-**Tình trạng:** khối, 19 hình cỡ 1024×1152 và đủ 23 hình bù trong `out/` khớp nhau, ghép trang được ngay. Bản nét 2048×2304 đang dựng, xong tới đâu đẩy tạm vào `cho-thay/` tới đó để xem trước. Khi soi cỡ lớn, vài món đã được hạ và tựa lại cho chạm hẳn mặt kệ (dời tối đa 3 cm), nên bản nét đi với khối mới: đủ 19 hình thì cả hình lẫn khối thay vào `out/` cùng một lượt, định dạng và tên tệp giữ nguyên, `cho-thay/` bị xoá. `views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`).
+**Tình trạng:** khối, 19 hình cỡ 1024×1152 và đủ 23 hình bù trong `out/` khớp nhau, ghép trang được ngay. Bản nét 2048×2304 đã đủ 19 hình, tạm nằm trong `cho-thay/`; đang dựng lại hình bù và hình đối chứng cho khối mới. Khi soi cỡ lớn, vài món đã được hạ và tựa lại cho chạm hẳn mặt kệ (dời tối đa 3 cm), nên bản nét đi với khối mới: xong hình bù thì cả hình lẫn khối thay vào `out/` cùng một lượt, định dạng và tên tệp giữ nguyên, `cho-thay/` bị xoá. `views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`).
 
 ## Tệp giao
 
