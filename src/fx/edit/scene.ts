@@ -61,11 +61,11 @@ const EditScene: Make<EditData> = async (canvas, data) => {
   const reel = await film(gl, data, small), wide = { d: small ? 1600 : 2240, m: 1080 };
   // Khung ngang và khung dọc là hai bộ hình riêng, đường máy cũng riêng: khung dọc đứng cao hơn, chúi xuống bàn để chừa nửa dưới cho chữ.
   let set: "d" | "m" = window.innerWidth < window.innerHeight * 0.8 ? "m" : "d";
-  const room = await views(gl, { folder: "/fx/edit/v3", size: wide[set], fillSize: 1280, set, layers: 2, main: small ? 3 : 5, fill: 4, borrow: set === "m", start: set === "m" ? [0.15, -3.6, 1.6] : [-1.9, -3.3, 1.62], own: OWN });
+  const room = await views(gl, { folder: "/fx/edit/v3", light: "nhe", size: wide[set], fillSize: 1280, set, layers: 2, main: small ? 3 : 5, fill: 4, borrow: set === "m", start: set === "m" ? [0.15, -3.6, 1.6] : [-1.9, -3.3, 1.62], own: OWN });
   const shots = (name: string) => room.sheet.shots.filter((shot) => shot.set === name);
   const rails = { d: rail(shots("d"), [0, 0.08, 0.14, 0.2, 0.32, 0.42, 0.52, 0.62, 0.72, 0.82, 0.91, 1]), m: rail(shots("m"), [0, 0.1, 0.2, 0.45, 0.65, 0.85, 1]) };
   const exposed = shots("d")[0].exposure ?? [1, 1], knob = room.sheet.nodes.findIndex(({ name }) => name === "num"), pivot = room.sheet.nodes[knob]?.matrix;
-  void room.warm();
+  room.warm(small ? 2 : undefined);
   let aspect = 1.6, width = 1, height = 1, last = 0;
 
   /** Chỗ máy đứng (thang của đường máy) lúc cuộn tới `p`: đứng yên trong một buổi, sang buổi sau thì xê dịch. */

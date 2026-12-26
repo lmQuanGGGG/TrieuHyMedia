@@ -68,6 +68,8 @@ type Options = {
   folder: string;
   /** Thư mục con chứa hình, để máy nhỏ dùng bản nhẹ. */
   pictures?: string;
+  /** Thư mục con chứa bản nhẹ (đúng cỡ ô hình lấp) của những khung khác: mượn chúng đi lấp chỗ khuất thì tải bản này. */
+  light?: string;
   /** Bề ngang hình chính và hình lấp, đúng cỡ tệp. */
   size: number;
   fillSize?: number;
@@ -349,7 +351,7 @@ const IDENTITY = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 
 
 export type Views = Awaited<ReturnType<typeof views>>;
 
-export async function views(gl: WebGL2RenderingContext, { folder, pictures = "views", size, fillSize = size, set, layers = 1, main = 4, fill = 3, borrow = false, broad = false, thin, start, own, each = "c", kinds = ["static", "tv", "glass", "sky"] }: Options) {
+export async function views(gl: WebGL2RenderingContext, { folder, pictures = "views", light = pictures, size, fillSize = size, set, layers = 1, main = 4, fill = 3, borrow = false, broad = false, thin, start, own, each = "c", kinds = ["static", "tv", "glass", "sky"] }: Options) {
   const [sheet, raw] = await Promise.all([
     fetch(`${folder}/canh.json`).then((answer) => answer.json() as Promise<Sheet>),
     bytes(`${folder}/mesh.bin`),
@@ -435,6 +437,8 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
   };
   const inSet = (name: string) => sheet.shots.map((shot, index) => ({ shot, index })).filter(({ shot }) => shot.set === name);
   const spare = borrow ? sheet.shots.map((shot, index) => ({ shot, index })).filter(({ shot }) => shot.set !== set) : inSet("fill"), named = new Map(sheet.shots.map((shot, index) => [shot.file[0], index]));
+  /** Đang ở đúng cỡ hình của bộ nào; đổi khung ngang sang dọc thì gọi `use`. */
+  let current = set;
   let gone = false, chosen = inSet(set), rack = store2(main, size, chosen[0].shot.aspect);
   const extra = store2(fill, spare.length || chosen.some(({ shot }) => shot.help) ? fillSize : 4, spare[0]?.shot.aspect ?? 1);
 
@@ -442,8 +446,8 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
   const waiting: (() => boolean)[] = [];
   /** Tệp hình giữ nguyên dạng nén cho nhẹ bộ nhớ, tới lúc cần mới giải. */
   const known = new Map<string, Promise<Blob>>();
-  const fetchShot = (shot: Shot) => Promise.all(shot.file.slice(0, layers).map((name) => {
-    const src = `${folder}/${pictures}/${name}.webp`;
+  const fetchShot = ({ file, set: from }: Shot, aside: boolean) => Promise.all(file.slice(0, layers).map((name) => {
+    const src = `${folder}/${aside && from !== current && from !== "fill" ? light : pictures}/${name}.webp`;
     const coming = known.get(src) ?? fetch(src).then((answer) => {
       if (!answer.ok) throw new Error(`Thiếu hình: ${src}`);
       return answer.blob();
@@ -501,7 +505,7 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     at.shot = index;
     at.ready = false;
     try {
-      const pictures = await Promise.all((await fetchShot(shot)).map((file) => slices(file, to.wide, to.tall))), wanted = () => !gone && at.shot === index;
+      const pictures = await Promise.all((await fetchShot(shot, to === extra)).map((file) => slices(file, to.wide, to.tall))), wanted = () => !gone && at.shot === index;
       const jobs: (() => boolean)[] = pictures.flatMap((strips, layer) => strips.map((strip) => () => {
         if (wanted()) lay(to, slot * layers + layer, strip);
         strip.image.close();
@@ -552,11 +556,33 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     }
     return Promise.all(jobs);
   };
+  /** Máy đang đứng gần tấm chính thứ mấy; tải trước tới mấy tấm nữa; những tấm đã gọi; số tệp đang tải cùng lúc. */
+  let place = 0, reach = -1, lanes = 0;
+  const called = new Set<number>();
+  /** Những tấm nên có sẵn trong máy, gần trước xa sau: đường phía trước đáng lo hơn đường đã qua, tấm chính đáng lo hơn hình bù của nó. */
+  const ahead = () => chosen.flatMap(({ shot, index }, i) => {
+    const far = i < place ? (place - i) * 3 : i - place;
+    if (far > reach) return [];
+    return [{ index, far, aside: false }, ...(shot.help ?? nearest(spare, shot.eye, aside).slice(0, fill)).map((other) => ({ index: other, far: far + 1.5, aside: true }))];
+  }).sort((a, b) => a.far - b.far);
+  const lane = async () => {
+    for (;;) {
+      const next = gone ? undefined : ahead().find(({ index }) => !called.has(index));
+      if (!next) break;
+      called.add(next.index);
+      await fetchShot(sheet.shots[next.index], next.aside).catch(() => undefined);
+    }
+    lanes -= 1;
+  };
+  const stock = () => {
+    for (let free = 3 - lanes; free > 0 && reach >= 0; free -= 1) {
+      lanes += 1;
+      void lane();
+    }
+  };
   const first = seat(rack, nearest(chosen, start, away), true);
   await Promise.all([first, seat(extra, helpers(start), true)]);
 
-  /** Đang ở đúng cỡ hình của bộ nào; đổi khung ngang sang dọc thì gọi `use`. */
-  let current = set;
   const share = new Float32Array(main), gain = new Float32Array(main).fill(1), part = new Float32Array(main).fill(1), help = new Float32Array(fill);
   return {
     sheet,
@@ -566,35 +592,39 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
       if (name === current) return;
       current = name;
       chosen = inSet(name);
+      called.clear();
       gl.deleteTexture(rack.photo);
       gl.deleteTexture(rack.deep);
       rack = store2(main, wide, chosen[0].shot.aspect);
       void seat(rack, nearest(chosen, eye, away), true);
     },
-    /** Tải sẵn mọi hình về máy, lần lượt, để cuộn nhanh không phải chờ. */
-    async warm() {
-      const measured = chosen.flatMap(({ shot }) => shot.help ?? []);
-      const rest = measured.length ? measured : spare.filter(({ shot: { set: from } }) => from === "fill").map(({ index }) => index);
-      for (const index of new Set([...chosen.map((one) => one.index), ...rest])) {
-        if (gone) return;
-        await fetchShot(sheet.shots[index]).catch(() => undefined);
-      }
+    /**
+     * Tải trước hình về máy để cuộn tới đâu có sẵn tới đó, bắt đầu từ chỗ máy đang đứng. `far` là chỉ lo trước chừng ấy tấm trên đường:
+     * điện thoại hay chạy mạng di động, người xem dừng ở đầu trang thì không việc gì phải tải cả quãng đường. Bỏ trống thì tải dần cho hết.
+     */
+    warm(far = Infinity) {
+      reach = far;
+      stock();
     },
     /** Còn hình đang chờ đưa lên card không; còn thì cảnh phải vẽ tiếp. */
     get busy() { return waiting.length > 0 || rack.slots.some((slot) => slot.shot >= 0 && !slot.ready); },
     draw({ matrix, eye, move, round, calls, set: more }: Look) {
-      if (calls) void seat(rack, calls.flatMap(({ name }) => named.get(name) ?? []));
-      else void seat(rack, nearest(chosen, eye, away));
+      const near = nearest(chosen, eye, away), at = chosen.findIndex(({ index }) => index === near[0]);
+      if (at !== place) {
+        place = at;
+        stock();
+      }
+      void seat(rack, calls ? calls.flatMap(({ name }) => named.get(name) ?? []) : near);
       void seat(extra, helpers(eye));
       for (let done = 0, until = performance.now() + 4; done < 4 && waiting.length && performance.now() < until; done += 1) if (waiting.shift()?.()) break;
       let least = Infinity;
       const wanted = rack.slots.map(({ shot, ready }) => ready && (!calls || calls.some(({ name }) => named.get(name) === shot)));
       // Vừa nhảy tới chỗ mới, chưa tấm nào kịp về: tạm dùng những tấm đang có chứ không để tối đen.
-      const called = wanted.some(Boolean) ? wanted : rack.slots.map(({ ready }) => ready);
-      rack.slots.forEach(({ shot }, k) => { if (called[k]) least = Math.min(least, away(sheet.shots[shot], eye)); });
+      const shown = wanted.some(Boolean) ? wanted : rack.slots.map(({ ready }) => ready);
+      rack.slots.forEach(({ shot }, k) => { if (shown[k]) least = Math.min(least, away(sheet.shots[shot], eye)); });
       rack.slots.forEach(({ shot }, k) => {
         const call = calls?.find(({ name }) => named.get(name) === shot);
-        share[k] = called[k] ? ((least + 0.02) / (away(sheet.shots[shot], eye) + 0.02)) ** 3 : 0;
+        share[k] = shown[k] ? ((least + 0.02) / (away(sheet.shots[shot], eye) + 0.02)) ** 3 : 0;
         gain[k] = call?.gain ?? 1;
         part[k] = call?.weight ?? 1;
         // Lớp đèn đang tắt thì khỏi đọc hình.

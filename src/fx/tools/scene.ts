@@ -57,9 +57,9 @@ vec3 finish(vec3 c[LAYERS], vec3 at, vec3 normal, int kind) {
 const ToolsScene: Make<ToolsData> = async (canvas, { top }) => {
   const gl = open(canvas), small = window.matchMedia("(max-width: 760px), (hover: none)").matches;
   const eyeAt = (x: number): Vec3 => [x, -2.3, EYE];
-  const room = await views(gl, { folder: "/fx/tools/v2", size: small ? 1536 : 2048, set: "d", main: small ? 4 : 5, fill: 3, fillSize: small ? 1024 : 1600, broad: true, thin: ({ name, station }) => station !== undefined || name.startsWith("ke-sat"), start: eyeAt(STOPS[0][0]), own: OWN });
+  const room = await views(gl, { folder: "/fx/tools/v2", pictures: small ? "nhe" : undefined, size: small ? 1536 : 2048, set: "d", main: small ? 4 : 5, fill: 3, fillSize: small ? 1024 : 1600, broad: true, thin: ({ name, station }) => station !== undefined || name.startsWith("ke-sat"), start: eyeAt(STOPS[0][0]), own: OWN });
   const leaves = texture(gl, branches(), { repeat: true });
-  void room.warm();
+  room.warm(small ? 5 : undefined);
   let aspect = 1.6, high = 900;
   /** Màn dọc: mỗi chỗ dừng một cặp [bề cao khung hình, vạch mặt kệ], sao cho món đồ nằm gọn giữa menu và khối chữ. */
   let upright: readonly (readonly [tall: number, board: number])[] = [];
