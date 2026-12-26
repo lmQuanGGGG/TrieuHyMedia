@@ -21,7 +21,12 @@ MOC = [-1.6, -.7] + [float(x) for x in range(16)] + [15.8]
 # Trạm 3 và trạm 7, đứng ngay trên đường máy ở chỗ điện thoại dừng (x = 2k + 0,44): cột màn hình che một mẩu mặt kệ, kẽ lá che lá phía sau.
 # Hình chụp bên hông cũng thấy hai chỗ này nhưng gỗ và lá bóng phản chiếu khác hẳn, lấp vào thành vết sẫm.
 TREN = (6.44, 14.44)
-THEM = [((1.6, -1.2, 1.28), (2.3, -.18, 1.08))] + [((x, -2.3, 1.45), (x, 0., 1.1)) for x in TREN]
+# Bốn chỗ tiếp theo cũng đứng trên đường máy, cho lúc món đồ còn ở rìa khung: tường sát mép trái khung bảng lịch, tường cuối kệ (khung ngang rộng hơn
+# 46 độ mới thấy), mặt kệ ngay dưới loa, bên phải chồng kịch bản cùng mặt trước kệ sau chân kẹp trạm 3. Tìm bằng cách quét chỗ hở cả đường, bước 0,1 m, góc 46 và 60 độ.
+# Chỗ cuối cùng chụp từ dưới kệ như tám hình trên, cho phần tường dưới kệ ở đầu phải.
+THEM = [((1.6, -1.2, 1.28), (2.3, -.18, 1.08))] + [((x, -2.3, 1.45), (x, 0., 1.1)) for x in TREN] + [
+    ((8.7, -2.3, 1.45), (9.7, 0., 1.2)), ((15.8, -2.3, 1.45), (16.35, 0., 1.2)), ((3.6, -2.3, 1.45), (2.6, 0., 1.2)), ((5.5, -2.3, 1.45), (5.5, 0., 1.15)),
+    ((15.9, -2.5, .34), (17., -.05, .7))]
 
 
 def nhuong(e, l):

@@ -6,8 +6,8 @@ Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, m
 
 | Tệp | Nội dung |
 | --- | --- |
-| `out/views/d-00.webp` … `d-18.webp` | 19 mốc dọc đường máy, góc ngang 46 độ, 2048×2304 |
-| `out/views/fill-00.webp` … `fill-24.webp` | 25 hình bù chỗ khuất, góc ngang 60 độ, 1600×1600 |
+| `out/views/d-00.webp` … `d-18.webp` | 19 mốc dọc đường máy, góc ngang 46 độ, 2048×2304, tổng 1,6 MB |
+| `out/views/fill-00.webp` … `fill-29.webp` | 30 hình bù chỗ khuất, góc ngang 60 độ, 1600×1600, tổng 2,8 MB |
 | `out/mesh.bin`, `out/scene.json` | khối đã dựng hình, 154.662 tam giác (lưu 130.086, đồ lặp lại dùng chung lưới), `mesh.bin` 1,18 MB |
 | `out/views.json` | mắt, điểm nhìn, cỡ từng hình và đường máy |
 | `out/check.py`, `out/check/` | phép thử khối khớp hình, hình thật đối chứng, kết quả |
@@ -16,14 +16,14 @@ Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, m
 
 ## Kết quả kiểm tra
 
-`check.py` trên bản giao: **18/18 chỗ KHỚP**, `check.py --bu`: 25/25 hình bù khớp. Ảnh so từng chỗ (hình thật, hình chiếu lên khối, sai khác ×4) nằm ở `out/check/so-*.webp`.
+`check.py` trên bản giao: **18/18 chỗ KHỚP**, `check.py --bu`: 30/30 hình bù khớp. Ảnh so từng chỗ (hình thật, hình chiếu lên khối, sai khác ×4) nằm ở `out/check/so-*.webp`.
 
 | Phép đo ở 18 chỗ giữa hai mốc | Kết quả |
 | --- | --- |
 | Màu hình chiếu so với hình Cycles dựng thật tại đó | lệch trung bình 1,86 trên 255, chỗ nhiều nhất 2,21 |
-| Các mảng hình xê dịch | 0,12 điểm trên ảnh rộng 512 (một điểm bằng 3,5 mm ở chỗ đồ vật) |
+| Các mảng hình xê dịch | 0,11 điểm trên ảnh rộng 512 (một điểm bằng 3,5 mm ở chỗ đồ vật) |
 | Đường bao đồ vật | lệch giữa 0,11 điểm, tức 0,4 mm; xa nhất 0,57 điểm, 2,0 mm |
-| Phần khung hình các mốc phủ được | từ 99,19 %, thêm hình bù thì từ 99,99 % |
+| Phần khung hình các mốc phủ được | từ 99,16 %, thêm hình bù thì từ 99,99 % |
 | Khối đã xuất so với cảnh trong Blender (`ma/kiem_khoi.py`, bắn tia ở mười chỗ) | lệch giữa không quá 0,001 mm, 99 % số tia dưới 0,02 mm |
 
 ## Quy ước
@@ -44,7 +44,7 @@ Mỗi hình phủ góc ngang 46 độ, góc dọc 51 độ.
 - Góc dọc của khung không được quá 51 độ, tức tan(góc ngang / 2) ≤ 0,4775 × rộng / cao. Quá mức đó thì phần tường sát trần và sàn không có hình nào phủ.
 - Điện thoại dựng đứng (390×844): góc ngang tối đa 24,8 độ. Giữ 46 độ thì một phần tư khung bị trống. Cho máy đứng ở x = 2k + 0,44 thì món đồ vào giữa khung, chữ nằm ở 42 % phía trên. Đã xem cả tám trạm ở khung này.
 - Khung ngang 16:9: nên lấy góc ngang 55 tới 65 độ, máy đứng ở x = 2k. Giữ 46 độ thì khung chỉ cao 1,1 m, cắt mất chân đồ vật và mép kệ.
-- Khung rộng hơn 46 độ thì hai đầu đường máy hụt hình, vì `d-00` và `d-18` chỉ phủ tường từ X = −2,58 tới 16,78. Cho máy dừng trong khoảng x từ −2,58 + 2,3·tan(góc/2) tới 16,78 − 2,3·tan(góc/2): khung 60 độ là −1,25 tới 15,45.
+- Khung rộng hơn 46 độ vẫn đi trọn đường từ x = −1,6 tới 15,8: `d-00` và `d-18` chỉ phủ tường từ X = −2,58 tới 16,78, phần lố ra ở hai đầu, kể cả vách bên, lấy từ hình bù. Đã xem ở góc 60 và 76 độ. Trang nào không dùng hình bù thì phải cho máy dừng trong khoảng x từ −2,58 + 2,3·tan(góc/2) tới 16,78 − 2,3·tan(góc/2): khung 60 độ là −1,25 tới 15,45.
 
 ## Cách lấy màu cho mỗi điểm
 
@@ -53,10 +53,10 @@ Mỗi hình phủ góc ngang 46 độ, góc dọc 51 độ.
 1. Xét bốn hình `d`: hai mốc bên trái và hai mốc bên phải chỗ máy đang đứng.
 2. Một hình chỉ được góp màu khi bề mặt quay về phía nó (pháp tuyến tính từ `dFdx`, `dFdy`) và độ sâu của nó quanh đó trùng với chính bề mặt ấy. So ở chín điểm ảnh với mặt phẳng tiếp xúc, lệch dưới 2,5 mm + 0,05 %: 1/độ sâu của mặt phẳng là hàm bậc nhất trên ảnh nên nhìn xiên tới đâu cũng so được. Bỏ phép xét mặt thì lòng loa lấy nhầm màu mặt ngoài, vì tôn chỉ dày 1 mm.
    Bản đồ sâu của mỗi hình phải vẽ thêm các vật trên kệ (nút có `station`) và ke sắt (tên bắt đầu bằng `ke-sat`) bốn lần, lệch nửa điểm về bốn góc và lùi ra sau bằng `polygonOffset(1, 1800)`. Cuống lá, dây, mép giấy mảnh hơn một điểm nên hay lọt giữa hai tâm điểm; bỏ bước này thì tường phía sau dính vệt màu của chúng.
-3. Điểm sát mép vật khác chỉ trùng một phần trong chín điểm: lấy màu lùi về phía trùng 1,25 lần độ lệch và nhân trọng số với (số điểm trùng / 9)⁴. Bỏ bước này thì viền vật phía trước in thành nét mảnh lên tường phía sau. Khung vẽ nhỏ (dưới chừng 800 điểm ngang ở góc 60 độ) thì một điểm khung phủ hơn một điểm bản đồ sâu: bước xét chín điểm phải nới ra bấy nhiêu, không thì màu của vật loang ra tường thành nét mờ.
+3. Điểm sát mép vật khác chỉ trùng một phần trong chín điểm: lấy màu lùi về phía trùng 1,25 lần độ lệch và nhân trọng số với (số điểm trùng / 9)⁴. Bỏ bước này thì viền vật phía trước in thành nét mảnh lên tường phía sau. Hơn năm trong chín điểm là vật đứng trước trên 2 cm thì điểm đó chỉ lộ qua một khe hẹp, màu trong hình đã lẫn màu vật kia: bỏ hình này, để hình khác. Khung vẽ nhỏ (dưới chừng 800 điểm ngang ở góc 60 độ) thì một điểm khung phủ hơn một điểm bản đồ sâu: bước xét chín điểm phải nới ra bấy nhiêu, không thì màu của vật loang ra tường thành nét mờ.
 4. Trọng số của một hình là f/(d + 0,02), d là khoảng cách ngang từ máy tới mốc (mét). f nhạt dần về 0 trước khi hình rời bộ, bỏ f thì khung nháy khi máy đi ngang mốc: hình `d` lấy f = mượt(2 − 2d/R), R là khoảng cách từ hình đó tới mốc thứ hai kế nó về phía máy; hình bù lấy f = mượt((d' − d)/0,3), d' là khoảng cách của hình bù kế tiếp sắp vào thay. Trọng số còn giảm trong 20 % sát hai mép trái phải của hình, để không lộ đường nối trên mặt gỗ bóng, và giảm khi nhìn quá xiên.
 5. Tổng trọng số n của bốn hình `d` dưới 0,1 thì hình bù pha dần vào, cùng cách tính, hệ số 0,02·(1 − 10n), nhân thêm cos² của góc giữa hướng nhìn của hình bù và hướng máy đang nhìn điểm đó (cos lấy ít nhất 0,1): hình chụp từ bên hông chỉ được dùng khi không có hình nào đứng gần hướng nhìn hơn. Điểm thấp hơn 0,92 m (dưới kệ, sàn) xét hai hình bù chụp từ dưới kệ (`eye` có z < 0,9) có `look` gần chỗ máy nhất; điểm cao hơn xét năm hình bù nhìn đồ vật (`eye` có z > 0,9) có `look` gần nhất.
-6. Các lượt trên chỉ nhận góc nhìn không quá xiên (cos từ 0,15) và trùng từ 3 điểm. Chỗ vẫn gần như trống (n dưới 0,001) thì làm lại cả hai với mức nới: cos từ 0,01, trùng 1 điểm, hệ số 0,0001.
+6. Các lượt trên chỉ nhận góc nhìn không quá xiên (cos từ 0,15) và trùng từ 3 điểm, không nhận khe hẹp. Chỗ vẫn gần như trống (n dưới 0,001) thì làm lại cả hai với mức nới: cos từ 0,01, trùng 1 điểm, nhận cả khe hẹp, hệ số 0,0001.
 7. Còn vài điểm lẻ trong khe giữa các tờ giấy không hình nào thấy: lấy màu của hình `d` đứng gần điểm đó nhất, tại chỗ chiếu tới. Trang thử mở với `hong=1` thì tô hồng các điểm này.
 
 Trang thử dùng 11 ảnh màu và một mảng bản đồ sâu, tức 12 chỗ kết cấu, dưới mức 16 mà WebGL2 bảo đảm. Bản đồ sâu cỡ 1024×1152 là đủ cho hình 2048×2304. Mỗi hình nét chiếm khoảng 25 MB bộ nhớ đồ hoạ, nên chỉ giữ các hình quanh chỗ máy đang đứng và nạp trước hình kế tiếp. Máy yếu thì thu hình về 1024×1152 lúc nạp, chỉ còn khoảng 6 MB mỗi hình.
@@ -69,7 +69,7 @@ Trang thử dùng 11 ảnh màu và một mảng bản đồ sâu, tức 12 ch�
 - Hai ảnh trên màn hình được đảo ngược đường cong màu trước khi dựng nên giữ đúng màu gốc. Ảnh trên điện thoại chêm thêm dải đen phía trên cho đúng tỉ lệ màn hình, vì ảnh chụp đã bị cắt mất dải đồng hồ.
 - Nắng: phương vị 47 độ từ trái, cao 33 độ, bóng song cửa thiết kế riêng cho từng trạm. Một số trạm có thêm bóng cành cây ngoài cửa nên sáng mỗi nơi một khác.
 - Tấm chắn nắng và dải trời phía sau máy không xuất khối, máy quay không thấy.
-- 25 hình bù (`ma/bu.json`): 14 hình nhìn đồ vật và 8 hình chụp ngược từ dưới kệ do `ma/chon_bu.py` chọn. Mã tìm chỗ không mốc nào thấy, ưu tiên những chỗ sẽ lộ ra ngay trên đường máy đi, rồi lần lượt chọn vị trí che được nhiều nhất. Ba hình còn lại đặt tay: `fill-22` nhìn vào lòng loa; `fill-23` và `fill-24` đứng trên đường máy, đúng chỗ điện thoại dừng ở trạm 3 và trạm 7, để mẩu mặt kệ khuất sau cột màn hình và lá cây trong kẽ lá phản chiếu nắng đúng như chung quanh.
+- 30 hình bù (`ma/bu.json`): 14 hình nhìn đồ vật và 8 hình chụp ngược từ dưới kệ do `ma/chon_bu.py` chọn. Mã tìm chỗ không mốc nào thấy, ưu tiên những chỗ sẽ lộ ra ngay trên đường máy đi, rồi lần lượt chọn vị trí che được nhiều nhất. Tám hình còn lại đặt tay: `fill-22` nhìn vào lòng loa; bốn hình `fill-25` tới `fill-28` đứng trên đường máy, nhìn những chỗ chỉ hở ra khi món đồ còn ở rìa khung (tường sát mép trái khung bảng lịch, tường cuối kệ, mặt kệ ngay dưới loa, bên phải chồng kịch bản cùng mặt trước kệ sau chân kẹp trạm 3); `fill-29` chụp phần tường dưới kệ ở đầu phải; `fill-23` và `fill-24` đứng trên đường máy, đúng chỗ điện thoại dừng ở trạm 3 và trạm 7, để mẩu mặt kệ khuất sau cột màn hình và lá cây trong kẽ lá phản chiếu nắng đúng như chung quanh.
 - Tia sáng dội lần hai dùng màu phẳng của từng vật liệu thay cho vân chi tiết, nhanh gần gấp đôi; đo ở trạm 5 thì chỉ lệch trung bình 0,5 trên 255. Đặt `CHAM=1` nếu muốn tính đủ.
 - Vết trét tay trên tường là một ảnh cao độ phủ trọn 19 m, không lặp lại chỗ nào.
 - Mọi món đều đã đo bằng mã là chạm mặt kệ hoặc tựa vào tường, vật bên cạnh, hở không quá 0,2 mm, nên phóng to không thấy đồ lơ lửng.
@@ -81,7 +81,7 @@ Trang thử dùng 11 ảnh màu và một mảng bản đồ sâu, tức 12 ch�
 
 - Phản chiếu trên mặt gỗ bóng và men đổi theo góc nhìn. Giữa hai trạm, trang trộn hình hai bên nên phản chiếu ở đó hơi nhoè hơn hình thật.
 - Phần nhìn xuyên qua ly và phim lọc nằm sẵn trong hình, nên khi máy đi thì nó trượt nhẹ theo mặt kính.
-- Hai đầu đường máy, xem mục Đặt máy.
+- Vẫn còn vài điểm không hình nào thấy: trong góc ke sắt, sau chân kẹp trạm 3, trong kẽ lá. Quét cả đường từng 0,1 m, ở góc 46 lẫn 60 độ, thì khung nhiều nhất hở 71 điểm trên 921.600, trang tô bằng màu hình gần nhất nên nhìn thường không thấy.
 
 ## Chạy lại
 

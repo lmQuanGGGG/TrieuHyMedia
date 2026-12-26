@@ -169,12 +169,13 @@ def phap(V, T, t, P, mat):
     return n * np.where(((mat - P) * n).sum(1) < 0, -1., 1.)[:, None]
 
 
-def lay_tu_hinh(P, n3, L, nguon, goc=.15, khop=3, mat=None):
+def lay_tu_hinh(P, n3, L, nguon, goc=.15, khop=3, che=5, mat=None):
     """Màu của các điểm P (pháp tuyến n3) lấy từ các hình L = [(hình, trọng số)], đúng như mã tô bóng trong ma/xem/index.html. Trả tổng màu và tổng trọng số.
     Một hình chỉ góp màu khi bề mặt quay về phía nó (cos góc nhìn trên goc) và độ sâu của nó quanh đó trùng với chính bề mặt ấy (từ khop điểm). So ở chín điểm ảnh với mặt phẳng tiếp xúc chứ không
     với một con số: 1/độ sâu của mặt phẳng là hàm bậc nhất trên ảnh, nên nhìn xiên tới đâu cũng so được với dung sai vài li.
     Điểm sát mép vật khác chỉ trùng một phần trong chín điểm: lấy màu lùi về phía trùng, và nhẹ cân đi. Không làm vậy thì viền vật phía trước in thành
     nét mảnh lên tường phía sau. Không xét mặt trước mặt sau thì lòng loa lấy nhầm màu mặt ngoài, vì tôn chỉ dày một li.
+    Hơn che trong chín điểm là vật đứng trước trên 2 cm thì điểm này chỉ lộ qua một khe hẹp, màu ở đó đã lẫn màu vật kia, nên cũng không lấy.
     mat là chỗ máy đang đứng, chỉ đưa vào cho hình bù: hình chụp lệch hướng máy đang nhìn thì nhẹ đi, theo cos bình phương của góc lệch."""
     gom, tong = np.zeros((len(P), 3)), np.zeros(len(P))
     for v, nang in L:
@@ -190,16 +191,18 @@ def lay_tu_hinh(P, n3, L, nguon, goc=.15, khop=3, mat=None):
         n, sx, sy, iz, cos = n3[k], sx[k], sy[k], 1 / sz[k], cos[k]
         i, j = sx.astype(int), sy.astype(int)
         gx, gy = -(n @ m.r) / m.F / h[k], (n @ m.u) / m.F / h[k]    # 1/độ sâu của mặt phẳng tiếp xúc đổi bao nhiêu khi sang một điểm ảnh
-        dem, dx, dy = np.zeros(len(k)), np.zeros(len(k)), np.zeros(len(k))
+        dem, dx, dy, truoc = np.zeros(len(k)), np.zeros(len(k)), np.zeros(len(k)), np.zeros(len(k))
         for b in (-1, 0, 1):
             for a in (-1, 0, 1):
                 I, Y = np.clip(i + a, 0, m.w - 1), np.clip(j + b, 0, m.h - 1)
                 t = iz + (I + .5 - sx) * gx + (Y + .5 - sy) * gy
-                trung = np.abs(zs[Y, I] - t) < .0025 * t * t + .0005 * t
+                y = zs[Y, I] - t
+                trung = np.abs(y) < .0025 * t * t + .0005 * t
                 dem += trung
+                truoc += y > .02 * t * t
                 dx += a * trung
                 dy += b * trung
-        c = dem >= khop
+        c = (dem >= khop) & (truoc <= che)
         k, sx, sy, cos, dem = k[c], sx[c], sy[c], cos[c], dem[c]
         t = np.clip(np.minimum(sx, m.w - sx) / (.2 * m.w), 0, 1)
         g = nang * (t * t * (3 - 2 * t) + .001) * (dem / 9) ** 4 * np.clip(cos * 5, .02, 1)                           # nhạt dần về hai mép hình
@@ -409,11 +412,11 @@ def giua(x):
     bu_vao(.02 * (1 - 10 * n[k]), k)
     k = np.nonzero(n < .001)[0]
     he = 1e-4 * (1 - 1000 * n[k])
-    a, b = lay_tu_hinh(P[k], n3[k], D4, nguon, .01, 1)
+    a, b = lay_tu_hinh(P[k], n3[k], D4, nguon, .01, 1, 9)
     t[k] += he[:, None] * a
     n[k] += he * b
     thay[k] |= b > 0
-    bu_vao(.02 * he, k, goc=.01, khop=1)
+    bu_vao(.02 * he, k, goc=.01, khop=1, che=9)
     co = n > 0
     mau = t / np.maximum(n, 1e-30)[:, None]
     phu, phu_bu = round(100 * float(thay.sum()) / (w * h), 2), round(100 * float(co.sum()) / (w * h), 2) if G['bu'] else None
@@ -447,7 +450,7 @@ def bu(v):
     gan = np.abs(P[:, 0] - v['look'][0]) < 2.2
     for x in np.unique(np.round(P[gan, 0])):
         q = np.nonzero(gan & (np.round(P[:, 0]) == x))[0]
-        t, n = lay_tu_hinh(P[q], n3[q], [(d, 1 / (abs(d['eye'][0] - x) + .02)) for d in G['D'] if abs(d['eye'][0] - x) < 1.8], nguon, .01, 1)
+        t, n = lay_tu_hinh(P[q], n3[q], [(d, 1 / (abs(d['eye'][0] - x) + .02)) for d in G['D'] if abs(d['eye'][0] - x) < 1.8], nguon, .01, 1, 9)
         c = n > 0
         chieu[yy[q[c]], xx[q[c]]], mat[yy[q[c]], xx[q[c]]] = t[c] / n[c, None], True
     lech = np.abs(chieu - that).mean(2)
