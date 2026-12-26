@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PaperStage } from "@/src/components/services/PaperStage";
+import { ToolsStage } from "@/src/components/services/ToolsStage";
 import { company } from "@/src/config/company";
 import { getContent, isLocale, type Locale } from "@/src/content/site";
 import { pageMetadata } from "@/src/lib/metadata";
@@ -30,33 +30,29 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   );
 }
 
-/** Chữ riêng của bố cục: nhóm dịch vụ, từ in trên từng hình giấy (theo thứ tự company.services), lời kết. */
+/** Chữ riêng của bố cục: tên hai nhóm dịch vụ và lời kết. */
 const copy = {
   vi: {
     daily: "Sáu việc chúng tôi làm mỗi ngày",
     self: "Hai mảng tự vận hành",
-    words: ["Chiến lược", "Thương hiệu", "Nội dung", "Quảng cáo số", "Thiết kế", "Chiến dịch", "Phim ngắn", "Không gian làm việc"],
     closingTitle: "Có một dự án đang chờ bắt đầu?",
     closingCta: "Trò chuyện với chúng tôi",
   },
   en: {
     daily: "Six things we do every day",
     self: "Two areas we run ourselves",
-    words: ["Strategy", "Brand", "Content", "Digital ads", "Design", "Campaigns", "Short drama", "Workspace"],
     closingTitle: "Have a project waiting to begin?",
     closingCta: "Talk with us",
   },
   zh: {
     daily: "我们每天在做的六件事",
     self: "两项自主运营业务",
-    words: ["策略", "品牌", "内容", "数字广告", "设计", "营销活动", "短剧", "工作空间"],
     closingTitle: "有一个等待启动的项目？",
     closingCta: "与我们聊聊",
   },
   ko: {
     daily: "매일 하는 여섯 가지 일",
     self: "직접 운영하는 두 분야",
-    words: ["전략", "브랜드", "콘텐츠", "디지털 광고", "디자인", "캠페인", "숏드라마", "워크스페이스"],
     closingTitle: "시작을 기다리는 프로젝트가 있나요?",
     closingCta: "상담하기",
   },
@@ -85,7 +81,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
   const t = getContent(locale).servicesPage, c = copy[locale];
 
   return (
-    <PaperStage
+    <ToolsStage
       title={t.title}
       intro={t.intro}
       services={company.services.map((service) => ({
@@ -94,8 +90,6 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
         own: own[service.id] && { label: own[service.id].label, href: `/${locale}${own[service.id].href}` },
         contact: `/${locale}/contact?service=${service.id}`,
       }))}
-      words={c.words}
-      film={locale === "vi" ? "/fx/coco/xem-vi.webp" : "/fx/coco/xem.webp"}
       labels={{ scope: t.scope, process: t.process, discuss: t.discuss, daily: c.daily, self: c.self }}
       closing={{ title: c.closingTitle, cta: c.closingCta, href: `/${locale}/contact` }}
     />

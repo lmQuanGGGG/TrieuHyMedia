@@ -1,0 +1,401 @@
+import { build, picture, type Program } from "./gl";
+import { dot, gaze, lens, minus, times, unit, type Mat4, type Vec3 } from "./space";
+
+// Không gian dựng bằng Blender, kiểu "khối thật, màu từ hình đã dựng": khối của cả căn phòng, bên ngoài phủ bằng những tấm hình Cycles
+// dựng kỹ ở từng chỗ máy sẽ đi qua. Đứng đúng chỗ dựng hình thì thấy y như hình; đi giữa hai chỗ thì mỗi điểm trên khối lấy màu từ mấy hình
+// gần nhất nhìn thấy nó, nên gần xa lệch nhau như thật mà ánh sáng vẫn là ánh sáng đã tính sẵn.
+// Khối: z hướng lên, đơn vị mét. Mỗi hình có thể gồm vài lớp (đèn phòng, đèn màn hình…) để trang tự cộng với cường độ tuỳ lúc.
+
+type Box = readonly [min: Vec3, max: Vec3];
+type MeshInfo = { vertices: number; triangles: number; position: number; index: number; wide: boolean; box: Box };
+export type Node = { mesh: number; kind: string; name: string; matrix: readonly number[]; station?: number };
+export type Shot = {
+  /** Tên tệp không đuôi; nhiều lớp thì mỗi lớp một tên. */
+  file: readonly string[];
+  /** Bộ hình: "d" khung ngang, "m" khung dọc, "fill" lấp chỗ khuất. */
+  set: string;
+  eye: Vec3;
+  look: Vec3;
+  /** Góc mở ngang (độ) và tỉ lệ ngang trên dọc. */
+  fov: number;
+  aspect: number;
+  /** Độ phơi sáng đã nhân vào từng lớp lúc xuất hình. */
+  exposure?: readonly number[];
+};
+/** Tệp `canh.json`, gói từ scene.json và views.json của phần dựng Blender. */
+export type Sheet = { meshes: readonly MeshInfo[]; nodes: readonly Node[]; shots: readonly Shot[] };
+
+export type Look = {
+  matrix: Mat4;
+  eye: Vec3;
+  /** Dời hẳn một món đi chỗ khác (ma trận), hoặc giấu nó (`null`); màu vẫn lấy theo chỗ cũ. */
+  move?: (node: Node, index: number) => Mat4 | null | undefined;
+  /** Đặt các biến riêng của cảnh. */
+  set?: (program: Program) => void;
+};
+
+type Options = {
+  /** Thư mục có canh.json, mesh.bin và các tệp hình. */
+  folder: string;
+  /** Thư mục con chứa hình, để máy nhỏ dùng bản nhẹ. */
+  pictures?: string;
+  /** Bề ngang hình chính và hình lấp, đúng cỡ tệp. */
+  size: number;
+  fillSize?: number;
+  set: string;
+  layers?: number;
+  /** Số hình chính và hình lấp giữ cùng lúc. */
+  main?: number;
+  fill?: number;
+  /** Chỗ máy đứng lúc mở cảnh, để nạp trước đúng mấy hình ở đó. */
+  start: Vec3;
+  /** GLSL riêng của cảnh, phải có `vec3 finish(vec3 c[LAYERS], vec3 at, vec3 normal, int kind)`. */
+  own: string;
+  /** Thứ tự các loại vật, để shader nhận `kind` là vị trí trong danh sách này. */
+  kinds?: readonly string[];
+};
+
+const NEAR = 0.04, FAR = 90;
+
+const VERTEX = `#version 300 es
+layout(location = 0) in vec3 aAt;
+uniform mat4 uNode, uCamera, uMove;
+out vec3 vAt;
+invariant gl_Position;
+void main() {
+  vec4 at = uNode * vec4(aAt, 1.0);
+  vAt = at.xyz;
+  gl_Position = uCamera * (uMove * at);
+}`;
+
+const BLANK = `#version 300 es
+precision mediump float;
+void main() {}`;
+
+const fragment = (main: number, fill: number, layers: number, own: string) => `#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2DArray;
+#define LAYERS ${layers}
+in vec3 vAt;
+uniform sampler2DArray uPhoto, uDeep, uSpare, uSpareDeep;
+uniform mat4 uShot[${main}], uFill[${fill}];
+uniform float uShare[${main}], uHelp[${fill}];
+uniform vec2 uGrain, uFillGrain;
+uniform vec3 uEye;
+uniform int uKind;
+out vec4 color;
+
+float reach(float d) { return ${((2 * FAR * NEAR) / (FAR - NEAR)).toFixed(7)} / (${((FAR + NEAR) / (FAR - NEAR)).toFixed(7)} - (d * 2.0 - 1.0)); }
+
+// Hình có nhìn thấy điểm này không. x: có thấy; y: thấy sạch, tức quanh đó không có vật nào đứng trước nó.
+// Bản đồ chiều sâu do card vẽ nên gốc ở dưới, còn hình thì gốc ở trên.
+vec2 see(sampler2DArray deep, float layer, vec2 uv, float far1, vec2 dot1) {
+  uv.y = 1.0 - uv.y;
+  float most = 0.0, least = 1e9;
+  for (int i = 0; i < 5; i++) {
+    vec2 off = i == 0 ? vec2(0.0) : vec2(i < 3 ? 1.0 : -1.0, (i & 1) == 0 ? 1.0 : -1.0);
+    float q = reach(textureLod(deep, vec3(uv + off * dot1, layer), 0.0).r);
+    most = max(most, q);
+    least = min(least, q);
+  }
+  return vec2(step(far1, most + 0.004 + 0.0015 * far1), 1.0 - smoothstep(0.02, 0.045, far1 - least));
+}
+
+${own}
+
+void main() {
+  vec3 normal = normalize(cross(dFdx(vAt), dFdy(vAt))), sum[LAYERS];
+  for (int l = 0; l < LAYERS; l++) sum[l] = vec3(0.0);
+  float weight = 0.0;
+  for (int k = 0; k < ${main}; k++) {
+    vec4 c = uShot[k] * vec4(vAt, 1.0);
+    vec2 uv = c.xy / c.w * 0.5 + 0.5;
+    uv.y = 1.0 - uv.y;
+    vec2 dx = dFdx(uv), dy = dFdy(uv), side = min(uv, 1.0 - uv);
+    float inside = smoothstep(0.0, 0.035, min(side.x, side.y));
+    if (uShare[k] > 0.0 && c.w > 0.05 && inside > 0.0) {
+      vec2 s = see(uDeep, float(k), uv, c.w, uGrain);
+      // Thấy nhưng sát mép vật khác thì chỉ được nói nhỏ, để viền vật phía trước không in lên tường phía sau.
+      float w = uShare[k] * inside * s.x * (s.y + 0.0004);
+      if (w > 0.0) {
+        for (int l = 0; l < LAYERS; l++) sum[l] += textureGrad(uPhoto, vec3(uv, float(k * LAYERS + l)), dx, dy).rgb * w;
+        weight += w;
+      }
+    }
+  }
+  if (weight < 0.03) {
+    for (int k = 0; k < ${fill}; k++) {
+      vec4 c = uFill[k] * vec4(vAt, 1.0);
+      vec2 uv = c.xy / c.w * 0.5 + 0.5;
+      uv.y = 1.0 - uv.y;
+      vec2 side = min(uv, 1.0 - uv);
+      float inside = smoothstep(0.0, 0.03, min(side.x, side.y));
+      if (uHelp[k] > 0.0 && c.w > 0.05 && inside > 0.0) {
+        vec2 s = see(uSpareDeep, float(k), uv, c.w, uFillGrain);
+        float w = uHelp[k] * inside * s.x * (s.y + 0.02) * 0.002;
+        if (w > 0.0) {
+          for (int l = 0; l < LAYERS; l++) sum[l] += textureLod(uSpare, vec3(uv, float(k * LAYERS + l)), 0.0).rgb * w;
+          weight += w;
+        }
+      }
+    }
+  }
+  // Không hình nào thấy (khe sau lưng đồ vật, ngoài khung): mượn màu chung quanh đó, đã nhoè.
+  if (weight < 0.00000001) {
+    for (int k = 0; k < ${main}; k++) {
+      vec4 c = uShot[k] * vec4(vAt, 1.0);
+      if (uShare[k] > 0.0 && c.w > 0.05) {
+        vec2 uv = c.xy / c.w * 0.5 + 0.5, held = clamp(uv, 0.03, 0.97);
+        float w = uShare[k] / (1.0 + 40.0 * dot(uv - held, uv - held));
+        for (int l = 0; l < LAYERS; l++) sum[l] += textureLod(uPhoto, vec3(held.x, 1.0 - held.y, float(k * LAYERS + l)), 5.0).rgb * w;
+        weight += w;
+      }
+    }
+  }
+  for (int l = 0; l < LAYERS; l++) sum[l] /= max(weight, 0.000000001);
+  color = vec4(finish(sum, vAt, normal, uKind), 1.0);
+}`;
+
+/** Máy ở `eye` nhìn vào `look`, ống kính của tấm hình đó. */
+const shotCamera = ({ eye, look, fov, aspect }: Shot): Mat4 => {
+  const tall = 2 * Math.atan(Math.tan((fov * Math.PI) / 360) / aspect);
+  return times(lens(tall, aspect, NEAR, FAR), gaze(eye, look, [0, 0, 1]));
+};
+
+/** Máy quay của cảnh: `tall` là góc mở dọc (radian), trục z hướng lên, cùng tầm gần xa với các bản đồ chiều sâu. */
+export const camera = (eye: Vec3, look: Vec3, tall: number, aspect: number, shift: readonly [number, number] = [0, 0]): Mat4 =>
+  times(lens(tall, aspect, NEAR, FAR, shift), gaze(eye, look, [0, 0, 1]));
+
+/** Một dãy ô nhớ, mỗi ô giữ một tấm hình và bản đồ chiều sâu nhìn từ chỗ chụp tấm hình đó. */
+type Rack = {
+  photo: WebGLTexture;
+  deep: WebGLTexture;
+  wide: number;
+  tall: number;
+  deepWide: number;
+  deepTall: number;
+  slots: { shot: number; ready: boolean }[];
+  cameras: Float32Array;
+};
+
+const IDENTITY = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+
+export type Views = Awaited<ReturnType<typeof views>>;
+
+export async function views(gl: WebGL2RenderingContext, { folder, pictures = "views", size, fillSize = size, set, layers = 1, main = 4, fill = 3, start, own, kinds = ["static", "tv", "glass", "sky"] }: Options) {
+  const [sheet, raw] = await Promise.all([
+    fetch(`${folder}/canh.json`).then((answer) => answer.json() as Promise<Sheet>),
+    fetch(`${folder}/mesh.bin`).then((answer) => answer.arrayBuffer()),
+  ]);
+  const program = build(gl, VERTEX, fragment(main, fill, layers, own)), depth = build(gl, VERTEX, BLANK);
+
+  // ---- khối
+  const store = gl.createBuffer(), corners = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, store);
+  gl.bufferData(gl.ARRAY_BUFFER, raw, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, corners);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, raw, gl.STATIC_DRAW);
+  const shapes = sheet.meshes.map((info) => {
+    const shape = gl.createVertexArray();
+    gl.bindVertexArray(shape);
+    gl.bindBuffer(gl.ARRAY_BUFFER, store);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, corners);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.UNSIGNED_SHORT, true, 6, info.position);
+    return shape;
+  });
+  gl.bindVertexArray(null);
+  const nodes = sheet.nodes.map((node) => {
+    const [lo, hi] = sheet.meshes[node.mesh].box;
+    const matrix = times(new Float32Array(node.matrix), new Float32Array([hi[0] - lo[0], 0, 0, 0, 0, hi[1] - lo[1], 0, 0, 0, 0, hi[2] - lo[2], 0, lo[0], lo[1], lo[2], 1]));
+    return { node, matrix, kind: Math.max(0, kinds.indexOf(node.kind)) };
+  });
+  /** Món này có nằm trong khung nhìn không: cả tám góc hộp cùng ở ngoài một mép thì bỏ. */
+  const shown = (view: Mat4, matrix: Mat4) => {
+    const out = [0, 0, 0, 0, 0];
+    for (let i = 0; i < 8; i += 1) {
+      const p = [0, 1, 2].map((a) => matrix[12 + a] + (i & 1 ? matrix[a] : 0) + (i & 2 ? matrix[4 + a] : 0) + (i & 4 ? matrix[8 + a] : 0));
+      const [x, y, , w] = [0, 1, 2, 3].map((r) => view[r] * p[0] + view[4 + r] * p[1] + view[8 + r] * p[2] + view[12 + r]);
+      out[0] += Number(x < -w);
+      out[1] += Number(x > w);
+      out[2] += Number(y < -w);
+      out[3] += Number(y > w);
+      out[4] += Number(w < NEAR);
+    }
+    return out.every((count) => count < 8);
+  };
+  const paint = (on: Program, view: Mat4, move?: Look["move"]) => {
+    gl.uniformMatrix4fv(on.at("uCamera"), false, view);
+    nodes.forEach(({ node, matrix, kind }, index) => {
+      const to = move?.(node, index);
+      if (to === null || !shown(view, to ? times(to, matrix) : matrix)) return;
+      const info = sheet.meshes[node.mesh];
+      gl.uniformMatrix4fv(on.at("uNode"), false, matrix);
+      gl.uniformMatrix4fv(on.at("uMove"), false, to ?? IDENTITY);
+      gl.uniform1i(on.at("uKind"), kind);
+      gl.bindVertexArray(shapes[node.mesh]);
+      gl.drawElements(gl.TRIANGLES, info.triangles * 3, info.wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, info.index);
+    });
+    gl.bindVertexArray(null);
+  };
+
+  // ---- hình
+  const target = gl.createFramebuffer(), store2 = (count: number, wide: number, aspect: number): Rack => {
+    const tall = Math.round(wide / aspect), deepWide = Math.min(1024, wide), deepTall = Math.round(deepWide / aspect);
+    const photo = gl.createTexture(), deep = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, photo);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.min(7, 1 + Math.floor(Math.log2(Math.max(wide, tall)))), gl.RGBA8, wide, tall, count * layers);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, deep);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.DEPTH_COMPONENT24, deepWide, deepTall, count);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return { photo, deep, wide, tall, deepWide, deepTall, slots: Array.from({ length: count }, () => ({ shot: -1, ready: false })), cameras: new Float32Array(16 * count) };
+  };
+  const inSet = (name: string) => sheet.shots.map((shot, index) => ({ shot, index })).filter(({ shot }) => shot.set === name);
+  const spare = inSet("fill");
+  let gone = false, chosen = inSet(set), rack = store2(main, size, chosen[0].shot.aspect);
+  const extra = store2(fill, spare.length ? fillSize : 4, spare[0]?.shot.aspect ?? 1);
+
+  /** Hình đã giải nén, chờ tới lượt đưa lên card: mỗi khung hình chỉ đưa một tấm để cuộn không khựng. */
+  const waiting: (() => void)[] = [];
+  const known = new Map<string, Promise<HTMLImageElement>>();
+  const fetchShot = (shot: Shot) => Promise.all(shot.file.map((name) => {
+    const src = `${folder}/${pictures}/${name}.webp`;
+    const coming = known.get(src) ?? picture(src);
+    known.set(src, coming);
+    coming.catch(() => known.delete(src));
+    return coming;
+  }));
+  const put = (to: Rack, slot: number, shot: Shot, images: readonly TexImageSource[]) => {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, to.photo);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    images.slice(0, layers).forEach((image, layer) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, slot * layers + layer, to.wide, to.tall, 1, gl.RGBA, gl.UNSIGNED_BYTE, image));
+    gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+    const view = shotCamera(shot), before = gl.getParameter(gl.VIEWPORT) as Int32Array;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+    gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, to.deep, 0, slot);
+    gl.drawBuffers([gl.NONE]);
+    gl.viewport(0, 0, to.deepWide, to.deepTall);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    gl.depthFunc(gl.LESS);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    depth.use();
+    paint(depth, view);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(before[0], before[1], before[2], before[3]);
+    to.cameras.set(view, slot * 16);
+  };
+  const load = async (to: Rack, slot: number, index: number, now: boolean) => {
+    const at = to.slots[slot], shot = sheet.shots[index];
+    at.shot = index;
+    at.ready = false;
+    try {
+      const images = await fetchShot(shot);
+      const go = () => {
+        if (gone || at.shot !== index) return;
+        put(to, slot, shot, images);
+        at.ready = true;
+      };
+      if (now) go();
+      else waiting.push(go);
+    } catch {
+      if (at.shot === index) at.shot = -1;
+    }
+  };
+  /** Lệch ngang so với chỗ chụp mới làm hình xô nhau; tiến lùi dọc hướng nhìn thì xô ít hơn. */
+  const away = (shot: Shot, eye: Vec3) => {
+    const ahead = unit(minus(shot.look, shot.eye)), off = minus(eye, shot.eye), along = dot(off, ahead);
+    return Math.hypot(Math.sqrt(Math.max(0, dot(off, off) - along * along)), along * 0.4);
+  };
+  /** Hình lấp hợp với chỗ này: gần chỗ máy đang nhìn vào và cùng hướng. */
+  const aside = (shot: Shot, eye: Vec3) => {
+    const off = minus(shot.look, eye);
+    return Math.hypot(...off) * 0.4 + Math.hypot(...minus(shot.eye, eye)) * 0.6;
+  };
+  const arrange = (to: Rack, from: readonly { shot: Shot; index: number }[], eye: Vec3, far: (shot: Shot, eye: Vec3) => number, now = false) => {
+    const near = from.map(({ shot, index }) => ({ index, d: far(shot, eye) })).sort((a, b) => a.d - b.d).slice(0, to.slots.length);
+    const jobs: Promise<void>[] = [];
+    for (const { index } of near) {
+      if (to.slots.some((slot) => slot.shot === index)) continue;
+      const free = to.slots.findIndex((slot) => slot.shot < 0 || !near.some((one) => one.index === slot.shot));
+      if (free >= 0) jobs.push(load(to, free, index, now));
+    }
+    return Promise.all(jobs);
+  };
+  await Promise.all([arrange(rack, chosen, start, away, true), arrange(extra, spare, start, aside, true)]);
+
+  /** Đang ở đúng cỡ hình của bộ nào; đổi khung ngang sang dọc thì gọi `use`. */
+  let current = set;
+  const share = new Float32Array(main), help = new Float32Array(fill);
+  return {
+    sheet,
+    program,
+    /** Đổi sang bộ hình khác (khung dọc, khung ngang). */
+    use(name: string, eye: Vec3) {
+      if (name === current) return;
+      current = name;
+      chosen = inSet(name);
+      gl.deleteTexture(rack.photo);
+      gl.deleteTexture(rack.deep);
+      rack = store2(main, size, chosen[0].shot.aspect);
+      void arrange(rack, chosen, eye, away, true);
+    },
+    /** Tải sẵn mọi hình về máy, lần lượt, để cuộn nhanh không phải chờ. */
+    async warm() {
+      for (const { shot } of [...chosen, ...spare]) {
+        if (gone) return;
+        await fetchShot(shot).catch(() => undefined);
+      }
+    },
+    /** Còn hình đang chờ đưa lên card không; còn thì cảnh phải vẽ tiếp. */
+    get busy() { return waiting.length > 0 || rack.slots.some((slot) => slot.shot >= 0 && !slot.ready); },
+    draw({ matrix, eye, move, set: more }: Look) {
+      void arrange(rack, chosen, eye, away);
+      void arrange(extra, spare, eye, aside);
+      waiting.shift()?.();
+      let least = Infinity;
+      rack.slots.forEach(({ shot, ready }) => { if (ready) least = Math.min(least, away(sheet.shots[shot], eye)); });
+      rack.slots.forEach(({ shot, ready }, k) => { share[k] = ready ? ((least + 0.02) / (away(sheet.shots[shot], eye) + 0.02)) ** 3 : 0; });
+      extra.slots.forEach(({ ready }, k) => { help[k] = ready ? 1 : 0; });
+
+      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
+      gl.disable(gl.CULL_FACE);
+      // Vẽ chiều sâu trước để mỗi điểm ảnh chỉ phải tính màu một lần.
+      gl.depthMask(true);
+      gl.depthFunc(gl.LESS);
+      gl.colorMask(false, false, false, false);
+      depth.use();
+      paint(depth, matrix, move);
+      gl.colorMask(true, true, true, true);
+      gl.depthFunc(gl.LEQUAL);
+      program.use();
+      [["uPhoto", rack.photo], ["uDeep", rack.deep], ["uSpare", extra.photo], ["uSpareDeep", extra.deep]].forEach(([name, made], unit1) => {
+        gl.activeTexture(gl.TEXTURE0 + unit1);
+        gl.bindTexture(gl.TEXTURE_2D_ARRAY, made as WebGLTexture);
+        gl.uniform1i(program.at(name as string), unit1);
+      });
+      gl.uniformMatrix4fv(program.at("uShot"), false, rack.cameras);
+      gl.uniformMatrix4fv(program.at("uFill"), false, extra.cameras);
+      gl.uniform1fv(program.at("uShare"), share);
+      gl.uniform1fv(program.at("uHelp"), help);
+      gl.uniform2f(program.at("uGrain"), 1 / rack.deepWide, 1 / rack.deepTall);
+      gl.uniform2f(program.at("uFillGrain"), 1 / extra.deepWide, 1 / extra.deepTall);
+      gl.uniform3f(program.at("uEye"), ...eye);
+      more?.(program);
+      paint(program, matrix, move);
+      gl.depthFunc(gl.LESS);
+    },
+    dispose() { gone = true; waiting.length = 0; },
+  };
+}
