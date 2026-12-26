@@ -370,8 +370,9 @@ const CardsScene: Make<CardsData> = async (canvas, data) => {
           gl.uniform1f(program.at("uGlow"), glow[2]);
         }
         show(place([STAND[0], OUTER[1] / 2 + 0.002, STAND[2]], [-0.07, 0, 0]), 0, cord);
-        drop.forEach((t, i) => {
-          const x = STAND[0] + (i ? SPREAD : -SPREAD), down = 0.05 + (LONG - 0.05) * t, r = Math.sqrt(CORE * CORE + ((LONG - down) * SHEET) / Math.PI);
+        // Dịp không treo câu đối thì cũng không có thanh treo.
+        data.couplet.forEach((_, i) => {
+          const t = drop[i], x = STAND[0] + (i ? SPREAD : -SPREAD), down = 0.05 + (LONG - 0.05) * t, r = Math.sqrt(CORE * CORE + ((LONG - down) * SHEET) / Math.PI);
           show(place([x, TOP + 0.012, STAND[2] - 0.02], [0, 0, Math.PI / 2]), rodFrom);
           show(place([x, TOP - down, STAND[2] - 0.02 + r], [0, 0, Math.PI / 2]), rodFrom);
           for (const side of [-1, 1]) show(place([x + side * 0.146, TOP + 0.02, STAND[2] - 0.02], [0, 0, side * 0.16]), cord, rodFrom - cord);
