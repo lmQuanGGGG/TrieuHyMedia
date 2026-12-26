@@ -73,6 +73,7 @@ Phần lệch màu còn lại là vệt bóng của đèn trên mặt bàn, nó 
 - **Bộ nhớ.** Nạp cả bộ `d` nguyên cỡ kèm mipmap là khoảng 400 MB bộ nhớ đồ hoạ, bản đồ sâu thêm 150 MB, hình bù 160 MB. Trang thật nên chỉ giữ ba, bốn mốc quanh chỗ đang cuộn ở nguyên cỡ và nạp hình bù nửa cỡ; hoặc nạp cả bộ ở bề ngang 1120, khoảng 100 MB. Thử nhanh bằng `?co=1120`.
 - **Kẽ nối li ti** giữa hai món có thể không hình nào thấy (trung bình 0,005% khung hình). Hàm `ke()` lấy màu ngay trước nó trong mốc kề, nhờ vậy dọc cả hai đường máy không còn điểm đen nào.
 - Hình bù chỉ nên dùng ở điểm không có hình `d` (hoặc `m`) nào thấy.
+- **Mốc cuối theo tỉ lệ khung.** Đứng đúng mốc 11 thì khung 16:9 trở lên bị màn hình phủ kín; khung 16:10 còn hở 4 mm viền nhôm ở mép trên và mép dưới. Muốn kín ở mọi tỉ lệ rộng trên cao `r` thì cho mắt tiến thêm ở đoạn cuối, tới `Y = 0,72 - min(1; 0,5625 r) / (2 tan 31°)`: ở 16:10 là −0,029, tức thêm 1 cm.
 - **Chỗ hơi mềm.** Lúc máy tiến nhanh ở khung dọc (tiến độ 0,05 tới 0,18), phần sát mép khung phải lấy từ mốc đứng xa nên trên màn hình 2x chỉ nét chừng một nửa. Cứ để đoạn này trôi nhanh, đừng cho chữ hay điểm dừng nào giữ máy ở giữa hai mốc. Khung ngang không có đoạn nào như vậy.
 
 ## Quy ước
