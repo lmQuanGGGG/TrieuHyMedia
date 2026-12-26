@@ -42,14 +42,17 @@ Phần này không bắt buộc. Chỉ dùng a, b của hai mốc thì trang v�
 
 Cách trộn mà `out/check.py` đang dùng (hàm `lay_tu_hinh`, chép sang mã tô bóng được):
 
-1. Với mỗi điểm trên khối, xét từng hình trong `use`: điểm có nằm trong khung và không bị che không (nới 4 mm so với chỗ **xa** nhất trong ô 3×3 của bộ đệm sâu, để mép vật không bị coi là khuất).
+1. Với mỗi điểm trên khối, xét từng hình trong `use`. Hình dùng được khi đủ cả ba:
+   - điểm nằm trong khung của hình;
+   - không bị che: gần hơn chỗ **xa** nhất trong ô 3×3 của bộ đệm sâu, nới thêm `0,004 + 0,0015 z` mét, để mép vật không bị coi là khuất;
+   - hình và máy đang nhìn đứng **cùng một phía** của mặt đó: `dot(N, P - mắt_hình) * dot(N, P - mắt_đang_nhìn) > 0`. Phông giấy, lá cây, lá cờ đều mỏng hơn 4 mm nên bộ đệm sâu không phân biệt được hai mặt; thiếu điều này thì tấm chụp sau phông tô mặt lưng tối của giấy lên mặt trước.
 2. `nặng = tin * (net * (1 - 0,45 * min(1, góc/60)))² / (góc + 0,3)`.
    - `góc` là số độ lệch giữa hướng máy đang nhìn điểm đó và hướng hình đã chụp nó.
    - `net = max(0,12, smoothstep(0,2, 0,7, x))`, `x` là số điểm hình ứng với một điểm màn hình (đo theo diện tích, có tính mặt nằm nghiêng).
-   - `tin = max(exp(-9 * (1 - t)), 1 - góc/0,7)`, `t` là giá trị 0 tới 1 trong bản đồ độ tin. Dùng hàm mũ vì hai hình thường nặng chênh nhau mấy lần: nhân thẳng `t` thì hình nặng hơn thắng tới sát mép rồi đổi cái rụp, còn hàm mũ cho dải nhường rộng như nhau dù chênh bao nhiêu.
+   - `tin = max(exp(-9 * (1 - t)) * min(1, 8 * t), 0,000001, 1 - góc/0,7)`, `t` là giá trị 0 tới 1 trong bản đồ độ tin. Dùng hàm mũ vì hai hình thường nặng chênh nhau mấy lần: nhân thẳng `t` thì hình nặng hơn thắng tới sát mép rồi đổi cái rụp, còn hàm mũ cho dải nhường rộng như nhau dù chênh bao nhiêu.
    - Đứng đúng mốc thì góc bằng 0 nên hình của mốc thắng hẳn, trang hiện y như hình.
 3. Chỗ lấy màu lùi khỏi mép vật che. Xét 8 điểm quanh nó, cách 0,25% bề rộng hình; điểm nào trong bộ đệm sâu gần máy hơn quá `0,02 + 0,004 z²` thì phía đó có vật che. Dời chỗ lấy màu đi 1,5 lần trung bình cộng những hướng còn thoáng. Không dời thì màu viền ghế lem thành một nét cam lơ lửng trên phông.
-4. Lấy hai hình nặng nhất, mỗi hình trừ đi độ nặng của hình đứng thứ ba rồi mới trộn. Lúc hình thứ hai và thứ ba đổi chỗ cho nhau thì cả hai đang góp 0, nên màu không nhảy bậc.
+4. Gọi `w0` là độ nặng lớn nhất ở điểm đó. Mỗi hình góp `max(0, nặng - 0,02 * w0)`, rồi chia cho tổng (màu tuyến tính). Hình nào nhẹ dần thì góp dần về 0 nên màu không nhảy bậc. Đã thử "lấy hai hình nặng nhất": chỗ ba hình nặng ngang nhau, vệt đèn trên sàn hiện thành mảng sáng mép cứng.
 5. Điểm không hình nào thấy (khe hẹp, dưới 0,2% khung nếu dùng `segments`): tô `fallback.nodes[tên vật]`, cộng những nhóm đèn đang sáng theo thứ tự `fallback.order` (màu tuyến tính, đã nhân mức phơi sáng). Đã đo ở năm chỗ: lấy bừa hình gần nhất mà bỏ qua chuyện bị che thì có chỗ để lại bóng ma cái ghế trên phông, còn màu lót thì khe trông như bóng đổ.
 
 ## Mốc máy thật
@@ -93,7 +96,7 @@ Khung dọc: máy lùi hơn khung ngang và chúi xuống, vật chính nằm qu
 - **Đèn 4** có lưới tổ ong nên sáng gom vào ghế, ít tràn ra sàn.
 - **Khối giao** rút gọn từ 590 nghìn tam giác xuống 122 nghìn với sai lệch cho phép 0,7 mm (đồ trên trần 1,1 mm). Đồ lặp lại (lá cây, ghế cong) dùng chung lưới.
 - **Chỉ có trong hình**: dấu chữ T, băng keo cũ, chữ và vạch trên máy quay, thẻ nhớ, tua thảm (cao 5 mm so với sàn, dày hơn 4 mm một chút nhưng nằm sát mặt).
-- **12 hình bù** chọn bằng máy (`ma/chon_bu.py`): ba tấm đặt sẵn ở sau phông, sau xe, gầm bàn như đề; chín tấm còn lại lần lượt lấy chỗ làm màn hình tốt lên nhiều nhất dọc cả hai đường máy. Sáu tấm chúc xuống sàn, vì khung dọc nhìn sàn sát chân rất nhiều; hai tấm chụp lưng máy quay phim, chỗ đường máy lướt qua gần nhất (tấm 11 đứng ở (1,15; −2,0; 1,55), sát chỗ máy đi qua lúc 06 sang 07); một tấm nhìn góc trò chuyện và tường trái.
+- **12 hình bù** chọn bằng máy (`ma/chon_bu.py`): ba tấm đặt sẵn ở sau phông (nhìn dọc khe giữa phông và tường, để vá dải tường lộ dần ở mép phông), sau xe, gầm bàn như đề; chín tấm còn lại lần lượt lấy chỗ làm màn hình tốt lên nhiều nhất dọc cả hai đường máy. Sáu tấm chúc xuống sàn, vì khung dọc nhìn sàn sát chân rất nhiều; hai tấm chụp lưng máy quay phim, chỗ đường máy lướt qua gần nhất (tấm 11 đứng ở (1,15; −2,0; 1,55), sát chỗ máy đi qua lúc 06 sang 07); một tấm nhìn góc trò chuyện và tường trái.
 - Sàn mài và kim loại bóng đổi vệt sáng theo góc nhìn, hình chiếu không thể theo kịp hoàn toàn. Độ nhám sàn được giữ cao để vệt đổi chậm.
 
 ## Chạy lại
@@ -134,10 +137,14 @@ ve/bin/python ma/dung.py --bo d --so 0 2 4 6 8 10 --co 2240 1400 --mau 48 --luon
 ve/bin/python ma/gop_lai.py <thư-mục> out/views
 ```
 
-Chọn lại hình bù và công thức từng đoạn, cộng những hình vá từ các nhóm đèn đã giữ:
+Chọn lại chỗ đặt hình bù; dựng chúng xong thì tính công thức từng đoạn, rồi cộng những hình vá từ các nhóm đèn đã giữ:
 
 ```bash
 ve/bin/python ma/chon_bu.py out
+```
+
+```bash
+ve/bin/python ma/chon_bu.py out --giu-bu
 ```
 
 ```bash

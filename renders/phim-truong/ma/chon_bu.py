@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """Chọn 12 góc hình bù (fill) -> bu.json, và công thức từng đoạn (dùng hình nào, lớp nào) -> va.json.
-  python chon_bu.py [thư-mục-out]
-  python chon_bu.py [thư-mục-out] --giu-bu      # hình bù đã dựng xong: giữ bu.json, chỉ tính lại công thức đoạn
-  python chon_bu.py [thư-mục-out] --giu-bu=11   # giữ 11 tấm đầu, chọn lại tấm cuối
+  python chon_bu.py [thư-mục-out]               # chọn cả 12 hình bù, ghi bu.json
+  python chon_bu.py [thư-mục-out] --giu-bu=11   # giữ 11 tấm đầu, chọn lại tấm cuối, ghi bu.json
+  python chon_bu.py [thư-mục-out] --giu-bu      # bu.json đã xong: tính công thức từng đoạn, ghi va.json. Bước này xét che khuất ở cỡ hình thật,
+                                                # vì ảnh sâu nhỏ tưởng thấy cả những dải hẹp nằm khuất ngay sau mép phông
 Cách chọn: đi dọc đường máy của khung ngang và khung dọc, mỗi điểm trên màn hình chấm xem hình tốt nhất đang có cho nó tốt tới đâu:
   - có hình nào thấy nó không;
   - hình đó có đủ nét không (một điểm màn hình ứng với mấy điểm hình): máy lướt sát đồ vật mà chỉ có hình chụp từ xa thì bị nhoè;
@@ -26,6 +27,7 @@ BUOC = (.1, .2, .3, .4, .5, .6, .7, .8, .9)                             # chỗ 
 CO = {'d': (2240, 1.6), 'm': (1080, 9 / 16), 'fill': (1280, 4 / 3)}      # bề rộng hình thật, tỉ lệ khung
 VA = {'d': 1120, 'm': 720}                                              # hình vá (-s<k>) chỉ lấp chỗ hai mốc không thấy nên lưu nhỏ cho nhẹ máy khách
 MAN = {'d': 1920, 'm': 1080}                                            # bề rộng màn hình đang xem
+SAU = {'moc': 1200, 'fill': 1200} if GIU == SO else {'moc': 520, 'fill': 260}   # bề rộng ảnh sâu dùng để xét che khuất
 t0 = time.time()
 rs = np.random.RandomState(11)
 V, T, K, N = check.doc_khoi()
@@ -77,8 +79,10 @@ def chat(e, l, bo, S, wz=520, co=None):
     xa = np.max([q[1 + a:1 + a + m.h, 1 + b:1 + b + m.w] for a in (-1, 0, 1) for b in (-1, 0, 1)], 0)
     x, y, z = m.chieu(S['P'])
     i = np.nonzero((z > .05) & (x > 1) & (x < m.w - 1) & (y > 1) & (y < m.h - 1))[0]
-    i = i[z[i] < xa[y[i].astype(int), x[i].astype(int)] + .005 + .003 * z[i]]
+    i = i[z[i] < xa[y[i].astype(int), x[i].astype(int)] + .004 + .0015 * z[i]]
     d = S['P'][i] - m.e
+    k = (d * S['n'][i]).sum(1) * (S['h'][i] * S['n'][i]).sum(1) > 0                        # cùng phía mặt với máy đang nhìn, như out/check.py
+    i, d = i[k], d[k]
     r = np.linalg.norm(d, axis=1)
     c = np.abs((d * S['n'][i]).sum(1)) / r
     net = tieu(rong, DM.FOV[bo]) / S['F'][i] * S['r'][i] / r * np.sqrt(c / S['c'][i])
@@ -100,7 +104,7 @@ def gop(ds):
 
 
 def viec(a):
-    return chat(*a, G['S'], 260) if len(a) == 3 else chat(*a[:3], G['S'], *a[3:])
+    return chat(*a[:3], G['S'], SAU['fill' if a[2] == 'fill' else 'moc'], *a[3:])
 
 
 G = {}
@@ -116,10 +120,10 @@ def main():
     with mp.Pool(3) as pool:
         Q = {}
         ten = [(bo, i) for bo in 'dm' for i in range(12)]
-        for (bo, i), q in zip(ten, pool.imap(viec, [({'d': DM.D, 'm': DM.M}[bo][i][0], {'d': DM.D, 'm': DM.M}[bo][i][1], bo, 520) for bo, i in ten])):
+        for (bo, i), q in zip(ten, pool.imap(viec, [({'d': DM.D, 'm': DM.M}[bo][i][0], {'d': DM.D, 'm': DM.M}[bo][i][1], bo) for bo, i in ten])):
             q[S['bo'] != (bo == 'm')] = 0                                                 # khung nào dùng hình khung nấy
             Q[f'{bo}-{i:02d}'] = q.astype(np.float16)
-        VAO = dict(zip([f'{bo}-{i:02d}' for bo, i in ten], pool.imap(viec, [(*({'d': DM.D, 'm': DM.M}[bo][i]), bo, 520, VA[bo]) for bo, i in ten])))
+        VAO = dict(zip([f'{bo}-{i:02d}' for bo, i in ten], pool.imap(viec, [(*({'d': DM.D, 'm': DM.M}[bo][i]), bo, VA[bo]) for bo, i in ten])))
         for n, q in VAO.items():
             q[S['bo'] != (n[0] == 'm')] = 0
             VAO[n] = q.astype(np.float16)
@@ -145,7 +149,7 @@ def main():
     G['S'] = S2
     tot = moi[kem].astype(np.float32)
     nang = S2['w'] * (1 - ich(tot))
-    THU = [((-1.9, 3.62, 1.5), (1.2, 3.55, .4)), ((4.45, -.55, 1.25), (2.9, 1.2, .35)), ((2.45, 2.0, .42), (4.3, 3.0, .35)),          # sau phông, sau xe, gầm bàn
+    THU = [((-3.1, 3.1, 2.1), (-2.1, 2.98, 2.)), ((4.45, -.55, 1.25), (2.9, 1.2, .35)), ((2.45, 2.0, .42), (4.3, 3.0, .35)),          # sau phông, sau xe, gầm bàn
            ((2.3, 3.62, 1.35), (.2, 3.5, .5)), ((4.55, 1.45, .55), (3.2, 3.1, .45)), ((-3.0, -.2, 1.9), (-2.7, 2.2, 0.)), ((.4, -2.6, 2.1), (.6, -.6, 0.)),
            ((2.3, -1.6, 2.0), (3.0, .3, 0.)), ((.2, .2, 1.9), (.25, 2.0, .1)), ((1.9, 2.6, 1.9), (2.6, 1.2, 0.)), ((1.83, -3.97, 1.05), (1.3, -1.88, .45)), ((2.06, -.19, .95), (1.53, .81, .22))]
     for bo in 'dm':                                                                       # ngay trên đường máy, nhìn theo hướng máy
@@ -243,7 +247,7 @@ def main():
                 print(f"   đoạn {k:02d}-{k + 1:02d}: hai mốc {d1:.1f} -> {(w * ich(hien)).sum():.1f}, trống còn {(w * (hien == 0)).sum():.2f}%: " + ', '.join(f"{n}({'+'.join(x)})" for n, x in doan[bo][k]), flush=True)
     them = [t for t in them if any([t[0], [f's{t[1]}']] == q for ds in doan.values() for d in ds for q in d)]
     va = dict(doan=doan, them=them)
-    for ten, x in (('va', va),) if GIU == SO else (('bu', bu), ('va', va)):
+    for ten, x in (('va', va),) if GIU == SO else (('bu', bu),):
         t = os.path.join(DAY, ten + '.json')
         json.dump(x, open(t + '.tam', 'w'), indent=0 if ten == 'bu' else None, ensure_ascii=False)
         os.replace(t + '.tam', t)

@@ -173,21 +173,25 @@ def cong_thuc(J, c):
     return sorted([(v, l) for v in V.values() if v['set'] == c['set'] for l in [dung_den(v, c['lamps'])] if l], key=lambda t: abs(t[0]['p'] - c['p']))
 
 
+GOP = .02                                                                                  # hình nhẹ hơn chừng này lần hình nặng nhất thì không góp
+
+
 def lay_tu_hinh(P, NP, may, ds, nguon):
     """Màu tuyến tính của các điểm P (pháp tuyến NP) khi máy đứng ở may, lấy từ các hình ds = [(góc, lớp), ...].
-    Mỗi điểm trộn hai hình tốt nhất nhìn thấy nó. Hình tốt là hình đủ nét ở điểm đó (một điểm màn hình ứng với ít nhất .7 điểm hình),
+    Mỗi điểm trộn những hình tốt nhất nhìn thấy nó, thường là một tới ba hình. Hình tốt là hình đủ nét ở điểm đó (một điểm màn hình ứng với ít nhất .7 điểm hình),
     nhìn từ hướng gần với hướng đang nhìn, và đáng tin ở chỗ đó (bản đồ <góc>-w.webp, t = 0 ở mép khung và mép vật che):
-        nặng = tin * (net * (1 - .45 * goc/60))^2 / (goc + .3), goc tính bằng độ, tin = exp(-9 * (1 - t)).
-    Đứng đúng mốc thì goc = 0 và tin = 1 nên hình của mốc đó thắng hẳn. Hai hình nặng nhất đều bị trừ đi độ nặng của hình đứng thứ ba:
-    lúc hình thứ hai và thứ ba đổi chỗ cho nhau thì cả hai đang góp 0, nên màu trên sàn không nhảy bậc.
+        nặng = tin * (net * (1 - .45 * goc/60))^2 / (goc + .3), goc tính bằng độ, tin = max(exp(-9 * (1 - t)) * min(1, 8 * t), 1e-6).
+    Đứng đúng mốc thì goc = 0 và tin = 1 nên hình của mốc đó thắng hẳn. Gọi w0 là độ nặng lớn nhất ở điểm đó: mỗi hình góp phần vượt quá
+    GOP * w0. Hình nào nhẹ dần tới ngưỡng thì cũng góp dần về 0, nên màu không nhảy bậc dù mấy hình nặng ngang nhau.
     Sát mép một vật che phía trước thì màu vật đó lem sang, nên chỗ lấy màu lùi ra xa mép ấy tới 3 điểm hình (tính trên hình rộng 1200).
     Trả màu, chỗ có màu, số thứ tự hình góp nhiều nhất."""
     n = len(P)
-    w, mau, tu = np.zeros((3, n)), np.zeros((2, n, 3)), np.full(n, -1)
+    w, mau = np.zeros((len(ds), n), np.float32), np.zeros((len(ds), n, 3), np.float32)
     h0 = P - may.e
     r0 = np.linalg.norm(h0, axis=1)
     h0 /= r0[:, None]
-    c0 = np.maximum(np.abs((h0 * NP).sum(1)), .02)
+    phia = (h0 * NP).sum(1)                                                               # đang nhìn mặt nào của tấm mỏng
+    c0 = np.maximum(np.abs(phia), .02)
     for k, (v, lop) in enumerate(ds):
         m = may_hinh(v)
         x, y, z = m.chieu(P)
@@ -197,13 +201,15 @@ def lay_tu_hinh(P, NP, may, ds, nguon):
         A, xa, Z, W = nguon(v, tuple(lop))
         x, y, z = x[con], y[con], z[con]
         c = z < xa[y.astype(int), x.astype(int)] + .004 + .0015 * z                       # chỗ xa nhất trong ô 3x3: mép vật không bị coi là khuất
+        c &= ((P[con] - m.e) * NP[con]).sum(1) * phia[con] > 0                            # cùng phía mặt: hình chụp lưng phông không tô lên mặt trước phông
         con, x, y, z = con[c], x[c], y[c], z[c]
         d = P[con] - m.e
         r = np.linalg.norm(d, axis=1)
         net = m.F * (v['extraSize'] if lop[0][0] == 's' else v['size'])[0] / m.w / may.F * r0[con] / r * np.sqrt(np.abs((d * NP[con]).sum(1)) / r / c0[con])
         goc = np.degrees(np.arccos(np.clip((d * h0[con]).sum(1) / r, -1, 1)))
         s = np.clip((net - .2) / .5, 0, 1)
-        tin = np.exp(-9 * (1 - lay_mau(W, x * W.shape[1] / m.w, y * W.shape[0] / m.h)[:, 0]))
+        t = lay_mau(W, x * W.shape[1] / m.w, y * W.shape[0] / m.h)[:, 0]
+        tin = np.maximum(np.exp(-9 * (1 - t)) * np.minimum(1, 8 * t), 1e-6)               # sát mép thì về gần 0 hẳn, chỉ góp khi không còn hình nào khác
         tin = np.maximum(tin, 1 - goc / .7)
         g = tin * (np.maximum(s * s * (3 - 2 * s), .12) * (1 - .45 * np.minimum(1, goc / 60))) ** 2 / (goc + .3)
         lui, dem = np.zeros((2, len(con))), np.zeros(len(con))                             # tám điểm quanh chỗ lấy màu: tránh phía có vật gần máy hơn
@@ -213,19 +219,10 @@ def lay_tu_hinh(P, NP, may, ds, nguon):
             lui += a[:, None] * thoang
             dem += thoang
         lui *= 1.5 / np.maximum(dem, 1)
-        q = lay_mau(A, x + lui[0], y + lui[1])
-        nhat = g > w[0, con]
-        nhi = ~nhat & (g > w[1, con])
-        i = con[~nhat & ~nhi]
-        w[2, i] = np.maximum(w[2, i], g[~nhat & ~nhi])
-        i = con[nhat]
-        w[2, i], w[1, i], mau[1, i] = w[1, i], w[0, i], mau[0, i]
-        w[0, i], mau[0, i], tu[i] = g[nhat], q[nhat], k
-        i = con[nhi]
-        w[2, i] = w[1, i]
-        w[1, i], mau[1, i] = g[nhi], q[nhi]
-    a, b = w[0] - w[2] + 1e-9, w[1] - w[2]
-    return (mau[0] * a[:, None] + mau[1] * b[:, None]) / (a + b)[:, None], w[0] > 0, tu
+        w[k, con], mau[k, con] = g, lay_mau(A, x + lui[0], y + lui[1])
+    w0 = w.max(0)
+    a = np.maximum(w - GOP * w0, 0)
+    return (mau * a[..., None]).sum(0) / np.maximum(a.sum(0), 1e-12)[:, None], w0 > 0, np.where(w0 > 0, w.argmax(0), -1)
 
 
 def mau_lot(den):

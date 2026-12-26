@@ -13,8 +13,8 @@ VIEN, LEM, DOC = .22, .0025, .04                                                
 
 
 def do_tin(z):
-    """z: độ sâu từng điểm hình. Trả t từ 0 tới 1, tăng đều; trang dùng tin = exp(-9 * (1 - t)): hai hình chênh nhau mấy lần thì dải
-    nhường vẫn rộng như nhau, còn nhân thẳng t thì hình nặng hơn thắng tới sát mép rồi mới đổi cái rụp."""
+    """z: độ sâu từng điểm hình. Trả t từ 0 tới 1, tăng đều; trang dùng tin = exp(-9 * (1 - t)) * min(1, 8 * t): hai hình chênh nhau mấy
+    lần thì dải nhường vẫn rộng như nhau, còn nhân thẳng t thì hình nặng hơn thắng tới sát mép rồi mới đổi cái rụp."""
     h, w = z.shape
     o3, o5 = np.ones((3, 3), np.uint8), np.ones((5, 5), np.uint8)
     nguong = .02 + .012 * z
