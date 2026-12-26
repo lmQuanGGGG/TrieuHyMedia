@@ -2,6 +2,7 @@
 """Chọn chỗ đặt hình bù: những mặt người xem thấy khi máy đi giữa hai mốc mà không hình chính nào chụp được.
 python chon_bu.py <out> [số tấm]   ->  nguon/bu.json   (cần out/mesh.bin, scene.json; góc ngang 88, 1280x960)
 python chon_bu.py <out> <số tấm> --them     giữ các tấm đã có trong bu.json, chọn thêm; in phần còn hở dọc đường
+python chon_bu.py <out> 20 --thay 2 11 14   bỏ các tấm số 2, 11, 14, chọn tấm khác đặt vào đúng các số đó
 1. đứng ở 61 chỗ dọc đường (khung ngang và khung dọc), dựng bộ đệm sâu, ghi các điểm không hình nào cùng bộ thấy;
 2. thử vài nghìn chỗ đặt máy trong khoảng trống, bắn tia tới các điểm ấy, chọn dần tấm gỡ được nhiều điểm nhất."""
 import sys, os, json, time, math
@@ -11,10 +12,12 @@ D_ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D_)
 import importlib.util
 import duong
 THEM = '--them' in sys.argv
+THAY = [int(x) for x in sys.argv[sys.argv.index('--thay') + 1:]] if '--thay' in sys.argv else []
 OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(D_, '..', 'out')
 sp = importlib.util.spec_from_file_location('chk', os.path.join(D_, '..', 'out', 'check.py')); K = importlib.util.module_from_spec(sp); sys.modules['chk'] = K; sp.loader.exec_module(K); K.O = OUT
 V, T, NT, ND = K.doc_khoi()
-CO = {'d': (560, 350, 78.), 'm': (350, 622, 52.)}
+CO = {'d': (560, 420, 78.), 'm': (350, 778, 52.)}          # cao hơn hình: máy tính bảng 4:3, điện thoại 9:20
+TRONG = {'d': 350, 'm': 622}                               # phần khung của chính hình; dải trên dưới ngoài phần này tính trọng số 0,35
 XA = np.array([ND[k]['name'] in ('troi', 'nha-xa') for k in range(len(ND))])
 
 
@@ -25,22 +28,22 @@ def thay(P, m, zs, bien=.003):
 _H = {}
 def ho(q):
     """Điểm hở ở tiến độ s, khung bo: toạ độ, trọng số, pháp tuyến."""
-    s, bo = q; e, l = duong.tai(bo, s); w, h, f = CO[bo]; m = K.May(e, l, f, w, h); j, i, P, tri = K.diem_nhin(V, T, m); t = tri[j, i]; kx = ~XA[NT[t]]; P, t = P[kx], t[kx]; c = np.zeros(len(P), bool)
+    s, bo = q; e, l = duong.tai(bo, s); w, h, f = CO[bo]; m = K.May(e, l, f, w, h); j, i, P, tri = K.diem_nhin(V, T, m); t = tri[j, i]; kx = ~XA[NT[t]]; P, t, g_ = P[kx], t[kx], np.where(np.abs(j[kx] + .5 - h / 2) < TRONG[bo] / 2, 1., .35); c = np.zeros(len(P), bool)
     n = K.phap_tuyen(V, T, t); g = np.sign(((np.asarray(e) - P) * n).sum(1)); n = n * np.where(g == 0, 1, g)[:, None]
     for (b, k), (mm, zs) in _H.items():
         if b == 'fill' or (b == bo and abs(duong.P_[k] - s) < .30): c |= thay(P, mm, zs) & (((mm.e - P) * n).sum(1) > 0)          # chỉ tính hình thấy đúng mặt này
-    return s, bo, float((~c).sum()) / kx.size, P[~c], n[~c], w * h
+    return s, bo, float((~c & (g_ == 1)).sum()) / (w * TRONG[bo]), P[~c], n[~c], w * TRONG[bo], g_[~c]
 def nap_h(H): _H.update(H)
 
 
 def main():
-    t0 = time.time(); n_bu = int(sys.argv[2]) if len(sys.argv) > 2 else 18; cu = json.load(open(duong.BU)) if THEM else []
-    with Pool(4) as p: H = {(b, i): (m, z) for b, i, m, z in p.imap_unordered(sau_hinh, [(b, i) for b in 'dm' for i in range(16)] + [('fill', i) for i in range(len(cu))])}
+    t0 = time.time(); n_bu = int(sys.argv[2]) if len(sys.argv) > 2 else 18; cu = json.load(open(duong.BU)) if THEM or THAY else []; cho = sorted(THAY); goc = list(cu); cu = [c for k, c in enumerate(cu) if k not in cho]
+    with Pool(4) as p: H = {(b, i): (m, z) for b, i, m, z in p.imap_unordered(sau_hinh, [(b, i) for b in 'dm' for i in range(16)] + [('fill', i) for i in range(len(goc)) if i not in cho])}
     print('bộ đệm sâu %d hình %.0fs' % (len(H), time.time() - t0), flush=True)
     with Pool(4, nap_h, (H,)) as p: R = p.map(ho, [(s, b) for b in 'dm' for s in np.linspace(0, 1, 61)], chunksize=4)
     for b in 'dm': q = [r[2] * 100 for r in R if r[1] == b]; print('khung', b, 'phần hở giữa đường: tb %.2f%%, lớn nhất %.2f%% ở p=%.2f' % (np.mean(q), max(q), [r[0] for r in R if r[1] == b][int(np.argmax(q))]), ' | '.join('%.2f:%.1f' % (r[0], r[2] * 100) for r in R if r[1] == b and r[2] > .01), flush=True)
     # gom điểm hở vào ô 6 cm, trọng số = tổng phần khung hình
-    P, N, W = np.concatenate([r[3] for r in R]), np.concatenate([r[4] for r in R]), np.concatenate([np.full(len(r[3]), 1e4 / r[5]) for r in R]); k = np.concatenate([np.floor(P / .06).astype(int), np.round(N).astype(int)], 1); u, i0, inv = np.unique(k, axis=0, return_index=True, return_inverse=True); w = np.bincount(inv.reshape(-1), W); P, N = P[i0], N[i0]; o = np.argsort(-w)[:14000]; P, N, w = P[o], N[o], w[o]; print('điểm hở', len(u), '-> giữ', len(o), 'chiếm %.0f%%' % (100 * w.sum() / W.sum()), '%.0fs' % (time.time() - t0), flush=True)
+    P, N, W = np.concatenate([r[3] for r in R]), np.concatenate([r[4] for r in R]), np.concatenate([r[6] * 1e4 / r[5] for r in R]); k = np.concatenate([np.floor(P / .06).astype(int), np.round(N).astype(int)], 1); u, i0, inv = np.unique(k, axis=0, return_index=True, return_inverse=True); w = np.bincount(inv.reshape(-1), W); P, N = P[i0], N[i0]; o = np.argsort(-w)[:14000]; P, N, w = P[o], N[o], w[o]; print('điểm hở', len(u), '-> giữ', len(o), 'chiếm %.0f%%' % (100 * w.sum() / W.sum()), '%.0fs' % (time.time() - t0), flush=True)
     np.savez(os.path.join(os.environ.get('T', '/tmp'), 'ho.npz'), P=P, N=N, w=w)
     if n_bu <= len(cu): return
     import bpy
@@ -80,5 +83,7 @@ def main():
         if best[0] <= 0: break
         c, f = C[best[1]], best[2]; m = K.May(c, c + f, 88., 1280, 960); zs = K.to_sau(V, T, m)[0]; t = thay(P, m, zs) & (((c - P) * N).sum(1) > .15 * np.linalg.norm(c - P, axis=1)); g0 = con.sum(); con[t] *= .12; chon.append(dict(eye=[round(float(x), 3) for x in c], look=[round(float(x), 3) for x in c + f * 2]))
         print('%2d  %s nhìn %s  gỡ %.1f%%, còn %.1f%%  %.0fs' % (len(chon), np.round(c, 2), np.round(f, 2), 100 * (g0 - con.sum()) / w.sum(), 100 * con.sum() / w.sum(), time.time() - t0), flush=True)
-    json.dump(cu + chon, open(duong.BU + '.tam', 'w'), indent=0); os.replace(duong.BU + '.tam', duong.BU)
+    if cho:
+        for k, c in zip(cho, chon): goc[k] = c
+    json.dump(goc if cho else cu + chon, open(duong.BU + '.tam', 'w'), indent=0); os.replace(duong.BU + '.tam', duong.BU)
 if __name__ == '__main__': main()

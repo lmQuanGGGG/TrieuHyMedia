@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Phép thử khối và hình có khớp nhau không. Chỉ cần numpy và Pillow:
 
-    python check.py                 # mọi góc giữa mốc trong check/goc.json, chừng một phút
+    python check.py                 # mọi góc giữa mốc trong check/goc.json, vài phút
     python check.py --hinh          # ghi thêm ảnh so sánh check/so-*.webp (thật | chiếu lên khối | sai khác x4)
     python check.py --goc           # thử thêm: đứng đúng mốc, chiếu hình của hai mốc bên cạnh
 
@@ -193,7 +193,8 @@ def lay_tu_hinh(P, p, D, F, nguon, xa=.30, e=None, N=None, so=4):
     """Màu của các điểm P (pháp tuyến N) khi mắt ở e, tiến độ p. Trả màu, cờ có màu, cờ lấy chủ yếu từ hình bù.
 
     Trọng số của một hình = nhin_thay x ((gần nhất + 0,004) / (|p hình - p| + 0,004)) ^ 3, lấy `so` hình cùng bộ gần nhất theo p.
-    Hình bù góp với hệ số 0,03 nên chỉ lộ ra ở chỗ hình chính không thấy hoặc chỉ thấy sát mép.
+    Hình bù góp với hệ số 0,03 nên chỉ lộ ra ở chỗ hình chính không thấy hoặc chỉ thấy sát mép; lấy 8 hình bù gần nhất theo p (gần nhất
+    theo đường chim bay thì đứng ở văn phòng lại vớ phải hình bù của tầng trên), chỗ nào vẫn trống mới hỏi tới các hình bù còn lại.
     Cùng mặt: mắt của hình phải ở cùng phía mặt phẳng với mắt người xem (nắp máy tính, chụp đèn, mặt bàn mỏng vài mm);
     chỗ nào vẫn chưa có màu thì mới dùng các hình xa hơn, rồi chịu lấy màu của mặt bên kia (lá cây)."""
     gom, tong, phu = np.zeros((len(P), 3)), np.zeros(len(P)), np.zeros(len(P))
@@ -215,15 +216,18 @@ def lay_tu_hinh(P, p, D, F, nguon, xa=.30, e=None, N=None, so=4):
             phu[c] += w
 
     gan_p = [v for v in sorted(D, key=lambda v: abs(v['p'] - p)) if abs(v['p'] - p) <= xa]
-    gan_e = sorted(F, key=lambda v: np.linalg.norm(np.array(v['eye']) - e))[:8]
+    theo_p = sorted(F, key=lambda v: abs(v['p'] - p))
+    bu_gan, bu_xa = theo_p[:8], theo_p[8:]
     g0 = abs(gan_p[0]['p'] - p) + .004 if gan_p else 1.
     for v in gan_p[:so]:
         them(v, (g0 / (abs(v['p'] - p) + .004)) ** 3, True)
-    for k, v in enumerate(gan_e):                           # chỉ những điểm hình chính còn yếu
+    for k, v in enumerate(bu_gan):                           # chỉ những điểm hình chính còn yếu
         them(v, .03 / (1 + k), True, tong < .5, True)
     for v in gan_p[so:]:
         them(v, 1e-3, True, tong == 0)
-    for v in gan_p + gan_e:
+    for v in bu_xa:
+        them(v, 1e-4, True, tong == 0, True)
+    for v in gan_p + bu_gan:
         them(v, 1e-5, False, tong == 0)
     return gom / np.maximum(tong, 1e-12)[:, None], tong > 0, phu > .5 * np.maximum(tong, 1e-12)
 

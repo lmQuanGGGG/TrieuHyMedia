@@ -2,7 +2,7 @@
 
 Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc bàn dài, qua cửa gỗ và hành lang vào văn phòng TRIEU HY MEDIA, rồi nâng thẳng lên xuyên sàn tầng trên. Toàn bộ là khối dựng bằng Python, ánh sáng tính bằng Cycles (Blender), không dùng công cụ AI tạo ảnh. Kích thước và màu lấy từ bốn ảnh thật `public/hy-garden/front-yard.jpg`, `coffee-workspace.jpg`, `trieu-hy-office.jpg`, `upstairs-workspace.jpg`.
 
-**Tình trạng:** khối đã chốt (234.669 tam giác, `mesh.bin` 1,65 MB), không đổi nữa. Hình đang ra theo đợt, `views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`).
+**Tình trạng:** khối đã chốt (234.193 tam giác, `mesh.bin` 2,04 MB, trong đó 0,39 MB là màu dự phòng), không đổi nữa. Hình đang ra theo đợt, `views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`).
 
 - [x] Khối, vật liệu, ánh sáng, đường máy đã bắn tia kiểm tra
 - [x] Đợt 1: 16 hình ngang, đã lên thẳng 2240×1400
@@ -42,7 +42,9 @@ Hai hàm `nhin_thay` và `lay_tu_hinh` trong `out/check.py` là bản mẫu, ch�
 - **Sạch mép:** trong ô 3×3 quanh điểm ảnh đó của hình không có vật nào gần máy hơn P. Thiếu điều kiện này thì viền ghế, viền lá để lại vệt mảnh trên mặt bàn và sàn. Điểm không sạch chỉ còn trọng số 0,0001.
 - **Mềm dần ở mép:** trọng số giảm về 0 trong 5% sát mép khung, và giảm theo số điểm bị che trong 16 điểm quanh đó (hai vòng, bán kính 0,7% và 1,5% bề rộng hình). Nhờ vậy chỗ chuyển từ hình này sang hình kia không thành đường ranh, nhất là trên mặt bóng như cánh cửa gỗ và sàn bê tông.
 
-Trọng số theo tiến độ: `((nhỏ nhất + 0,004) / (|Δp| + 0,004))³`, lấy 4 hình cùng bộ gần nhất. Đứng đúng mốc thì ra y như hình; lúc cuộn, màu đổi trơn, không giật ở giữa hai mốc như khi chỉ lấy hai hình. Hình bù góp với hệ số 0,03, nên chỉ lộ ra ở chỗ hình chính không thấy. Chỗ nào vẫn trống thì dùng hình xa hơn, cuối cùng mới chịu lấy màu của mặt bên kia (chỉ còn vài chiếc lá).
+Trọng số theo tiến độ: `((nhỏ nhất + 0,004) / (|Δp| + 0,004))³`, lấy 4 hình cùng bộ gần nhất. Đứng đúng mốc thì ra y như hình; lúc cuộn, màu đổi trơn, không giật ở giữa hai mốc như khi chỉ lấy hai hình. Hình bù góp với hệ số 0,03, nên chỉ lộ ra ở chỗ hình chính không thấy. Chọn hình bù theo `p`, lấy 8 tấm gần nhất. Đừng chọn theo khoảng cách đường chim bay: đứng ở văn phòng sẽ vớ phải hình bù của tầng trên, phần trống ở p = 0,60 tăng từ 0,6% lên 2,2%. Chỗ nào vẫn trống thì hỏi các hình còn lại, cuối cùng mới chịu lấy màu của mặt bên kia (chỉ còn vài chiếc lá).
+
+**Màu dự phòng.** Sau tất cả các hình vẫn còn chừng nửa phần trăm khung là chỗ không hình nào chụp được: khe sau lá, gầm ghế, mép tường khuất. Mỗi lưới trong `scene.json` có thêm trường `color`: chỗ bắt đầu trong `mesh.bin` của 3 byte đỏ, lục, lam cho từng đỉnh, theo đúng thứ tự đỉnh, đã mã hoá y như hình. Nạp thành một thuộc tính đỉnh nữa (`new BufferAttribute(new Uint8Array(buf, color, vertices * 3), 3, true)`) rồi dùng khi tổng trọng số bằng 0, chỗ trống sẽ ra màu tường, màu lá thay vì vệt đen. Trang nào không cần thì bỏ qua trường này, phần vị trí và chỉ số vẫn y như kệ đồ nghề.
 
 ### Chữ đè lên hình
 
@@ -73,7 +75,7 @@ Khung dọc cùng 16 tiến độ, tự lùi 0,6 tới 1,2 m ở chỗ lùi đư
 - **Nệm ngoài sân** dùng vải lanh be riêng (`vai-san`), không dùng chung vải ghế kem trong quán: dưới đèn sân vải kem ngả vàng chanh, còn trong `front-yard.jpg` nệm là màu be.
 - **Đèn cây góc cầu thang tầng trên** không rọi vào dầm thang, để dầm thang giữ khối đen như `upstairs-workspace.jpg`; vầng sáng ấm vẫn đổ xuống tường và hai ghế xanh.
 - **Logo COCO và khung hình ứng dụng** trên màn hình lấy từ ảnh có sẵn trong `public/`. Chữ trên bìa sách, áp phích, bảng phân cảnh vẽ bằng mã.
-- **Hình bù chọn bằng máy** (`nguon/chon_bu.py`): đứng ở 61 chỗ dọc mỗi đường, gom những mặt không hình nào thấy, rồi lần lượt chọn chỗ đặt máy gỡ được nhiều nhất.
+- **Hình bù chọn bằng máy** (`nguon/chon_bu.py`): đứng ở 61 chỗ dọc mỗi đường, gom những mặt không hình nào thấy (tính cả màn cao hơn hình: máy tính bảng 4:3, điện thoại 9:20), rồi lần lượt chọn chỗ đặt máy gỡ được nhiều nhất. Đo lại phần riêng của từng tấm, tấm nào gần như không gánh gì thì đổi chỗ (`--thay`).
 
 ## Chạy lại
 
@@ -91,8 +93,14 @@ cd renders/di-trong-quan/nguon && python ve_be_mat.py $TEX && python hinh_in.py 
 python kiem_duong.py d && python kiem_duong.py m
 ```
 
+Rà lỗi khối mà mắt dễ bỏ qua (mặt ngược bị tính thành đen, cây ngoài sân đâm xuyên tường, mặt trùng), chạy sau `xuat.py /tmp/tho`:
+
 ```bash
-python xuat.py /tmp/tho && python chon_bu.py /tmp/tho 18 && python chon_bu.py /tmp/tho 20 --them && python tia_khuat.py /tmp/tho ../out
+python soat_khoi.py /tmp/tho
+```
+
+```bash
+python xuat.py /tmp/tho && python chon_bu.py /tmp/tho 20 && python tia_khuat.py /tmp/tho ../out
 ```
 
 Dựng hình. `--kho` giữ kết quả từng lượt; chạy lại với `--hat` khác thì các lượt được cộng dồn, hình mịn dần:
@@ -102,7 +110,7 @@ python dung.py --ra ../out/views --kho /tmp/kho --bo d --so 0 1 2 3 4 5 6 7 8 9 
 ```
 
 ```bash
-python xuat.py ../out --chi-views && python ../out/check.py --hinh
+python xuat.py ../out --chi-views && python mau_du_phong.py ../out && python ../out/check.py --hinh
 ```
 
 Sửa nhỏ thì không phải dựng lại cả bộ. `va.py` dựng lại một ô rồi ghép vào kho; `ghi_lai.py` mã hoá lại từ kho ra cỡ tuỳ ý:

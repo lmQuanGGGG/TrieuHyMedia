@@ -38,6 +38,28 @@ def phang(ds):
     return ra
 def bien(ds,M): return [p.bien(M) for p in phang(ds)]
 
+def cat_qua(ds,M,truc,muc):
+    """Bo phan luoi vuot qua mat phang toa do the gioi (truc >= muc) sau khi dat bang ma tran M: la tho qua tuong.
+    Phan con lai giu nguyen tung dinh, nen nhin tu ngoai khong doi mot diem anh nao."""
+    M=np.asarray(M,float)
+    def cat(V,T,them):
+        d=V@M[truc,:3]+M[truc,3]-muc; q=d[T]<0; giu=T[q.all(1)]; Vm=[]; Tm=[]; n=len(V)
+        for t in T[q.any(1)&~q.all(1)]:
+            g=[]                                   # da giac con lai: (dinh cu) hoac (dinh a, dinh b, ti le)
+            for i in range(3):
+                a,b=t[i],t[(i+1)%3]
+                if d[a]<0: g.append((a,a,0.))
+                if (d[a]<0)!=(d[b]<0): g.append((a,b,d[a]/(d[a]-d[b])))
+            k=len(Vm); Vm+=g; Tm+=[(n+k,n+k+i,n+k+i+1) for i in range(1,len(g)-1)]
+        if not Vm: return V,giu,them
+        a,b,h=np.array([g[0] for g in Vm]),np.array([g[1] for g in Vm]),np.array([g[2] for g in Vm]); noi=lambda A: None if A is None else np.concatenate([A,A[a]+(A[b]-A[a])*(h if A.ndim==1 else h[:,None])])
+        return noi(V),np.concatenate([giu,np.array(Tm,int).reshape(-1,3)]),[noi(A) for A in them]
+    ra=[]
+    for p in phang(ds):
+        V,T,(N,U,sac)=cat(p.V,p.T,[p.N,p.U,p.sac]); nh=p.nhe if p.nhe is None or isinstance(p.nhe,str) else cat(p.nhe[0],p.nhe[1],[])[:2]
+        if len(T): ra.append(Phan(V,N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9),U,T,p.m,sac,nh))
+    return ra
+
 # ---------- ma tran
 def dich(x=0,y=0,z=0): M=np.eye(4); M[:3,3]=(x,y,z); return M
 def quay(truc,do):
