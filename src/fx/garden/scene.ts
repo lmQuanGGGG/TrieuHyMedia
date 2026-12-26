@@ -36,7 +36,7 @@ vec3 finish(vec3 c[LAYERS], vec3 at, vec3 normal, int kind) {
 const Garden: Make<GardenData> = async (canvas) => {
   const gl = open(canvas), small = window.matchMedia("(max-width: 760px), (hover: none)").matches;
   let rig: Rig = window.innerWidth / Math.max(1, window.innerHeight) < 0.8 ? "m" : "d";
-  const room = await views(gl, { folder: "/fx/garden/v1", size: LENS[rig].wide, fillSize: 1280, set: rig, main: small ? 4 : 5, fill: small ? 3 : 5, borrow: rig === "m" && window.innerWidth / window.innerHeight > 0.62, start: rig === "m" ? [-0.32, -13.4, 1.75] : [-0.3, -12.2, 1.75], own: OWN, each: "undevelop(c)" });
+  const room = await views(gl, { folder: "/fx/garden/v1", size: LENS[rig].wide, fillSize: 1280, set: rig, main: small ? 4 : 5, fill: small ? 4 : 5, borrow: rig === "m" && window.innerWidth / window.innerHeight > 0.62, start: rig === "m" ? [-0.32, -13.4, 1.75] : [-0.3, -12.2, 1.75], own: OWN, each: "undevelop(c)" });
   void room.warm();
 
   const rails = Object.fromEntries(Object.entries(room.sheet.path ?? {}).map(([name, stops]) => {
