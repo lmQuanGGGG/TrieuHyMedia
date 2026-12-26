@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Phép thử khối và hình có khớp nhau không. Chỉ cần numpy và Pillow:
 
-    python check.py                 # cả bộ, gần ba phút trên máy bốn nhân
+    python check.py                 # cả bộ, gần bốn phút trên máy bốn nhân
     python check.py 0.5 5.5         # vài chỗ
     python check.py --hinh          # ghi thêm ảnh so sánh vào check/so-*.webp
     python check.py --bu            # thử các hình bù fill-xx: so với hình d ở những chỗ cả hai cùng thấy
@@ -169,15 +169,81 @@ def phap(V, T, t, P, mat):
     return n * np.where(((mat - P) * n).sum(1) < 0, -1., 1.)[:, None]
 
 
-def lay_tu_hinh(P, n3, L, nguon, goc=.15, khop=3, che=5, mat=None):
-    """Màu của các điểm P (pháp tuyến n3) lấy từ các hình L = [(hình, trọng số)], đúng như mã tô bóng trong ma/xem/index.html. Trả tổng màu và tổng trọng số.
+CAP = [(int(round(r * np.cos(a))), int(round(r * np.sin(a)))) for j, r in enumerate((4, 9, 16, 26)) for a in (np.arange(6) + j / 4) * np.pi / 6]
+
+
+def mat_na(zs):
+    """Mặt nạ mép của một hình: 1 là thoáng, 0 là ngay mép vật che. Quanh mỗi điểm lấy 24 cặp đối nhau: trên một mặt phẳng thì trung bình 1/độ sâu
+    của hai đầu bằng ở giữa, đầu nào nhô ra trước hơn 2 cm là gần mép vật che."""
+    h, w = zs.shape
+    Y, X, s = np.arange(h), np.arange(w), np.zeros_like(zs, np.float32)
+    doi = lambda a, b: zs[np.clip(Y + b, 0, h - 1)][:, np.clip(X + a, 0, w - 1)]
+    for a, b in CAP:
+        s += doi(a, b) + doi(-a, -b) - 2 * zs > .02 * zs * zs
+    return 1 - s / len(CAP)
+
+
+def mau_canh(P, n3, L, nguon, bong):
+    """Chỗ các hình L không thấy P (chỉ xét điểm có bong > 0): từ chỗ P chiếu tới dò ra tám hướng (tới 50 điểm ảnh), mỗi hướng dừng ở điểm đầu tiên nằm trên cùng mặt phẳng với P.
+    Bốn điểm quanh đó cũng phải khớp: để không dính màu mép, và vì mặt phẳng của vật cong kéo dài ra sẽ cắt trúng tường, chỉ khớp theo một đường.
+    Trả màu, trọng số theo 1/(r² + 64) và vị trí của tám điểm ấy cho mỗi hình."""
+    M, W, C = np.zeros((len(P), 8 * len(L), 3), np.float32), np.zeros((len(P), 8 * len(L))), np.zeros((len(P), 8 * len(L), 3))
+    for b, (v, nang) in enumerate(L):
+        m = khung(v)
+        sx, sy, sz = m.chieu(P)
+        h = ((m.e - P) * n3).sum(1)
+        k = np.nonzero((sz > .05) & (sx > 0) & (sx < m.w) & (sy > 0) & (sy < m.h) & (h > 0) & (bong > 0))[0]
+        if not len(k):
+            continue
+        _, zs, mo, _ = nguon(v)
+        sx, sy, iz = sx[k], sy[k], 1 / sz[k]
+        gx, gy = -(n3[k] @ m.r) / m.F / h[k], (n3[k] @ m.u) / m.F / h[k]
+
+        def bang(i, j):
+            i, j = np.clip(i, 0, m.w - 1), np.clip(j, 0, m.h - 1)
+            t = iz + (i + .5 - sx) * gx + (j + .5 - sy) * gy
+            return np.abs(zs[j, i] - t) < .0025 * t * t + .0005 * t
+
+        for a in range(8):
+            cx, cy = np.cos(a * np.pi / 4), np.sin(a * np.pi / 4)
+
+            def phang(r):
+                i, j = np.floor(sx + r * cx).astype(int), np.floor(sy + r * cy).astype(int)
+                return bang(i, j) & bang(i + 3, j) & bang(i - 3, j) & bang(i, j + 3) & bang(i, j - 3)
+
+            r, r0, thay = np.zeros(len(k)), np.zeros(len(k)), np.zeros(len(k), bool)
+            q, q0 = 2., 0.
+            while q < 50:
+                c = ~thay & phang(q)
+                r[c], r0[c], thay[c] = q, q0, True
+                q, q0 = q * 1.35, q
+            for _ in range(4):                              # chia đôi cho sát mép, không thì trọng số nhảy bậc thành lấm tấm
+                q = (r0 + r) / 2
+                c = phang(q)
+                r, r0 = np.where(c, q, r), np.where(c, r0, q)
+            c = np.nonzero(thay)[0]
+            x, y = sx[c] + r[c] * cx, sy[c] + r[c] * cy
+            z = 1 / (iz[c] + r[c] * (cx * gx[c] + cy * gy[c]))
+            M[k[c], 8 * b + a], W[k[c], 8 * b + a] = lay_mau(mo, x / 2, y / 2), nang / (r[c] ** 2 + 64)
+            C[k[c], 8 * b + a] = m.e + z[:, None] * m.f + ((x - m.w / 2) / m.F * z)[:, None] * m.r - ((y - m.h / 2) / m.F * z)[:, None] * m.u
+    return M, W, C
+
+
+def lay_tu_hinh(P, n3, L, nguon, goc=.15, khop=3, che=5, mat=None, mep=None, can=None):
+    """Màu của các điểm P (pháp tuyến n3) lấy từ các hình L = [(hình, trọng số)], đúng như mã tô bóng trong ma/xem/index.html. Trả tổng màu, tổng trọng số
+    và tổng trọng số chưa tính phần nhạt mép (chỉ để xét có cần hình bù không).
     Một hình chỉ góp màu khi bề mặt quay về phía nó (cos góc nhìn trên goc) và độ sâu của nó quanh đó trùng với chính bề mặt ấy (từ khop điểm). So ở chín điểm ảnh với mặt phẳng tiếp xúc chứ không
     với một con số: 1/độ sâu của mặt phẳng là hàm bậc nhất trên ảnh, nên nhìn xiên tới đâu cũng so được với dung sai vài li.
     Điểm sát mép vật khác chỉ trùng một phần trong chín điểm: lấy màu lùi về phía trùng, và nhẹ cân đi. Không làm vậy thì viền vật phía trước in thành
     nét mảnh lên tường phía sau. Không xét mặt trước mặt sau thì lòng loa lấy nhầm màu mặt ngoài, vì tôn chỉ dày một li.
     Hơn che trong chín điểm là vật đứng trước trên 2 cm thì điểm này chỉ lộ qua một khe hẹp, màu ở đó đã lẫn màu vật kia, nên cũng không lấy.
-    mat là chỗ máy đang đứng, chỉ đưa vào cho hình bù: hình chụp lệch hướng máy đang nhìn thì nhẹ đi, theo cos bình phương của góc lệch."""
-    gom, tong = np.zeros((len(P), 3)), np.zeros(len(P))
+    mat là chỗ máy đang đứng, chỉ đưa vào cho hình bù: hình chụp lệch hướng máy đang nhìn thì nhẹ đi, theo cos bình phương của góc lệch.
+    mep cũng là chỗ máy đang đứng, chỉ đưa vào cho hình d: điểm nằm gần mép vật che trong hình nào thì hình đó nhạt dần, để chỗ hình này nhường hình kia
+    không thành mép cứng; máy đứng ngay mốc của hình đó thì không nhạt.
+    can chỉ đưa vào cho hình bù: kết quả của mau_canh, độ bóng và có phải kính không của từng điểm. Phản chiếu trên mặt gỗ và màu nhìn xuyên qua kính đổi theo
+    góc nhìn, nên hình bù được cộng độ chênh màu giữa nó và hình d ở chỗ gần nhất cả hai cùng thấy. Trên gỗ thì màu hình bù ở chỗ ấy lấy trung bình năm điểm
+    cắt ngang thớ, cách nhau 6 mm, bằng bề sâu mà một điểm của hình d phủ tới: lấy một điểm thì lúc trúng thớ sáng lúc trúng thớ tối, chỉnh ra thành sọc."""
+    gom, tong, tho = np.zeros((len(P), 3)), np.zeros(len(P)), np.zeros(len(P))
     for v, nang in L:
         m = khung(v)
         sx, sy, sz = m.chieu(P)
@@ -187,7 +253,7 @@ def lay_tu_hinh(P, n3, L, nguon, goc=.15, khop=3, che=5, mat=None):
         k = np.nonzero((sz > .05) & (sx >= 0) & (sx <= m.w) & (sy >= 0) & (sy <= m.h) & (cos > goc))[0]
         if not len(k):
             continue
-        A, zs = nguon(v)
+        A, zs, mo, na = nguon(v)
         n, sx, sy, iz, cos = n3[k], sx[k], sy[k], 1 / sz[k], cos[k]
         i, j = sx.astype(int), sy.astype(int)
         gx, gy = -(n @ m.r) / m.F / h[k], (n @ m.u) / m.F / h[k]    # 1/độ sâu của mặt phẳng tiếp xúc đổi bao nhiêu khi sang một điểm ảnh
@@ -209,9 +275,32 @@ def lay_tu_hinh(P, n3, L, nguon, goc=.15, khop=3, che=5, mat=None):
         if mat is not None:
             e = mat - P[k]
             g *= np.maximum((d[k] * e).sum(1) / np.linalg.norm(d[k], axis=1) / np.linalg.norm(e, axis=1), .1) ** 2
-        gom[k] += g[:, None] * lay_mau(A, sx + 1.25 * dx[c] / dem, sy + 1.25 * dy[c] / dem)
+        tho[k] += g
+        if mep is not None:
+            g *= np.maximum(np.maximum(lay_mau(na[..., None], sx, sy)[:, 0], .1) ** 2, 1 - abs(m.e[0] - mep[0]) / .3)
+        mau = lay_mau(A, sx + 1.25 * dx[c] / dem, sy + 1.25 * dy[c] / dem)
+        if can is not None:
+            M, W, C, bong, kinh = can
+            le, nc = np.zeros((len(k), 3)), np.zeros(len(k))
+            for a in range(W.shape[1]):
+                q = np.nonzero(W[k, a] > 0)[0]
+                tb, sd = np.zeros((len(q), 3)), np.zeros(len(q))
+                for b in (-2, -1, 0, 1, 2):
+                    x, y, z = m.chieu(C[k[q], a] + (0, b * .006, 0))
+                    o = np.nonzero((z > .05) & (x >= 0) & (x < m.w) & (y >= 0) & (y < m.h) & ((b == 0) | ~kinh[k[q]]))[0]
+                    x, y, t = x[o], y[o], 1 / z[o]
+                    c = np.abs(zs[y.astype(int), x.astype(int)] - t) < .004 * t * t + .001 * t
+                    o, x, y = o[c], x[c], y[c]
+                    tb[o] += lay_mau(mo, x / 2, y / 2)
+                    sd[o] += 1
+                c = sd > 0
+                q = q[c]
+                le[q] += W[k[q], a, None] * (M[k[q], a] - tb[c] / sd[c, None])
+                nc[q] += W[k[q], a]
+            mau = mau + bong[k, None] * np.clip(le / (nc + 3e-5)[:, None], -89, 89)
+        gom[k] += g[:, None] * mau
         tong[k] += g
-    return gom, tong
+    return gom, tong, tho
 
 
 def hai_ben(D, x):
@@ -373,14 +462,16 @@ def khung(v, w=1024):
 
 
 def nguon(v):
-    """Hình thu về rộng 1024 và bản đồ 1/độ sâu của khối nhìn từ máy đó."""
+    """Hình thu về rộng 1024, bản đồ 1/độ sâu của khối nhìn từ máy đó, hình ấy thu nữa còn nửa, và mặt nạ mép (chỉ hình d cần)."""
     kho = G['kho']
     if v['file'] not in kho:
         while len(kho) > 11:
             del kho[next(iter(kho))]
         m = khung(v)
         im = Image.open(os.path.join(O, v['file'])).convert('RGB')
-        kho[v['file']] = (np.asarray(im.resize((m.w, m.h), Image.LANCZOS) if im.width != m.w else im, np.float32), sau_hinh(*G['khoi'], m))
+        im = im.resize((m.w, m.h), Image.LANCZOS) if im.width != m.w else im
+        zs = sau_hinh(*G['khoi'], m)
+        kho[v['file']] = np.asarray(im, np.float32), zs, np.asarray(im.resize((m.w // 2, m.h // 2), Image.BOX), np.float32), mat_na(zs) if v['set'] == 'd' else None
     return kho[v['file']]
 
 
@@ -397,26 +488,30 @@ def giua(x):
     B = sorted(G['bu'], key=lambda v: abs(v['look'][0] - x))
     D4, thap = can_nang(hai_ben(G['D'], x), x, 4), P[:, 2] < .92
     nhom = (thap, can_nang([v for v in B if v['eye'][2] < .9], x, 2)), (~thap, can_nang([v for v in B if v['eye'][2] > .9], x, 5))
-    t, n = lay_tu_hinh(P, n3, D4, nguon)
+    t, n, tho = lay_tu_hinh(P, n3, D4, nguon, mep=m.e)
     thay = n > 0
 
-    def bu_vao(he, k, **k2):
+    def bu_vao(he, k, can, **k2):
         for q, L in nhom:
             i = q[k]
             if L and i.any():
-                a, b = lay_tu_hinh(P[k[i]], n3[k[i]], L, nguon, mat=m.e, **k2)
+                a, b, _ = lay_tu_hinh(P[k[i]], n3[k[i]], L, nguon, mat=m.e, can=[c[i] for c in can], **k2)
                 t[k[i]] += he[i, None] * a
                 n[k[i]] += he[i] * b
 
-    k = np.nonzero(n < .1)[0]
-    bu_vao(.02 * (1 - 10 * n[k]), k)
-    k = np.nonzero(n < .001)[0]
+    k = np.nonzero(tho < .1)[0]
+    kinh, s = np.array([d['kind'] == 'glass' for d in N])[K[tri[yy[k], xx[k]]]], np.clip((n3[k, 2] - .5) / .3, 0, 1)
+    bong = np.maximum(kinh, s * s * (3 - 2 * s))            # chỉ mặt nằm ngửa (gỗ bóng) và vật kính cần chỉnh màu hình bù
+    can = [*mau_canh(P[k], n3[k], D4, nguon, bong), bong, kinh]
+    bu_vao(.02 * (1 - 10 * tho[k]), k, can)
+    c = (n[k] < .001) & (tho[k] < .001)
+    k, can = k[c], [q[c] for q in can]
     he = 1e-4 * (1 - 1000 * n[k])
-    a, b = lay_tu_hinh(P[k], n3[k], D4, nguon, .01, 1, 9)
+    a, b, _ = lay_tu_hinh(P[k], n3[k], D4, nguon, .01, 1, 9, mep=m.e)
     t[k] += he[:, None] * a
     n[k] += he * b
     thay[k] |= b > 0
-    bu_vao(.02 * he, k, goc=.01, khop=1, che=9)
+    bu_vao(.02 * he, k, can, goc=.01, khop=1, che=9)
     co = n > 0
     mau = t / np.maximum(n, 1e-30)[:, None]
     phu, phu_bu = round(100 * float(thay.sum()) / (w * h), 2), round(100 * float(co.sum()) / (w * h), 2) if G['bu'] else None
@@ -450,7 +545,7 @@ def bu(v):
     gan = np.abs(P[:, 0] - v['look'][0]) < 2.2
     for x in np.unique(np.round(P[gan, 0])):
         q = np.nonzero(gan & (np.round(P[:, 0]) == x))[0]
-        t, n = lay_tu_hinh(P[q], n3[q], [(d, 1 / (abs(d['eye'][0] - x) + .02)) for d in G['D'] if abs(d['eye'][0] - x) < 1.8], nguon, .01, 1, 9)
+        t, n, _ = lay_tu_hinh(P[q], n3[q], [(d, 1 / (abs(d['eye'][0] - x) + .02)) for d in G['D'] if abs(d['eye'][0] - x) < 1.8], nguon, .01, 1, 9)
         c = n > 0
         chieu[yy[q[c]], xx[q[c]]], mat[yy[q[c]], xx[q[c]]] = t[c] / n[c, None], True
     lech = np.abs(chieu - that).mean(2)

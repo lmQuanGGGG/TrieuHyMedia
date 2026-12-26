@@ -10,13 +10,17 @@ const c=document.getElementById('c'); c.width=W; c.height=H;
 const gl=c.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true}); if(!gl) throw 'không có webgl2';
 const [S,J,B]=await Promise.all([fetch(NGUON+'scene.json').then(r=>r.json()),fetch(NGUON+'views.json').then(r=>r.json()),fetch(NGUON+'mesh.bin').then(r=>r.arrayBuffer())]);
 const VS=`#version 300 es
-layout(location=0) in vec3 q; uniform vec3 lo,hi; uniform mat4 M,VP; out vec3 w; void main(){ vec4 p=M*vec4(lo+q*(hi-lo),1.); w=p.xyz; gl_Position=VP*p; }`;
+layout(location=0) in vec3 q; uniform vec3 lo,hi; uniform mat4 M,VP; centroid out vec3 w; out vec3 wt; void main(){ vec4 p=M*vec4(lo+q*(hi-lo),1.); w=wt=p.xyz; gl_Position=VP*p; }`;
 const FD=`#version 300 es
 precision highp float; void main(){}`;
 // Một điểm trên khối hỏi hình k: có thấy ta không, màu gì. 1/độ sâu của một mặt phẳng là hàm bậc nhất trên ảnh, nên so được độ sâu ở chín điểm ảnh quanh đó
 // với chính mặt phẳng của bề mặt đang tô, dù nhìn xiên tới đâu. Điểm sát mép vật khác chỉ khớp một phần trong chín điểm: lấy màu lùi về phía khớp, và nhẹ cân đi.
 // Hơn năm trong chín điểm là vật đứng trước ta trên 2 cm thì ta chỉ lộ qua một khe hẹp, màu ở đó đã lẫn màu vật kia: để hình khác, hết cách mới dùng.
 // Hình bù chụp lệch hướng máy đang nhìn thì cũng nhẹ đi (cos² của góc lệch), để hình đứng gần hướng nhìn hơn được dùng trước.
+// Hình d nhạt dần khi ta nằm gần mép vật che trong hình đó, để chỗ hình này nhường hình kia không thành mép cứng. n0 là tổng trọng số chưa tính phần nhạt này, chỉ để xét có cần hình bù không.
+// Phản chiếu trên mặt gỗ và màu nhìn xuyên qua kính đổi theo góc nhìn, nên ở mặt nằm ngửa và vật kính, màu hình bù được cộng độ chênh giữa nó và hình d ở chỗ gần nhất cả hai cùng thấy
+// (tim ghi sẵn trong mau, cho). Trên gỗ, màu hình bù ở chỗ ấy lấy trung bình năm điểm cắt ngang thớ, cách nhau 6 mm, bằng bề sâu mà một điểm của hình d phủ tới: lấy một điểm thì lúc trúng
+// thớ sáng lúc trúng thớ tối, chỉnh ra thành sọc. Tường mờ, nhìn từ đâu cũng một màu, để nguyên.
 const XET=k=>`void xet${k}(){ vec3 h=es[${k}]-w; float c=dot(P,h),xa=length(h); if(c<goc*xa) return;                       // mặt này quay lưng về máy k, hay máy k nhìn nó quá xiên
   vec4 p=VPs[${k}]*vec4(w,1.); vec2 u=p.xy/p.w*.5+.5; if(p.w<.05||min(u.x,u.y)<0.||max(u.x,u.y)>1.) return;                    // ngoài khung hình
   vec4 px=VPs[${k}]*vec4(wx,0.),py=VPs[${k}]*vec4(wy,0.); vec2 i=(px.xy-p.xy*px.w/p.w)/p.w*vec2(.5,-.5),j=(py.xy-p.xy*py.w/p.w)/p.w*vec2(.5,-.5);
@@ -27,23 +31,53 @@ const XET=k=>`void xet${k}(){ vec3 h=es[${k}]-w; float c=dot(P,h),xa=length(h); 
   if(d<kh||f>ke) return;                                                                                                  // bị vật khác che, hay chỉ lộ qua khe hẹp giữa các vật đứng trước
   vec2 v=u+LUI*l/d/CO;
   float m=he*gs[${k}]*(smoothstep(0.,.2,min(u.x,1.-u.x))+.001)*d*d*d*d/6561.*clamp(c/xa*5.,.02,1.);                            // gần thì nặng, nhạt dần sát hai mép hình
-${k<ND?'':'  m*=pow(max(dot(h,eye-w)/xa/length(eye-w),.1),2.);\n'}  t+=m*textureGrad(anh[${k}],vec2(v.x,1.-v.y),i,j).rgb; n+=m; }`;
+  vec3 mu=textureGrad(anh[${k}],vec2(v.x,1.-v.y),i,j).rgb;
+${k<ND?`  n0+=m; m*=max(pow(max(texture(mep,vec3(u,${k}.)).r,.1),2.),1.-abs(es[${k}].x-eye.x)/.3);                                          // gần mép vật che thì nhạt dần, trừ khi máy đứng ngay mốc này
+`:`  m*=pow(max(dot(h,eye-w)/xa/length(eye-w),.1),2.); vec4 le=vec4(0.);
+  if(ngua>0.) for(int a=0;a<${8*ND};a++) if(mau[a].a>0.){ vec4 tb=vec4(0.);
+    for(int e=-2;e<3;e++) if(e==0||kinh<.5){ vec4 b=VPs[${k}]*vec4(cho[a]+vec3(0.,float(e)*.006,0.),1.); vec2 y=b.xy/b.w*.5+.5; if(b.w<.05||min(y.x,y.y)<0.||max(y.x,y.y)>=1.) continue;
+      float z=1./b.w; if(abs(${(1/GAN).toFixed(6)}-texelFetch(sau,ivec3(y*CO,${k}),0).r*${(1/GAN-1/XA).toFixed(6)}-z)<.004*z*z+.001*z) tb+=vec4(textureLod(anh[${k}],vec2(y.x,1.-y.y),2.).rgb,1.); }
+    if(tb.a>0.) le+=mau[a].a*vec4(mau[a].rgb-tb.rgb/tb.a,1.); }
+  mu+=ngua*clamp(le.rgb/(le.a+3e-5),-.35,.35);
+`}  t+=m*mu; n+=m; }`;
+// Chỗ các hình d không thấy ta: từ chỗ ta chiếu tới dò ra tám hướng (tới chừng một gang tay), mỗi hướng dừng ở điểm đầu tiên nằm trên cùng mặt phẳng với ta, ghi lại màu và vị trí của nó.
+// Bốn điểm quanh đó cũng phải khớp: để không dính màu mép, và vì mặt phẳng của vật cong kéo dài ra sẽ cắt trúng tường, chỉ khớp theo một đường. Gần thì nặng, theo 1/(r² + 64).
+const TIM=k=>`bool bang${k}(vec2 e,vec2 q,vec2 g,float i){ e=clamp(e,vec2(0.),CO-1.); float z=i+dot(e+.5-q,g); return abs(${(1/GAN).toFixed(6)}-texelFetch(sau,ivec3(e,${k}),0).r*${(1/GAN-1/XA).toFixed(6)}-z)<.0025*z*z+.0005*z; }
+bool phang${k}(vec2 e,vec2 q,vec2 g,float i){ return bang${k}(e,q,g,i)&&bang${k}(e+vec2(3.,0.),q,g,i)&&bang${k}(e-vec2(3.,0.),q,g,i)&&bang${k}(e+vec2(0.,3.),q,g,i)&&bang${k}(e-vec2(0.,3.),q,g,i); }
+void tim${k}(){ vec4 p=VPs[${k}]*vec4(w,1.); vec2 u=p.xy/p.w*.5+.5; float c=dot(P,es[${k}]-w),i=1./p.w; bool co=c>0.&&p.w>.05&&min(u.x,u.y)>0.&&max(u.x,u.y)<1.;
+  vec2 q=u*CO,g=-vec2(dot(P,rs[${k}]),dot(P,us[${k}]))/c; vec3 f=normalize(cross(us[${k}],rs[${k}]));
+  for(int a=0;a<8;a++){ mau[a+${8*k}]=vec4(0.); if(!co) continue; vec2 h=vec2(cos(float(a)*.7854),sin(float(a)*.7854)); float r0=0.,r=2.; for(;r<50.;r*=1.35){ if(phang${k}(floor(q+r*h),q,g,i)) break; r0=r; }
+    if(r<50.){ for(int b=0;b<4;b++){ float m=(r0+r)*.5; if(phang${k}(floor(q+m*h),q,g,i)) r=m; else r0=m; }                                // chia đôi cho sát mép, không thì trọng số nhảy bậc thành lấm tấm
+      vec2 e=q+r*h,v=e/CO; mau[a+${8*k}]=vec4(textureLod(anh[${k}],vec2(v.x,1.-v.y),2.).rgb,gs[${k}]/(r*r+64.)); cho[a+${8*k}]=es[${k}]+(f+(e.x-CO.x*.5)*rs[${k}]+(e.y-CO.y*.5)*us[${k}])/(i+dot(e-q,g)); } } }`;
 const FM=`#version 300 es
-precision highp float; precision highp sampler2D; precision highp sampler2DArray; in vec3 w; out vec4 o;
-uniform sampler2D anh[${N}]; uniform sampler2DArray sau; uniform mat4 VPs[${N}]; uniform vec3 es[${N}],rs[${N}],us[${N}],eye; uniform float gs[${N}],hong;
-const vec2 CO=vec2(${SW}.,${SH}.); const float LUI=1.25; vec3 P,wx,wy,t=vec3(0.); float n=0.,goc=.15,kh=3.,ke=5.,he=1.;
+precision highp float; precision highp sampler2D; precision highp sampler2DArray; out vec4 o;
+// Điểm ảnh khử răng cưa ở mép vật có tâm nằm ngoài mặt vật, lấy màu ở tâm thì trúng chỗ không có gì: nên lấy vị trí ở chỗ mặt thật sự phủ tới (centroid). Đạo hàm thì vẫn lấy ở tâm (wt).
+centroid in vec3 w; in vec3 wt;
+uniform sampler2D anh[${N}]; uniform sampler2DArray sau,mep; uniform mat4 VPs[${N}]; uniform vec3 es[${N}],rs[${N}],us[${N}],eye; uniform float gs[${N}],hong,kinh;
+const vec2 CO=vec2(${SW}.,${SH}.); const float LUI=1.25; vec3 P,wx,wy,cho[${8*ND}],t=vec3(0.); vec4 mau[${8*ND}]; bool roi=false; float ngua=0.,n=0.,n0=0.,goc=.15,kh=3.,ke=5.,he=1.;
+${Array.from({length:ND},(_,k)=>TIM(k)).join('\n')}
 ${Array.from({length:N},(_,k)=>XET(k)).join('\n')}
+void tim(){ if(!roi){ roi=true; ${Array.from({length:ND},(_,k)=>`tim${k}();`).join(' ')} } }
 void moc(){ ${Array.from({length:ND},(_,k)=>`xet${k}();`).join(' ')} }
 void bu(){ if(w.z>.92){ ${Array.from({length:NB},(_,k)=>`xet${ND+k}();`).join(' ')} } else { ${Array.from({length:NT},(_,k)=>`xet${ND+NB+k}();`).join(' ')} } }
-vec4 chot(){ int m=0; for(int k=1;k<${ND};k++) if(abs(es[k].x-w.x)<abs(es[m].x-w.x)) m=k;                                       // không hình nào thấy: lấy ở hình d đứng gần điểm này nhất
+vec4 chot(){ tim(); vec4 c=vec4(0.); for(int a=0;a<${8*ND};a++) c+=vec4(mau[a].rgb,1.)*mau[a].a; if(c.a>0.) return vec4(c.rgb/c.a,1.);                    // không hình nào thấy: mượn màu các chỗ quanh đó
+  int m=0; for(int k=1;k<${ND};k++) if(abs(es[k].x-w.x)<abs(es[m].x-w.x)) m=k;                                            // dò không ra: lấy ngay chỗ chiếu tới trong hình d đứng gần điểm này nhất
   vec4 p=VPs[m]*vec4(w,1.); vec2 u=p.xy/p.w*.5+.5; u.y=1.-u.y; ${Array.from({length:ND},(_,k)=>`if(m==${k}) return texture(anh[${k}],u);`).join(' ')} return vec4(0.,0.,0.,1.); }
-void main(){ wx=dFdx(w); wy=dFdy(w); P=normalize(cross(wx,wy)); if(dot(P,eye-w)<0.) P=-P;                                   // pháp tuyến phía máy đang nhìn
-  moc(); if(n<.1){ he=.02*(1.-n*10.); bu(); }                                                                              // hình d chỉ còn thấy lờ mờ thì hình bù pha dần vào
-  if(n<.001){ he=1e-4*(1.-n*1e3); goc=.01; kh=1.; ke=9.; moc(); he*=.02; bu(); }                                                   // chỗ còn trống mới nhận góc rất xiên, khớp lác đác
+void main(){ wx=dFdx(wt); wy=dFdy(wt); P=normalize(cross(wx,wy)); if(dot(P,eye-w)<0.) P=-P;                                   // pháp tuyến phía máy đang nhìn
+  moc();
+  if(n0<.1){ ngua=max(kinh,smoothstep(.5,.8,P.z)); if(ngua>0.) tim(); he=.02*(1.-n0*10.); bu(); }                           // hình d chỉ còn thấy lờ mờ thì hình bù pha dần vào
+  if(n<.001&&n0<.001){ he=1e-4*(1.-n*1e3); goc=.01; kh=1.; ke=9.; moc(); he*=.02; bu(); }                                   // chỗ còn trống mới nhận góc rất xiên, khớp lác đác
   o=n>0.?vec4(t/n,1.):hong>.5?vec4(1.,0.,1.,1.):chot(); }`;
+// Mặt nạ mép của một hình: quanh mỗi điểm lấy 24 cặp đối nhau; trên một mặt phẳng thì trung bình 1/độ sâu của hai đầu bằng ở giữa, đầu nào nhô ra trước hơn 2 cm là gần mép vật che. 1: thoáng, 0: ngay mép.
+const VF=`#version 300 es
+void main(){ gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.); }`, CAP=[4,9,16,26].flatMap((r,j)=>Array.from({length:6},(_,i)=>{ const a=(i+j/4)*Math.PI/6; return `vec2(${Math.round(r*Math.cos(a))}.,${Math.round(r*Math.sin(a))}.)` }));
+const FE=`#version 300 es
+precision highp float; precision highp sampler2DArray; uniform sampler2DArray sau; uniform int lop; out vec4 o; const vec2 V[24]=vec2[24](${CAP.join(',')});
+float iz(vec2 e){ return ${(1/GAN).toFixed(6)}-texelFetch(sau,ivec3(clamp(e,vec2(0.),vec2(${SW-1}.,${SH-1}.)),lop),0).r*${(1/GAN-1/XA).toFixed(6)}; }
+void main(){ vec2 c=floor(gl_FragCoord.xy); float z=iz(c),s=0.; for(int i=0;i<24;i++) s+=step(.02*z*z,iz(c+V[i])+iz(c-V[i])-2.*z); o=vec4(1.-s/24.); }`;
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
 const pg=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw gl.getProgramInfoLog(p);return p};
-const PD=pg(VS,FD),PM=pg(VS,FM),nho=new Map(),U=(p,n)=>{const k=(p===PD?'d':'m')+n;if(!nho.has(k))nho.set(k,gl.getUniformLocation(p,n));return nho.get(k)};
+const PD=pg(VS,FD),PM=pg(VS,FM),PE=pg(VF,FE),nho=new Map(),U=(p,n)=>{const k=(p===PD?'d':p===PM?'m':'e')+n;if(!nho.has(k))nho.set(k,gl.getUniformLocation(p,n));return nho.get(k)};
 const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,B,gl.STATIC_DRAW);
 const vao=S.meshes.map(m=>{const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.UNSIGNED_SHORT,true,6,m.position);
   const i=gl.createBuffer(),n=m.triangles*3;gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.indexType==='u16'?new Uint16Array(B,m.index,n):new Uint32Array(B,m.index,n),gl.STATIC_DRAW);return a});
@@ -52,11 +86,13 @@ function may(eye,look,fovX,ti){ const f=nrm(look.map((v,i)=>v-eye[i])),r=nrm(cr(
   const V=[r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dt(r,eye),-dt(u,eye),dt(f,eye),1],C=[1/t,0,0,0,0,ti/t,0,0,0,0,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0],M=new Float32Array(16);
   for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=C[k*4+j]*V[i*4+k];M[i*4+j]=s}
   return {M,eye,r:r.map(v=>v*2*t/SW),u:u.map(v=>v*2*t/ti/SH)} }                                                              // r, u: tia nhìn đổi bao nhiêu khi sang một điểm của bản đồ sâu
-function ve(p,vat){ for(const n of S.nodes){ if(vat&&!('station' in n||n.name.startsWith('ke-sat'))) continue; const m=S.meshes[n.mesh]; gl.uniform3fv(U(p,'lo'),m.min); gl.uniform3fv(U(p,'hi'),m.max); gl.uniformMatrix4fv(U(p,'M'),false,n.matrix); gl.bindVertexArray(vao[n.mesh]);
+function ve(p,vat){ for(const n of S.nodes){ if(vat&&!('station' in n||n.name.startsWith('ke-sat'))) continue; const m=S.meshes[n.mesh]; gl.uniform3fv(U(p,'lo'),m.min); gl.uniform3fv(U(p,'hi'),m.max); gl.uniformMatrix4fv(U(p,'M'),false,n.matrix); if(p===PM) gl.uniform1f(U(p,'kinh'),+(n.kind==='glass')); gl.bindVertexArray(vao[n.mesh]);
   gl.drawElements(gl.TRIANGLES,m.triangles*3,m.indexType==='u16'?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,0) } }
 // bản đồ sâu của các hình đang dùng: một mảng, mỗi hình một lớp, vẽ lại lớp nào đổi hình
 const sau=gl.createTexture(),fb=gl.createFramebuffer(),A=gl.TEXTURE_2D_ARRAY,lop=Array(N).fill(null); gl.activeTexture(gl.TEXTURE0+N); gl.bindTexture(A,sau); gl.texStorage3D(A,1,gl.DEPTH_COMPONENT24,SW,SH,N);
 for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(A,k,v);
+const mep=gl.createTexture(),fe=gl.createFramebuffer(),rong=gl.createVertexArray(); gl.activeTexture(gl.TEXTURE0+N+1); gl.bindTexture(A,mep); gl.texStorage3D(A,1,gl.R8,SW,SH,ND);
+for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(A,k,v);
 const kho=new Map(),cho=new Map();
 function nap(v){ const k=kho.get(v.file); if(k){ kho.delete(v.file); kho.set(v.file,k); return k } if(!cho.has(v.file)) cho.set(v.file,tai(v).finally(()=>cho.delete(v.file))); return cho.get(v.file) }
 async function tai(v){
@@ -73,16 +109,18 @@ const nang=(v,x,L,n)=>{ const d=u=>Math.abs(u.look[0]-x); let f=1; if(v.set==='d
   return Math.max(f,1e-3)/(d(v)+.02) };
 window.khung=async(x,dy=0,dz=0)=>{ const L=[haiBen(x),gan(BU.filter(v=>v.eye[2]>.9),x,NB+1),gan(BU.filter(v=>v.eye[2]<.9),x,NT+1)],GS=[ND,NB,NT].flatMap((n,i)=>Array.from({length:n},(_,k)=>L[i][k]?nang(L[i][k],x,L[i],n):0)),CHO=[ND,NB,NT].flatMap((n,i)=>Array.from({length:n},(_,k)=>L[i][k]||null)),K=[];
   for(const v of CHO) K.push(v?await nap(v):null);
-  gl.enable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER,fb); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.viewport(0,0,SW,SH); gl.useProgram(PD);
+  const moi=[]; gl.enable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER,fb); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.viewport(0,0,SW,SH); gl.useProgram(PD);
   for(let s=0;s<N;s++) if(K[s]&&lop[s]!==CHO[s].file){ gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,sau,0,s); if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw 'fbo';
     gl.clear(gl.DEPTH_BUFFER_BIT); gl.uniformMatrix4fv(U(PD,'VP'),false,K[s].m.M); ve(PD);
     // Vật mảnh hơn một điểm của bản đồ sâu (cuống lá, dây, mép giấy) có thể lọt giữa hai tâm điểm: bản đồ không thấy mà hình vẫn có màu, tường phía sau sẽ dính vệt.
     // Nên vẽ thêm các vật trên kệ và ke sắt bốn lần, lệch nửa điểm, lùi ra sau chừng 8 mm (ở cách 2 m) để không đè lên chính mặt nó.
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1,1800);
     for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const M=K[s].m.M.slice(); for(let i=0;i<16;i+=4){ M[i]+=a/SW*M[i+3]; M[i+1]+=b/SH*M[i+3] } gl.uniformMatrix4fv(U(PD,'VP'),false,M); ve(PD,true) }
-    gl.disable(gl.POLYGON_OFFSET_FILL); lop[s]=CHO[s].file }
+    gl.disable(gl.POLYGON_OFFSET_FILL); lop[s]=CHO[s].file; if(s<ND) moi.push(s) }
+  if(moi.length){ gl.bindFramebuffer(gl.FRAMEBUFFER,fe); gl.disable(gl.DEPTH_TEST); gl.useProgram(PE); gl.activeTexture(gl.TEXTURE0+N); gl.bindTexture(A,sau); gl.uniform1i(U(PE,'sau'),N); gl.bindVertexArray(rong);
+    for(const s of moi){ gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,mep,0,s); gl.uniform1i(U(PE,'lop'),s); gl.drawArrays(gl.TRIANGLES,0,3) } gl.enable(gl.DEPTH_TEST) }
   const m=may([x,-2.3+dy,1.45+dz],[x,0,1.45],FOV,W/H); gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,W,H); gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.useProgram(PM);
-  gl.uniformMatrix4fv(U(PM,'VP'),false,m.M); gl.uniform3fv(U(PM,'eye'),m.eye); gl.uniform1i(U(PM,'sau'),N); gl.uniform1f(U(PM,'hong'),+(Q.get('hong')||0)); gl.activeTexture(gl.TEXTURE0+N); gl.bindTexture(A,sau);
+  gl.uniformMatrix4fv(U(PM,'VP'),false,m.M); gl.uniform3fv(U(PM,'eye'),m.eye); gl.uniform1i(U(PM,'sau'),N); gl.uniform1f(U(PM,'hong'),+(Q.get('hong')||0)); gl.activeTexture(gl.TEXTURE0+N); gl.bindTexture(A,sau); gl.uniform1i(U(PM,'mep'),N+1); gl.activeTexture(gl.TEXTURE0+N+1); gl.bindTexture(A,mep);
   for(let s=0;s<N;s++){ const k=K[s]||K[0]; gl.activeTexture(gl.TEXTURE0+s); gl.bindTexture(gl.TEXTURE_2D,k.t); gl.uniform1i(U(PM,`anh[${s}]`),s); gl.uniformMatrix4fv(U(PM,`VPs[${s}]`),false,k.m.M);
     // chỗ trống (chưa có hình bù) đặt máy trùng máy đang nhìn ở tít xa phía sau: mọi điểm đều ngoài khung
     gl.uniform3fv(U(PM,`es[${s}]`),K[s]?k.m.eye:[0,0,-1e3]); gl.uniform3fv(U(PM,`rs[${s}]`),k.m.r); gl.uniform3fv(U(PM,`us[${s}]`),k.m.u); gl.uniform1f(U(PM,`gs[${s}]`),GS[s]) }
@@ -90,7 +128,7 @@ window.khung=async(x,dy=0,dz=0)=>{ const L=[haiBen(x),gan(BU.filter(v=>v.eye[2]>
 // Xem bằng tay. Khung ngang lấy góc 60 độ, khung đứng thu góc lại cho góc dọc không quá 51 độ. Hình sắp cần theo chiều đang đi được nạp trước để máy không khựng.
 if(TAY){
   let x=0,den=0,truoc=0,keo=null,le=0,g=0,xong='';                                                                        // x: chỗ máy đứng, den: chỗ máy đang đi tới
-  const di=d=>{ den=Math.max(-2.58+2.3*g,Math.min(16.78-2.3*g,den+d)) };                                                   // hai đầu đường máy: quá nữa thì hụt hình
+  const di=d=>{ den=Math.max(-1.6,-2.58+2.3*g,Math.min(15.8,16.78-2.3*g,den+d)) };                                          // hai đầu đường máy: quá nữa thì hụt hình, hay chui qua vách bên trái (X = -2)
   const co=()=>{ const t=Math.min(devicePixelRatio||1,2); W=c.width=Math.round(innerWidth*t); H=c.height=Math.round(innerHeight*t); c.style.cssText='width:100vw;height:100vh;touch-action:none';
     g=Math.min(Math.tan(Math.PI/6),.4775*W/H); FOV=2*Math.atan(g)*180/Math.PI; le=W<H?.44:0; di(0) };                       // khung đứng thì trạm nằm ở 2k + 0,44 cho món đồ vào giữa
   co(); x=den=le; addEventListener('resize',co);
