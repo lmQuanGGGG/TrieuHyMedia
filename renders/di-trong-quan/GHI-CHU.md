@@ -27,8 +27,9 @@ Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc
 
 - Mét. X sang phải, Y vào trong, Z lên. Dùng three.js thì đặt `camera.up = (0, 0, 1)` hoặc bọc cả cảnh trong một nhóm xoay −90 độ quanh X.
 - `mesh.bin`: vị trí uint16 ×3 theo hộp `min`..`max` từng lưới, mỗi khối dữ liệu canh theo bội số 4 byte; chỉ số u16 hoặc u32; little endian. `matrix` xếp theo cột. Tên và bố cục trường giống `renders/ke-do-nghe/out/scene.json`.
+- `p` trong `views.json`: với bộ `d` và `m` là tiến độ của mốc; với `fill` là tiến độ gần chỗ đặt máy nhất, dùng để biết nên tải hình bù nào trước, không dùng để tính trọng số.
 - `kind`: `static`; `glass` là kính trong (trang không vẽ, hình đã chứa sẵn phần phản chiếu); `tv` là màn hình trong quán, kèm `corners` trên trái, trên phải, dưới phải, dưới trái.
-- Vòm trời là một nút `static` tên `troi`, bán kính 70 m: đặt `far` của máy quay từ 150 m.
+- Vòm trời là một nút `static` tên `troi`, bán kính 70 m: đặt `far` của máy quay từ 150 m. Máy có lúc cách vật chỉ 12 cm, nên `near` 0,05 m trở xuống.
 - **Vẽ cả hai mặt** (`side: DoubleSide`). Lá cây, chụp đèn, vải là mặt một lớp, và những tam giác không góc nào nhìn thấy đã được bỏ khỏi khối.
 - Ảnh gốc ở góc trên trái, điểm ảnh (i, j) phủ từ i tới i+1. Máy là lỗ kim, không méo, không viền tối, không loé, không nhoè.
 - Mã hoá màu như đề bài: `y = clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14), 0, 1) ** (1/2.2)` trên từng kênh, `c` là màu tuyến tính nhân `exposure` ghi trong `views.json`.

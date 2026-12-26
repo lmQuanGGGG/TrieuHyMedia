@@ -127,7 +127,8 @@ def views(ra):
     for i, p in enumerate(duong.P_): mot('d', 'd', i, (1600, 1000), p)
     for i, p in enumerate(duong.P_): mot('m', 'm', i, (900, 1600), p)
     if os.path.exists(duong.BU):
-        for i in range(len(json.load(open(duong.BU)))): mot('fill', 'fill', i, (1280, 960))
+        T_ = np.linspace(0, 1, 201); Q = np.array([[duong.tai(b, t)[0] for t in T_] for b in 'dm'])          # p của hình bù: tiến độ gần chỗ đặt máy nhất, để trang xếp thứ tự tải
+        for i, c in enumerate(json.load(open(duong.BU))): mot('fill', 'fill', i, (1280, 960), round(float(T_[np.linalg.norm(Q - np.array(c['eye'], float), axis=2).min(0).argmin()]), 3))
     def duong_(bo): q = [duong.tai(bo, s) for s in np.linspace(0, 1, 201)]; return [[round(float(s), 4)] + [round(float(v), 4) for v in (*e, *l)] for s, (e, l) in zip(np.linspace(0, 1, 201), q)]
     moc = lambda B: [dict(p=p, eye=[round(float(v), 4) for v in e], look=[round(float(v), 4) for v in l]) for p, (e, l) in zip(duong.P_, B)]
     path = dict(kind='pchip', note='đường cong đơn điệu từng trục (PCHIP) qua mọi mốc theo p; samples: [p, mắt x y z, nhìn x y z]', stops=[duong.P_[i] for i in duong.DUNG], keys=moc(duong.D), keys_m=moc(duong.M), samples=dict(d=duong_('d'), m=duong_('m')))
