@@ -871,13 +871,32 @@ def tram6(X):
                 a_ = i * 5 + k
                 FF.append((a_, a_ + 1, a_ + 6, a_ + 5))
         return luoi(ten, VV, FF)
+    def duoi_no(ten, s):
+        # đuôi nơ: dải lụa phẳng rủ xuống, mặt lụa hướng ra ngoài và xoay nhẹ dần, đầu cắt đuôi én
+        P = [(s * .0015, -.002, .0030), (s * .0085, -.013, .0072), (s * .0150, -.028, .0062), (s * .0195, -.043, .0088), (s * (.0265 if s > 0 else .0240), -.056 if s > 0 else -.062, .0068)]
+        P = duong_cong([Vector(q) for q in P], 9)
+        VV, FF, nk = [], [], 7
+        for i, q in enumerate(P):
+            t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+            u = i / (len(P) - 1)
+            m = (Matrix.Rotation(RAD(s * (12 + 26 * math.sin(2.2 * u))), 3, t) @ Vector((0, 0, 1)))
+            m = (m - t * m.dot(t)).normalized()
+            g = t.cross(m)
+            ww = .0062 + .0030 * min(u / .22, 1)
+            for k in range(nk):
+                c = k / (nk - 1) - .5
+                VV.append(q + g * (c * ww) + m * (.0013 * math.cos(c * math.pi) * math.sin(u * 7 + .6)) + t * ((abs(c) * 2 * .0068 - .0034) * max(0, (u - .72) / .28)))
+        for i in range(len(P) - 1):
+            for k in range(nk - 1):
+                a_ = i * nk + k
+                FF.append((a_, a_ + 1, a_ + nk + 1, a_ + nk))
+        return luoi(ten, VV, FF)
     ds = []
     for s in (-1, 1):
         wv = lambda u: .0080 + .0080 * math.sin(math.pi * u) ** 1.0
         P = [(s * .001, 0, .001), (s * .016, .0065, .0085), (s * .033, .0105, .0090), (s * .0405, .0085, .0015), (s * .030, .0025, -.0045), (s * .014, .0005, -.0022), (s * .001, 0, .0005)]
         ds.append((dai_lua('v', P, wv), Matrix(), None))
-        P = [(s * .001, -.001, .001), (s * .010, -.012, .0050), (s * .017, -.029, .0035), (s * .0205, -.047, .0080), (s * .027, -.060, .0055)]
-        ds.append((dai_lua('d', P, lambda u: .0070 + .0060 * u), Matrix(), None))
+        ds.append((duoi_no('d', s), Matrix(), None))
     nut = hop('n', .0115, .0135, .0075, .0030, 4)
     ds.append((nut, Tr(0, 0, -.0025), None))
     dat('no', gop('no', ds), rb, K, tron=70)
