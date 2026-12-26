@@ -75,7 +75,11 @@ def khung(D, k, vao, E, M, ns=24):
     L = lo_truoc_dung(D, k, vao, W, H)
     if L is not None:
         m, lot, mau_lo = L
-        v = cham(np.maximum(C - m * lot, 0) / np.maximum(1 - m, 1e-3), PHOI)
+        goc = np.maximum(C - m * lot, 0) / np.maximum(1 - m, 1e-3)
+        vien = (m[..., 0] > 0.003); y0, y1 = np.where(vien.any(1))[0][[0, -1]]; x0, x1 = np.where(vien.any(0))[0][[0, -1]]
+        o = np.s_[max(y0 - 8, 0):y1 + 9, max(x0 - 8, 0):x1 + 9]
+        goc[o] = np.maximum(goc[o], ndi.minimum_filter(C[o], (9, 9, 1)))                  # mép chấm sáng lệch vài phần trăm so với mặt nạ: không cho tối hơn lá khẩu quanh đó
+        v = cham(goc, PHOI)
         return v * (1 - m) + mau_lo * m, A
     return cham(C / np.maximum(A, 1e-3)[..., None], PHOI), A
 

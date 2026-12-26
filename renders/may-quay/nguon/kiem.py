@@ -43,7 +43,7 @@ def bo_khung(ten, W, H, N, moc, tran_mb, vung):
     xet(mb < tran_mb, f"{ten}: tổng {mb:.2f} MB (trần {tran_mb})")
     xet(K["so_khung"] == N and len(K["khung"]) == N, f"{ten}: khung.json đủ {N} mục")
     dung, day, mo_ = moc[1], moc[2], moc[3]
-    sai_co, dac, thung, ngoai, chay, chu_tb, chu_dinh, chop, lech, trong_het = [], [], [], [], [], [], [], [], [], []
+    sai_co, dac, thung, ngoai, chay, chu_tb, chu_dinh, chop, lech, trong_het, mep = [], [], [], [], [], [], [], [], [], [], []
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     truoc = []
     for k, p in enumerate(ds):
@@ -57,9 +57,11 @@ def bo_khung(ten, W, H, N, moc, tran_mb, vung):
         else:
             lo = K["khung"][k]["lo"]; cx, cy, r = lo["x"] / 100 * W, lo["y"] / 100 * H, lo["r_ngang"] / 100 * W
             q = np.hypot(xx + 0.5 - cx, yy + 0.5 - cy)
-            t = a[q < max(r - max(r * 0.2, 4.5), 2.0)]                       # chừa 4,5 px mép vì lúc dừng lỗ hơi nhoè do lấy nét ở vòng trước
-            if t.max() > 0:
-                thung.append((k, float(t.max())))
+            # lõi lỗ = vòng tròn lớn nhất mà mọi điểm có alpha đúng 0. Mép được phép mềm vì lúc dừng nét nằm ở vòng trước, lá khẩu hơi nhoè theo
+            if (a > 0).any():
+                loi = float(q[a > 0].min()); mep.append((r - loi, k))
+                if loi < 0.45 * r or r - loi > max(8.0, 0.03 * r):
+                    thung.append((k, round(loi / r, 2)))
             n = q > r * 1.22 + 6
             if n.any() and a[n].min() < 255:
                 ngoai.append((k, float(a[n].min())))
@@ -83,7 +85,7 @@ def bo_khung(ten, W, H, N, moc, tran_mb, vung):
             truoc.pop(0)
     xet(not sai_co, f"{ten}: mọi khung {W}x{H}" + (f", sai {sai_co[:6]}" if sai_co else ""))
     xet(not dac, f"{ten}: trước khung {dung:03d} đặc hoàn toàn" + (f", hở {dac[:6]}" if dac else ""))
-    xet(not thung, f"{ten}: từ khung {dung:03d} lòng lỗ alpha đúng 0" + (f", dư {thung[:4]}" if thung else ""))
+    xet(not thung, f"{ten}: từ khung {dung:03d} lòng lỗ alpha đúng 0, dải mép mềm nhất ở khung dừng {max(m for m, k in mep if k <= day):.1f} px" + (f", sai {thung[:4]}" if thung else ""))
     xet(not ngoai, f"{ten}: ngoài lỗ đặc 255" + (f", hở {ngoai[:4]}" if ngoai else ""))
     if lech:
         xet(max(lech)[0] < 1.5, f"{ten}: tâm lỗ trên hình lệch khung.json nhiều nhất {max(lech)[0]:.2f} px (khung {max(lech)[1]:03d})")
