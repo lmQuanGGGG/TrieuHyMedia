@@ -1,18 +1,88 @@
-# Đi trong quán Hỷ Garden, dựng bằng Blender
+# Đi trong quán Hỷ Garden: ghi chú bàn giao
 
-Một cú máy liền: sân vườn, xuyên kính vào quán, dọc bàn dài, qua cửa gỗ và hành lang vào văn phòng TRIEU HY MEDIA, rồi nâng thẳng lên tầng trên.
-Toàn bộ dựng bằng Python với Cycles, không dùng ảnh do AI tạo.
+Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc bàn dài, qua cửa gỗ và hành lang vào văn phòng TRIEU HY MEDIA, rồi nâng thẳng lên xuyên sàn tầng trên. Toàn bộ là khối dựng bằng Python, ánh sáng tính bằng Cycles (Blender), không dùng công cụ AI tạo ảnh. Kích thước và màu lấy từ bốn ảnh thật `public/hy-garden/front-yard.jpg`, `coffee-workspace.jpg`, `trieu-hy-office.jpg`, `upstairs-workspace.jpg`.
 
-## Đang ở đâu
+**Tình trạng:** khối đã chốt, không đổi nữa. Hình đang ra theo đợt, `views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`).
 
-- [x] Lấy khối nhà của `renders/nha-mo-mai/` về, giữ nguyên toạ độ (mét, X sang phải, Y vào trong, Z lên)
-- [x] 22 bộ ảnh bề mặt tự sinh 2048 điểm (màu, độ cao, độ nhám), vật liệu Cycles mới
-- [x] Bối cảnh ngoài sân: sàn gỗ kéo tới Y=-16, giàn gỗ, tấm lợp mờ, dây bóng đèn, tường rào, mái tôn, trời sau hoàng hôn
-- [ ] Đồ đạc và cây lá mức chụp gần
-- [ ] Đường máy đã kiểm va chạm, khối giao, `check.py`
+- [x] Khối, vật liệu, ánh sáng, đường máy đã bắn tia kiểm tra
 - [ ] Đợt 1: 16 hình ngang 1600×1000
 - [ ] Đợt 2: 16 hình dọc 900×1600
-- [ ] Đợt 3: hình bù
-- [ ] Đợt 4: bản nét
+- [ ] Đợt 3: 18 hình bù 1280×960
+- [ ] Đợt 4: bản nét đè cùng tên, ngang 2240×1400, dọc 1080×1920
 
-`preview/` là 6 góc cỡ nhỏ của bản dựng đầu, chỉ để xem hướng đi, không phải hình giao.
+## Tệp giao
+
+| Tệp | Nội dung |
+| --- | --- |
+| `out/views/d-00.webp` … `d-15.webp` | 16 mốc khung ngang, góc ngang 76 độ |
+| `out/views/m-00.webp` … `m-15.webp` | 16 mốc khung dọc, góc ngang 50 độ |
+| `out/views/fill-00.webp` … `fill-17.webp` | hình bù chỗ khuất, góc ngang 88 độ |
+| `out/mesh.bin`, `out/scene.json` | khối đã dựng hình |
+| `out/views.json` | mắt, điểm nhìn, góc, cỡ, tiến độ từng hình; mức phơi sáng; đường máy |
+| `out/check.py`, `out/check/` | phép thử khối khớp hình |
+| `preview/` | 6 góc cỡ nhỏ của bản dựng đầu, chỉ để xem hướng đi, không phải hình giao |
+| `nguon/` | mã dựng cảnh, vật liệu, dựng hình, xuất khối |
+
+## Quy ước cho trang
+
+- Mét. X sang phải, Y vào trong, Z lên. Dùng three.js thì đặt `camera.up = (0, 0, 1)` hoặc bọc cả cảnh trong một nhóm xoay −90 độ quanh X.
+- `mesh.bin`: vị trí uint16 ×3 theo hộp `min`..`max` từng lưới, mỗi khối dữ liệu canh theo bội số 4 byte; chỉ số u16 hoặc u32; little endian. `matrix` xếp theo cột. Tên và bố cục trường giống `renders/ke-do-nghe/out/scene.json`.
+- `kind`: `static`; `glass` là kính trong (trang không vẽ, hình đã chứa sẵn phần phản chiếu); `tv` là màn hình trong quán, kèm `corners` trên trái, trên phải, dưới phải, dưới trái.
+- Vòm trời là một nút `static` tên `troi`, bán kính 70 m: đặt `far` của máy quay từ 150 m.
+- **Vẽ cả hai mặt** (`side: DoubleSide`). Lá cây, chụp đèn, vải là mặt một lớp, và những tam giác không góc nào nhìn thấy đã được bỏ khỏi khối.
+- Ảnh gốc ở góc trên trái, điểm ảnh (i, j) phủ từ i tới i+1. Máy là lỗ kim, không méo, không viền tối, không loé, không nhoè.
+- Mã hoá màu như đề bài: `y = clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14), 0, 1) ** (1/2.2)` trên từng kênh, `c` là màu tuyến tính nhân `exposure` ghi trong `views.json`.
+- Mỗi điểm lấy màu từ hai hình cùng bộ gần nhất (theo `p`) nhìn thấy nó, trọng số nghịch với khoảng cách `p`. So độ sâu thì lấy chỗ xa nhất trong ô 3×3 điểm rồi nới 6 mm cộng 2 phần nghìn khoảng cách. Hình bù chỉ dùng ở điểm không hình cùng bộ nào thấy. `check.py` làm đúng như vậy.
+
+## Đường máy
+
+`views.json` có mục `path`: `keys` và `keys_m` là 16 mốc của hai khung, `samples.d` và `samples.m` là 201 điểm `[p, mắt x y z, nhìn x y z]` đã nối sẵn bằng đường cong đơn điệu từng trục (PCHIP): đi qua đúng mọi mốc, trơn, không vọt quá mốc. Lấy thẳng `samples` rồi nội suy tuyến tính là đi đúng đường đã bắn tia kiểm tra.
+
+Đã đo khoảng cách tới mọi vật ở 601 điểm mỗi đường (`nguon/kiem_duong.py`): không vật nào trong bán kính 12 cm, trừ mặt kính sau mốc 04 và sàn tầng trên giữa mốc 12 và 13 như đề bài.
+
+Mốc khung ngang khác đề bài:
+
+- 02: mắt (0; −6,05; 1,62) thay vì (−0,05; −6,4; 1,62). Ở chỗ cũ nệm ghế sofa lọt đúng vào góc chữ dưới bên trái.
+- 12: mắt x 3,72 thay vì 3,45, và 13: mắt x 3,60 thay vì 3,30. Lùi khỏi vách kính X=3,40 cho đủ 12 cm khi máy nâng lên.
+
+Khung dọc cùng 16 tiến độ, tự lùi 0,6 tới 1,2 m ở chỗ lùi được, máy chúc xuống 6 tới 12 độ để chủ thể nằm ở 60% trên. Mốc 02 không lùi: lùi thì ghế và bàn ngoài sân rơi vào vùng chữ. Lúc xuyên kính, máy đi giữa hai nan cửa ở X≈−2,02.
+
+## Tự quyết
+
+- **Đồ dời so với ảnh thật:** vài ghế quanh bàn dài, một ghế mây tầng trên được dời 20 tới 40 cm, một ghế mây bên trái tầng trên bỏ hẳn, để đường máy thông và góc chữ ở các mốc dừng là mặt phẳng yên.
+- **Khối giao nhẹ hơn khối dựng:** giảm lưới tới khi lệch tối đa 2,4 tới 3,6 mm (đo hai chiều), rồi bỏ những tam giác không lọt vào khung nào. Phép thử bỏ khuất đứng ở mọi hình và 101 chỗ dọc mỗi đường, xê dịch 15 cm, khung rộng hơn hình thật (đủ cho màn 4:3 và điện thoại 9:20). Máy của trang nhích theo chuột trong 15 cm thì vẫn đủ khối.
+- **Nét mảnh chỉ có trong hình:** chữ, logo, dây tóc bóng đèn, viền và đường may, phím máy tính, sợi mây đan (khối giao là một tấm phẳng đúng chỗ).
+- **Ánh sáng:** khoảng 18:30, trời xanh thẫm, mọi đèn bật, 2700 tới 3000 K. Trong nhà có thêm vài đèn tấm mềm áp trần, không thấy trong hình, để chỗ tối vẫn nhìn rõ. Kính và màn hình bỏ qua chấm phản chiếu của bóng đèn, vì chấm đó dính vào trần và tường khi chiếu hình lên khối; phản chiếu của căn phòng trên kính vẫn có.
+- **Hình ngoài sân ấm hơn mắt thường một chút**, theo đúng `front-yard.jpg`.
+- **Logo COCO và khung hình ứng dụng** trên màn hình lấy từ ảnh có sẵn trong `public/`. Chữ trên bìa sách, áp phích, bảng phân cảnh vẽ bằng mã.
+- **Hình bù chọn bằng máy** (`nguon/chon_bu.py`): đứng ở 61 chỗ dọc mỗi đường, gom những mặt không hình nào thấy, rồi lần lượt chọn chỗ đặt máy gỡ được nhiều nhất.
+
+## Chạy lại
+
+Cần Python 3.13, `pip install bpy numpy pillow scipy opencv-python-headless`. Máy 4 nhân thì chạy hai tiến trình cùng lúc với `--luong 2`; hai tiến trình tự chia việc với nhau.
+
+```bash
+export TEX=/tmp/tex
+```
+
+```bash
+cd renders/di-trong-quan/nguon && python ve_be_mat.py $TEX && python hinh_in.py $TEX
+```
+
+```bash
+python kiem_duong.py d && python kiem_duong.py m
+```
+
+```bash
+python xuat.py /tmp/tho && python chon_bu.py /tmp/tho 18 && python tia_khuat.py /tmp/tho ../out
+```
+
+Dựng hình. `--kho` giữ kết quả từng lượt; chạy lại với `--hat` khác thì các lượt được cộng dồn, hình mịn dần:
+
+```bash
+python dung.py --ra ../out/views --kho /tmp/kho --bo d --so 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 --co 2240 1400 --mau 28 --hat 1 --luong 2
+```
+
+```bash
+python xuat.py ../out --chi-views && python ../out/check.py --hinh
+```

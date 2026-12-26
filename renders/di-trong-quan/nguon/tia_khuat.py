@@ -10,7 +10,7 @@ D_ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D_)
 import importlib.util
 import duong
 def chk(o):
-    sp = importlib.util.spec_from_file_location('chk', os.path.join(D_, '..', 'out', 'check.py')); k = importlib.util.module_from_spec(sp); sp.loader.exec_module(k); k.O = o; return k
+    sp = importlib.util.spec_from_file_location('chk', os.path.join(D_, '..', 'out', 'check.py')); k = importlib.util.module_from_spec(sp); sys.modules['chk'] = k; sp.loader.exec_module(k); k.O = o; return k
 VAO, RA = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]); K = chk(VAO); V, T, NT, ND = K.doc_khoi()
 def mat_thu(thua=1):
     L = []
@@ -19,7 +19,7 @@ def mat_thu(thua=1):
     if os.path.exists(duong.BU):
         for i in range(len(json.load(open(duong.BU)))): e, l, f = duong.hinh('fill', i); L.append((e, l, f + .5, 1100, 825))
     r = np.random.default_rng(3)
-    for bo, f, w, h in (('d', 84., 1000, 640), ('m', 58., 600, 960)):
+    for bo, f, w, h in (('d', 84., 1000, 700), ('m', 58., 560, 1160)):     # rộng hơn hình: màn 4:3, điện thoại 9:20, máy nhích theo chuột
         for s in np.linspace(0, 1, 101): e, l = duong.tai(bo, s); q = r.uniform(-.15, .15, 3) * [1, 1, .7]; L.append((e + q, l + q, f, w, h))
     return L
 def mot(a):

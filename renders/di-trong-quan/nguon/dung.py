@@ -29,9 +29,14 @@ def gop(kho, ten, dich, co, phoi, q):
     canh.ghi_webp(y, dich, q); return w, n
 if __name__ == '__main__':
     A = argparse.ArgumentParser(); a = A.add_argument
-    a('--ra', default='.'); a('--bo', default='d'); a('--so', type=int, nargs='*'); a('--may', type=float, nargs='*', help='mắt(3) điểm nhìn(3) góc, lặp lại'); a('--ten', nargs='*'); a('--co', type=int, nargs=2, default=(640, 400)); a('--mau', type=int, default=24); a('--nguong', type=float, default=.03); a('--it', type=int, default=12); a('--luong', type=int, default=0); a('--cat', type=float, nargs=4); a('--duoi', default='webp'); a('--exr', action='store_true'); a('--bo-qua', action='store_true'); a('--phoi', type=float, default=E0); a('--q', type=int, default=89); a('--khong-khu', action='store_true'); a('--kho', help='thư mục giữ lượt dựng còn hạt để cộng dồn'); a('--hat', type=int, default=3); a('--co-ra', type=int, nargs=2)
+    a('--ra', default='.'); a('--bo', default='d'); a('--so', type=int, nargs='*'); a('--may', type=float, nargs='*', help='mắt(3) điểm nhìn(3) góc, lặp lại'); a('--ten', nargs='*'); a('--co', type=int, nargs=2, default=(640, 400)); a('--mau', type=int, default=24); a('--nguong', type=float, default=.03); a('--it', type=int, default=12); a('--luong', type=int, default=0); a('--cat', type=float, nargs=4); a('--duoi', default='webp'); a('--exr', action='store_true'); a('--bo-qua', action='store_true'); a('--phoi', type=float, default=E0); a('--q', type=int, default=89); a('--khong-khu', action='store_true'); a('--kho', help='thư mục giữ lượt dựng còn hạt để cộng dồn'); a('--hat', type=int, default=3); a('--co-ra', type=int, nargs=2); a('--giua', type=float, nargs='*', help='góc giữa mốc theo tiến độ p, để check.py so: ghi that-<bộ>-<p>.webp và goc.json')
     a = A.parse_args(); t = time.time(); C = nha.dung_canh(); C.lap(); C.troi(); canh.cai_dat(*a.co, a.mau, a.nguong, a.luong, a.it, not a.khong_khu); print('dựng khối %.1fs, %d vật' % (time.time() - t, len(C.ob)), flush=True); os.makedirs(a.ra, exist_ok=True)
     V = [('%s-%02d' % (a.bo, i), *duong.hinh(a.bo, i)) for i in a.so or []] + [((a.ten or [])[k] if a.ten and k < len(a.ten) else 'x%d' % k, a.may[7 * k:7 * k + 3], a.may[7 * k + 3:7 * k + 6], a.may[7 * k + 6]) for k in range(len(a.may or []) // 7)]
+    if a.giua:
+        fx = duong.FOV_D if a.bo == 'd' else duong.FOV_M; g = os.path.join(a.ra, 'goc.json'); J = {x['ten']: x for x in (json.load(open(g)) if os.path.exists(g) else [])}
+        for p in a.giua:
+            e, l = duong.tai(a.bo, p); ten = '%s-%03d' % (a.bo, round(p * 1000)); V.append(('that-' + ten, e, l, fx)); J[ten] = dict(ten=ten, file='check/that-%s.webp' % ten, set=a.bo, eye=[round(float(x), 4) for x in e], look=[round(float(x), 4) for x in l], fovX=fx, p=p)
+        json.dump(sorted(J.values(), key=lambda x: (x['set'], x['p'])), open(g, 'w'), indent=0)
     if a.kho:
         os.makedirs(a.kho, exist_ok=True); bpy.context.scene.cycles.seed = a.hat
         for ten, e, l, f in V:

@@ -10,7 +10,7 @@ D_ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D_)
 import importlib.util
 import duong
 OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(D_, '..', 'out')
-sp = importlib.util.spec_from_file_location('chk', os.path.join(D_, '..', 'out', 'check.py')); K = importlib.util.module_from_spec(sp); sp.loader.exec_module(K); K.O = OUT
+sp = importlib.util.spec_from_file_location('chk', os.path.join(D_, '..', 'out', 'check.py')); K = importlib.util.module_from_spec(sp); sys.modules['chk'] = K; sp.loader.exec_module(K); K.O = OUT
 V, T, NT, ND = K.doc_khoi()
 CO = {'d': (720, 450, 78.), 'm': (450, 800, 52.)}
 XA = np.array([ND[k]['name'] in ('troi', 'nha-xa') for k in range(len(ND))])
