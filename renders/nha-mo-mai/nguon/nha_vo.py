@@ -226,6 +226,7 @@ def kinh_tang_tren(C):
     for y in ys: L.append(hop(1.13,1.20,y-.032,y+.032,Z+.02,H3-.08,T,**k))
     L+=[hop(X0T,1.21,-.51,7.3,H3-.12,H3+.002,T,**k),hop(X0T,1.21,-.61,7.3,Z,Z+.10,T,**k),hop(1.14,1.19,-.56,7.26,Z+.98,Z+1.02,T,**k)]
     for a,b in zip(ys,ys[1:]): K.append(kinh_x(1.165,a+.03,b-.03,Z+.10,H3-.12))
+    L.append(hop(X0T-.006,1.20,7.29,7.456,Z-.10,H3,T,r=.004,chia=1.1,bo='-y'))      # nep goc che dau tuong gach phia tay
     C.them('khung-kinh-tren',L,roi=R); C.them('kinh-tren',K,loai='kinh',roi=R)
     # vach trong Y=2.66: ray san, dam tren den, ba nep, canh cua hai tay nam
     L=[hop(3.1,9.,YK-.045,YK+.045,Z,Z+.045,T,**k),hop(3.1,9.,YK-.07,YK+.07,Z+2.86,Z+3.10,T,**k)]; K=[]; xs=[3.12,4.30,5.92,7.50,8.98]

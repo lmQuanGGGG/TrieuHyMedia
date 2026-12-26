@@ -36,7 +36,7 @@ def vat_lieu():
     v('bong-sang','#ffffff',phat=(1.5,1.22,.84),phatNhom='den-nha'); v('bong-am','#ffffff',phat=(1.45,.86,.36),phatNhom='den-vuon'); v('kinh-am','#d8cbb2',phat=(1.10,.66,.27),phatNhom='den-vuon'); v('day-led','#e8d2ae',phat=(1.7,1.22,.72),phatNhom='den-nha'); v('long-chao','#f3eee2',phat=(.36,.25,.13),phatNhom='den-nha')
     v('chao-vai',nh('#8f7048','vai'),'vai',phat=(.26,.145,.055),phatNhom='den-nha'); v('nen-chay','#efe3c8',phat=(.75,.36,.09),phatNhom='den-vuon'); v('chao-sang','#f3e6cc',phat=(.95,.68,.40),phatNhom='den-nha')
     v('ti-vi',(.12,.12,.12),'bien',phat=(.92,.92,.92)); v('man-hinh-dung',(.12,.12,.12),'bien',phat=(.95,.95,.95))
-    v('kinh','#c5d3cf',mo=.10); v('kinh-khoi','#1f2424',mo=.58); v('tam-mo',nh('#cfc3a2','be-tong'),'be-tong',mo=.27); v('kinh-trang','#eef0ea',mo=.42)
+    v('kinh','#c5d3cf',mo=.10); v('kinh-khoi','#1f2424',mo=.58); v('tam-mo',nh('#cfc3a2','be-tong'),'be-tong',mo=.27,sang=1.25); v('kinh-trang','#eef0ea',mo=.42)
     C.tex=['gach','qua-tram','go','van-san','xuong-ca','be-tong','vua','da-lat','tham','dat','vo-cay','vai','la','bien']
 def huong(ax,ay,cao): h=math.hypot(ax,ay); c=math.cos(math.radians(cao)); return (-ax/h*c,-ay/h*c,-math.sin(math.radians(cao)))
 NANG={'nang-sang':((-.90,-.43),28.,.85,(1.06,.92,.74)),'nang-trua':((.20,-.98),62.,1.0,(1.08,.97,.80)),'nang-chieu':((.85,-.53),14.,.55,(1.30,.78,.40))}
@@ -113,8 +113,10 @@ def dung():
     C.ch={k:(lambda m,k=k:m['roi'] not in NK[k]) for k in NK}
     C.hs=he_gio(7.); C.nen=NEN; C.nenmau=lin(GIAY)
     thieu={t for m in C.mon for t in ({a for q in m['mieng'] for a in q.mv} if m['khoi']=='mat' else {p.m for p in m['phan']})}-set(C.vl); assert not thieu,('thieu vat lieu',thieu)
+TRONG=[((-8.97,-1.47,-.1),(1.02,4.74,3.3)),((1.22,-.56,-.1),(9.02,7.32,3.3)),((1.165,-.56,3.3),(9.02,7.32,6.45))]      # long quan, long van phong va hanh lang, long tang tren
 def xuat():
     nen=[NEN[t] for t in C.den]; al=lin(GIAY)
+    C.them_dinh=int(os.environ.get('THEM',900))       # dinh cho phep them khi chia nho luoi theo anh sang
     return C.xuat(nen_=lambda B,nhoms:nen,them=dict(nenMau=[round(float(x),5) for x in al],gio=[dict(h=h,he={t:d.get(t,0.) for t in C.den}) for h,d in GIO],gioDau=7))
 def cfg(m): return {0:'A',3:'B',1:'C'}[len(m['nhac'])]
 if __name__=='__main__':
@@ -133,6 +135,7 @@ if __name__=='__main__':
                 if not E.get('MOC') or m['ten'] in E['MOC'].split(): C.ve(os.path.join(TAM,'thu-%s.png'%m['ten']),m,he_gio(float(gio)) if gio else m['heSo'],spp=spp,w=w,h=h,an=() if E.get('DONG') else tuple(m['nuongKhi'])); print('ve',m['ten'],flush=True)
     if 'nuong' in a: C.nuong(E['NHOM'].split() if E.get('NHOM') else None,spp_mat=int(E.get('SM',48)),spp_dinh=int(E.get('SD',128)),chs=E['CH'].split() if E.get('CH') else None)
     elif 'xuat' in a: C.lap()
+    if 'bu' in a or 'nuong' in a: C.nuong_bu(E['NHOM'].split() if E.get('NHOM') else None,spp=int(E.get('SD',160)),trong=TRONG,bu={'':'B','tang-tren':'C'})
     if 'xuat' in a: xuat()
     if 've' in a:
         C.lap()

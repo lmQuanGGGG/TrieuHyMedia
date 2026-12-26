@@ -15,9 +15,9 @@ class Canh:
         s.ten=ten;s.ra=ra;s.tam=tam;s.co=co_;s.diem=diem;s.vl={};s.tex=[];s.mon=[];s.den={};s.moc=[];s.ch={};s.hs={}
         s.nen={};s.nenmau=np.ones(3)      # S cua tung nhom tren dat trong xa nha; mau dat (tuyen tinh)
         os.makedirs(ra,exist_ok=True);os.makedirs(tam,exist_ok=True)
-    def vatlieu(s,ten,mau='#ffffff',anh=None,bong=0.,phat=None,phatNhom=None,mo=None,la=False,phim=None):
-        """mau: sRGB. phat: mau phat sang tuyen tinh. mo: do duc cua kinh."""
-        s.vl[ten]=dict(mau=lin(mau),anh=anh,bong=bong,phat=np.array(phat if phat is not None else (0,0,0),float),phatNhom=phatNhom,mo=mo,la=la,phim=phim)
+    def vatlieu(s,ten,mau='#ffffff',anh=None,bong=0.,phat=None,phatNhom=None,mo=None,la=False,phim=None,sang=1.):
+        """mau: sRGB. phat: mau phat sang tuyen tinh. mo: do duc cua kinh. sang: he so mau khi may quay nhin (bu cho tam mo mong), khong doi luc nuong."""
+        s.vl[ten]=dict(mau=lin(mau),anh=anh,bong=bong,phat=np.array(phat if phat is not None else (0,0,0),float),phatNhom=phatNhom,mo=mo,la=la,phim=phim,sang=sang)
         if anh is not None and anh not in s.tex: s.tex.append(anh)
         return ten
     def them(s,ten,ds,khoi='dinh',loai='thuong',roi='',ch='A',khongbong=False):
@@ -100,6 +100,9 @@ class Canh:
             if tx is not None:
                 gt=N('ShaderNodeMath'); gt.operation='GREATER_THAN'; gt.inputs[1].default_value=.5; K(tx.outputs[1],gt.inputs[0]); tr=N('ShaderNodeBsdfTransparent'); b=N('ShaderNodeMixShader'); K(gt.outputs[0],b.inputs[0]); K(tr.outputs[0],b.inputs[1]); K(kq,b.inputs[2]); kq=b.outputs[0]
         if v['mo'] is not None:
+            # moi lop chi mang anh sang cua mat truoc (nhu du lieu xuat), nhin tu phia sau thi anh sang do lot qua: Translucent. Chi ap cho tia may quay nen khong doi ket qua nuong
+            vm=N('ShaderNodeVectorMath'); vm.operation='SCALE'; vm.inputs['Scale'].default_value=v['sang']; K(col,vm.inputs[0]); d1=N('ShaderNodeBsdfDiffuse'); K(vm.outputs[0],d1.inputs[0]); t1=N('ShaderNodeBsdfTranslucent'); K(vm.outputs[0],t1.inputs[0]); ge=N('ShaderNodeNewGeometry'); hm=N('ShaderNodeMixShader'); K(ge.outputs['Backfacing'],hm.inputs[0]); K(d1.outputs[0],hm.inputs[1]); K(t1.outputs[0],hm.inputs[2])
+            lq=N('ShaderNodeLightPath'); cm=N('ShaderNodeMixShader'); K(lq.outputs['Is Camera Ray'],cm.inputs[0]); K(kq,cm.inputs[1]); K(hm.outputs[0],cm.inputs[2]); kq=cm.outputs[0]
             tr=N('ShaderNodeBsdfTransparent'); b=N('ShaderNodeMixShader'); b.inputs[0].default_value=v['mo']; K(tr.outputs[0],b.inputs[1]); K(kq,b.inputs[2]); kq=b.outputs[0]
         v['nutphat']=None
         if v['phat'].max()>0:
@@ -207,8 +210,8 @@ class Canh:
         if bao: print('MAT NGUOC',len(L),[(k[0],k[1],round(v,4)) for k,v in L[:24]],flush=True)
         return L
     # ------------------------------------------------ nuong
-    def _mau_dinh(s,chn,ct=.09):
-        """Luoi mau: thu nho moi tam giac con ve tam roi nhac len 0,4 mm; moi dinh la mot diem lay mau."""
+    def _mau_dinh(s,chn,ct=.09,chi=None):
+        """Luoi mau: thu nho moi tam giac con ve tam roi nhac len 0,4 mm; moi dinh la mot diem lay mau. chi: chi giu cac bo ba diem duoc chon."""
         Vs=[];Ns=[];gh=[];n0=0
         for i,m in enumerate(s.mon):
             if m['khoi']!='dinh' or m['ch']!=chn: continue
@@ -241,11 +244,57 @@ class Canh:
                             pm=np.arange(len(Vv)).reshape(-1,3)[:,[0,2,1]].ravel(); Vs.append(Vv[pm]);Ns.append(-Q[pm]); gh.append((i,ti[pm],bc[pm],w[pm]))
                         else: Vs.append(Vv);Ns.append(Q); gh.append((i,ti,bc,w))
         if not Vs: return None
-        V=np.concatenate(Vs);N=np.concatenate(Ns); m=bpy.data.materials.new('trang'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); d=nt.nodes.new('ShaderNodeBsdfDiffuse'); d.inputs[0].default_value=(1,1,1,1); u=nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(d.outputs[0],u.inputs[0])
+        V=np.concatenate(Vs);N=np.concatenate(Ns); s.dm=getattr(s,'dm',{}); s.dm[chn]=s._bang_diem(gh,V,N)
+        if chi is not None: q=np.repeat(chi,3); V,N=V[q],N[q]
+        m=bpy.data.materials.new('trang'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); d=nt.nodes.new('ShaderNodeBsdfDiffuse'); d.inputs[0].default_value=(1,1,1,1); u=nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(d.outputs[0],u.inputs[0])
         o=s._luoi('mau-'+chn,V,N,np.arange(len(V)).reshape(-1,3),[m],None,None); 
         for a in('visible_diffuse','visible_glossy','visible_transmission','visible_shadow','visible_volume_scatter'): setattr(o,a,False)
         at=o.data.color_attributes.new('den','FLOAT_COLOR','POINT'); o.data.color_attributes.active_color=at; o.data.color_attributes.render_color_index=0
         o['gh']=1; s.gh=getattr(s,'gh',{}); s.gh[chn]=gh; return o
+    def _bang_diem(s,gh,V,N):
+        """Moi mon nam o doan nao trong day diem mau, cung vi tri diem: de biet mon nao doi hinh so voi lan nuong truoc."""
+        ten=[];dau=[];so=[];o=0
+        for g in gh:
+            t=s.mon[g[0]]['ten']
+            if ten and ten[-1]==t: so[-1]+=len(g[1])
+            else: ten.append(t);dau.append(o);so.append(len(g[1]))
+            o+=len(g[1])
+        assert len(set(ten))==len(ten),'trung ten mon'; return dict(V=V.astype(np.float32),N=N.astype(np.float32),ten=ten,dau=dau,so=so)
+    def _nuong_dinh(s,od,t,spp):
+        """Nuong mot luoi mau cho nhom den t, tra ve mau x 3."""
+        sc=bpy.context.scene; s.bat({t:1})
+        for q in sc.objects: q.select_set(False)
+        od.hide_render=False; od.select_set(True); bpy.context.view_layer.objects.active=od; sc.cycles.samples=spp; sc.render.bake.target='VERTEX_COLORS'
+        bpy.ops.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'},target='VERTEX_COLORS',use_clear=True); B=np.empty(len(od.data.vertices)*4,np.float32); od.data.color_attributes['den'].data.foreach_get('color',B); od.select_set(False); return B.reshape(-1,4)[:,:3].copy()
+    def nuong_bu(s,nhoms=None,spp=160,trong=(),ngoai='A',bu=None):
+        """Nuong bu cho luoi `dinh`, khong dung toi ban do anh sang:
+        1. mon nao doi hinh so voi lan nuong truoc (tep diem-*.npz) thi nuong lai rieng mon do;
+        2. trong cau hinh `ngoai` (nha dong kin), diem den thui vi ap sat mai, hoac diem quay vao trong nha (hop `trong`), lay anh sang luc da nhac: bu={roi: cau hinh}."""
+        s.lap(); nhoms=nhoms or list(s.den)
+        for bt,_ in s.nut['mep']: bt.inputs[1].default_value=0
+        def chay(chn,chi,cau,B):
+            od=s._mau_dinh(chn,chi=chi); s.cauhinh(cau); od.hide_render=False; q=np.repeat(chi,3); a=time.time()
+            for t in nhoms: B[t][q]=s._nuong_dinh(od,t,spp)
+            bpy.data.objects.remove(od); print('  bu %s theo cau hinh %s: %d diem, %.0fs'%(chn,cau,q.sum(),time.time()-a),flush=True)
+        for chn in sorted({m['ch'] for m in s.mon if m['khoi']=='dinh'}):
+            o=s._mau_dinh(chn); bpy.data.objects.remove(o); d=s.dm[chn]; n=len(d['V']); p=os.path.join(s.tam,'diem-%s.npz'%chn); z=np.load(p); cu={t:(a,b) for t,a,b in zip(z['ten'].tolist(),z['dau'].tolist(),z['so'].tolist())}; Vc=z['V']
+            B={t:np.zeros((n,3),np.float32) for t in nhoms}; R={t:np.load(os.path.join(s.tam,'dinh-%s-%s.npy'%(chn,t))) for t in nhoms}; moi=np.zeros(n,bool); doi=[]
+            for t,a,b in zip(d['ten'],d['dau'],d['so']):
+                if t in cu and cu[t][1]==b and np.abs(Vc[cu[t][0]:cu[t][0]+b]-d['V'][a:a+b]).max()<1e-4:
+                    for k in nhoms: B[k][a:a+b]=R[k][cu[t][0]:cu[t][0]+b]
+                else: moi[a:a+b]=True; doi.append(t)
+            print('cau hinh',chn,'mon doi hinh:',doi,flush=True)
+            if moi.any(): chay(chn,moi[::3],chn,B)
+            if chn==ngoai and bu:
+                den=sum(B[t].sum(1) for t in nhoms)<1e-3; P=d['V']+d['N']*.05; tr=np.zeros(n,bool)
+                for lo,hi in trong: tr|=((P>np.array(lo))&(P<np.array(hi))).all(1)
+                for roi,cau in bu.items():
+                    q=np.zeros(n,bool)
+                    for t,a,b in zip(d['ten'],d['dau'],d['so']):
+                        if next(m for m in s.mon if m['ten']==t)['roi']==roi: q[a:a+b]=(den|tr)[a:a+b]
+                    if q.any(): chay(chn,q.reshape(-1,3).any(1),cau,B)
+            for t in nhoms: s._luu(os.path.join(s.tam,'dinh-%s-%s.npy'%(chn,t)),B[t])
+            np.savez(p,V=d['V'],ten=np.array(d['ten']),dau=np.array(d['dau']),so=np.array(d['so']))
     def nuong(s,nhoms=None,spp_mat=64,spp_dinh=128,chs=None):
         """Nuong tung nhom, tung cau hinh; luu ket qua tho vao s.tam de xuat lai khong can nuong."""
         s.lap(); sc=bpy.context.scene; nhoms=nhoms or list(s.den); chs=chs or sorted({m['ch'] for m in s.mon})
@@ -255,7 +304,7 @@ class Canh:
             t=b.node_tree.nodes.new('ShaderNodeTexImage'); t.image=im; b.node_tree.nodes.active=t; t.select=True
         for chn in chs:
             oms=[(k,o) for k,o in s.ob.items() if isinstance(k,tuple) and k[0]==chn]; od=s._mau_dinh(chn); s.cauhinh(chn)
-            if od is not None: print('CAU HINH',chn,'diem mau dinh',len(od.data.vertices),flush=True)
+            if od is not None: d=s.dm[chn]; np.savez(os.path.join(s.tam,'diem-%s.npz'%chn),V=d['V'],ten=np.array(d['ten']),dau=np.array(d['dau']),so=np.array(d['so'])); print('CAU HINH',chn,'diem mau dinh',len(od.data.vertices),flush=True)
             for t in nhoms:
                 s.bat({t:1}); 
                 for q in sc.objects: q.select_set(False)
@@ -275,30 +324,23 @@ class Canh:
     def _luu(s,p,B): np.save(p+'.tam.npy',B); os.replace(p+'.tam.npy',p)
     # ------------------------------------------------ giai anh sang dinh
     def _giai(s,nhoms):
-        """Binh phuong toi thieu: gia tri tai dinh sao cho noi suy trong tam giac khop cac diem mau."""
-        import scipy.sparse as sp, scipy.sparse.linalg as sl
+        """Dat anh sang len dinh, chia nho luoi cho noi suy sai nhieu (min_sang.py). s.them_dinh: so dinh duoc phep them."""
+        import min_sang; from be_mat import tb
+        KH=('V','N','U','T','vm','mi'); ds=[]; mau=[]
         for m in s.mon:
-            if m['khoi']=='dinh': m['den']=np.zeros((len(m['V']),len(nhoms),3))
+            if m['khoi']!='dinh': continue
+            if 'goc' in m: m.update(m['goc'])       # goi lai lan nua: ve luoi goc, vi diem mau tho theo luoi goc
+            m['goc']={k:m[k] for k in KH}; m['den']=np.zeros((len(m['V']),len(nhoms),3))
         for chn in sorted({m['ch'] for m in s.mon if m['khoi']=='dinh'}):
             if not hasattr(s,'gh') or chn not in s.gh: o=s._mau_dinh(chn); bpy.data.objects.remove(o)
-            gh=s.gh[chn]; D=np.stack([np.load(os.path.join(s.tam,'dinh-%s-%s.npy'%(chn,t))) for t in nhoms],1)   # mau x nhom x 3
-            o=np.cumsum([0]+[len(g[1]) for g in gh])
+            gh=s.gh[chn]; D=np.stack([np.load(os.path.join(s.tam,'dinh-%s-%s.npy'%(chn,t))) for t in nhoms],1).astype(float); o=np.cumsum([0]+[len(g[1]) for g in gh])   # mau x nhom x 3
             for i in sorted({g[0] for g in gh}):
-                m=s.mon[i]; k=np.round(np.concatenate([m['V']*5000,m['N']*40],1)).astype(np.int64); 
-                if m['loai']=='la': kk=np.arange(len(k)); un=len(k)
-                else: _,kk=np.unique(k,axis=0,return_inverse=True); kk=kk.ravel(); un=kk.max()+1
-                R=[];C=[];W=[];S=[];ww=[];n=0
-                for j,g in enumerate(gh):
-                    if g[0]!=i: continue
-                    L=len(g[1]); d=D[o[j]:o[j+1]]; R.append(np.repeat(np.arange(L),3)+n);C.append(kk[m['T'][g[1]]].ravel());W.append(g[2].ravel());S.append(d)
-                    toi=d.sum((1,2))<1e-4; ww.append(g[3]*np.where(toi,.03,1)); n+=L
-                R=np.concatenate(R);C=np.concatenate(C);W=np.concatenate(W);S=np.concatenate(S);ww=np.concatenate(ww)+1e-9
-                A=sp.csr_matrix((W,(R,C)),shape=(n,un)); AtW=A.T.multiply(ww).tocsr(); M=(AtW@A).tocsr(); dg=np.asarray(AtW.sum(1)).ravel()
-                T=kk[m['T']]; E=np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]); E=np.unique(np.sort(E,1),axis=0); E=E[E[:,0]!=E[:,1]]
-                V=np.zeros((un,3)); V[kk]=m['V']; Nn=np.zeros((un,3)); Nn[kk]=m['N']; ln=np.linalg.norm(V[E[:,0]]-V[E[:,1]],axis=1); cn=np.clip((Nn[E[:,0]]*Nn[E[:,1]]).sum(1),0,1)
-                we=.05*(dg[E[:,0]]+dg[E[:,1]])/2*cn**4+1e-10; G=sp.csr_matrix((we,(E[:,0],E[:,1])),shape=(un,un)); G=G+G.T; Lp=sp.diags(np.asarray(G.sum(1)).ravel())-G
-                X=sl.splu((M+Lp+sp.eye(un)*1e-12).tocsc()).solve(np.asarray(AtW@S.reshape(n,-1)))
-                m['den']=np.maximum(X,0).reshape(un,len(nhoms),3)[kk]
+                J=[j for j,g in enumerate(gh) if g[0]==i]; ds.append(min_sang.Mon(s.mon[i],*[np.concatenate([gh[j][k] for j in J]) for k in(1,2,3)],np.concatenate([D[o[j]:o[j+1]] for j in J])))
+                mau.append(np.array([[*(s.vl[t]['mau']*(tb(s.ra,s.vl[t]['anh']) if s.vl[t]['anh'] is not None else 1)),1 if s.vl[t]['mo'] is None else s.vl[t]['mo']] for t in s.mon[i]['mats']]))
+        canh=[]
+        for m in s.moc:
+            f=np.array(m['nhin'],float)-m['mat']; f/=np.linalg.norm(f); r=np.cross(f,(0,0,1)); r/=np.linalg.norm(r); t=math.tan(math.radians(m['gocNgang'])/2); canh.append(dict(mat=np.array(m['mat'],float),f=f,r=r,u=np.cross(r,f),tx=t,ty=t*.76,F=480/t,he=np.array([(m.get('heSo') or s.hs).get(q,0) for q in nhoms],float),an=set(m.get('nuongKhi') or [])))
+        min_sang.dat(ds,canh,mau,getattr(s,'them_dinh',0))
     # ------------------------------------------------ ghep ban do + khu hat
     def _bando(s,nhoms,khu=True):
         """Ghep moi manh vao mot ban do, khu hat, lap muot phan khong dung (lo cua, khe giua cac manh) de anh nen gon."""
@@ -331,12 +373,16 @@ class Canh:
     def xuat(s,nhoms=None,khu=True,nen_=None,them=None):
         from PIL import Image
         nhoms=nhoms or list(s.den); s._giai(nhoms); B=s._bando(nhoms,khu) if s.xepkq else []
+        xa=None
+        if s.moc:                           # la va kinh xep tu xa toi gan theo may tong the, de tron dung thu tu
+            hg=np.array(s.moc[0]['nhin'],float)-s.moc[0]['mat']; hg/=np.linalg.norm(hg); xa=lambda V:-(V-np.array(s.moc[0]['mat']))@hg
         dinhk=[]
-        for k,t in enumerate(nhoms):
-            a=[B[k][s.phu].ravel()] if B else []; a+= [m['den'][:,k].ravel() for m in s.mon if m['khoi']=='dinh']; dinhk.append(float(max(np.percentile(np.concatenate(a),99.7),1e-3)))
+        for k,t in enumerate(nhoms):        # muc 99,7% tinh tren nhung diem co nhan den cua nhom: den vuon chi roi san, tinh ca trong nha thi muc qua thap va xa sat bong den bi cat
+            a=[B[k][s.phu].max(1)] if B else []; a+=[m['den'][:,k].max(1) for m in s.mon if m['khoi']=='dinh']; a=np.concatenate(a); a=a[a>.1*np.percentile(a,99.7)]; dinhk.append(float(max(np.percentile(a,99.7) if len(a) else 0,1e-3)))
+        cat=lambda S,d:S*np.minimum(1,d/np.maximum(S.max(-1,keepdims=True),1e-9))      # diem vuot muc: ha deu ba kenh de giu mau, khong cat rieng tung kenh
         os.makedirs(os.path.join(s.ra,'den'),exist_ok=True); tepden=[]
         for k in range(len(B)):
-            q=np.round(255*np.sqrt(np.clip(B[k]/dinhk[k],0,1))).astype(np.uint8); f='den/%d.webp'%k; p=os.path.join(s.ra,f); Image.fromarray(q).save(p+'.tam','WEBP',quality=84,method=6); os.replace(p+'.tam',p); tepden.append(f)
+            q=np.round(255*np.sqrt(np.clip(cat(B[k],dinhk[k])/dinhk[k],0,1))).astype(np.uint8); f='den/%d.webp'%k; p=os.path.join(s.ra,f); Image.fromarray(q).save(p+'.tam','WEBP',quality=84,method=6); os.replace(p+'.tam',p); tepden.append(f)
         # hop bao
         P=np.concatenate([m['V'] for m in s.mon if m['khoi']=='dinh']+[q.V for m in s.mon if m['khoi']=='mat' for q in m['mieng']]); lo,hi=P.min(0),P.max(0)
         vli=list(s.vl); 
@@ -348,11 +394,11 @@ class Canh:
         thu={'thuong':0,'man':1,'la':2,'kinh':3}; js_mon=[]; kho={}
         for kh in('mat','dinh'):
             Va=[];Na=[];Ua=[];Da=[];Ia=[];nv=0;ni=0
-            for m in sorted([m for m in s.mon if m['khoi']==kh],key=lambda m:(thu[m['loai']],m['roi'])):
+            for m in sorted([m for m in s.mon if m['khoi']==kh],key=lambda m:(thu[m['loai']],xa(m['V']).mean() if kh=='dinh' and xa and m['loai'] in('la','kinh') else 0,m['roi'])):
                 if kh=='mat':
                     L=m['mieng']; o=np.cumsum([0]+[len(q.V) for q in L]); V=np.concatenate([q.V for q in L]);N=np.concatenate([q.N for q in L]);U=np.concatenate([q.U for q in L]);D=np.round(np.concatenate([q.den for q in L])/s.co*65535).astype('<u2');T=np.concatenate([q.T+o[i] for i,q in enumerate(L)]); mi=np.concatenate([np.array([vi[t] for t in q.mv]) for q in L])
                 else:
-                    V,N,U,T=m['V'],m['N'],m['U'],m['T']; mi=np.array([vi[t] for t in m['mats']])[m['vm']]; E=np.sqrt(np.clip(m['den']/np.array(dinhk)[None,:,None],0,1)); D=np.concatenate([np.round(255*E),np.full((len(V),len(nhoms),1),255)],2).astype('u1').reshape(len(V),-1)
+                    V,N,U,T=m['V'],m['N'],m['U'],m['T']; T=T[np.argsort(xa(V[T].mean(1)),kind='stable')] if xa and m['loai'] in('la','kinh') else T; mi=np.array([vi[t] for t in m['mats']])[m['vm']]; dk=np.array(dinhk)[None,:,None]; E=np.sqrt(np.clip(cat(m['den'],dk)/dk,0,1)); D=np.concatenate([np.round(255*E),np.full((len(V),len(nhoms),1),255)],2).astype('u1').reshape(len(V),-1)
                 U=np.stack([U[:,0],1-U[:,1]],1).astype('<f4'); kv=np.concatenate([vt(V,mi).view('u1').reshape(len(V),-1),pt(N).view('u1').reshape(len(V),-1),np.round(U*4096).astype('<i4').view('u1').reshape(len(V),-1),D.view('u1').reshape(len(V),-1)],1)
                 _,dau,ng=np.unique(kv,axis=0,return_index=True,return_inverse=True); ng=ng.ravel(); thutu=np.argsort(dau); vtri=np.empty_like(thutu); vtri[thutu]=np.arange(len(thutu)); dau=dau[thutu]; T=vtri[ng[T]]; T=T[(T[:,0]!=T[:,1])&(T[:,1]!=T[:,2])&(T[:,2]!=T[:,0])]
                 T=toi_uu(T,len(dau)); mp=np.full(len(dau),-1); u,ii=np.unique(T.ravel(),return_index=True); tt=u[np.argsort(ii)]; mp[tt]=np.arange(len(tt)); dau=dau[tt]; T=mp[T]
@@ -369,9 +415,9 @@ class Canh:
         nen=nen_(B,nhoms) if nen_ else [[0,0,0]]*len(nhoms)
         r=lambda a,k=5:[round(float(x),k) for x in a]
         js=dict(v=2,hop=dict(min=r(lo,6),max=r(hi,6)),nhom=[dict(ten=t,dinh=round(dinhk[k],5),nen=r(nen[k])) for k,t in enumerate(nhoms)],anh=['tex/%s.webp'%t for t in s.tex],
-            vatlieu=[dict(ten=v,anh=s.tex.index(s.vl[v]['anh']) if s.vl[v]['anh'] is not None else -1,mau=r(s.vl[v]['mau']),bong=s.vl[v]['bong'],phat=r(s.vl[v]['phat']),phatNhom=nhoms.index(s.vl[v]['phatNhom']) if s.vl[v]['phatNhom'] in nhoms else -1,**({'mo':s.vl[v]['mo']} if s.vl[v]['mo'] is not None else {})) for v in vli],
+            vatlieu=[dict(ten=v,anh=s.tex.index(s.vl[v]['anh']) if s.vl[v]['anh'] is not None else -1,mau=r(s.vl[v]['mau']*s.vl[v]['sang']),bong=s.vl[v]['bong'],phat=r(s.vl[v]['phat']),phatNhom=nhoms.index(s.vl[v]['phatNhom']) if s.vl[v]['phatNhom'] in nhoms else -1,**({'mo':s.vl[v]['mo']} if s.vl[v]['mo'] is not None else {})) for v in vli],
             bando=dict(co=s.co,tep=tepden),mat=kho.get('mat'),dinh=kho.get('dinh'),mon=js_mon,moc=s.moc,heSoMau=s.hs,**(them or {}))
-        p=os.path.join(s.ra,'canh.json'); open(p+'.tam','w').write(json.dumps(js,ensure_ascii=False,indent=1)); os.replace(p+'.tam',p); s.js=js
+        p=os.path.join(s.ra,'canh.json'); open(p+'.tam','w').write(gon(js)); os.replace(p+'.tam',p); s.js=js
         tong=0
         for g,_,f in os.walk(s.ra):
             if 'so-sanh' in g: continue
@@ -391,6 +437,10 @@ class Canh:
         sc.camera=o; sc.cycles.samples=spp; sc.cycles.use_adaptive_sampling=True; sc.cycles.adaptive_threshold=.02; sc.cycles.use_denoising=True; sc.cycles.denoiser='OPENIMAGEDENOISE'; sc.render.resolution_x=w;sc.render.resolution_y=h;sc.render.resolution_percentage=100;sc.render.image_settings.file_format='PNG';sc.render.filepath=ra; sc.render.film_transparent=False
         bpy.ops.render.render(write_still=True); bpy.data.objects.remove(o)
 
+def gon(js):
+    """JSON gon ma van doc duoc: moi truong mot dong, moi phan tu cua danh sach dai mot dong."""
+    g=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':'))
+    return '{'+',\n'.join('%s:%s'%(g(k),'['+',\n '.join(g(x) for x in v)+']' if isinstance(v,list) and len(v)>1 and isinstance(v[0],dict) else g(v)) for k,v in js.items())+'}\n'
 def lap_muot(B,dung):
     """Lap cac diem khong dung bang trung binh nhieu tang (keo xuong roi day len): giu nguyen diem dung, phan con lai bien doi cham."""
     n=B.shape[0]; T=[(np.where(dung[...,None],B,0).astype(np.float32),dung.astype(np.float32))]

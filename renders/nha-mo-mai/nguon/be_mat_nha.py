@@ -221,7 +221,11 @@ def bang_bien():
     return lin(np.asarray(im.resize((S,S),Image.LANCZOS)).astype(float)/255)
 if __name__=='__main__':
     import sys; ra=sys.argv[1]; T={'gach':(gach,62),'qua-tram':(qua_tram,70),'go':(go_sang,72),'van-san':(van_san,72),'xuong-ca':(xuong_ca,72),'be-tong':(be_tong,66),'da-lat':(da_lat,70),'tham':(tham_soi,38),'dat':(dat,38),'vo-cay':(vo_cay,26),'vua':(vua,60),'vai':(lambda:__import__('be_mat').vai(n=150),26)}
+    from scipy.ndimage import gaussian_filter; MUOT={'tham':.62,'vo-cay':.55,'dat':.6}
     for t in(sys.argv[2:] or list(T)+['la','bien']):
         if t=='la': B,Q=bang_la(); luu(ra,'la',B,q=72,alpha=Q)
         elif t=='bien': luu(ra,'bien',bang_bien(),q=82)
-        else: luu(ra,t,T[t][0](),q=T[t][1])
+        else:
+            A=T[t][0]()
+            if t in MUOT: A=gaussian_filter(A,(MUOT[t],MUOT[t],0),mode='wrap')      # bo hat nho hon 1 diem: mat khong thay, anh nhe di mot phan ba
+            luu(ra,t,A,q=T[t][1])
