@@ -306,7 +306,7 @@ def chu_mo(d, x, y, w, rs, cao=9, m=(120, 114, 106)):
 
 def phong_may(c):
     from PIL import ImageFont
-    for p in ('/usr/share/fonts/truetype/freefont/FreeMono.ttf', '/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'):
+    for p in ('/usr/share/fonts/truetype/freefont/FreeMonoBold.ttf', '/usr/share/fonts/truetype/freefont/FreeMono.ttf', '/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'):
         if os.path.exists(p):
             return ImageFont.truetype(p, int(c))
     return ImageFont.load_default(int(c))
@@ -377,6 +377,11 @@ TRANG = [  # (loại, lời): 0 đề cảnh, 1 hành động, 2 tên nhân vậ
     (2, 'LÂM'), (3, 'Dài thì người xem mới kịp nhớ.'),
     (0, '14. NGOẠI. SÂN VƯỜN - TỐI'),
     (1, 'Dây đèn vừa bật. Cả đoàn ngồi quanh chiếc bàn gỗ, xem lại những gì đã quay trong ngày.'),
+    (2, 'THẢO'), (3, 'Đoạn này. Đúng đoạn này.'),
+    (1, 'Không ai nhắc ai, cả bàn lặng yên xem tới hết.'),
+    (0, '15. NỘI. XE CỦA ĐOÀN - SÁNG SỚM'),
+    (1, 'Thùng máy xếp chật ghế sau. Đài rè rè báo thời tiết. Lâm tựa đầu vào cửa kính, mắt vẫn mở.'),
+    (2, 'LÂM'), (3, 'Hôm nay có nắng.'),
 ]
 
 
@@ -389,36 +394,36 @@ def kich_ban():
         W, H = 210 * R, 297 * R
         muc = Image.new('L', (W, H), 0)
         d = ImageDraw.Draw(muc)
-        f = phong_may(4.25 * R)
+        f = phong_may(5.2 * R)
         b = f.getlength('0')
         def dong(x, y, t):
             for i, c in enumerate(t):
                 if c != ' ':
-                    d.text((x * R + i * b + rs.normal(0, .25), y * R + rs.normal(0, .35)), c, fill=int(rs.uniform(205, 255)), font=f, anchor='ls', stroke_width=1)
+                    d.text((x * R + i * b + rs.normal(0, .25), y * R + rs.normal(0, .35)), c, fill=int(rs.uniform(205, 255)), font=f, anchor='ls', stroke_width=2)
         dong(181, 17, '%d.' % (7 + k0))
         y = 29.
         for loai, t in (TRANG[k0:] + TRANG[:k0]) * 2:
-            x, rong = [(38, 60), (38, 58), (92, 30), (66, 34), (80, 24)][loai]
+            x, rong = [(32, 50), (32, 49), (88, 25), (60, 29), (74, 21)][loai]
             t = t.split()
             while t:
                 q = ''
                 while t and len(q) + len(t[0]) + 1 <= rong:
                     q += t.pop(0) + ' '
                 dong(x, y, q)
-                y += 4.35
-            y += 4.35 if loai in (0, 1, 3) else 0
+                y += 5.3
+            y += 5.3 if loai in (0, 1, 3) else 0
             if y > 279:
                 break
         im = giay_nen(H, W, rs, mau)
         m = np.asarray(muc.filter(ImageFilter.GaussianBlur(.8)), np.float32) / 255 * (.80 + .35 * (nhieu(H, W, 40, rs) - .5) + .30 * (nhieu(H, W, 3, rs) - .5))
-        im = im * (1 - np.clip(m, 0, 1)[..., None] * np.array([.92, .925, .93]))
+        im = im * (1 - np.clip(m, 0, 1)[..., None] * np.array([.95, .953, .956]))
         im = Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8))
         d = ImageDraw.Draw(im)
-        for yy, x1 in ((76.6, 118), (150, 104)):                                 # bút chì gạch dưới, vạch lề, ghi chú bên lề
-            net_tay(d, (38 * R, yy * R), (x1 * R, (yy + .6) * R), rs, 3, (128, 121, 114), 1, 2)
-        net_tay(d, (31 * R, 92 * R), (31 * R, 128 * R), rs, 5, (178, 96, 64), 2, 2)
-        chu_mo(d, 9 * R, 104 * R, 18 * R, rs, 3.4 * R, (176, 100, 70))
-        chu_mo(d, 9 * R, 111 * R, 14 * R, rs, 3.4 * R, (176, 100, 70))
+        for yy, x1 in ((67.6, 112), (147.3, 128)):                                 # bút chì gạch dưới, vạch lề, ghi chú bên lề
+            net_tay(d, (32 * R, yy * R), (x1 * R, (yy + .6) * R), rs, 3, (128, 121, 114), 1, 2)
+        net_tay(d, (27 * R, 92 * R), (27 * R, 128 * R), rs, 5, (178, 96, 64), 2, 2)
+        chu_mo(d, 7 * R, 104 * R, 17 * R, rs, 3.4 * R, (176, 100, 70))
+        chu_mo(d, 7 * R, 111 * R, 13 * R, rs, 3.4 * R, (176, 100, 70))
         luu(im.filter(ImageFilter.GaussianBlur(.6)), ten)
 
 

@@ -279,7 +279,7 @@ def kich_ban():
             g = max(0, (.42 - v) / .42) ** 2 * (.35 + .65 * max(0, u - .2) / .8)       # góc dưới phải vênh lên
             return .0004 + venh * g + .0010 * sin(u * 5 + i) * (1 - v) * .5
         me = to_giay(f'to-kb-{i}', .210, .297, 12, 16, f)
-        dat(f'to-kb-{i}', me, V.giay_in('kb-trang.png' if cuoi else 'kb-trang2.png', .04), M @ Tr(.002 + dx, -.004 + dy, .0034 + day + i * .0005) @ Rz(a), tron=60)
+        dat(f'to-kb-{i}', me, V.giay_in('kb-trang.png' if cuoi else 'kb-trang2.png', .04, toi=.46), M @ Tr(.002 + dx, -.004 + dy, .0034 + day + i * .0005) @ Rz(a), tron=60)
     # kẹp giấy thép đen, càng dây mạ
     dg = V.son_den(.32, '#161616', .04)
     zk = .0034 + day / 2

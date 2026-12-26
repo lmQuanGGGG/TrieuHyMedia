@@ -7,7 +7,7 @@ import numpy as np
 
 # mức góp của từng nhóm đèn vào lớp a, chỉnh sau khi dựng không phải dựng lại
 PHONG = 4 / 3                # cả phòng sáng thêm so với đèn đặt trong cảnh
-GOP = dict(ban=1.0, ke=.80, ray=1.25, vuon=1.0, phu=1.0)
+GOP = dict(ban=.88, ke=.80, ray=1.25, vuon=1.0, phu=1.0)
 E_A, E_B = 1.5, 2.0          # mức phơi của hai lớp lúc ghi tệp (để chỗ tối đủ bậc xám); hình đúng ý là cong(a + phim * b), không nhân thêm
 
 
