@@ -59,7 +59,7 @@ mau  = cong(sang)
 - **Gạch và sàn**: hình dựng từng viên gạch có mạch lõm, từng thanh sàn vát mép; khối xuất là mặt phẳng thay thế nằm giữa mặt gạch và đáy mạch, lệch xa nhất 3,6 mm.
 - **Khối giản lược**: mỗi món được rút gọn tới mức thưa nhất mà mặt vẫn lệch dưới 0,3 mm (đồ trên bàn), 0,8 mm (ghế), 2 mm (bóng đèn ngoài vườn), đo hai chiều với lưới gốc. Vì vậy cả phòng chỉ khoảng 80 nghìn tam giác, `mesh.bin` 0,7 MB.
 - **Vườn** là tấm ảnh đặt xa 5 m và hai dây bóng đèn thật treo ở giữa, nên khi máy đi vẫn thấy có chiều sâu.
-- **Hình bù** chọn bằng máy (`ma/chon_bu.py`): đi dọc hai đường máy, gom mọi điểm trên khối mà không mốc nào thấy, rồi lần lượt chọn chỗ đặt máy che được nhiều nhất; ba tấm đầu luôn chúc xuống mặt bàn. Trước khi có hình bù, ở chỗ giữa mốc còn hở trung bình 0,26% khung hình (nhiều nhất 1,2%); có hình bù thì còn 0,02% (nhiều nhất 0,3%).
+- **Hình bù** chọn bằng máy (`ma/chon_bu.py`): đi dọc hai đường máy, gom mọi điểm trên khối mà không mốc nào thấy, rồi lần lượt chọn chỗ đặt máy che được nhiều nhất; ba tấm đầu luôn chúc xuống mặt bàn. Riêng tấm 03 chọn lại (`--thay 3`): chỗ chọn lần đầu đứng sát tường và nhìn quá xiên, mạch gạch lõm in lên mặt phẳng bị lệch vài điểm ảnh; chỗ mới đứng trên màn hình, chúc xuống khoảng tường phía sau. Trước khi có hình bù, ở chỗ giữa mốc còn hở trung bình 0,26% khung hình (nhiều nhất 1,2%); có hình bù thì còn 0,02% (nhiều nhất 0,3%).
 - **Khử hạt** bằng OIDN chạy ngoài Blender, từng lớp đèn một, có lớp màu nền và pháp tuyến đã lọc trước. Bỏ bước lọc trước thì thảm và thớ gỗ bị vuốt nhoè.
 - Nhóm đèn tách riêng lúc dựng (đèn bàn, đèn kệ, đèn ray, vườn, sáng dịu, màn hình). Mức góp vào lớp a chỉnh ở đầu `ma/ghep.py`, không phải dựng lại hình.
 

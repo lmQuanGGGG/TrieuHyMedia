@@ -1,13 +1,16 @@
 # -*- coding: utf-8 -*-
 """Chọn vị trí máy cho hình bù. Đi dọc đường máy (ngang và dọc), nhìn rộng hơn khung thật một chút, gom những điểm trên khối mà không mốc nào
 của bộ đó thấy; rồi chọn dần các máy góc rộng 88 độ che được nhiều điểm nhất, ưu tiên nhìn gần và nhìn thẳng mặt.
-  python chon_bu.py [thư-mục-out] [số hình]      ghi bu.json cạnh tệp này (chỉ cần numpy và Pillow)"""
+  python chon_bu.py [thư-mục-out] [số hình]      ghi bu.json cạnh tệp này (chỉ cần numpy và Pillow)
+  python chon_bu.py [thư-mục-out] --thay 3       giữ các tấm khác, chọn lại riêng tấm 3 và đòi nhìn thẳng hơn: mạch gạch lõm 3,6 mm mà khối
+                                                 xuất là mặt phẳng, nên nhìn tường gạch xiên quá 60 độ thì viên gạch in lên khối bị lệch chỗ"""
 import sys, os, json, itertools
 import multiprocessing as mp
 import numpy as np
 D = os.path.dirname(os.path.abspath(__file__))
 ra = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else os.path.join(D, '..', 'out'))
-SO = int(sys.argv[2]) if len(sys.argv) > 2 else 12
+THAY = int(sys.argv[sys.argv.index('--thay') + 1]) if '--thay' in sys.argv else None
+SO = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 12
 sys.path[:0] = [ra, D]
 import check
 import duong_may as DM
@@ -19,8 +22,11 @@ NT /= np.maximum(np.linalg.norm(NT, axis=1), 1e-15)[:, None]
 BO = np.array([d['name'] in ('vuon', 'den-vuon', 'man-hinh') for d in N])      # vườn ở xa và mặt màn hình không cần bù
 
 
-def nhin(may, P, Nn=None, iz=None):
-    """Điểm nào máy thấy; có pháp tuyến thì bỏ góc nhìn quá xiên."""
+GACH = np.array([d['name'] == 'tuong-gach' for d in N])
+
+
+def nhin(may, P, Nn=None, iz=None, xien=.12):
+    """Điểm nào máy thấy; có pháp tuyến thì bỏ góc nhìn quá xiên (cos góc so với pháp tuyến dưới 'xien', một số hoặc từng điểm một số)."""
     iz = check.to_sau(V, T, may)[0] if iz is None else iz
     x, y, z = may.chieu(P)
     q = np.zeros(len(P), np.float32)
@@ -31,7 +37,7 @@ def nhin(may, P, Nn=None, iz=None):
         d = may.e - P[I]
         L = np.linalg.norm(d, axis=1)
         c = np.abs((d * Nn[I]).sum(1)) / L
-        m &= c > .12
+        m &= c > (xien[I] if np.ndim(xien) else xien)
         g = np.clip(c * 2.2, .3, 1) * np.clip(1.6 / L, .35, 1)      # nét hơn khi đứng gần và nhìn thẳng
     q[I[m]] = g[m]
     return q
@@ -68,7 +74,7 @@ def ho(viec):
     for (b, i), (m, iz) in MAY.items():
         if b == bo:
             thay |= nhin(m, P, None, iz) > 0
-    return P[~thay], NT[t[~thay]]
+    return P[~thay], NT[t[~thay]], GACH[K[t[~thay]]]
 
 
 def ung_vien():
@@ -115,8 +121,14 @@ TAM = V[T[_i, 0]] + _u[:, None] * (V[T[_i, 1]] - V[T[_i, 0]]) + _v[:, None] * (V
 
 
 def cham(viec):
-    (e, l), P, Nn = viec
-    return nhin(check.May(e, l, 88, 320, 240), P, Nn)
+    (e, l), P, Nn, xien = viec
+    return nhin(check.May(e, l, 88, 320, 240), P, Nn, None, xien)
+
+
+def ghi(L):
+    t = os.path.join(D, 'bu.json')
+    json.dump([dict(eye=[round(float(v), 3) for v in e], look=[round(float(v), 3) for v in l]) for e, l in L], open(t + '.tam', 'w'), indent=0)
+    os.replace(t + '.tam', t)
 
 
 if __name__ == '__main__':
@@ -125,14 +137,31 @@ if __name__ == '__main__':
     with mp.Pool(4) as p:                                           # tách tiến trình mới để có sẵn bộ đệm vừa tính
         viec = [(bo, e, l) for bo in 'dm' for e, l in doc_duong(bo)]
         kq = p.map(ho, viec, 2)
-        P, Nn = np.vstack([k[0] for k in kq]), np.vstack([k[1] for k in kq])
+        P, Nn, G = np.vstack([k[0] for k in kq]), np.vstack([k[1] for k in kq]), np.concatenate([k[2] for k in kq])
         tl = sum(len(k[0]) for k in kq) / sum(420 * 250 if v[0] == 'd' else 230 * 420 for v in viec)
         print(f'{len(viec)} chỗ giữa mốc, trung bình {100 * tl:.2f}% khung hình không mốc nào thấy', flush=True)
         c = np.unique(np.round(P / .012).astype(int), axis=0, return_index=True, return_counts=True)      # gom ô 12 mm, nhớ số lần thấy
         P, Nn, w = P[c[1]], Nn[c[1]], np.sqrt(c[2].astype(float))
-        U = EP + [u for u in ung_vien() if trong_troi(u[0])]
+        xien = np.where(G[c[1]], .5, .25) if THAY is not None else .12
+        U = EP + ung_vien()
+        if THAY is not None:                                        # thêm những chỗ nhìn vào tường sau màn hình, sau loa
+            U += [((x, y, z), (x + dx, 1.3, lz)) for x in (-.95, -.6, -.1, .3, .7, .95, 1.2, 1.45, 1.7) for y in (.35, .55, .75, .95) for z in (.85, 1.05, 1.3, 1.6, 1.85)
+                  for dx, lz in ((0, 1.1), (-.35, 1.1), (.35, 1.1), (0, .85), (-.5, .9), (.5, .9))]
+        U = U[:len(EP)] + [u for u in U[len(EP):] if trong_troi(u[0])]
         print(len(P), 'điểm hở,', len(U), 'chỗ đặt máy thử', flush=True)
-        R = np.array(p.map(cham, [(u, P, Nn) for u in U], 4), np.float32)
+        if THAY is not None:
+            cu = [(tuple(b['eye']), tuple(b['look'])) for b in DM.bu()]
+            da = np.array(p.map(cham, [(u, P, Nn, xien) for i, u in enumerate(cu) if i != THAY], 1)).max(0)
+            con = da == 0
+            print(f'không tính tấm {THAY}: còn hở {100 * w[con].sum() / w.sum():.1f}%', flush=True)
+            R = np.array(p.map(cham, [(u, P[con], Nn[con], xien[con]) for u in U], 4), np.float32)
+            diem = (R > 0) @ w[con] + .3 * (R @ w[con])
+            j = int(diem.argmax())
+            cu[THAY] = U[j]
+            print(f'tấm {THAY}:', U[j], f'lấp thêm {100 * ((R[j] > 0) * w[con]).sum() / w.sum():.1f}%', flush=True)
+            ghi(cu)
+            sys.exit(0)
+        R = np.array(p.map(cham, [(u, P, Nn, xien) for u in U], 4), np.float32)
     da, chon = np.zeros(len(P), np.float32), []
     for i in range(SO):
         them = (np.maximum(R, da[None]) - da[None]) @ w
@@ -141,6 +170,4 @@ if __name__ == '__main__':
         chon.append(j)
         da = np.maximum(da, R[j])
         print(i, [round(x, 2) for x in U[j][0]], '->', [round(x, 2) for x in U[j][1]], f'thêm {100 * them[j] / w.sum():.1f}%, tổng thấy {100 * ((da > 0) * w).sum() / w.sum():.1f}%', flush=True)
-    t = os.path.join(D, 'bu.json')
-    json.dump([dict(eye=[round(float(v), 3) for v in U[j][0]], look=[round(float(v), 3) for v in U[j][1]]) for j in chon], open(t + '.tam', 'w'), indent=0)
-    os.replace(t + '.tam', t)
+    ghi([U[j] for j in chon])
