@@ -10,7 +10,7 @@ import numpy as np
 import duong_may as DM
 
 E = 1.7                                                              # mức phơi sáng chung, ghi vào views.json
-KHUECH = {"nen": 1.7, "den1": 1.15, "den2": 1.0, "den3": .95, "den4": .85, "den5": 1.1}   # cường độ từng nhóm, cùng cho mọi hình
+KHUECH = {"nen": 2.7, "den1": 1.15, "den2": 1.0, "den3": .95, "den4": .85, "den5": 1.1}   # cường độ từng nhóm, cùng cho mọi hình
 
 
 def ma_hoa(c, hat=1, nhieu=True):

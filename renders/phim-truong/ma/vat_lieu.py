@@ -373,8 +373,9 @@ def kinh_mong(mau='#F2F7F4'):
     s = N('kinh-mong')
     f = s.n('Fresnel', {'IOR': 1.5}).outputs[0]
     c = s.n('LayerWeight', {'Blend': .5}).outputs['Facing']
-    t = s.n('BsdfTransparent', {'Color': s.tron(s.doi(c, .78, 1.0), tt(mau), tt('#E2ECE7'))}).outputs[0]
-    g = s.n('BsdfGlossy', {'Color': (1, 1, 1, 1), 'Roughness': .02}).outputs[0]
+    t = s.n('BsdfTransparent', {'Color': s.tron(s.doi(c, .80, 1.0), tt(mau), tt('#F1F6F3'))}).outputs[0]
+    g = s.n('BsdfGlossy', {'Color': (1, 1, 1, 1), 'Roughness': .06}).outputs[0]
+    f = s.toan('MINIMUM', f, .34)                                      # mép cốc soi căn phòng tối nên chặn lại, không thì thành hai vạch đen
     lp = s.n('LightPath')
     f = s.toan('MULTIPLY', f, s.toan('SUBTRACT', 1., s.toan('MAXIMUM', lp.outputs['Is Shadow Ray'], lp.outputs['Is Diffuse Ray'])))
     return s.xong(s.n('MixShader', {0: f, 1: t, 2: g}).outputs[0])

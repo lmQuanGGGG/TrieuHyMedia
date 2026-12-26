@@ -181,7 +181,7 @@ def ly(ten, M, r=.0335, h=.118, t=.0021):
     nuoc = tien('nuoc', [(0, .0092), (a * .93, .0095), (a, .0135), (a + (b - a) * q, .011 + (h - .011) * q), (0, .0108 + (h - .011) * q)], 36)
     s = V.N('nuoc')
     s.xong(s.n('BsdfGlass', {'Color': (.97, .99, .99, 1), 'IOR': 1.33}).outputs[0]) if False else None
-    dat(ten + '-nuoc', thuan(nuoc), V.kinh('#F1F7F5', 0., 1.33, .82), M, loai='glass', tron=40)
+    dat(ten + '-nuoc', thuan(nuoc), V.kinh('#F6FAF8', 0., 1.33, .90), M, loai='glass', tron=40)
 
 
 def ban_nho(x, y):
