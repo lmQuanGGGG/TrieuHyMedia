@@ -254,6 +254,7 @@ def views(ra):
                 theo[n]['files'][f's{k}'] = f
                 theo[n]['lamps'][f's{k}'] = list(DM.DU[:k + 1])
                 theo[n].setdefault('extra', []).append(f's{k}')
+                theo[n]['extraSize'] = list(Image.open(os.path.join(ra, f)).size)
         for bo, ds in va['doan'].items():
             doan[bo] = [dict(p=[DM.P[i], DM.P[i + 1]], lamps=list(DM.LOP[i + 1][0]), use=[[n, x] for n, x in q if all(y in theo[n]['files'] for y in x) and theo[n]['ready']]) for i, q in enumerate(ds)]
     lot = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lot.json')             # màu lót từng vật (ma/mau_lot.py)

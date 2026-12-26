@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
 """Cộng thêm hình ở trạng thái đèn khác cho những góc va.json gọi tên: views/<góc>-s<k>.webp, k = số đèn đang sáng (0 là chỉ có ánh nền).
   python them.py <thư-mục-npz>[,<thư-mục-npz>...] <thư-mục-out/views> [góc ...]
-Lấy từ sáu nhóm đèn đã giữ lúc dựng nên không phải dựng lại; cùng mức phơi sáng, cùng cách mã hoá như lớp a."""
+Lấy từ sáu nhóm đèn đã giữ lúc dựng nên không phải dựng lại; cùng mức phơi sáng, cùng cách mã hoá như lớp a.
+Hình vá chỉ lấp chỗ hai mốc hai bên không thấy, nên thu nhỏ còn 1120x700 (ngang), 720x1280 (dọc) cho nhẹ bộ nhớ máy khách; hình bù giữ nguyên cỡ."""
 import sys, os, re, json
+import numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dung, duong_may as DM
+CO = {'d': (1120, 700), 'm': (720, 1280)}
 
 kho, ra = sys.argv[1].split(','), sys.argv[2]
 DS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'va.json')))['them']
@@ -17,5 +20,8 @@ for n, k in DS:
         continue
     f = next((f for f in (os.path.join(d, n + '.npz') for d in kho) if os.path.exists(f)), None)
     if f:
-        dung.luu(dung.ma_hoa(dung.cong(dung.doc_nhom(f), DM.DU[:k + 1]), 900 + k), os.path.join(ra, f'{n}-s{k}.webp'), 90)
+        a = np.asarray(dung.cong(dung.doc_nhom(f), DM.DU[:k + 1]), np.float32)
+        if n[0] in CO and a.shape[1] > CO[n[0]][0]:
+            a = cv2.resize(a, CO[n[0]], interpolation=cv2.INTER_AREA)
+        dung.luu(dung.ma_hoa(a, 900 + k), os.path.join(ra, f'{n}-s{k}.webp'), 90)
     print(n, f's{k}', 'xong' if f else 'chưa có npz', flush=True)

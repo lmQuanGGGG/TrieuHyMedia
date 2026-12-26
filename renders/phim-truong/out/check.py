@@ -176,8 +176,8 @@ def cong_thuc(J, c):
 def lay_tu_hinh(P, NP, may, ds, nguon):
     """Màu tuyến tính của các điểm P (pháp tuyến NP) khi máy đứng ở may, lấy từ các hình ds = [(góc, lớp), ...].
     Mỗi điểm trộn hai hình tốt nhất nhìn thấy nó. Hình tốt là hình đủ nét ở điểm đó (một điểm màn hình ứng với ít nhất .7 điểm hình),
-    nhìn từ hướng gần với hướng đang nhìn, và đáng tin ở chỗ đó (bản đồ độ tin <góc>-w.webp: tối dần về mép khung và mép vật che):
-        nặng = tin * (net * (1 - .45 * goc/60))^2 / (goc + .3), goc tính bằng độ.
+    nhìn từ hướng gần với hướng đang nhìn, và đáng tin ở chỗ đó (bản đồ <góc>-w.webp, t = 0 ở mép khung và mép vật che):
+        nặng = tin * (net * (1 - .45 * goc/60))^2 / (goc + .3), goc tính bằng độ, tin = exp(-9 * (1 - t)).
     Đứng đúng mốc thì goc = 0 và tin = 1 nên hình của mốc đó thắng hẳn. Hai hình nặng nhất đều bị trừ đi độ nặng của hình đứng thứ ba:
     lúc hình thứ hai và thứ ba đổi chỗ cho nhau thì cả hai đang góp 0, nên màu trên sàn không nhảy bậc.
     Sát mép một vật che phía trước thì màu vật đó lem sang, nên chỗ lấy màu lùi ra xa mép ấy tới 3 điểm hình (tính trên hình rộng 1200).
@@ -200,12 +200,12 @@ def lay_tu_hinh(P, NP, may, ds, nguon):
         con, x, y, z = con[c], x[c], y[c], z[c]
         d = P[con] - m.e
         r = np.linalg.norm(d, axis=1)
-        net = m.F * v['size'][0] / m.w / may.F * r0[con] / r * np.sqrt(np.abs((d * NP[con]).sum(1)) / r / c0[con])
+        net = m.F * (v['extraSize'] if lop[0][0] == 's' else v['size'])[0] / m.w / may.F * r0[con] / r * np.sqrt(np.abs((d * NP[con]).sum(1)) / r / c0[con])
         goc = np.degrees(np.arccos(np.clip((d * h0[con]).sum(1) / r, -1, 1)))
         s = np.clip((net - .2) / .5, 0, 1)
-        tin = lay_mau(W, x * W.shape[1] / m.w, y * W.shape[0] / m.h)[:, 0]
-        tin = np.maximum(np.maximum(tin, 1 - goc / .7), .0005)
-        g = tin * (np.maximum(s * s * (3 - 2 * s), .02) * (1 - .45 * np.minimum(1, goc / 60))) ** 2 / (goc + .3)
+        tin = np.exp(-9 * (1 - lay_mau(W, x * W.shape[1] / m.w, y * W.shape[0] / m.h)[:, 0]))
+        tin = np.maximum(tin, 1 - goc / .7)
+        g = tin * (np.maximum(s * s * (3 - 2 * s), .12) * (1 - .45 * np.minimum(1, goc / 60))) ** 2 / (goc + .3)
         lui, dem = np.zeros((2, len(con))), np.zeros(len(con))                             # tám điểm quanh chỗ lấy màu: tránh phía có vật gần máy hơn
         for a in np.arange(8) * np.pi / 4:
             a = 3 * m.w / 1200 * np.array([np.cos(a), np.sin(a)])
@@ -435,7 +435,7 @@ def main():
             xa = max(b.items(), key=lambda t: np.hypot(*t[1][:2])) if b else ('', (0, 0, 0))
             ok = a is not None and a < .6 and m < 1.6
             xau += not ok
-            print(f"{n}: viền {len(b)} vật, giữa {so(a)} px, xa nhất {so(m)} px ({xa[0]}) {'KHỚP' if ok else 'XEM LẠI'}" + (f"; tối quá không đo được: {', '.join(bo)}" if bo else ''), flush=True)
+            print(f"{n}: viền {len(b)} vật, giữa {so(a)} px, xa nhất {so(m)} px ({xa[0]}) {'KHỚP' if ok else 'XEM LẠI' if b else 'KHÔNG CÓ MÉP ĐỂ ĐO'}" + (f"; tối quá không đo được: {', '.join(bo)}" if bo else ''), flush=True)
         print(f'{time.time() - t0:.0f}s')
         return int(xau > 0)
     C = json.load(open(os.path.join(O, 'check', 'that.json')))

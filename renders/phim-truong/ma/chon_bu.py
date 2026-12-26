@@ -2,6 +2,7 @@
 """Chọn 12 góc hình bù (fill) -> bu.json, và công thức từng đoạn (dùng hình nào, lớp nào) -> va.json.
   python chon_bu.py [thư-mục-out]
   python chon_bu.py [thư-mục-out] --giu-bu      # hình bù đã dựng xong: giữ bu.json, chỉ tính lại công thức đoạn
+  python chon_bu.py [thư-mục-out] --giu-bu=11   # giữ 11 tấm đầu, chọn lại tấm cuối
 Cách chọn: đi dọc đường máy của khung ngang và khung dọc, mỗi điểm trên màn hình chấm xem hình tốt nhất đang có cho nó tốt tới đâu:
   - có hình nào thấy nó không;
   - hình đó có đủ nét không (một điểm màn hình ứng với mấy điểm hình): máy lướt sát đồ vật mà chỉ có hình chụp từ xa thì bị nhoè;
@@ -13,7 +14,7 @@ import multiprocessing as mp
 import numpy as np
 DAY = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, DAY)
-GIU = '--giu-bu' in sys.argv
+GIU = next((int(a.partition('=')[2] or 12) for a in sys.argv if a.startswith('--giu-bu')), 0)
 RA = next((a for a in sys.argv[1:] if not a.startswith('--')), os.path.join(DAY, '..', 'out'))
 sys.path.insert(0, os.path.join(DAY, '..', 'out'))
 import check
@@ -21,14 +22,16 @@ import duong_may as DM
 from kiem_duong import don_dieu
 
 SO = 12
+BUOC = (.1, .2, .3, .4, .5, .6, .7, .8, .9)                             # chỗ xét trong mỗi đoạn; thưa hơn thì sót khoảnh khắc máy lướt sát máy quay phim
 CO = {'d': (2240, 1.6), 'm': (1080, 9 / 16), 'fill': (1280, 4 / 3)}      # bề rộng hình thật, tỉ lệ khung
+VA = {'d': 1120, 'm': 720}                                              # hình vá (-s<k>) chỉ lấp chỗ hai mốc không thấy nên lưu nhỏ cho nhẹ máy khách
 MAN = {'d': 1920, 'm': 1080}                                            # bề rộng màn hình đang xem
 t0 = time.time()
 rs = np.random.RandomState(11)
 V, T, K, N = check.doc_khoi()
 NO = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
 NO /= np.linalg.norm(NO, axis=1)[:, None] + 1e-15
-BONG = {'may-quay': (.85, 35.), 'man-nho-hinh': (.85, 35.), 'san': (.6, 45.)}               # mặt bóng: lệch hướng nhìn là sai vệt sáng, trừ nặng hơn
+BONG = {'may-quay': (.85, 35.), 'man-nho-hinh': (.85, 35.), 'san': (.85, 35.)}               # mặt bóng: lệch hướng nhìn là sai vệt sáng, trừ nặng hơn
 PA, PB = (np.array([BONG.get(n['name'], (.45, 60.))[k] for n in N]) for k in (0, 1))
 NEN = [k for k, n in enumerate(N) if n['name'].startswith(('tuong', 'san', 'tran', 'phong-giay'))]
 tieu = lambda w, fov: w / 2 / np.tan(np.radians(fov) / 2)
@@ -48,9 +51,9 @@ def dung_o(bo, p):
 
 def mau_duong():
     ra = []
-    for bo, w in (('d', 144), ('m', 81)):
+    for bo, w in (('d', 112), ('m', 63)):
         for i in range(11):
-            for a in (.2, .4, .6, .8):
+            for a in BUOC:
                 p = DM.P[i] + (DM.P[i + 1] - DM.P[i]) * a
                 e, l = dung_o(bo, p)
                 m = check.May(e, l, DM.FOV[bo], w, round(w / CO[bo][1]))
@@ -65,9 +68,9 @@ def mau_duong():
     return ra
 
 
-def chat(e, l, bo, S, wz=520):
+def chat(e, l, bo, S, wz=520, co=None):
     """Hình chụp từ (e, l) tốt tới đâu cho từng điểm màn hình trong S: 0 là không thấy, 1 là nét và cùng hướng."""
-    rong, ti = CO[bo]
+    rong, ti = co or CO[bo][0], CO[bo][1]
     m = check.May(e, l, DM.FOV[bo], wz, round(wz / ti))
     z = 1 / np.maximum(check.to_sau(V, T, m)[0], 1e-6)
     q = np.pad(z, 1, mode='edge')
@@ -97,11 +100,11 @@ def gop(ds):
 
 
 def viec(a):
-    return chat(*a, G['S'], 260) if len(a) == 3 else chat(*a[:3], G['S'], a[3])
+    return chat(*a, G['S'], 260) if len(a) == 3 else chat(*a[:3], G['S'], *a[3:])
 
 
 G = {}
-ich = lambda q: np.where(q > 0, np.minimum(q, .7) / .7, -2.)                               # tốt quá .7 thì khỏi cần hơn; khe trống lộ hơn vệt sáng lệch nhiều nên trừ nặng
+ich = lambda q: np.where(q > 0, np.minimum(q, .7) / .7, -4.)                               # tốt quá .7 thì khỏi cần hơn; khe trống lộ hơn vệt sáng lệch nhiều nên trừ nặng
 
 
 def main():
@@ -116,6 +119,10 @@ def main():
         for (bo, i), q in zip(ten, pool.imap(viec, [({'d': DM.D, 'm': DM.M}[bo][i][0], {'d': DM.D, 'm': DM.M}[bo][i][1], bo, 520) for bo, i in ten])):
             q[S['bo'] != (bo == 'm')] = 0                                                 # khung nào dùng hình khung nấy
             Q[f'{bo}-{i:02d}'] = q.astype(np.float16)
+        VAO = dict(zip([f'{bo}-{i:02d}' for bo, i in ten], pool.imap(viec, [(*({'d': DM.D, 'm': DM.M}[bo][i]), bo, 520, VA[bo]) for bo, i in ten])))
+        for n, q in VAO.items():
+            q[S['bo'] != (n[0] == 'm')] = 0
+            VAO[n] = q.astype(np.float16)
     den = [frozenset(DM.LOP[i + 1][0]) for i in range(11)]
     co = {f'{bo}-{i:02d}': [frozenset(DM.LOP[i][0])] + ([frozenset(DM.LOP[i][0]) | frozenset(DM.LOP[i][1])] if DM.LOP[i][1] else []) for bo in 'dm' for i in range(12)}
     cung = np.zeros(len(S['r']), np.float16)                                              # tốt nhất với hình đúng trạng thái đèn
@@ -131,7 +138,7 @@ def main():
             j = k & (S['doan'] == d)
             v = S['w'][j] * (1 - ich(moi[j]))
             top = np.bincount(S['vat'][j], v, len(N))
-            print(f"   đoạn {d:02d}-{d + 1:02d}: đúng đèn {100 * (S['w'][j] * ich(cung[j])).sum() / 4:.1f}, mọi mốc {100 * (S['w'][j] * ich(moi[j])).sum() / 4:.1f} | còn kém ở " + ', '.join(f'{N[q]["name"]} {100 * top[q] / 4:.1f}' for q in np.argsort(-top)[:5]), flush=True)
+            print(f"   đoạn {d:02d}-{d + 1:02d}: đúng đèn {100 * (S['w'][j] * ich(cung[j])).sum() / len(BUOC):.1f}, mọi mốc {100 * (S['w'][j] * ich(moi[j])).sum() / len(BUOC):.1f} | còn kém ở " + ', '.join(f'{N[q]["name"]} {100 * top[q] / len(BUOC):.1f}' for q in np.argsort(-top)[:5]), flush=True)
     # chỉ giữ những điểm còn kém để thử chỗ đặt máy cho nhanh
     kem = np.nonzero(ich(moi) < .93)[0]
     S2 = {k: v[kem] for k, v in S.items()}
@@ -146,10 +153,10 @@ def main():
             for a in (.25, .35, .45, .55, .65, .75) if bo == 'd' else (.3, .5, .7):
                 e, l = dung_o(bo, DM.P[i] + (DM.P[i + 1] - DM.P[i]) * a)
                 THU.append((tuple(e.round(3)), tuple(l.round(3))))
-    for x in (.8, 1., 1.2, 1.4):                                                          # quanh lưng máy quay phim, chỗ đường máy lướt qua sát nhất
+    for x in (.8, 1., 1.15, 1.25, 1.35, 1.5):                                             # quanh lưng máy quay phim, chỗ đường máy lướt qua sát nhất
         for y in (-2.25, -2.0, -1.75):
-            for z in (1.55, 1.7):
-                THU.append(((x, y, z), (.95 + (x - .95) * .2, -1.35, 1.36)))
+            for z in (1.45, 1.55, 1.7):
+                THU += [((x, y, z), (.95 + (x - .95) * .2, -1.35, 1.36)), ((x, y, z), (1.0, -1.65, 1.3))]
     chon = rs.choice(len(kem), 330, p=nang / nang.sum())
     for i in chon:                                                                        # quanh chỗ còn kém, đứng về phía máy đang đứng
         L = min(S2['r'][i], 2.4) * rs.uniform(.45, 1.)
@@ -167,9 +174,10 @@ def main():
         j, u, w = rs.choice(i, 400000, p=s[i] / s[i].sum()), np.sqrt(rs.rand(400000, 1)), rs.rand(400000, 1)
         rai.append(A[j, 0] * (1 - u) + A[j, 1] * u * (1 - w) + A[j, 2] * u * w)
     cay = cKDTree(np.concatenate(rai))
-    if GIU:                                                                               # hình bù đã dựng rồi: giữ nguyên chỗ đặt máy, chỉ tính lại công thức đoạn
-        THU = [(tuple(c['eye']), tuple(c['look'])) for c in json.load(open(os.path.join(DAY, 'bu.json')))]
-    THU = [q for k, q in enumerate(THU) if GIU or k < 3 or (cay.query(q[0])[0] > .18 and np.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) > .05)]
+    dau = 3
+    if GIU:                                                                               # hình bù đã dựng rồi: giữ nguyên chỗ đặt máy
+        dau, THU = GIU, [(tuple(c['eye']), tuple(c['look'])) for c in json.load(open(os.path.join(DAY, 'bu.json')))[:GIU]] + (THU if GIU < SO else [])
+    THU = [q for k, q in enumerate(THU) if k < dau or (cay.query(q[0])[0] > .18 and np.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) > .05)]
     print(f'{len(THU)} chỗ thử, {len(kem) / 1e6:.2f} triệu điểm còn kém, {time.time() - t0:.0f}s', flush=True)
     with mp.Pool(3) as pool:
         U = [q.astype(np.float16) for q in pool.imap(viec, [(e, l, 'fill') for e, l in THU], 4)]
@@ -177,7 +185,7 @@ def main():
     bu = []
     for lan in range(SO):
         loi = np.array([(S2['w'] * np.maximum(ich(np.maximum(u, tot)) - ich(tot), 0)).sum() if u is not None else -1 for u in U]) / so_cho / 2 * 100
-        j = lan if lan < 3 or GIU else int(np.argmax(loi))
+        j = lan if lan < dau else int(np.argmax(loi))
         e, l = THU[j]
         truoc = ich(tot)
         tot = np.maximum(tot, U[j])
@@ -186,30 +194,30 @@ def main():
         U[j] = None
         bu.append(dict(eye=[float(x) for x in e], look=[float(x) for x in l]))
         vat, dn = np.bincount(S2['vat'], them, len(N)), np.bincount(S2['doan'] + 11 * S2['bo'], them, 22)
-        print(f'fill-{lan:02d} mắt {e} nhìn {l}: thêm {loi[j]:.3f} | ' + ', '.join(N[k]['name'] for k in np.argsort(-vat)[:4]) + ' | đoạn ' + ', '.join(f"{'dm'[k // 11]}{k % 11:02d} {100 * dn[k] / 4:.1f}" for k in np.argsort(-dn)[:4]), flush=True)
+        print(f'fill-{lan:02d} mắt {e} nhìn {l}: thêm {loi[j]:.3f} | ' + ', '.join(N[k]['name'] for k in np.argsort(-vat)[:4]) + ' | đoạn ' + ', '.join(f"{'dm'[k // 11]}{k % 11:02d} {100 * dn[k] / len(BUOC):.1f}" for k in np.argsort(-dn)[:4]), flush=True)
     # mỗi đoạn dùng những hình nào, và hình nào đáng cộng lại ở trạng thái đèn khác
     def lop(n, d0):
         a, c = (frozenset(DM.DU), frozenset()) if n.startswith('fill') else map(frozenset, DM.LOP[int(n[2:])])
         return ['a'] if a == d0 else ['a', 'b'] if c and a | c == d0 else [f's{len(d0) - 1}']
 
-    day = {}
-    for n, q in Q.items():
-        day[n] = q
-        if n.startswith('fill'):
-            day[n] = np.zeros(len(S['r']), np.float16)
-            day[n][kem] = q
+    day = {n: q for n, q in Q.items() if not n.startswith('fill')}
+    G['S'] = S                                                                            # chấm lại hình bù trên mọi điểm, kể cả chỗ các mốc đã thấy tốt
+    with mp.Pool(3) as pool:
+        for i, q in enumerate(pool.imap(viec, [(c['eye'], c['look'], 'fill') for c in bu])):
+            day[f'fill-{i:02d}'] = q.astype(np.float16)
+    tot_cua = lambda n, d0: VAO[n] if n in VAO and lop(n, d0)[0][0] == 's' else day[n]
     doan, them = {'d': [None] * 11, 'm': [None] * 11}, []
     for bo in 'dm':
         for d0 in sorted(set(den), key=len):
             cac = [k for k in range(11) if den[k] == d0]
             ii = np.nonzero(np.isin(S['doan'], cac) & (S['bo'] == (bo == 'm')))[0]
-            w, hien = S['w'][ii] / (4 * len(cac)) * 100, cung[ii].astype(np.float32)
-            U2 = {n: q[ii].astype(np.float32) for n, q in day.items() if (n[0] == bo or n.startswith('fill')) and lop(n, d0)[0][0] == 's' or n.startswith('fill')}
+            w, hien = S['w'][ii] / (len(BUOC) * len(cac)) * 100, cung[ii].astype(np.float32)
+            U2 = {n: tot_cua(n, d0)[ii].astype(np.float32) for n in day if (n[0] == bo or n.startswith('fill')) and lop(n, d0)[0][0] == 's' or n.startswith('fill')}
             dau, lay = (w * ich(hien)).sum(), []
             while U2:
                 loi = {n: (w * np.maximum(ich(np.maximum(u, hien)) - ich(hien), 0)).sum() for n, u in U2.items()}
                 n = max(loi, key=loi.get)
-                if loi[n] < .25:
+                if loi[n] < .2:
                     break
                 hien = np.maximum(hien, U2.pop(n))
                 lay.append(n)
@@ -219,23 +227,23 @@ def main():
             cung_den = [n for n in day if (n[0] == bo or n.startswith('fill')) and lop(n, d0)[0][0] != 's']
             for k in cac:
                 ii = np.nonzero((S['doan'] == k) & (S['bo'] == (bo == 'm')))[0]
-                w = S['w'][ii] / 4 * 100
+                w = S['w'][ii] / len(BUOC) * 100
                 dung = [f'{bo}-{k:02d}', f'{bo}-{k + 1:02d}']
                 hien = np.maximum(day[dung[0]][ii], day[dung[1]][ii]).astype(np.float32)
                 d1, con = (w * ich(hien)).sum(), [n for n in cung_den + lay if n not in dung]
                 while con and len(dung) < 10:                                             # nhiều hơn thì trang phải đọc quá nhiều hình cho một điểm
-                    loi = {n: (w * np.maximum(ich(np.maximum(day[n][ii], hien)) - ich(hien), 0)).sum() for n in con}
+                    loi = {n: (w * np.maximum(ich(np.maximum(tot_cua(n, d0)[ii], hien)) - ich(hien), 0)).sum() for n in con}
                     n = max(loi, key=loi.get)
-                    if loi[n] < .12:
+                    if loi[n] < .1:
                         break
-                    hien = np.maximum(hien, day[n][ii])
+                    hien = np.maximum(hien, tot_cua(n, d0)[ii])
                     dung.append(n)
                     con.remove(n)
                 doan[bo][k] = [[n, lop(n, d0)] for n in dung]
-                print(f"   đoạn {k:02d}-{k + 1:02d}: hai mốc {d1:.1f} -> {(w * ich(hien)).sum():.1f}: " + ', '.join(f"{n}({'+'.join(x)})" for n, x in doan[bo][k]), flush=True)
+                print(f"   đoạn {k:02d}-{k + 1:02d}: hai mốc {d1:.1f} -> {(w * ich(hien)).sum():.1f}, trống còn {(w * (hien == 0)).sum():.2f}%: " + ', '.join(f"{n}({'+'.join(x)})" for n, x in doan[bo][k]), flush=True)
     them = [t for t in them if any([t[0], [f's{t[1]}']] == q for ds in doan.values() for d in ds for q in d)]
     va = dict(doan=doan, them=them)
-    for ten, x in (('va', va),) if GIU else (('bu', bu), ('va', va)):
+    for ten, x in (('va', va),) if GIU == SO else (('bu', bu), ('va', va)):
         t = os.path.join(DAY, ten + '.json')
         json.dump(x, open(t + '.tam', 'w'), indent=0 if ten == 'bu' else None, ensure_ascii=False)
         os.replace(t + '.tam', t)
