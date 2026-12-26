@@ -105,7 +105,7 @@ def main():
     lam_sach()
     sc = bpy.context.scene
     D = Duong(a.kieu).chuan_day()
-    goc, la = canh.dung_canh()
+    goc, la = canh.dung_canh(dem_tran=a.kieu == "doc")
     bpy.context.view_layer.update()
     dong_bang()
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
@@ -146,7 +146,7 @@ def main():
             sc.camera.matrix_world = canh.ma_tran_may() @ D._ngam(v, m, 0.5, 0.5, float(f))
             sc.camera.data.lens = float(f); sc.camera.data.dof.focus_distance = (m - v).length * MM; sc.camera.data.dof.aperture_fstop = float(N)
         la.dat(la.goc(q["r"]), buoc((12.0 - q["goc"]) / 9.0))
-        vl.la_khau().node_tree.nodes["hien"].inputs[0].default_value = buoc((25.0 - q["goc"]) / 14.0)
+        vl.la_khau().node_tree.nodes["hien"].inputs[0].default_value = buoc((25.0 - q["goc"]) / 14.0) * (0.56 + 0.44 * buoc((k - D.moc[2]) / (D.moc[3] - D.moc[2])))     # lúc dừng lá còn chìm sâu, đẩy vào mới sáng dần
         lot.hide_render = k >= D.moc[1]; lot2.hide_render = not lot.hide_render
         vl.lot_sang().node_tree.nodes["e"].inputs["Strength"].default_value = buoc((k - D.moc[1] + 9) / 9.0) / 1.25     # chia PHOI của ghep.py
         tam = os.path.join(a.ra, f"_tam_{k:03d}.exr")

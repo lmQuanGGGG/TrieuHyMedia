@@ -52,6 +52,8 @@ if __name__ == "__main__":
         x, y = (s.split("-") + [s])[:2] if "-" in s else (s, s)
         ks += list(range(int(x), int(y) + 1))
     for k in ks:
+        if not os.path.exists(os.path.join(a.vao, f"{k:03d}.exr")):
+            print(f"{k:03d} chua co EXR, bo qua", flush=True); continue
         t = time.time()
         v, A = khung(D, k, a.vao, E, M)
         ghi(os.path.join(a.ra, a.ten.format(k)), v, A, a.cl)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Bộ 3: kính lúp soi phim nhìn thẳng từ trên xuống, nền trong suốt; bóng đổ tách riêng.
 
-python lup.py --ra THU_MUC_EXR [--ty 100] [--mau 256]     dựng ba lượt: vat (vành + tay cầm), kinh (vệt phản sáng), bong (bóng đổ)
+python lup.py --ra THU_MUC_EXR [--ty 100] [--mau 256]     dựng bốn lượt: vat (vành + tay cầm), kinh (vệt phản sáng), nen_co / nen_khong (mặt bàn có và không có kính lúp, chia nhau ra bóng)
 python lup.py --ghep THU_MUC_EXR                          ghi out/lup.webp, out/lup-bong.webp, out/lup.json
 
 Kích thước đời thật (mm): kính phi 90, vành ngoài phi 105, dày 9; tay cầm óc chó dài 84. Toạ độ riêng: gốc = tâm kính, +x phải, +y lên (trong hình), z về phía người xem."""
@@ -76,10 +76,10 @@ def go_tay():
     mach = n.khoang(mach.outputs[0], 0.655, 0.73)                                            # lỗ mạch ngắn, sẫm
     d4 = n("ShaderNodeCombineXYZ", {"X": n.toan("MULTIPLY", x, 14.0), "Y": n.toan("MULTIPLY", y, 70.0), "Z": n.toan("MULTIPLY", z, 70.0)})
     dai = n("ShaderNodeTexNoise", {"Vector": d4.outputs[0], "Scale": 1.0, "Detail": 2.0})
-    m = n.pha(n.toan("MULTIPLY", muon, 0.72), [0.205, 0.108, 0.052], [0.074, 0.036, 0.018])
-    m = n.pha(n.toan("MULTIPLY", n.khoang(dai.outputs[0], 0.42, 0.70), 0.45), m, [0.098, 0.055, 0.034])
-    m = n.pha(n.toan("MULTIPLY", n.khoang(tho.outputs[0], 0.35, 0.70), 0.30), m, [0.250, 0.142, 0.075])
-    m = n.pha(n.toan("MULTIPLY", mach, 0.70), m, [0.026, 0.014, 0.009])
+    m = n.pha(n.toan("MULTIPLY", muon, 0.72), [0.142, 0.072, 0.034], [0.046, 0.022, 0.011])
+    m = n.pha(n.toan("MULTIPLY", n.khoang(dai.outputs[0], 0.42, 0.70), 0.45), m, [0.066, 0.036, 0.022])
+    m = n.pha(n.toan("MULTIPLY", n.khoang(tho.outputs[0], 0.35, 0.70), 0.30), m, [0.178, 0.098, 0.050])
+    m = n.pha(n.toan("MULTIPLY", mach, 0.70), m, [0.016, 0.009, 0.006])
     b = n("ShaderNodeBump", {"Height": n.toan("SUBTRACT", n.toan("MULTIPLY", tho.outputs[0], 0.25), mach), "Strength": 0.55, "Distance": 0.00006})
     rg = n.toan("ADD", 0.34, n.toan("ADD", n.toan("MULTIPLY", tho.outputs[0], 0.10), n.toan("MULTIPLY", mach, 0.25)))
     return n.xong(n("ShaderNodeBsdfPrincipled", {"Base Color": m, "Roughness": rg, "Specular IOR Level": 0.42, "Coat Weight": 0.18, "Coat Roughness": 0.22, "Normal": b.outputs[0]}))
@@ -104,6 +104,8 @@ def vat():
     # mặt vành: bậc phẳng, rãnh mảnh, lòng vát xuống kính (đi từ ngoài vào trong thì pháp tuyến phải hướng lên)
     mat_ = [(8.5, R_VANH - 2.35, 0), (8.9, R_VANH - 2.75, 0.25), (8.9, 48.35, 0.18), (8.55, 48.15, 0.10), (8.55, 47.75, 0.10), (8.9, 47.55, 0.18), (8.9, 46.7, 0.35), (7.4, 45.35, 0.35), (6.2, 45.25, 0.10), (6.2, 44.6, 0)]
     truc_z(tien("mat_vanh", mat_[::-1], nhom_tien(), None, doan=720, n=4))
+    for r, z in ((R_VANH - 2.72, 8.70), (48.28, 8.72), (47.62, 8.72), (46.72, 8.66)):               # mép mòn lộ nhôm: vòng chỉ mảnh bắt sáng
+        truc_z(tien("canh_vanh", [(z - 0.10, r - 0.24, 0), (z + 0.24, r - 0.17, 0.16), (z + 0.24, r + 0.17, 0.16), (z - 0.10, r + 0.24, 0)], canh, None, doan=720, n=5))
     truc_z(tien("day_vanh", [(0.6, 44.6, 0), (0.6, R_VANH - 1.0, 0)], den, None, doan=360))
     truc_z(tien("long_vanh", [(6.2, 44.6, 0), (0.6, 44.6, 0)], vl.den_nham(), None, doan=360))
     # tay cầm: trục X riêng, xoay về góc dưới phải; tâm trục cao 6,5 mm
@@ -113,8 +115,10 @@ def vat():
     # vòng khía nhỏ trên khâu nối
     from may_quay import khia
     khia("khia_noi", 60.6, 65.2, 7.75, 0.42, 56, vl.nhom_den(1.0, 0.34), g)
-    than = [(67.15, 5.0, 0), (67.25, 6.9, 0.35), (72, 7.25, 4), (92, 8.9, 26), (118, 9.7, 30), (139, 8.5, 14), (145.4, 7.5, 1.2), (145.6, 5.0, 0)]
-    tien("than_go", than, go_tay(), g, doan=192, n=14)
+    from scipy.interpolate import CubicSpline
+    cs = CubicSpline([67.6, 74, 86, 100, 114, 128, 138, 145.0], [6.95, 7.25, 8.35, 9.35, 9.75, 9.35, 8.45, 7.45])
+    than = [(67.15, 5.0, 0), (67.2, 6.7, 0.3)] + [(x, float(cs(x)), 60) for x in np.linspace(68.0, 144.4, 34)] + [(145.4, 7.2, 0.5), (145.6, 5.0, 0)]
+    tien("than_go", than, go_tay(), g, doan=192, n=3)
     tien("chot_dau", [(145.5, 5.0, 0), (145.5, 7.05, 0.2), (147.6, 7.05, 0.6), (149.4, 5.6, 1.6), (149.9, 0.01, 0)], den, g, doan=128, n=6)
     g.location = (0, 0, z0 * MM); g.rotation_euler = (0, 0, math.radians(XOAY))
     return g
@@ -154,7 +158,7 @@ def tam_den(ten, vt, muc, kt, sang, mau_, nep=(0, 0)):
 
 
 def main():
-    p = argparse.ArgumentParser(); p.add_argument("--ra", default=""); p.add_argument("--ty", type=int, default=100); p.add_argument("--mau", type=int, default=256); p.add_argument("--ghep", default=""); p.add_argument("--luot", default="vat,kinh,bong"); p.add_argument("--dich", default=os.path.join(GOC, "out"))
+    p = argparse.ArgumentParser(); p.add_argument("--ra", default=""); p.add_argument("--ty", type=int, default=100); p.add_argument("--mau", type=int, default=256); p.add_argument("--ghep", default=""); p.add_argument("--luot", default="vat,kinh,nen_co,nen_khong"); p.add_argument("--dich", default=os.path.join(GOC, "out"))
     a = p.parse_args()
     if a.ra:
         os.makedirs(a.ra, exist_ok=True); lam_sach(); vl.xoa_kho()
@@ -163,7 +167,7 @@ def main():
             if o.type == "MESH" and o.modifiers:
                 ap_dung(o)
         vat_ = [o for o in sc.objects if o.type == "MESH" and o not in mk]
-        den_ = [tam_den("cua_so", (-0.34, 0.40, 0.60), (0, 0, 0), (0.40, 0.30), 17.0, (0.97, 0.985, 1.0), (2, 1)),
+        den_ = [tam_den("cua_so", (-0.34, 0.40, 0.60), (0, 0, 0), (0.40, 0.30), 24.0, (0.97, 0.985, 1.0), (2, 1)),
                 tam_den("am", (0.62, 0.06, 0.24), (0.03, -0.03, 0), (0.10, 0.62), 9.0, (1.0, 0.72, 0.45)),
                 tam_den("tran", (0.10, -0.36, 1.10), (0, 0, 0), (0.9, 0.5), 1.5, (1.0, 0.95, 0.88))]
         w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.010, 0.010, 0.011, 1)
@@ -181,16 +185,17 @@ def main():
         for t in a.luot.split(","):
             for o in mk:
                 o.hide_render = t != "kinh"
-            ban.location.z = -0.017 if t == "bong" else 0.0          # lúc soi, kính nhấc khỏi phim chừng 17 mm nên bóng mềm và lệch ra ngoài vành
-            ban.is_shadow_catcher = t == "bong"; ban.visible_camera = t == "bong"
+            nen = t.startswith("nen")
+            ban.location.z = -0.010 if nen else 0.0                  # lúc soi, kính nhấc khỏi phim chừng 10 mm nên bóng mềm và lệch ra ngoài vành
+            ban.visible_camera = nen
             for o in vat_:
-                o.visible_camera = t == "vat"; o.hide_render = t == "kinh"
+                o.visible_camera = t == "vat"; o.hide_render = t in ("kinh", "nen_khong")
             sc.render.filepath = os.path.join(a.ra, f"_tam_{t}.exr"); bpy.ops.render.render(write_still=True); os.replace(sc.render.filepath, os.path.join(a.ra, t + ".exr")); print("xong", t, flush=True)
     if a.ghep:
         from PIL import Image
         from ghep import ghi
         from mau import cham, doc
-        V, K, B = [doc(os.path.join(a.ghep, t + ".exr")) for t in ("vat", "kinh", "bong")]
+        V, K, B1, B0 = [doc(os.path.join(a.ghep, t + ".exr")) for t in ("vat", "kinh", "nen_co", "nen_khong")]
         n = V.shape[0]; k = n / KHUNG
         yy, xx = np.mgrid[0:n, 0:n].astype(np.float32) + 0.5
         r = np.hypot(xx - TAM_KINH[0] * k, yy - TAM_KINH[1] * k) / k
@@ -206,9 +211,11 @@ def main():
         At = A + a_kinh * (1 - A); C = C_vat + C_kinh * (1 - A)[..., None]
         ra = a.dich; os.makedirs(ra, exist_ok=True)
         ghi(os.path.join(ra, "lup.webp"), np.clip(C / np.maximum(At, 1e-3)[..., None], 0, 1), At, 88)
-        b = np.clip(B[..., 3], 0, 1)
+        Y = np.array([0.2126, 0.7152, 0.0722], np.float32)
+        b = np.clip(1 - (B1[..., :3] @ Y) / np.maximum(B0[..., :3] @ Y, 1e-5), 0, 1)                    # phần sáng bị kính lúp che mất
+        b = np.clip(b - 0.012, 0, 1) / 0.988                                                          # bỏ lớp mờ gần bằng 0 trải khắp khung
         nen = np.array([0.055, 0.050, 0.046], np.float32)                                               # bóng ngả ấm, không đen tuyền
-        ghi(os.path.join(ra, "lup-bong.webp"), np.broadcast_to(nen, (n, n, 3)).copy(), np.clip(b * 1.0, 0, 1), 80)
+        ghi(os.path.join(ra, "lup-bong.webp"), np.broadcast_to(nen, (n, n, 3)).copy(), b, 80)
         o = {"_giai_thich": "Hai hình cùng khung 1200×1200, đặt chồng khít lên nhau. tam và ban_kinh tính theo phần trăm bề ngang hình (hình vuông nên bề cao như nhau).",
              "rong": N_ANH, "cao": N_ANH, "tam": {"x": round(TAM_KINH[0] / KHUNG * 100, 3), "y": round(TAM_KINH[1] / KHUNG * 100, 3)}, "ban_kinh": round(44.6 / KHUNG * 100, 3),
              "ban_kinh_vanh_ngoai": round(R_VANH / KHUNG * 100, 3), "huong_tay_cam_do": -XOAY, "px": {"x": round(TAM_KINH[0] / KHUNG * N_ANH, 1), "y": round(TAM_KINH[1] / KHUNG * N_ANH, 1), "r": round(44.6 / KHUNG * N_ANH, 1)}}

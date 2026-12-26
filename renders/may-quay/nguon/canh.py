@@ -60,7 +60,7 @@ def mat_phang(ten, goc4, mat, chia=1):
     return luoi(ten, v, [(0, 1, 2, 3)], mat, None, goc=None, uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
 
 
-def phong(do_mo=4.6, sang=0.62):
+def phong(do_mo=4.6, sang=0.62, dem_tran=False):
     from scipy import ndimage as ndi
     L = np.load(os.path.join(TAM, "phong.npy")).copy(); le = (L.shape[1] - WA) // 2
     # hạ đèn trần trong vùng ống kính nhìn thấy, ấm lại hành lang trắng bên phải cho hợp nắng chiều
@@ -69,6 +69,9 @@ def phong(do_mo=4.6, sang=0.62):
     L = L * (1 - phai * (1 - np.array([0.66, 0.55, 0.43], np.float32)))
     trai = np.clip((470 - xx) / 60, 0, 1)[..., None]
     L = L * (1 - trai * 0.64)
+    if dem_tran:                                             # khung dọc thấy cả đèn trần: hạ thành ánh vàng dịu, không để đốm trắng gắt trôi ngang chỗ chữ
+        v = np.exp(-(((xx - 770) / 120) ** 2 + ((yy - 250) / 140) ** 2) ** 3)[..., None]
+        L = L * (1 - v) + np.minimum(L, np.array([0.46, 0.29, 0.14], np.float32)) * v
     L = np.dstack([ndi.gaussian_filter(L[..., c], do_mo) for c in range(3)])
     im = anh_npy("phong", L)
     m = mat_phong(im, le, sang, "phong")
@@ -264,9 +267,9 @@ def den_than(goc):
         o.visible_camera = False
 
 
-def dung_canh():
+def dung_canh(dem_tran=False):
     vl.xoa_kho()
-    phong()
+    phong(dem_tran=dem_tran)
     ban()
     goc, la = dung_may()
     goc.matrix_world = ma_tran_may()

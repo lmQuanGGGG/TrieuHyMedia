@@ -261,7 +261,7 @@ def ong_kinh(cha):
     tien("ngam", [(0, 45, 0), (6.5, 45, 0.8), (6.5, 41, 0.4), (12, 41, 0)], vl.thep(0.40, 0.28), cha, doan=192)
     for q in (45, 135, 225, 315):
         a = math.radians(q)
-        o = hop("tai", (0, 0, 0), (5.6, 8, 9), 0.8, 3, vl.thep(0.40, 0.28), cha)
+        o = hop("tai", (0, 0, 0), (5.6, 8, 9), 0.8, 3, vl.don("tai_ngam", 0.105, 0.103, 0.100, 0.46, 0.35), cha)   # phun cát xám để không chìm vào thân đen
         o.location = (0.0033, 0.0472 * math.cos(a), 0.0472 * math.sin(a)); o.rotation_euler = (a, 0, 0)
     # ống sau
     tien("ong_sau", [(6.6, 40.5, 0), (13, 40.5, 0.4), (15, 43.0, 0.6), (31.0, 44.2, 0.5), (33.0, 46.2, 0.6), (35.2, 46.2, 0.4), (35.2, 44.0, 0)], den, cha)
