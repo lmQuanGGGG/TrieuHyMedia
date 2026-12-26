@@ -218,13 +218,16 @@ def dung():
     ap_dung(bang); uv_mat(bang, BX0, BX1, BZ0, BZ1)
     bang.data.materials.clear(); bang.data.materials.append(mat_hai_tam("clap_mat", "clap_mat.png", "clap_phu.png", 0.00010, 0.30))
     # hai thanh gõ: thanh dưới gắn cố định trước mặt bảng, thanh trên quay quanh ốc
-    def thanh(ten, cha, z0):
-        p = sut_mep([(BX0, z0), (BX1, z0), (BX1, z0 + THANH - 0.05), (BX0, z0 + THANH - 0.05)], rng, 0.8, 0.05, 3)
+    def thanh(ten, cha, z0, vat=False):
+        t = z0 + THANH - 0.05
+        # thanh dưới vát góc trái theo đúng góc mở, chừa chỗ cho đuôi thanh trên xoay xuống (để nguyên góc thì hai khối gỗ đâm vào nhau)
+        goc = [(CHOT[0] + 0.5, t), (BX0, t - (CHOT[0] + 0.5 - BX0) * math.tan(math.radians(GOC_MO + 2.5)))] if vat else [(BX0, t)]
+        p = sut_mep([(BX0, z0), (BX1, z0), (BX1, t)] + goc, rng, 0.8, 0.05, 3)
         o = dun(ten, p, -9.0, -0.15, "y", None, cha, bo=1.0, doan=4, goc=50)
         ap_dung(o); uv_mat(o, BX0, BX1, z0, z0 + THANH)
         o.data.materials.clear(); o.data.materials.append(mat_hai_tam(ten, ten + "_mau.png", ten + "_phu.png", 0.00016, 0.42))
         return o
-    thanh("thanh_duoi", None, BZ1 - THANH)
+    thanh("thanh_duoi", None, BZ1 - THANH, vat=True)
     quay = rong("QUAY"); quay.location = (CHOT[0] * MM, 0, CHOT[1] * MM)
     t = thanh("thanh_tren", quay, BZ1); t.matrix_parent_inverse = Matrix.Translation(-quay.location)
     # bản lề đồng: hai lá mỏng + chốt giữa
@@ -234,11 +237,11 @@ def dung():
     dong = dong.xong(dong("ShaderNodeBsdfPrincipled", {"Base Color": mau_, "Metallic": 1.0, "Roughness": dong.toan("ADD", 0.24, dong.toan("MULTIPLY", v.outputs[0], 0.22))}))
     def la(cha, z0, z1, y):
         cx = CHOT[0]; r = 8.2
-        p = [(cx + r * math.cos(q), CHOT[1] + r * math.sin(q)) for q in np.linspace(math.radians(200), math.radians(340), 24)] if z0 < CHOT[1] and z1 <= CHOT[1] else \
+        p = [(cx + r * math.cos(q), CHOT[1] + r * math.sin(q)) for q in np.linspace(math.radians(215), math.radians(340), 24)] if z0 < CHOT[1] and z1 <= CHOT[1] else \
             [(cx + r * math.cos(q), CHOT[1] + r * math.sin(q)) for q in np.linspace(math.radians(20), math.radians(160), 24)]
         xa, xb = cx - 9.5, cx + 21.0
         if z1 <= CHOT[1]:
-            q = [(xa, z0), (xb, z0), (xb, z0 + 12.5), (cx + 10, CHOT[1] - 3.2)] + p[::-1] + [(xa, CHOT[1] - 4.5)]
+            q = [(xa, z0), (xb, z0), (xb, z0 + 12.5), (cx + 10, CHOT[1] - 3.2)] + p[::-1] + [(xa, CHOT[1] - 6.6)]
         else:
             q = [(xb, z1 - 12.5), (xb, z1), (xa, z1), (xa, CHOT[1] + 4.5)] + p[::-1] + [(cx + 10, CHOT[1] + 3.2)]
         o = dun("la_dong", q, -y - 1.1, -y, "y", dong, cha, bo=0.28, doan=3, goc=40)
