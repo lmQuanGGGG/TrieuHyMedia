@@ -11,6 +11,7 @@ import { SignStage } from "@/src/components/home/SignStage";
 import { SlateStage } from "@/src/components/home/SlateStage";
 import { StoryboardStage } from "@/src/components/home/StoryboardStage";
 import { getContent, isLocale, type Locale } from "@/src/content/site";
+import { keep } from "@/src/lib/keep";
 import { pageMetadata } from "@/src/lib/metadata";
 import "./home.css";
 
@@ -62,7 +63,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </>}
         intro={<p>{t.home.intro}</p>}
         about={<>
-          <h2 className="title">{t.home.overviewTitle}</h2>
+          <h2 className="title">{keep(t.home.overviewTitle, "Trieu Hy Media", "Triệu Hỷ Media")}</h2>
           <p>{t.home.overview}</p>
           <p className="quiet">{t.home.overviewDetail}</p>
         </>}

@@ -3,9 +3,10 @@
 .lens > .stage-pin { display: contents; }
 .lens > .stage-mark { position: static; order: 1; }
 .lens-about { order: 2; }
-.lens-head { position: absolute; left: var(--gut); top: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: min(56vw, 860px); height: 100svh; padding-top: var(--bar); color: var(--paper); }
-.lens-head .display { margin: 18px 0 34px; }
-.lens-head em { font-style: normal; animation: focus 1.5s 0.15s both cubic-bezier(0.3, 0.6, 0.2, 1); }
+.lens-head { position: absolute; left: var(--gut); top: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: min(40vw, 760px); height: 100svh; padding-top: var(--bar); color: var(--paper); }
+.lens-head .display { margin: 18px 0 34px; font-size: clamp(40px, min(6.4vw, 12.8svh), 118px); }
+:is(:lang(zh), :lang(ko)) .lens-head .display { font-size: clamp(38px, min(5.6vw, 11.4svh), 98px); }
+.lens-head em { display: inline-block; font-style: normal; animation: focus 1.5s 0.15s both cubic-bezier(0.3, 0.6, 0.2, 1); }
 .lens-kicker { font-size: 17px; font-weight: 520; color: rgb(244 244 239 / 0.86); }
 .lens-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 .lens-buttons .btn { --btn: var(--paper); --btn-ink: var(--ink); --btn-over: #fff; }

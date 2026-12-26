@@ -1,12 +1,17 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
+import type { CameraData } from "@/src/fx/camera/scene";
 import type { LensData } from "@/src/fx/lens/scene";
-import type { Frame } from "@/src/fx/stage";
+import type { Frame, Make } from "@/src/fx/stage";
 import { useStage } from "@/src/fx/useStage";
 
-const make = () => import("@/src/fx/lens/scene").then((module) => module.default);
-const TRAVEL = 330;
+type Data = LensData & CameraData;
+// Màn hình ngang chiếu dãy khung hình dựng bằng Blender; màn hình dọc dùng ống kính vẽ trực tiếp cho tới khi có bộ khung dọc.
+const make = (): Promise<Make<Data>> => (window.innerWidth / window.innerHeight < 0.8
+  ? import("@/src/fx/lens/scene").then((module) => module.default)
+  : import("@/src/fx/camera/scene").then((module) => module.default));
+const TRAVEL = 360;
 
 type Props = {
   /** Tiêu đề và nút, nằm cạnh ống kính lúc mở trang. */
@@ -20,7 +25,8 @@ type Props = {
 
 /** Mở trang chủ: ống kính quay mặt lại, lá khẩu mở ra ảnh thật của đội, rồi ảnh thu về cạnh phần giới thiệu. */
 export function LensStage({ head, intro, about, photoAlt }: Props) {
-  const data = useMemo<LensData>(() => ({
+  const data = useMemo<Data>(() => ({
+    folder: "/fx/camera/v1",
     room: "/fx/lens/phong.webp",
     back: "/fx/lens/phong-mo.webp",
     photo: "/fx/lens/doi.webp",
@@ -36,7 +42,7 @@ export function LensStage({ head, intro, about, photoAlt }: Props) {
       return [(box.left - base.left) / width, (box.top - base.top) / height, box.width / width, box.height / height];
     },
   }), []);
-  const root = useStage<LensData>({
+  const root = useStage<Data>({
     make,
     data,
     onFrame: ({ p }: Frame) => {
@@ -52,7 +58,7 @@ export function LensStage({ head, intro, about, photoAlt }: Props) {
         <div className="stage-view" data-stage-view>
           <picture>
             <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/lens/mo-doc.webp" />
-            <img className="stage-still" src="/fx/lens/mo.webp" alt="" fetchPriority="high" />
+            <img className="stage-still" src="/fx/camera/v1/mo.webp" alt="" fetchPriority="high" />
           </picture>
         </div>
         <div className="lens-head" data-cue="-1 0.12 0.075" style={{ "--on": 1 }}>{head}</div>
