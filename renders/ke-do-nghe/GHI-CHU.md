@@ -29,6 +29,7 @@ Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, m
   3. Không hình nào thấy sạch thì mới lấy hình thấy sát viền. Bỏ qua bước này thì viền vật phía trước in thành nét mảnh lên tường phía sau.
   4. Không hình `d` nào thấy thì mới dùng hình bù, cũng tối đa hai hình và cùng cách tính trọng số. Điểm thấp hơn 0,92 m (dưới kệ, sàn) chỉ xét hai hình bù chụp từ dưới kệ (`eye` có z < 0,9) có `look` gần điểm đó nhất; điểm cao hơn chỉ xét ba hình bù nhìn đồ vật (`eye` có z > 0,9) có `look` gần nhất. Tách hai nhóm như vậy vì hình dưới kệ có `look` nằm sát đồ vật nhưng không thấy gì trên kệ.
 - `ma/xem/` là trang thử WebGL2 chạy thẳng trên các tệp trong `out/`, có sẵn mã tô bóng cho cách lấy màu trên. Chỗ màu hồng là chỗ không hình nào thấy.
+- Khoảng tường trống cho chữ (X = 2k−0,95 .. 2k−0,05, Z từ 1,62 lên) có nền từ #D9C9B6 tới #E9D8C5. Chữ xanh rêu #123A32 đạt tương phản ít nhất 7:1, xanh đêm #0E2338 ít nhất 9:1 ở cả tám trạm, tính cả chỗ tối nhất. Cam đất #C6572B chỉ được 2,5:1, đừng dùng cho chữ nhỏ.
 - Lá cây, nơ và ruy băng là mặt một lớp: vẽ cả hai mặt, đừng loại mặt sau.
 
 ## Tự quyết
