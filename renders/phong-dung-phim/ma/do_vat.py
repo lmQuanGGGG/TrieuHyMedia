@@ -197,7 +197,7 @@ def den_ban():
     bo_suu_tap('den').objects.link(q)
     # dây bọc vải chạy ra mép sau bàn
     P = [(gx - .02, gy + .083, ZB + .008), (gx - .04, gy + .13, ZB + .0030), (gx - .02, gy + .22, ZB + .0028), (gx + .05, gy + .33, ZB + .0028), (gx + .07, gy + .42, ZB + .0030), (gx + .072, gy + .462, ZB - .002), (gx + .072, gy + .470, ZB - .05), (gx + .06, gy + .474, .30), (gx + .10, gy + .50, .02), (gx + .3, gy + .62, .008)]
-    dat('day-den-ban', ong('day-den-ban', duong_cong(P, 8), .0026, 8), V.vai('#3A2A1C', .85, 1600), tron=60)
+    dat('day-den-ban', ong('day-den-ban', duong_cong(P, 8), .0026, 8), V.vai('#1D1611', .85, 1600), tron=60)
 
 
 # ================================================================= kịch bản, cốc, bút chì
@@ -279,7 +279,7 @@ def kich_ban():
             g = max(0, (.42 - v) / .42) ** 2 * (.35 + .65 * max(0, u - .2) / .8)       # góc dưới phải vênh lên
             return .0004 + venh * g + .0010 * sin(u * 5 + i) * (1 - v) * .5
         me = to_giay(f'to-kb-{i}', .210, .297, 12, 16, f)
-        dat(f'to-kb-{i}', me, V.giay_in('kb-trang.png' if cuoi else 'kb-trang2.png', .04), M @ Tr(.002 + dx, -.004 + dy, .0034 + day + i * .0005) @ Rz(a), xuat=cuoi, tron=60)
+        dat(f'to-kb-{i}', me, V.giay_in('kb-trang.png' if cuoi else 'kb-trang2.png', .04), M @ Tr(.002 + dx, -.004 + dy, .0034 + day + i * .0005) @ Rz(a), tron=60)
     # kẹp giấy thép đen, càng dây mạ
     dg = V.son_den(.32, '#161616', .04)
     zk = .0034 + day / 2

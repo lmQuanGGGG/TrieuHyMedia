@@ -8,7 +8,7 @@
 Đứng ở chỗ nằm giữa hai mốc máy, nơi trang không có hình dựng sẵn, rồi so với hình Cycles dựng thật ở đúng chỗ ấy
 (check/that-*-a.webp và -b.webp, vị trí trong check/that.json). Hai phép đo:
   1. Màu: lấy khối trong mesh.bin làm hình học, mỗi điểm ảnh lấy màu từ hai hình d gần nhất nhìn thấy điểm đó, làm y như trang:
-     giải mã từng lớp về tuyến tính, chia mức phơi, cộng a + phim * b, rồi mã hoá lại để so. Đo ba lần: lớp a, lớp b, và tổng với phim xám 0,35.
+     giải mã từng lớp về tuyến tính, chia mức phơi, cộng a + phim * b, rồi mã hoá lại để so. Chỗ không hình d nào thấy thì lấy hình bù. Đo ba lần: lớp a, lớp b, và tổng với phim xám 0,35.
   2. Viền: đường bao của từng món đồ trong khối phải nằm đúng chỗ hình thật đổi màu mạnh nhất. Bắt được vật đặt lệch từ khoảng 1 điểm ảnh,
      là thứ phép đo màu hầu như không thấy.
 Mặt màn hình (kind tv) không tính màu vì trang tự vẽ phim ở đó. Kính cửa (kind glass) không vẽ, đúng như trang."""
@@ -334,12 +334,16 @@ def giua(q):
     m = May(q['eye'], q['look'], q['fovX'], w, h)
     yy, xx, P, tri = diem_nhin(V, T, m)
     mau, co = lay_tu_hinh(P, np.array(q['eye']), G['D'], nguon)
+    phu_d = 100 * float(co.sum()) / (h * w)
+    if G['bu'] and not co.all():                            # chỗ không mốc d nào thấy thì lấy hình bù, đúng như trang
+        t = np.nonzero(~co)[0]
+        mau[t], co[t] = lay_tu_hinh(P[t], np.array(q['eye']), G['bu'], lambda v: nguon(v, 640))
     C, mat = np.zeros_like(L), np.zeros((h, w), bool)
     C[yy[co], xx[co]], mat[yy[co], xx[co]] = mau[co], True
     loai = np.array([d['kind'] == 'tv' for d in N])
     man = noi((tri >= 0) & loai[K[np.maximum(tri, 0)]], 2)
     do = mat & ~man
-    kq = dict(name=q['name'], giua=q['giua'], phu=round(100 * float(mat.mean()), 2))
+    kq = dict(name=q['name'], giua=q['giua'], phu_d=round(phu_d, 2), phu=round(100 * float(mat.mean()), 2))
     TH, CH = hien(L), hien(C)
     for ten, t, c in zip(('a', 'b', 'tong'), TH, CH):
         e = np.abs(t - c).mean(2)
@@ -397,7 +401,7 @@ def main():
     ra = []
     for k in chay(giua, viec):
         ra.append(k)
-        print(f"giữa {k['giua']}: phủ {k['phu']:.2f}% khung hình; lệch màu a {k['a']['lech']:.2f}, b {k['b']['lech']:.2f}, tổng {k['tong']['lech']:.2f} trên 255 (điểm lệch hơn 24: {k['tong']['xau']:.2f}%); "
+        print(f"giữa {k['giua']}: phủ {k['phu']:.2f}% khung hình (riêng hình d {k['phu_d']:.2f}%); lệch màu a {k['a']['lech']:.2f}, b {k['b']['lech']:.2f}, tổng {k['tong']['lech']:.2f} trên 255 (điểm lệch hơn 24: {k['tong']['xau']:.2f}%); "
               f"xê dịch {so(k['xe'])} px ({k['so_o']} ô, 90% dưới {so(k['xe90'])}); viền {so(k['vien'])} px (xa nhất {so(k['vien_max'])}, {len(k['vat'])} món)  {'KHỚP' if k['khop'] else 'XEM LẠI'}", flush=True)
     n = sum(k['khop'] for k in ra)
     print(f"TỔNG: {n}/{len(ra)} góc giữa mốc khớp, ảnh thử rộng {ra[0]['rong']} điểm, {time.time() - t0:.0f}s")
