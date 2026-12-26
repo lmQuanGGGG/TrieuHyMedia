@@ -2,7 +2,7 @@
 
 Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc bàn dài, qua cửa gỗ và hành lang vào văn phòng TRIEU HY MEDIA, rồi nâng thẳng lên xuyên sàn tầng trên. Toàn bộ là khối dựng bằng Python, ánh sáng tính bằng Cycles (Blender), không dùng công cụ AI tạo ảnh. Kích thước và màu lấy từ bốn ảnh thật `public/hy-garden/front-yard.jpg`, `coffee-workspace.jpg`, `trieu-hy-office.jpg`, `upstairs-workspace.jpg`.
 
-**Tình trạng:** xong, mọi tệp là bản cuối. Khối 256.430 tam giác, `mesh.bin` 2,26 MB, trong đó 0,42 MB là màu dự phòng. Đủ 52 hình, `views.json` ghi cỡ (`size`) từng hình.
+**Tình trạng:** xong, mọi tệp là bản cuối. Khối 256.096 tam giác, `mesh.bin` 2,25 MB, trong đó 0,42 MB là màu dự phòng. Đủ 52 hình, `views.json` ghi cỡ (`size`) từng hình.
 
 - [x] Khối, vật liệu, ánh sáng, đường máy đã bắn tia kiểm tra
 - [x] Đợt 1: 16 hình ngang, đã lên thẳng 2240×1400
@@ -16,7 +16,7 @@ Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc
 | --- | --- |
 | `out/views/d-00.webp` … `d-15.webp` | 16 mốc khung ngang, góc ngang 76 độ |
 | `out/views/m-00.webp` … `m-15.webp` | 16 mốc khung dọc, góc ngang 50 độ |
-| `out/views/fill-00.webp` … `fill-19.webp` | hình bù chỗ khuất, góc ngang 88 độ. Tấm 02 đứng sát sàn tầng trên 22 cm (p = 0,78) cho lúc máy vừa xuyên sàn |
+| `out/views/fill-00.webp` … `fill-19.webp` | hình bù chỗ khuất, góc ngang 88 độ. Tấm 02 đứng sát sàn tầng trên 22 cm (p = 0,78) cho lúc máy vừa xuyên sàn. Tấm 08 đứng ngay trước cửa gỗ (p = 0,55), cho má khung cửa và cánh cửa lúc máy lách qua: các mốc 08 và 09 chỉ thấy hai mặt này gần như song song với tia nhìn. Tấm 19 dựng với mặt bàn văn phòng bớt bóng (`--mo go-oc-cho`): bóng đèn soi thẳng xuống máy ở tấm này không thuộc góc nhìn nào của đường máy, để nguyên thì in thành vệt trắng quanh chậu dương xỉ |
 | `out/mesh.bin`, `out/scene.json` | khối đã dựng hình |
 | `out/views.json` | mắt, điểm nhìn, góc, cỡ, tiến độ từng hình; mức phơi sáng; đường máy |
 | `out/check.py`, `out/check/` | phép thử khối khớp hình |
@@ -40,9 +40,10 @@ Các hàm `nhin_thay`, `lay_tu_hinh` và `mau_dinh` trong `out/check.py` là b�
 
 - **Cùng mặt:** mắt của hình và mắt người xem ở cùng phía mặt phẳng của P (so dấu của `dot(n, mắt − P)`, `n` lấy từ đạo hàm vị trí). Thiếu điều kiện này thì màn hình máy tính dính màu nắp lưng, trong chụp đèn dính màu ngoài, vì các món đó chỉ dày vài mm.
 - **Sạch mép:** trong ô 3×3 quanh điểm ảnh đó của hình không có vật nào gần máy hơn P. Thiếu điều kiện này thì viền ghế, viền lá để lại vệt mảnh trên mặt bàn và sàn. Điểm không sạch chỉ còn trọng số 0,00001 (hằng `MEP`), thấp hơn hẳn màu dự phòng bên dưới; để ngang nhau thì viền lá in thành vệt xanh trên tường phía sau.
-- **Mềm dần ở mép:** trọng số giảm về 0 trong 5% sát mép khung, và giảm theo số điểm bị che trong 16 điểm quanh đó (hai vòng, bán kính 0,7% và 1,5% bề rộng hình). Nhờ vậy chỗ chuyển từ hình này sang hình kia không thành đường ranh, nhất là trên mặt bóng như cánh cửa gỗ và sàn bê tông.
+- **Mềm dần ở mép:** trọng số giảm theo số điểm bị che trong 16 điểm quanh đó (hai vòng, bán kính 0,7% và 1,5% bề rộng hình), và giảm dần khi tới gần mép khung của hình. Vùng mềm ở mép khung rộng theo quãng rời mốc: đứng đúng mốc thì 3% bề ngang và không xuống dưới 0,02, để hình của mốc phủ trọn khung; cách mốc từ 0,02 tiến độ trở đi thì 15% và xuống tới 0,002. Để hẹp thì chỗ hết khung lộ thành đường thẳng trên sàn gỗ, sàn bê tông và cánh cửa, vì bóng đèn soi trong hai hình không cùng chỗ.
+- **Độ rõ:** nhân thêm `min(r_hình / (0,7 × r_mắt), 1)²`, trong đó `r = |dot(n, q)| / |q|³`, `q` là véc tơ từ P tới mắt (của hình, hoặc của người xem). `r` tỉ lệ với số điểm ảnh mà mẩu mặt quanh P chiếm trong khung. Hình nào nhìn mặt đó xiên hơn hay xa hơn người xem quá nhiều thì nhường chỗ. Thiếu hệ số này thì lúc lách qua cửa, má khung cửa lấy màu từ hình chỉ thấy nó xiên 5 độ và ra mảng trắng nhoè.
 
-Trọng số theo tiến độ: `((nhỏ nhất + 0,004) / (|Δp| + 0,004))³`, lấy 4 hình cùng bộ gần nhất. Đứng đúng mốc thì ra y như hình; lúc cuộn, màu đổi trơn, không giật ở giữa hai mốc như khi chỉ lấy hai hình. Hình bù góp với hệ số 0,03, nên chỉ lộ ra ở chỗ hình chính không thấy. Chọn hình bù theo `p`, lấy 8 tấm gần nhất. Đừng chọn theo khoảng cách đường chim bay: đứng ở văn phòng sẽ vớ phải hình bù của tầng trên, chỗ trống nhiều lên hẳn. Chỗ nào vẫn trống thì hỏi các hình còn lại, cuối cùng mới chịu lấy màu của mặt bên kia (chỉ còn vài chiếc lá).
+Trọng số theo tiến độ: `((nhỏ nhất + 0,004) / (|Δp| + 0,004))³`, lấy 4 hình cùng bộ gần nhất, hình thứ ba và thứ tư nhân thêm 0,3 vì chỉ đỡ phía sau hai hình hai bên. Đứng đúng mốc thì ra y như hình; lúc cuộn, màu đổi trơn, không giật ở giữa hai mốc như khi chỉ lấy hai hình. Hình bù góp với hệ số 0,1 chia cho thứ tự gần (1, 2, 3…), nên chỉ lộ ra ở chỗ hình chính không thấy hoặc thấy quá mờ. Chọn hình bù theo `p`, lấy 8 tấm gần nhất. Đừng chọn theo khoảng cách đường chim bay: đứng ở văn phòng sẽ vớ phải hình bù của tầng trên, chỗ trống nhiều lên hẳn. Chỗ nào vẫn trống thì hỏi các hình còn lại, cuối cùng mới chịu lấy màu của mặt bên kia (chỉ còn vài chiếc lá).
 
 **Bộ nhớ và số ảnh nạp cùng lúc.** 4 hình chính cộng 8 hình bù, mỗi hình kèm bản đồ độ sâu, là 24 ảnh, vượt mức 16 mà nhiều máy cho một lần tô. Gộp theo cỡ vào mảng ảnh (`sampler2DArray`) thì chỉ còn 4: hình chính, hình bù và hai mảng độ sâu. Mỗi hình ngang chiếm 12,5 MB bộ nhớ đồ hoạ, hình dọc 8,3 MB, hình bù 4,9 MB, nên chỉ giữ những hình quanh `p` đang đứng. Máy yếu thì bớt hình chính trước, giữ hình bù. Phần khung không hình nào thấy, trung bình dọc cả đường:
 
@@ -62,20 +63,20 @@ màu = (tổng(trọng số × màu hình) + n × màu đỉnh) / (tổng trọn
 n = trường `nen` của nút trong scene.json, không có thì 0,0001
 ```
 
-Điểm nào hình thấy rõ thì không đổi. Điểm chỉ thấy sát mép vật khác thì hết vệt viền (viền lá in lên trời là lỗi dễ thấy nhất). Điểm không hình nào thấy thì ra màu tường, màu lá thay vì vệt đen. Vòm trời mang `nen` 0,02 vì chỉ là dải màu trơn. Các chụp đèn mang `nen` 0,2: thành đèn dày hơn 1 mm nên bản đồ độ sâu hay nhìn nhầm mặt đen ngoài với lòng trắng, mà lòng đèn thì trơn một màu, màu đỉnh đủ dùng. Mức 0,0001 và hệ số 0,03 của hình bù chọn bằng cách đo với sáu góc dựng thật; xê dịch gấp đôi hay một nửa thì kết quả gần như không đổi. Mặt sàn, tường, trần rộng đã chia nhỏ (sàn khoảng 25 cm, tường khoảng 50 cm) để màu ở đỉnh bám được bóng đổ quanh chân ghế. Trang nào không cần thì bỏ qua trường này, phần vị trí và chỉ số vẫn y như kệ đồ nghề.
+Điểm nào hình thấy rõ thì không đổi. Điểm chỉ thấy sát mép vật khác thì hết vệt viền (viền lá in lên trời là lỗi dễ thấy nhất). Điểm không hình nào thấy thì ra màu tường, màu lá thay vì vệt đen. Vòm trời mang `nen` 0,02 vì chỉ là dải màu trơn. Các chụp đèn mang `nen` 0,2: thành đèn dày hơn 1 mm nên bản đồ độ sâu hay nhìn nhầm mặt đen ngoài với lòng trắng, mà lòng đèn thì trơn một màu, màu đỉnh đủ dùng. Mức 0,0001, hệ số 0,1 của hình bù và các con số ở phần trên chọn bằng cách đo với 33 góc dựng thật rải dọc hai đường; xê dịch gấp đôi hay một nửa thì kết quả gần như không đổi. Mặt sàn, tường, trần rộng đã chia nhỏ (sàn khoảng 25 cm, tường khoảng 50 cm) để màu ở đỉnh bám được bóng đổ quanh chân ghế. Trang nào không cần thì bỏ qua trường này, phần vị trí và chỉ số vẫn y như kệ đồ nghề.
 
 ### Kết quả phép thử khớp
 
-`python out/check.py --hinh` dựng lại khung người xem thấy ở sáu góc nằm giữa hai mốc rồi so với hình Cycles dựng thật ở đúng góc đó. Hình so nằm trong `out/check/so-*.webp`: dựng thật, chiếu lên khối, phần lệch (càng đậm càng lệch). Kết quả với bộ tệp đang giao, tính trên cả khung kể cả chỗ dùng màu dự phòng: khớp 6/6, xê dịch giữa 0,09 điểm ảnh.
+`python out/check.py --hinh` dựng lại khung người xem thấy ở sáu góc nằm giữa hai mốc rồi so với hình Cycles dựng thật ở đúng góc đó. Hình so nằm trong `out/check/so-*.webp`: dựng thật, chiếu lên khối, phần lệch (càng đậm càng lệch). Kết quả với bộ tệp đang giao, tính trên cả khung kể cả chỗ dùng màu dự phòng: khớp 6/6, xê dịch giữa 0,08 điểm ảnh.
 
 | Góc | Chỗ đứng | Hình phủ | Xê dịch giữa (điểm ảnh) | Lệch màu giữa (/255) | Điểm lệch hơn 24/255 |
 | --- | --- | --- | --- | --- | --- |
 | ngang p = 0,130 | sân vườn | 98,4% | 0,08 | 3,0 | 3,1% |
-| ngang p = 0,425 | góc cà phê | 99,4% | 0,10 | 2,5 | 4,8% |
-| ngang p = 0,645 | cửa văn phòng | 99,8% | 0,10 | 2,5 | 1,9% |
-| ngang p = 0,930 | tầng trên | 100,0% | 0,06 | 2,0 | 1,2% |
-| dọc p = 0,200 | sân vườn | 99,9% | 0,07 | 2,7 | 0,9% |
-| dọc p = 0,360 | góc cà phê | 99,8% | 0,16 | 2,7 | 2,3% |
+| ngang p = 0,425 | góc cà phê | 99,3% | 0,09 | 2,5 | 4,5% |
+| ngang p = 0,645 | cửa văn phòng | 99,7% | 0,10 | 2,5 | 1,9% |
+| ngang p = 0,930 | tầng trên | 99,9% | 0,06 | 2,0 | 1,4% |
+| dọc p = 0,200 | sân vườn | 99,9% | 0,07 | 2,8 | 1,0% |
+| dọc p = 0,360 | góc cà phê | 99,8% | 0,17 | 2,7 | 2,4% |
 
 Phần lệch còn lại là bản chất của cách chiếu hình: vệt sáng soi trên mặt bàn, sàn bóng và kính không chạy theo mắt mà chuyển dần từ hình này sang hình kia. Dễ thấy nhất là ô cửa kính bên phải quán quanh p = 0,43: bóng màn hình soi trong kính hiện ở chỗ hơi khác.
 
@@ -106,6 +107,7 @@ Khung dọc cùng 16 tiến độ, tự lùi 0,6 tới 1,2 m ở chỗ lùi đư
 - **Cây đứng góc tường ngả về phía thoáng**, lá trong chậu gác lên miệng chậu: mã tự xoay và dựng từng tàu lá tới khi không còn cắt qua tường, tủ hay thành chậu (`ne`, `gac_vanh`, `vat_vanh` trong `nguon/cay.py`).
 - **Ánh sáng:** khoảng 18:30, trời xanh thẫm, mọi đèn bật, 2700 tới 3000 K. Đèn trong quán hơi trắng hơn văn phòng và tầng trên, vì gạch bông và tường ở `coffee-workspace.jpg` gần trung tính. Trong nhà có thêm vài đèn tấm mềm áp trần, không thấy trong hình, để chỗ tối vẫn nhìn rõ. Kính và màn hình bỏ qua chấm phản chiếu của bóng đèn, vì chấm đó dính vào trần và tường khi chiếu hình lên khối; phản chiếu của căn phòng trên kính vẫn có.
 - **Hình ngoài sân ấm hơn mắt thường một chút**, theo đúng `front-yard.jpg`.
+- **Sàn bê tông hành lang** mài mờ hơn sàn gạch: đèn văn phòng soi thành vệt mềm, không thành hai đốm trắng. Vệt gắt thì khi cuộn thấy hai cặp đốm chồng nhau, vì mỗi hình ghi đốm ở một chỗ.
 - **Nệm ngoài sân** dùng vải lanh be riêng (`vai-san`), không dùng chung vải ghế kem trong quán: dưới đèn sân vải kem ngả vàng chanh, còn trong `front-yard.jpg` nệm là màu be.
 - **Đèn cây góc cầu thang tầng trên** không rọi vào dầm thang, để dầm thang giữ khối đen như `upstairs-workspace.jpg`; vầng sáng ấm vẫn đổ xuống tường và hai ghế xanh.
 - **Logo COCO và khung hình ứng dụng** trên màn hình lấy từ ảnh có sẵn trong `public/`. Chữ trên bìa sách, áp phích, bảng phân cảnh vẽ bằng mã.

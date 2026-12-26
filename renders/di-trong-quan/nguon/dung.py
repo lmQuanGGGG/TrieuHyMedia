@@ -15,6 +15,13 @@ def da_xong(dich, co):
         except (OSError, ValueError): pass
     try: return Image.open(dich).size == tuple(co)
     except OSError: return False
+def bot_bong(ten):
+    """Bỏ lớp dầu bóng của vài vật liệu, chỉ dùng cho hình bù: bóng đèn soi trên mặt bàn của tấm chúc xuống không thuộc góc nhìn nào của đường máy."""
+    for t in ten:
+        nt = bpy.data.materials[t].node_tree; b = next(x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED'); r = b.inputs['Roughness']; b.inputs['Coat Weight'].default_value = 0; b.inputs['Specular IOR Level'].default_value *= .5
+        m = nt.nodes.new('ShaderNodeMath'); m.operation = 'MAXIMUM'; m.inputs[1].default_value = .85; m.inputs[0].default_value = r.default_value
+        if r.is_linked: nt.links.new(r.links[0].from_socket, m.inputs[0])
+        nt.links.new(m.outputs[0], r)
 def gop(kho, ten, dich, co, phoi, q):
     """Trung bình mọi lượt đã có của một hình (mỗi lượt một hạt ngẫu nhiên khác, đã khử hạt), mã hoá, thu về `co`, ghi WebP."""
     import glob, cv2
@@ -30,8 +37,9 @@ def gop(kho, ten, dich, co, phoi, q):
 if __name__ == '__main__':
     A = argparse.ArgumentParser(); a = A.add_argument
     a('--ra', default='.'); a('--bo', default='d'); a('--so', type=int, nargs='*'); a('--may', type=float, nargs='*', help='mắt(3) điểm nhìn(3) góc, lặp lại'); a('--ten', nargs='*'); a('--co', type=int, nargs=2, default=(640, 400)); a('--mau', type=int, default=24); a('--nguong', type=float, default=.03); a('--it', type=int, default=12); a('--luong', type=int, default=0); a('--cat', type=float, nargs=4); a('--duoi', default='webp'); a('--exr', action='store_true'); a('--bo-qua', action='store_true'); a('--phoi', type=float, default=E0); a('--q', type=int, default=89); a('--khong-khu', action='store_true'); a('--kho', help='thư mục giữ lượt dựng còn hạt để cộng dồn'); a('--hat', type=int, default=3); a('--co-ra', type=int, nargs=2); a('--giua', type=float, nargs='*', help='góc giữa mốc theo tiến độ p, để check.py so: ghi that-<bộ>-<p>.webp và goc.json')
+    a('--mo', nargs='*', default=[], help='vật liệu bớt bóng, chỉ cho hình bù (fill-19: go-oc-cho)')
     a('--chenh', action='store_true', help='chỉ dựng phần sáng chênh do đổi sắc đèn, cộng vào các lượt đã có trong --kho')
-    a = A.parse_args(); t = time.time(); C = nha.dung_canh(); C.lap(); C.troi(); C.chi_chenh() if a.chenh else None; canh.cai_dat(*a.co, a.mau, a.nguong, a.luong, a.it, not a.khong_khu); print('dựng khối %.1fs, %d vật' % (time.time() - t, len(C.ob)), flush=True); os.makedirs(a.ra, exist_ok=True)
+    a = A.parse_args(); t = time.time(); C = nha.dung_canh(); C.lap(); C.troi(); bot_bong(a.mo); C.chi_chenh() if a.chenh else None; canh.cai_dat(*a.co, a.mau, a.nguong, a.luong, a.it, not a.khong_khu); print('dựng khối %.1fs, %d vật' % (time.time() - t, len(C.ob)), flush=True); os.makedirs(a.ra, exist_ok=True)
     V = [('%s-%02d' % (a.bo, i), *duong.hinh(a.bo, i)) for i in a.so or []] + [((a.ten or [])[k] if a.ten and k < len(a.ten) else 'x%d' % k, a.may[7 * k:7 * k + 3], a.may[7 * k + 3:7 * k + 6], a.may[7 * k + 6]) for k in range(len(a.may or []) // 7)]
     if a.giua:
         fx = duong.FOV_D if a.bo == 'd' else duong.FOV_M; g = os.path.join(a.ra, 'goc.json'); J = {x['ten']: x for x in (json.load(open(g)) if os.path.exists(g) else [])}

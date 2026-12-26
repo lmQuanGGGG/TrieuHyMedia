@@ -182,9 +182,16 @@ def diem_nhin(V, T, m):
     return j, i, m.e + z[:, None] * m.f + ((i + .5 - m.w / 2) / m.F * z)[:, None] * m.r - ((j + .5 - m.h / 2) / m.F * z)[:, None] * m.u, tri
 
 
-def nhin_thay(P, N, m, zs):
-    """Máy m thấy điểm P (pháp tuyến N) tới đâu: 0 là không; MEP là thấy nhưng sát mép vật đứng trước; còn lại 0,02..1 mềm dần từ
-    mép khung và mép khuất vào trong. Trả thêm toạ độ điểm ảnh. zs là bản đồ 1/độ sâu của máy m."""
+def muot(t):
+    return t * t * (3 - 2 * t)
+
+
+def nhin_thay(P, N, m, zs, xa=1.):
+    """Máy m thấy điểm P (pháp tuyến N) tới đâu: 0 là không; MEP là thấy nhưng sát mép vật đứng trước; còn lại mềm dần từ mép khung
+    và mép khuất vào trong tới 1. Trả thêm toạ độ điểm ảnh. zs là bản đồ 1/độ sâu của máy m.
+
+    xa = |p của hình - p đang xem|. Đứng đúng mốc thì mép khung chỉ mềm 3% bề ngang và không xuống dưới 0,02, để hình của mốc phủ trọn
+    khung; rời mốc từ 0,02 trở đi thì mềm 15% và xuống tới 0,002, để chỗ hết khung chuyển êm sang hình khác, không lộ đường ranh."""
     sx, sy, sz = m.chieu(P)
     w = np.zeros(len(P))
     k = np.nonzero((sz > .05) & (sx > .5) & (sx < m.w - .5) & (sy > .5) & (sy < m.h - .5))[0]
@@ -208,16 +215,26 @@ def nhin_thay(P, N, m, zs):
             dx, dy = r * np.cos((t + r % 1) * np.pi / 4), r * np.sin((t + r % 1) * np.pi / 4)
             u, v = np.clip((x + dx).astype(int), 0, m.w - 1), np.clip((y + dy).astype(int), 0, m.h - 1)
             ho += zs[v, u] < (1 / z + gx * (u + .5 - x) + gy * (v + .5 - y)) * 1.012 + .004 / z ** 2
-    mem = np.clip(ho / 16 * 2 - 1, 0, 1) * np.clip(np.minimum(np.minimum(x, m.w - x), np.minimum(y, m.h - y)) / (.05 * m.w), 0, 1)
-    w[k] = thay * np.where(sach, np.maximum(mem * mem * (3 - 2 * mem), .02), MEP)
+    khuat = np.maximum(muot(np.clip(ho / 16 * 2 - 1, 0, 1)), .02)
+    r = min(xa / .02, 1.)
+    khung = muot(np.clip(np.minimum(np.minimum(x, m.w - x), np.minimum(y, m.h - y)) / ((.03 + .12 * r) * m.w), 0, 1))
+    khung = np.maximum(khung ** (1 + r), .02 * .1 ** r)
+    w[k] = thay * np.where(sach, khuat * khung, MEP)
     return w, sx, sy
+
+
+def do_ro(q, n):
+    """Một mẩu mặt quanh điểm chiếm bao nhiêu điểm ảnh (cùng tiêu cự): q là véc tơ từ điểm tới mắt, n là pháp tuyến."""
+    return np.abs((q * n).sum(1)) / np.maximum((q * q).sum(1), 1e-9) ** 1.5 + 1e-12
 
 
 def lay_tu_hinh(P, p, D, F, nguon, xa=.30, e=None, N=None, so=4, nen=None):
     """Màu của các điểm P (pháp tuyến N) khi mắt ở e, tiến độ p. Trả màu, cờ có màu, cờ lấy chủ yếu từ hình bù.
 
-    Trọng số của một hình = nhin_thay x ((gần nhất + 0,004) / (|p hình - p| + 0,004)) ^ 3, lấy `so` hình cùng bộ gần nhất theo p.
-    Hình bù góp với hệ số 0,03 nên chỉ lộ ra ở chỗ hình chính không thấy hoặc chỉ thấy sát mép; lấy 8 hình bù gần nhất theo p (gần nhất
+    Trọng số của một hình = nhin_thay x ((gần nhất + 0,004) / (|p hình - p| + 0,004)) ^ 3, lấy `so` hình cùng bộ gần nhất theo p,
+    từ hình thứ ba trở đi nhân thêm 0,3; rồi nhân min(độ rõ của hình / (0,7 x độ rõ của mắt), 1) ^ 2 (`do_ro`): hình nào nhìn mặt đó xiên hơn
+    hay xa hơn người xem quá nhiều thì nhường, không thì khung cửa, cánh cửa sát máy ra mảng nhoè kéo dài.
+    Hình bù góp với hệ số 0,1 nên chỉ lộ ra ở chỗ hình chính không thấy hoặc chỉ thấy sát mép; lấy 8 hình bù gần nhất theo p (gần nhất
     theo đường chim bay thì đứng ở văn phòng lại vớ phải hình bù của tầng trên), chỗ nào vẫn trống mới hỏi tới các hình bù còn lại.
     Cùng mặt: mắt của hình phải ở cùng phía mặt phẳng với mắt người xem (nắp máy tính, chụp đèn, mặt bàn mỏng vài mm);
     chỗ nào vẫn chưa có màu thì mới dùng các hình xa hơn, rồi chịu lấy màu của mặt bên kia (lá cây).
@@ -226,6 +243,7 @@ def lay_tu_hinh(P, p, D, F, nguon, xa=.30, e=None, N=None, so=4, nen=None):
     vật khác thì hết vệt viền; điểm không hình nào thấy thì lấy trọn màu này."""
     gom, tong, phu = np.zeros((len(P), 3)), np.zeros(len(P)), np.zeros(len(P))
     phia = np.sign(((e - P) * N).sum(1))
+    ro_mat = do_ro(e - P, N)
 
     def them(v, g, cung, chi=None, bu=False):
         A, m, zs = nguon(v)
@@ -234,7 +252,8 @@ def lay_tu_hinh(P, p, D, F, nguon, xa=.30, e=None, N=None, so=4, nen=None):
             c = c[((m.e - P[c]) * N[c]).sum(1) * phia[c] > 0]
         if not len(c):
             return
-        w, sx, sy = nhin_thay(P[c], N[c], m, zs)
+        w, sx, sy = nhin_thay(P[c], N[c], m, zs, abs(v['p'] - p))
+        w = w * np.minimum(do_ro(m.e - P[c], N[c]) / (.7 * ro_mat[c]), 1) ** 2
         k = np.nonzero(w)[0]
         c, w = c[k], w[k] * g
         gom[c] += w[:, None] * lay_mau(A, sx[k], sy[k])
@@ -246,10 +265,10 @@ def lay_tu_hinh(P, p, D, F, nguon, xa=.30, e=None, N=None, so=4, nen=None):
     theo_p = sorted(F, key=lambda v: abs(v['p'] - p))
     bu_gan, bu_xa = theo_p[:8], theo_p[8:]
     g0 = abs(gan_p[0]['p'] - p) + .004 if gan_p else 1.
-    for v in gan_p[:so]:
-        them(v, (g0 / (abs(v['p'] - p) + .004)) ** 3, True)
+    for k, v in enumerate(gan_p[:so]):                       # hai hình hai bên là chính, hình thứ ba và tư chỉ đỡ phía sau
+        them(v, (g0 / (abs(v['p'] - p) + .004)) ** 3 * (1 if k < 2 else .3), True)
     for k, v in enumerate(bu_gan):                           # chỉ những điểm hình chính còn yếu
-        them(v, .03 / (1 + k), True, tong < .5, True)
+        them(v, .1 / (1 + k), True, tong < .5, True)
     for v in gan_p[so:]:
         them(v, 1e-3, True, tong == 0)
     for v in bu_xa:

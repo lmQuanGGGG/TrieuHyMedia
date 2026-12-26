@@ -26,7 +26,7 @@ def mot(q):
     """Một hình: màu và trọng số ở mọi điểm mẫu. Mặt hiện ra ở điểm ảnh đó phải cùng vật và cùng hướng với mặt đang xét, không thì lòng chụp đèn
     trắng dày 1 mm lại dính màu sơn đen ở mặt ngoài. Hình ở phía sau mặt chỉ tính khi thấy đúng tam giác đó (lá, vải một lớp) và nhẹ hơn hẳn."""
     v, V, T, P, N, I, NT, NG = q[0], *_G; im = Image.open(os.path.join(O, v['file'])).convert('RGB'); w = 960 if im.width > im.height else 640; h = round(w * im.height / im.width); m = K.May(v['eye'], v['look'], v['fovX'], w, h)
-    zs, tg = K.to_sau(V, T, m); ws, x, y = K.nhin_thay(P, N, m, zs); s = np.nonzero(ws)[0]; truoc = ((m.e - P[s]) * N[s]).sum(1) > 0; dung, cung = np.zeros(len(s), bool), np.zeros(len(s), bool)
+    zs, tg = K.to_sau(V, T, m); ws, x, y = K.nhin_thay(P, N, m, zs, 0.); s = np.nonzero(ws)[0]; truoc = ((m.e - P[s]) * N[s]).sum(1) > 0; dung, cung = np.zeros(len(s), bool), np.zeros(len(s), bool)
     for a in (-1, 0, 1):
         for b in (-1, 0, 1): j = tg[np.clip(y[s].astype(int) + a, 0, h - 1), np.clip(x[s].astype(int) + b, 0, w - 1)]; dung |= j == I[s]; cung |= (j >= 0) & (NT[j] == NT[I[s]]) & ((NG[j] * N[s]).sum(1) > .5)
     ws[s] *= np.where(truoc, cung, .02 * dung); k = np.nonzero(ws)[0]; return k, ws[k].astype(np.float32), K.lay_mau(np.asarray(im.resize((w, h), Image.LANCZOS), np.float32), x[k], y[k]).astype(np.float32)
