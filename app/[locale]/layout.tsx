@@ -1,8 +1,6 @@
 import { notFound } from "next/navigation";
 import { Header } from "@/src/components/layout/Header";
 import { Footer } from "@/src/components/layout/Footer";
-import { MotionEffects } from "@/src/components/MotionEffects";
-import { brushFont } from "@/src/lib/fonts";
 import { company } from "@/src/config/company";
 import { getContent, isLocale, locales } from "@/src/content/site";
 
@@ -52,9 +50,8 @@ export default async function LocaleLayout({
     <>
       <a className="skip-link" href="#main-content">{locale === "en" ? "Skip to content" : locale === "zh" ? "跳至内容" : locale === "ko" ? "본문으로 건너뛰기" : "Chuyển đến nội dung"}</a>
       <Header locale={locale} nav={t.nav} />
-      <main id="main-content" className={`locale--${locale} ${brushFont.variable}`}>{children}</main>
+      <main id="main-content" lang={locale}>{children}</main>
       <Footer locale={locale} />
-      <MotionEffects />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, "\\u003c") }} />
     </>
   );

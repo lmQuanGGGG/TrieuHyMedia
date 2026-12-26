@@ -1,0 +1,50 @@
+/* Trang dịch vụ: một tờ giấy, tám hình. Phần trên là bản tĩnh, phần trong @media là bản chạy theo cuộn. */
+.folds { display: flex; flex-direction: column; overflow-x: clip; }
+.folds > .stage-pin { display: contents; }
+.folds > .stage-mark { position: static; }
+.folds-group { display: none; }
+.folds-text { padding: 0 var(--gut); }
+.folds-text--open { padding-top: calc(var(--bar) + 9vw); padding-bottom: 60px; }
+.folds-text--open .lead { max-width: 33em; margin-top: 26px; }
+.folds article.folds-text { display: grid; grid-template-columns: 1fr 1fr; gap: 40px var(--gap); align-items: center; padding-top: 46px; padding-bottom: 46px; border-top: 1px solid var(--line); }
+.folds-still { display: block; width: 100%; height: auto; }
+.folds-lead { max-width: 30em; margin-top: 18px; font-size: clamp(18px, 1.42vw, 22px); line-height: 1.5; }
+.folds-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; max-width: 580px; margin: 28px 0 0; }
+.folds-facts > div { padding-top: 13px; border-top: 1px solid var(--line); }
+.folds-facts dt { font-weight: 640; }
+.folds-facts dd { margin: 5px 0 0; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+.folds-go { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 30px; }
+.folds-text--end { padding-top: 70px; padding-bottom: 110px; }
+@media (max-width: 760px) {
+  .folds article.folds-text { grid-template-columns: 1fr; }
+  .folds-facts { grid-template-columns: 1fr; gap: 14px; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
+  .folds:not([data-flat]) { display: block; }
+  .folds:not([data-flat]) > .stage-pin { display: block; }
+  .folds:not([data-flat]) > .stage-mark { position: absolute; }
+  .folds:not([data-flat]) .folds-still { display: none; }
+  .folds:not([data-flat]) .folds-group { position: absolute; left: var(--gut); top: calc(var(--bar) + clamp(12px, 4.4svh, 48px)); display: block; font-size: 18px; font-weight: 560; color: var(--ink-2); }
+  .folds:not([data-flat]) .folds-text,
+  .folds:not([data-flat]) article.folds-text { position: absolute; left: 0; top: calc(var(--bar) * 0.5 + 50svh); display: block; width: 52vw; padding: 0 0 0 var(--gut); border: 0; transform: translate3d(0, calc(-50% + (1 - var(--on, 0)) * var(--way, 1) * 34px), 0); }
+  .folds:not([data-flat]) .folds-text--open,
+  .folds:not([data-flat]) .folds-text--end { width: 58vw; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4) {
+  .folds:not([data-flat]) .folds-facts { grid-template-columns: 1fr; gap: 12px; }
+}
+/* Màn dọc: tờ giấy ở nửa trên, chữ neo dưới đáy. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (max-aspect-ratio: 4/5) {
+  .folds:not([data-flat]) .folds-text,
+  .folds:not([data-flat]) article.folds-text,
+  .folds:not([data-flat]) .folds-text--open,
+  .folds:not([data-flat]) .folds-text--end { top: auto; bottom: calc(100lvh - 100svh + 22px); width: 100%; padding: 0 var(--gut); transform: translate3d(0, calc((1 - var(--on, 0)) * var(--way, 1) * 26px), 0); }
+  .folds:not([data-flat]) .folds-group { top: calc(var(--bar) + 8px); font-size: 16px; }
+  .folds:not([data-flat]) .folds-lead { margin-top: 10px; font-size: clamp(16px, 2.2vw, 21px); line-height: 1.42; }
+  .folds:not([data-flat]) .folds-facts { grid-template-columns: 1fr; gap: 9px; max-width: 640px; margin-top: 14px; }
+  .folds:not([data-flat]) .folds-facts > div { padding-top: 8px; }
+  .folds:not([data-flat]) .folds-facts dd { margin-top: 1px; font-size: clamp(15px, 1.9vw, 18px); line-height: 1.36; }
+  .folds:not([data-flat]) .folds-go { gap: 10px 20px; margin-top: 16px; }
+  .folds:not([data-flat]) .folds-go .btn { padding-inline: 18px; }
+}

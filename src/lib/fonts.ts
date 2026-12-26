@@ -1,17 +1,17 @@
-import { Playfair_Display, Water_Brush } from "next/font/google";
+import { Archivo, Noto_Sans_SC } from "next/font/google";
 
-/** Font cọ viết tay cho các tiêu đề lớn (trang Tin tức, trang Khóa học). */
-export const brushFont = Water_Brush({
-  variable: "--font-brush",
-  weight: "400",
-  subsets: ["latin", "vietnamese"],
+/** Phông duy nhất của trang: bản hẹp cho tiêu đề, bản thường cho đoạn văn (trục wdth), đủ dấu tiếng Việt. */
+export const mainFont = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin", "latin-ext", "vietnamese"],
+  axes: ["wdth"],
   display: "swap",
 });
 
-/** Serif kiểu Didone cho bài 20/11, đồng bộ với thiệp tri ân. */
-export const playfairFont = Playfair_Display({
-  variable: "--font-td-serif",
-  subsets: ["latin", "vietnamese"],
-  style: ["normal", "italic"],
+/** Archivo không có chữ Hán; phông này chỉ được tải khi trang có chữ Hán. */
+export const hanFont = Noto_Sans_SC({
+  variable: "--font-noto-sans-sc",
+  weight: "variable",
   display: "swap",
+  preload: false,
 });
