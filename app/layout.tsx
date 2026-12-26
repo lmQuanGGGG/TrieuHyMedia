@@ -53,11 +53,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${mainFont.variable} ${hanFont.variable}`} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://www.google.com" crossOrigin="anonymous" />
       </head>
-      <body className={`${mainFont.variable} ${hanFont.variable}`}>{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

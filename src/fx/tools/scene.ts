@@ -48,7 +48,7 @@ vec3 finish(vec3 c[LAYERS], vec3 at, vec3 normal, int kind) {
     color1 *= mix(SHADE, SUN, min(sun, 1.0 - leaves * 0.92)) / mix(SHADE, SUN, sun);
   }
   // Màn dọc: mảng tường dưới kệ là chỗ của chữ nên lặng dần thành một màu.
-  color1 = mix(color1, vec3(0.871, 0.82, 0.769), smoothstep(0.878, 0.8, at.z) * uPlain);
+  color1 = mix(color1, vec3(0.871, 0.82, 0.769), smoothstep(0.880, 0.868, at.z) * uPlain);
   return color1 + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.008;
 }`;
 

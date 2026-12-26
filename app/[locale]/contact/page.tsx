@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { Arrow } from "@/src/components/Arrow";
 import { ContactForm } from "@/src/components/ContactForm";
+import { PostStage } from "@/src/components/contact/PostStage";
 import { company } from "@/src/config/company";
 import { getContent, isLocale, type Locale } from "@/src/content/site";
 import { pageMetadata } from "@/src/lib/metadata";
+import "./contact.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -28,41 +31,43 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const mapsLanguage = locale === "zh" ? "zh-CN" : locale;
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}&hl=${mapsLanguage}`;
   const mapsEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(mapsQuery)}&output=embed&hl=${mapsLanguage}`;
+  const [plate] = company.addressVi.split(","), [number, ...street] = plate.split(" "), address = locale === "vi" ? company.addressVi : company.addressEn, phone = locale === "vi" ? company.phoneDisplay : company.phoneInternational;
+  const { name, company: firm, email, phone: call, subject, message } = t.contactPage.fields;
   return (
     <>
-      <section className="page-hero page-hero--visual">
-        <div className="site-container page-hero-grid">
-          <div><span className="eyebrow">{t.contactPage.eyebrow}</span><h1 className="page-title">{t.contactPage.title}</h1><p className="body-large page-intro">{t.contactPage.intro}</p></div>
-          <figure className="page-hero-media" data-tilt><Image src="/hy-garden/front-yard.jpg" alt={locale === "en" ? "Hy Garden front yard and working environment" : locale === "zh" ? "Hỷ Garden 前院与工作环境" : "Khu sân trước và không gian làm việc Hỷ Garden"} width={1448} height={1086} priority unoptimized /></figure>
-        </div>
-      </section>
-      <section className="section-space rule">
-        <div className="site-container">
-          <div className="contact-layout">
-            <div>
-            <figure className="contact-place-photo" data-tilt><Image src="/hy-garden/coffee-workspace.jpg" alt={locale === "en" ? "Hy Garden coffee workspace" : locale === "zh" ? "Hỷ Garden 咖啡工作空间" : "Không gian coffee workspace Hỷ Garden"} width={1448} height={1086} unoptimized /></figure>
-            <h2>{t.contactPage.details}</h2>
-            <address className="contact-details">
+      <PostStage
+        eyebrow={t.contactPage.eyebrow} title={t.contactPage.title} intro={t.contactPage.intro}
+        number={number} street={street.join(" ").toLocaleUpperCase("vi")} name={company.brandName}
+        head={[address, phone, company.email]} fields={[name, firm, email, call, subject, message]}
+      />
+      <section className="letter" data-tone="light">
+        <div className="wrap letter-grid">
+          <div className="letter-form">
+            <h2 className="title">{t.contactPage.formTitle}</h2>
+            <p className="letter-intro">{t.contactPage.formIntro}</p>
+            <ContactForm locale={locale} />
+          </div>
+          <aside className="letter-side">
+            <figure className="letter-photo">
+              <Image src="/fx/post/cafe.webp" alt={locale === "en" ? "Hy Garden coffee workspace" : locale === "zh" ? "Hỷ Garden 咖啡工作空间" : locale === "ko" ? "Hỷ Garden 커피 워크스페이스" : "Không gian coffee workspace Hỷ Garden"} width={1000} height={750} unoptimized />
+              <svg viewBox="0 0 40 110" aria-hidden="true"><path d="M28 30v54a9 9 0 0 1-18 0V18a13 13 0 0 1 26 0v70" /></svg>
+            </figure>
+            <h2 className="subtitle">{t.contactPage.details}</h2>
+            <address className="letter-details">
               <strong>{company.legalNameEn}</strong>
               <span>{company.legalNameVi}</span>
               <span>{t.labels.businessId}: {company.businessId}</span>
               <span>{t.labels.representative}: {locale === "vi" ? company.representativeVi : company.representativeEn} — {company.representativeTitle}</span>
-              <span>{locale === "vi" ? company.addressVi : company.addressEn}</span>
-              <a href={company.phoneHref}>{locale === "vi" ? company.phoneDisplay : company.phoneInternational}</a>
+              <span>{address}</span>
+              <a href={company.phoneHref}>{phone}</a>
               <a href={`mailto:${company.email}`}>{company.email}</a>
               <a href={company.website}>{company.website}</a>
-              <a className="text-link maps-link" href={mapsUrl} target="_blank" rel="noreferrer">{t.contactPage.map} <span className="ui-arrow" aria-hidden="true" /></a>
             </address>
-          </div>
-            <div>
-              <h2>{t.contactPage.formTitle}</h2>
-              <p className="form-intro">{t.contactPage.formIntro}</p>
-              <ContactForm locale={locale} />
-            </div>
-          </div>
-          <div className="contact-map">
-            <iframe title={t.contactPage.map} src={mapsEmbedUrl} loading="eager" referrerPolicy="no-referrer-when-downgrade" />
-          </div>
+            <a className="go" href={mapsUrl} target="_blank" rel="noreferrer">{t.contactPage.map}<Arrow /></a>
+          </aside>
+        </div>
+        <div className="letter-map">
+          <iframe title={t.contactPage.map} src={mapsEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
         </div>
       </section>
     </>

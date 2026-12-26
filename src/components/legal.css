@@ -1,0 +1,23 @@
+/* Trang pháp lý: một tờ giấy, nắng cửa sổ đi qua theo nhịp đọc. */
+.sunlit { position: relative; background: #eceee8; }
+.sunlit-light { position: sticky; top: 0; height: 100lvh; margin-bottom: -100lvh; pointer-events: none; }
+.sunlit-light .stage-view { position: absolute; inset: 0; overflow: hidden; }
+.sunlit-light canvas { opacity: 0; transition: opacity 0.6s linear; }
+.sunlit[data-ready] .sunlit-light canvas { opacity: 1; }
+
+.legal { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px clamp(40px, 7vw, 130px); align-items: start; padding-block: calc(var(--bar) + clamp(48px, 9vh, 104px)) clamp(80px, 11vw, 170px); }
+.legal header { position: sticky; top: calc(var(--bar) + clamp(48px, 9vh, 104px)); }
+.legal-kind { font-weight: 600; font-size: clamp(16px, 1.3vw, 19px); }
+.legal .display { max-width: 9em; margin-block: 10px 26px; font-size: clamp(38px, 5.6vw, 92px); }
+.legal-date { display: grid; gap: 2px; color: var(--ink-2); }
+.legal-date strong { color: var(--ink); font-size: 19px; }
+.legal-text { max-width: 40em; }
+.legal-text section { margin-top: clamp(36px, 3.6vw, 56px); }
+.legal-text .subtitle { margin-bottom: 10px; }
+.legal-text section p { font-size: 18px; line-height: 1.68; overflow-wrap: anywhere; }
+.legal-text a { color: var(--clay-ink); text-underline-offset: 4px; }
+@media (max-width: 900px) {
+  .legal { grid-template-columns: minmax(0, 1fr); }
+  .legal header { position: static; }
+}
+@media (prefers-reduced-motion: reduce) { .sunlit-light { display: none; } }

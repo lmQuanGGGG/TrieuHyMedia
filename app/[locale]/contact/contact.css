@@ -1,0 +1,65 @@
+/* Trang liên hệ: hộp thư trước cổng, rồi phần điền thông tin nằm trên chính tờ giấy vừa bay ra. */
+
+/* ---- tường vôi vàng, biển số nhà, hộp thư. Bản tĩnh: chữ trước, ảnh sau. */
+.post { color: #20180a; background: #d9b766; }
+.post-words { padding: calc(var(--bar) + 44px) var(--gut) 40px; }
+.post-eyebrow { font-weight: 600; font-size: clamp(16px, 1.3vw, 19px); }
+.post-words .display { max-width: 12em; margin-block: 10px 18px; }
+.post-words .lead { max-width: 36em; }
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
+  .post:not([data-flat]) .post-words { position: absolute; left: 0; top: 0; z-index: 1; padding: 0; transform-origin: 0 0; visibility: hidden; }
+  .post:not([data-flat]) .post-words .display { font-size: min(5.7vw, 10.4svh); }
+  .post:not([data-flat]) .post-words .lead { font-size: clamp(16.5px, 2.35svh, 22px); }
+  /* Tờ giấy phủ kín khung từ 3/4 quãng cuộn; phần điền trồi lên ngay trên đó thay vì chờ khung dính trôi hết. */
+  .post:not([data-flat]) + .letter { margin-top: -72svh; padding-top: 0; background: none; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (max-aspect-ratio: 4/5) {
+  .post:not([data-flat]) { color: var(--paper); background: #1c4a3c; }
+  .post:not([data-flat]) .post-words .display { font-size: min(10.8vw, 6.4svh); margin-block: 6px 12px; }
+  .post:not([data-flat]) .post-words .lead { font-size: clamp(16px, 2.05svh, 20px); line-height: 1.5; }
+}
+
+/* ---- tờ giấy điền thông tin */
+.letter { position: relative; z-index: 1; padding-block: clamp(56px, 7vw, 110px) 0; background: var(--paper); }
+.letter-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 56px clamp(48px, 8vw, 140px); align-items: start; }
+.letter-intro { max-width: 38em; margin-block: 16px 38px; color: var(--ink-2); }
+.contact-form { position: relative; display: grid; gap: 28px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
+.contact-form label { display: block; min-width: 0; font-size: 16px; font-weight: 600; }
+.contact-form :is(input, textarea) { display: block; width: 100%; font: inherit; font-size: 18px; font-weight: 450; color: var(--ink); background-color: transparent; border: 0; border-radius: 0; }
+.contact-form input:not([type="checkbox"]) { min-height: 48px; padding: 8px 0; border-bottom: 1.5px solid rgb(20 32 28 / 0.42); transition: border-color 0.2s, box-shadow 0.2s; }
+.contact-form textarea { min-height: 200px; margin-top: 4px; padding: 0; line-height: 40px; resize: vertical; background-image: linear-gradient(transparent 38.5px, rgb(20 32 28 / 0.42) 38.5px 40px); background-size: 100% 40px; background-attachment: local; }
+.contact-form :is(input, textarea):focus-visible { outline: none; border-color: var(--clay-ink); box-shadow: 0 1.5px 0 var(--clay-ink); }
+.contact-form textarea:focus-visible { background-image: linear-gradient(transparent 37px, var(--clay-ink) 37px 40px); box-shadow: none; }
+.contact-form .consent { display: grid; grid-template-columns: 26px 1fr; gap: 14px; align-items: start; font-weight: 450; line-height: 1.5; cursor: pointer; }
+.consent input { appearance: none; width: 26px; height: 26px; margin: 0; border: 1.5px solid rgb(20 32 28 / 0.55); border-radius: 2px; background: center / 0 0 no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9441c' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M4 13.5 9.6 19 21 4'/%3E%3C/svg%3E"); transition: background-size 0.18s; cursor: pointer; }
+.consent input:checked { background-size: 22px 22px; }
+.contact-form .consent input:focus-visible { outline: 2px solid var(--clay-ink); outline-offset: 3px; box-shadow: none; }
+.form-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 24px; }
+.form-end > div { display: grid; flex: 1 1 10rem; gap: 26px; justify-items: start; }
+.honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form-status { padding-left: 16px; border-left: 3px solid var(--clay); font-weight: 560; }
+.form-status--success { border-color: var(--moss); }
+.form-status a { color: var(--clay-ink); }
+/* Gửi xong thì đóng một dấu bưu điện lên tờ giấy. */
+.postmark { flex: none; width: 156px; height: 156px; fill: none; stroke: var(--clay-ink); stroke-width: 3; opacity: 0.86; rotate: -14deg; mix-blend-mode: multiply; pointer-events: none; }
+.postmark text { fill: var(--clay-ink); stroke: none; font: condensed 700 25px var(--font); letter-spacing: 0.075em; }
+
+.letter-photo { position: relative; margin: 0 0 40px; padding: 12px; background: #fff; rotate: 1.4deg; box-shadow: 0 1px 2px rgb(20 32 28 / 0.18), 0 18px 34px -16px rgb(20 32 28 / 0.42); }
+.letter-photo img { display: block; width: 100%; height: auto; }
+.letter-photo svg { position: absolute; left: 34px; top: -30px; width: 30px; fill: none; stroke: #7b8580; stroke-width: 4.5; stroke-linecap: round; filter: drop-shadow(1px 2px 1px rgb(20 32 28 / 0.35)); }
+.letter-details { display: grid; gap: 9px; margin-block: 18px 22px; font-style: normal; overflow-wrap: anywhere; }
+.letter-details a { justify-self: start; padding-block: 3px; color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.letter-map { height: min(62svh, 620px); margin-top: clamp(64px, 8vw, 120px); background: #dfe4da; }
+.letter-map iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (hover: hover) { .letter-details a:hover { color: var(--clay-ink); } }
+@media (prefers-reduced-motion: no-preference) {
+  .postmark { animation: postmark 0.32s cubic-bezier(0.3, 0, 0.6, 1) both; }
+  @keyframes postmark { from { opacity: 0; scale: 1.55; } }
+}
+@media (max-width: 900px) {
+  .letter-grid { grid-template-columns: minmax(0, 1fr); }
+  .letter-photo { max-width: 460px; }
+}
+@media (max-width: 560px) { .form-grid { grid-template-columns: minmax(0, 1fr); } }

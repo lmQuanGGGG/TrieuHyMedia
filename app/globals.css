@@ -22,8 +22,10 @@
   --gap: clamp(88px, 11vw, 176px);
   --out: cubic-bezier(0.22, 0.8, 0.24, 1);
 
-  --font: var(--font-archivo), var(--font-noto-sans-sc), "PingFang SC", system-ui, sans-serif;
+  --font: var(--font-archivo), system-ui, sans-serif;
 }
+/* Chữ Hán, chữ Hàn: dùng phông sẵn có trong máy trước, thiếu mới tải. */
+:lang(zh) { --font: var(--font-archivo), "PingFang SC", "Microsoft YaHei", var(--font-noto-sans-sc), system-ui, sans-serif; }
 :lang(ko) { --font: var(--font-archivo), "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; }
 
 html { background: var(--paper); scroll-padding-top: var(--anchor-room); -webkit-text-size-adjust: 100%; }
@@ -43,6 +45,7 @@ body.is-locked { overflow: hidden; }
 a { color: inherit; }
 img, video { max-width: 100%; }
 p { text-wrap: pretty; }
+:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
 :focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; }
 main { display: block; overflow-x: clip; }
 

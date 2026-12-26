@@ -190,11 +190,11 @@
 /* ---- kết trang: biển hiệu sáng đèn */
 .sign { background: #0a0f0d; }
 .sign-text { display: grid; justify-items: start; gap: 20px; max-width: 620px; padding: 48px var(--gut) 80px; }
-.sign-text p { font-size: 18px; }
+.sign-text p { max-width: 25em; font-size: 18px; }
 .sign-text .btn { margin-top: 8px; }
 
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
-  .sign:not([data-flat]) .sign-text { position: absolute; left: 0; top: 0; align-content: center; width: min(37vw, 560px); height: 100svh; padding-right: 0; padding-block: var(--bar) 0; }
+  .sign:not([data-flat]) .sign-text { position: absolute; left: 0; top: 0; align-content: center; width: min(35vw, 560px); height: 100svh; padding-right: 0; padding-block: var(--bar) 0; }
   .sign:not([data-flat]) .sign-text .title { font-size: clamp(34px, 3.7vw, 60px); }
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (max-aspect-ratio: 4/5) {
