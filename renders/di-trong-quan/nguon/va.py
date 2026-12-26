@@ -11,7 +11,7 @@ for muc in sys.argv[5:]:
     if ten.startswith('that-'): bo, p = ten.split('-')[1:]; e, l = duong.tai(bo, int(p) / 1000); fx = duong.FOV_D if bo == 'd' else duong.FOV_M
     else: bo, i = ten.split('-'); e, l, fx = duong.hinh(bo, int(i))
     canh.cai_dat(W, H, mau, .03, luong, 12); bpy.context.scene.cycles.seed = hat; tam = '%s/va-%s.%d.exr' % (kho, ten, os.getpid())
-    c = canh.dung_tuyen_tinh(e, l, fx, tam, ((x0 + .5) / W, (y0 + .5) / H, (x1 + .5) / W, (y1 + .5) / H) if x1 < W and y1 < H else ((x0 + .5) / W, (y0 + .5) / H, x1 / W if x1 == W else (x1 + .5) / W, y1 / H if y1 == H else (y1 + .5) / H)); os.remove(tam)
+    c = canh.dung_tuyen_tinh(e, l, fx, tam, ((x0 + .5) / W if x0 else 0., (y0 + .5) / H if y0 else 0., x1 / W if x1 == W else (x1 + .5) / W, y1 / H if y1 == H else (y1 + .5) / H)); os.remove(tam)
     h, w = c.shape[:2]; s = np.sqrt(np.minimum(A, 4)); m = np.sqrt(np.minimum(c, 4)); tot = None      # dò lệch điểm ảnh: ô mới phải khít ô cũ
     for dy in range(-3, 4):
         for dx in range(-3, 4):
