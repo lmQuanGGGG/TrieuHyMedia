@@ -366,12 +366,14 @@ def anh_sang():
     huong = Vector((-.10, 1, -.10)).to_track_quat('-Z', 'Y').to_matrix().to_4x4()
     den_dien_tich('phu-sau', Matrix.Translation((1.5, Y0 + .25, 1.9)) @ huong, 3.0, 1.6, 66., (1, .90, .78), 'phu')
     den_dien_tich('phu-tren', Matrix.Translation((.9, -.9, Z1 - .06)), 3.0, 2.2, 46., (.86, .93, 1.0), 'phu')
-    # hai đèn nền là đèn giả định: không để màn hình tắt soi ra hình chữ nhật của chúng
+    # hai đèn nền là đèn giả định: không để màn hình tắt và kính cửa soi ra hình chữ nhật của chúng
     tru = bpy.data.collections.new('khong-soi')
-    tru.objects.link(bpy.data.objects['man-hinh'])
+    for t in ('man-hinh', 'kinh-cua'):
+        tru.objects.link(bpy.data.objects[t])
     for t in ('phu-sau', 'phu-tren'):
         bpy.data.objects[t].light_linking.receiver_collection = tru
-    tru.collection_objects[0].light_linking.link_state = 'EXCLUDE'
+    for c in tru.collection_objects:
+        c.light_linking.link_state = 'EXCLUDE'
     w = bpy.data.worlds.new('the-gioi')
     bpy.context.scene.world = w
     w.use_nodes = True

@@ -43,9 +43,9 @@ mau  = cong(sang)
 
 ## Tự quyết
 
-- **Đèn bàn** cao 1,2 m tính từ sàn tới chao để rọi trọn xấp kịch bản và không che màn hình; giấy hạ sáng một chút để dòng chữ không bị cháy.
+- **Đèn bàn** cao 1,2 m tính từ sàn tới chao để rọi trọn xấp kịch bản và không che màn hình; giấy kịch bản pha xám hơn giấy phân cảnh vì nằm ngay dưới chao, nhờ vậy vẫn đọc ra dòng chữ máy đánh.
 - **Ghế** đặt ở X −1,86, Y −0,66, xoay lưng về phía máy: ở góc đầu nó đứng thành khối tối bên trái, từ mốc 02 trở đi không vướng đường máy.
-- **Đèn trần** là bốn đầu rọi trên hai thanh ray, rất yếu, cùng một mảng sáng dịu phía sau máy: đêm nhưng vẫn nhìn rõ từng món. Mảng sáng này không cho phép soi vào mặt kính màn hình (light linking), nếu không kính đen sẽ hiện một hình chữ nhật.
+- **Đèn trần** là bốn đầu rọi trên hai thanh ray, rất yếu, cùng một mảng sáng dịu phía sau máy: đêm nhưng vẫn nhìn rõ từng món. Mảng sáng này không được soi vào mặt kính màn hình và kính cửa (light linking), nếu không kính sẽ hiện một hình chữ nhật trắng.
 - **Chữ trên giấy**: kịch bản là lời thoại tự viết, chữ máy đánh; bảng lắp dựng ghi nhãn tiếng Việt, số viết phấn. Không tên hiệu nào trên đồ vật. Mọi chữ, vạch khắc, gờ khía, đường chỉ may, ren lưới dưới 4 mm chỉ có trong hình.
 - **Gạch và sàn**: hình dựng từng viên gạch có mạch lõm, từng thanh sàn vát mép; khối xuất là mặt phẳng thay thế nằm giữa mặt gạch và đáy mạch, lệch xa nhất 3,6 mm.
 - **Khối giản lược**: mỗi món được rút gọn tới mức thưa nhất mà mặt vẫn lệch dưới 0,3 mm (đồ trên bàn), 0,8 mm (ghế), 2 mm (bóng đèn ngoài vườn), đo hai chiều với lưới gốc. Vì vậy cả phòng chỉ khoảng 80 nghìn tam giác, `mesh.bin` 0,7 MB.
