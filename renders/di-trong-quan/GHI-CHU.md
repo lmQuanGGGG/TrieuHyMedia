@@ -5,10 +5,10 @@ Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc
 **Tình trạng:** khối đã chốt, không đổi nữa. Hình đang ra theo đợt, `views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`).
 
 - [x] Khối, vật liệu, ánh sáng, đường máy đã bắn tia kiểm tra
-- [ ] Đợt 1: 16 hình ngang 1600×1000
+- [x] Đợt 1: 16 hình ngang, đã lên thẳng 2240×1400
 - [ ] Đợt 2: 16 hình dọc 900×1600
 - [ ] Đợt 3: 20 hình bù 1280×960
-- [ ] Đợt 4: bản nét đè cùng tên, ngang 2240×1400, dọc 1080×1920
+- [ ] Đợt 4: lượt dựng thứ hai cộng vào cho mịn, đè cùng tên, ngang 2240×1400, dọc 1080×1920
 
 ## Tệp giao
 
@@ -35,12 +35,13 @@ Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc
 
 ### Lấy màu cho mỗi điểm
 
-Hàm `lay_tu_hinh` trong `out/check.py` là bản mẫu, chép sang mã tô bóng được. Một hình dùng được cho điểm P khi P nằm trong khung và không bị che, cộng thêm hai điều kiện:
+Hai hàm `nhin_thay` và `lay_tu_hinh` trong `out/check.py` là bản mẫu, chép sang mã tô bóng được. Một hình dùng được cho điểm P khi P nằm trong khung và không bị che (P bị che khi xa hơn chỗ xa nhất trong ô 3×3 của bản đồ độ sâu quá 6 mm cộng 2 phần nghìn khoảng cách), cộng thêm:
 
 - **Cùng mặt:** mắt của hình và mắt người xem ở cùng phía mặt phẳng của P (so dấu của `dot(n, mắt − P)`, `n` lấy từ đạo hàm vị trí). Thiếu điều kiện này thì màn hình máy tính dính màu nắp lưng, trong chụp đèn dính màu ngoài, vì các món đó chỉ dày vài mm.
-- **Sạch mép:** trong ô 3×3 quanh điểm ảnh đó của hình không có vật nào gần máy hơn P. Thiếu điều kiện này thì viền ghế, viền lá để lại vệt mảnh trên mặt bàn và sàn.
+- **Sạch mép:** trong ô 3×3 quanh điểm ảnh đó của hình không có vật nào gần máy hơn P. Thiếu điều kiện này thì viền ghế, viền lá để lại vệt mảnh trên mặt bàn và sàn. Điểm không sạch chỉ còn trọng số 0,0001.
+- **Mềm dần ở mép:** trọng số giảm về 0 trong 5% sát mép khung, và giảm theo số điểm bị che trong 16 điểm quanh đó (hai vòng, bán kính 0,7% và 1,5% bề rộng hình). Nhờ vậy chỗ chuyển từ hình này sang hình kia không thành đường ranh, nhất là trên mặt bóng như cánh cửa gỗ và sàn bê tông.
 
-Thứ tự chọn: hai hình cùng bộ gần nhất theo `p` thoả cả hai điều kiện, trọng số `1 / (|Δp| + 0,004)`; không có thì một hình cùng bộ chỉ cần cùng mặt; rồi hình bù gần nhất cùng mặt; cuối cùng mới chịu lấy màu của mặt bên kia (chỉ còn vài chiếc lá). So độ sâu: P bị che khi xa hơn chỗ xa nhất trong ô 3×3 quá 6 mm cộng 2 phần nghìn khoảng cách.
+Trọng số theo tiến độ: `((nhỏ nhất + 0,004) / (|Δp| + 0,004))³`, lấy 4 hình cùng bộ gần nhất. Đứng đúng mốc thì ra y như hình; lúc cuộn, màu đổi trơn, không giật ở giữa hai mốc như khi chỉ lấy hai hình. Hình bù góp với hệ số 0,03, nên chỉ lộ ra ở chỗ hình chính không thấy. Chỗ nào vẫn trống thì dùng hình xa hơn, cuối cùng mới chịu lấy màu của mặt bên kia (chỉ còn vài chiếc lá).
 
 ## Đường máy
 
