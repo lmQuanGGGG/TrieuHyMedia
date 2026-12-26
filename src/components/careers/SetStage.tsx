@@ -23,8 +23,8 @@ const cue = ([from, to]: readonly [number, number], fade: number) => `${from.toF
 export function SetStage({ open, team, qualities, goal }: Props) {
   const switches = useRef<HTMLElement>(null);
   const data = useMemo<SetData>(() => ({
-    desk: "/fx/set/v2/ban-dung.webp",
-    finder: "/fx/set/v2/may-quay.webp",
+    desk: "/fx/set/v3/ban-dung.webp",
+    finder: "/fx/set/v3/may-quay.webp",
     lit: (lamps) => lamps.forEach((on, i) => switches.current?.children[i]?.toggleAttribute("data-lit", on)),
   }), []);
   const root = useStage<SetData>({ make, data });

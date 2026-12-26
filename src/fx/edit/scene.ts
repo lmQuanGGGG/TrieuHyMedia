@@ -20,9 +20,6 @@ const SCREEN = { left: -0.28, right: 0.72, top: 1.48125, bottom: 0.91875, y: 0.7
 const CENTRE: Vec3 = [(SCREEN.left + SCREEN.right) / 2, SCREEN.y, (SCREEN.top + SCREEN.bottom) / 2];
 const CORNERS: readonly Vec3[] = [[SCREEN.left, SCREEN.y, SCREEN.top], [SCREEN.right, SCREEN.y, SCREEN.top], [SCREEN.right, SCREEN.y, SCREEN.bottom], [SCREEN.left, SCREEN.y, SCREEN.bottom]];
 
-/** Bề ngang tệp của từng bộ hình. */
-const WIDE = { d: 1600, m: 1080 } as const;
-
 const OWN = `
 ${FILMIC}
 uniform sampler2D uFilm, uLast;
@@ -60,10 +57,11 @@ function rail(shots: readonly Shot[], at: readonly number[]) {
 
 const EditScene: Make<EditData> = async (canvas, data) => {
   const gl = open(canvas), small = window.matchMedia("(max-width: 760px), (hover: none)").matches;
-  const reel = await film(gl, data, small);
+  // Bề ngang tệp của từng bộ hình. Máy tính nhận bản nét; máy nhỏ xoay ngang thì thu lại cho nhẹ bộ nhớ.
+  const reel = await film(gl, data, small), wide = { d: small ? 1600 : 2240, m: 1080 };
   // Khung ngang và khung dọc là hai bộ hình riêng, đường máy cũng riêng: khung dọc đứng cao hơn, chúi xuống bàn để chừa nửa dưới cho chữ.
   let set: "d" | "m" = window.innerWidth < window.innerHeight * 0.8 ? "m" : "d";
-  const room = await views(gl, { folder: "/fx/edit/v2", size: WIDE[set], fillSize: 1280, set, layers: 2, main: small ? 3 : 5, fill: 4, borrow: set === "m", start: set === "m" ? [0.15, -3.6, 1.6] : [-1.9, -3.3, 1.62], own: OWN });
+  const room = await views(gl, { folder: "/fx/edit/v3", size: wide[set], fillSize: 1280, set, layers: 2, main: small ? 3 : 5, fill: 4, borrow: set === "m", start: set === "m" ? [0.15, -3.6, 1.6] : [-1.9, -3.3, 1.62], own: OWN });
   const shots = (name: string) => room.sheet.shots.filter((shot) => shot.set === name);
   const rails = { d: rail(shots("d"), [0, 0.08, 0.14, 0.2, 0.32, 0.42, 0.52, 0.62, 0.72, 0.82, 0.91, 1]), m: rail(shots("m"), [0, 0.1, 0.2, 0.45, 0.65, 0.85, 1]) };
   const exposed = shots("d")[0].exposure ?? [1, 1], knob = room.sheet.nodes.findIndex(({ name }) => name === "num"), pivot = room.sheet.nodes[knob]?.matrix;
@@ -92,7 +90,7 @@ const EditScene: Make<EditData> = async (canvas, data) => {
       const next = aspect < 0.8 ? "m" : "d";
       if (next === set) return;
       set = next;
-      room.use(set, rails[set](place(last)).eye, WIDE[set]);
+      room.use(set, rails[set](place(last)).eye, wide[set]);
     },
     draw({ p, time, tilt }: Frame) {
       last = p;
