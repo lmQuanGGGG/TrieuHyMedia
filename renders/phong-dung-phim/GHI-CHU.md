@@ -38,6 +38,7 @@ mau  = cong(sang)
 - Nút `num` là núm xoay, gốc toạ độ nằm giữa đáy núm, trục xoay là Z của nút: muốn núm quay theo cuộn thì xoay quanh trục ấy. Mặt núm là nhôm phay vòng đồng tâm nên quay vẫn hợp ánh sáng, chỉ có hõm ngón tay là đi theo.
 - Ảnh gốc ở góc trên trái, điểm ảnh (i, j) phủ từ i tới i+1. Máy là lỗ kim, không méo, không tối góc, không xoá phông, không nhoè.
 - Mỗi điểm lấy màu từ hai hình gần nhất nhìn thấy nó, trọng số tỉ lệ nghịch với khoảng cách tới máy của hình; so độ sâu thì nới 4 mm và lấy chỗ xa nhất trong ô 3×3 điểm quanh đó để mép vật không bị coi là khuất. `check.py` làm đúng như vậy.
+- **Bỏ màu dính mép.** Điểm nền nằm ngay cạnh mép một vật gần hơn thì điểm ảnh ở đó đã lẫn màu của vật ấy; lấy nguyên thì khi máy đi sẽ hiện một nét mảnh như bóng ma chạy quanh loa, tai nghe, núm xoay, và quầng quanh bóng đèn ngoài vườn. Cách chữa: trong ô 3×3 điểm quanh nó của bộ đệm sâu, nếu chỗ gần nhất gần hơn điểm đang xét quá `0,02 + 0,01 z` mét thì nhân trọng số với 0,002 và không tính là một trong hai hình. Vết ma biến mất, lệch màu giảm chừng 5%.
 - Hình bù chỉ nên dùng ở điểm không có hình `d` (hoặc `m`) nào thấy.
 - Lá cây và giấy là mặt một lớp: vẽ cả hai mặt, đừng loại mặt sau.
 

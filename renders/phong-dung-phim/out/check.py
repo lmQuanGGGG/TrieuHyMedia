@@ -174,15 +174,17 @@ def lay_tu_hinh(P, eye, D, nguon, so=2):
         sx, sy, sz = m.chieu(P)
         tr = (sz > .02) & (sx > .5) & (sx < m.w - .5) & (sy > .5) & (sy < m.h - .5) & (dem < so)
         i, j = np.clip(sx.astype(int), 0, m.w - 1), np.clip(sy.astype(int), 0, m.h - 1)
-        sau = np.zeros(len(P))                              # so với chỗ xa nhất trong ô 3x3 để mép không bị coi là khuất
+        sau, gan = np.zeros(len(P)), np.full(len(P), 1e9)   # so với chỗ xa nhất trong ô 3x3 để mép không bị coi là khuất
         for a in (-1, 0, 1):
             for b in (-1, 0, 1):
-                sau = np.maximum(sau, 1 / np.maximum(zs[np.clip(j + a, 0, m.h - 1), np.clip(i + b, 0, m.w - 1)], 1e-6))
+                z = 1 / np.maximum(zs[np.clip(j + a, 0, m.h - 1), np.clip(i + b, 0, m.w - 1)], 1e-6)
+                sau, gan = np.maximum(sau, z), np.minimum(gan, z)
         c = tr & (sz < sau + .004 + .0015 * sz)
-        g = 1 / (xa(v) + .02)
-        gom[c] += g * lay_mau(A, sx[c], sy[c])
-        tong[c] += g
-        dem[c] += 1
+        dinh = c & (gan < sz - .02 - .01 * sz)              # nằm sát mép một vật gần hơn: màu ở đó đã lẫn màu vật ấy, chỉ dùng khi không còn hình nào khác
+        g = np.where(dinh, .002, 1) / (xa(v) + .02)
+        gom[c] += g[c, None] * lay_mau(A, sx[c], sy[c])
+        tong[c] += g[c]
+        dem[c & ~dinh] += 1
     co = tong > 0
     return gom / np.maximum(tong, 1e-9)[:, None], co
 
