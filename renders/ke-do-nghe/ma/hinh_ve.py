@@ -40,12 +40,13 @@ def nhieu(h, w, buoc, rs, lap=False):
 
 # ---------------------------------------------------------------- vữa
 def vua():
-    """Cao độ vữa vôi: hàng trăm nhát bay chồng nhau, mỗi nhát hơi nghiêng, để gờ mỏng ở mép. 8 m x 4 m, 2 mm mỗi điểm."""
+    """Cao độ vữa vôi: hơn nghìn nhát bay chồng nhau, mỗi nhát hơi nghiêng, để gờ mỏng ở mép.
+    Phủ trọn mặt tường 19 m x 3,4 m, 2 mm mỗi điểm, nên không chỗ nào lặp lại."""
     rs = np.random.RandomState(4)
-    W, H = 4096, 2048
+    W, H = 9728, 1740
     m = 512.  # điểm / mét
     a = .5 + .16 * (nhieu(H, W, 300, rs, True) - .5) + .10 * (nhieu(H, W, 90, rs, True) - .5)
-    for i in range(520):
+    for i in range(1060):
         L, B = rs.uniform(.35, 1.05) * m, rs.uniform(.14, .27) * m
         cx, cy = rs.uniform(0, W), rs.uniform(0, H)
         g = math.radians(rs.choice([rs.normal(28, 20), rs.normal(-32, 22), rs.normal(85, 18)]))
@@ -60,7 +61,7 @@ def vua():
         mk = du * dv
         mk = mk * mk * (3 - 2 * mk)
         ngh = rs.uniform(-.10, .10) * v / B + rs.uniform(-.05, .05) * u / L
-        go = np.exp(-((np.abs(v) - B / 2 + 8) / 9.) ** 2) * du * (rs.uniform(.0, .045) if rs.rand() < .35 else 0)
+        go = np.exp(-((np.abs(v) - B / 2 + 8) / 9.) ** 2) * du * (rs.uniform(.0, .030) if rs.rand() < .35 else 0)
         keo = np.interp(v + 6 * n, np.linspace(-R, R, R), nd.gaussian_filter1d(rs.randn(R), 1.1))      # vệt kéo mảnh dọc theo nhát bay
         yy, xx = (np.arange(-R, R) + int(cy)) % H, (np.arange(-R, R) + int(cx)) % W
         q = a[np.ix_(yy, xx)]
@@ -71,8 +72,9 @@ def vua():
     a = nd.gaussian_filter(a, .8, mode='wrap')
     lo, hi = np.percentile(a, .3), np.percentile(a, 99.7)
     a = np.clip((a - lo) / (hi - lo), 0, 1)
-    Image.fromarray((a * 65535).astype(np.uint16)).save(os.path.join(RA, 'vua-cao.png'))
-    print('vua-cao.png', a.shape, flush=True)
+    Image.fromarray((a * 65535).astype(np.uint16)).save(os.path.join(RA, 'vua-tuong.tam.png'))
+    os.replace(os.path.join(RA, 'vua-tuong.tam.png'), os.path.join(RA, 'vua-tuong.png'))
+    print('vua-tuong.png', a.shape, flush=True)
 
 
 # ---------------------------------------------------------------- sàn

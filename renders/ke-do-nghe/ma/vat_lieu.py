@@ -163,13 +163,13 @@ def nho(ham):
 # ---------------------------------------------------------------- kiến trúc
 @nho
 def tuong_vua():
-    """Vữa vôi giấy ấm, vết trét tay rất nhẹ (ảnh cao độ tự sinh, 8 m x 4 m)."""
+    """Vữa vôi giấy ấm, vết trét tay rất nhẹ (ảnh cao độ tự sinh phủ trọn tường: X -2..17, Z 0..3,4)."""
     s = N('tuong-vua')
     g = s.n('NewGeometry').outputs['Position']
-    m = s.n('Mapping', {'Vector': g, 'Scale': (1 / 8, 1, 1 / 4), 'Rotation': (0, 0, 0)})
+    m = s.n('Mapping', {'Vector': g, 'Location': (2 / 19, 0, 0), 'Scale': (1 / 19, 1, 1 / 3.4)})
     sep = s.n('SeparateXYZ', {'Vector': m.outputs[0]})
     uv = s.n('CombineXYZ', {'X': sep.outputs[0], 'Y': sep.outputs[2]}).outputs[0]
-    h = s.anh('vua-cao.png', uv, 'Non-Color').outputs[0]
+    h = s.anh('vua-tuong.png', uv, 'Non-Color', 'EXTEND').outputs[0]
     t1 = s.nhieu(g, 1.1, 4, .55)
     t2 = s.nhieu(g, 9, 5, .6)
     hat = s.nhieu(g, 420, 3, .6)

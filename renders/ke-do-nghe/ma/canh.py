@@ -707,8 +707,8 @@ def tram5(X):
     ds = [(hop('n', W - .02, H - .02, .008, 0), Tr(0, H / 2, -.012), 1)]
     for s in (0, 1):
         ds.append((hop('k', W, b, d, .0022, 2), Tr(0, b / 2 + s * (H - b), -.012), 0))
-        ds.append((hop('k', b, H - 2 * b, d, .0022, 2), Tr((s - .5) * (W - b), H / 2, -.012), 0))
-    dat('bang-lich', gop('bang-lich', ds), [khung, nen], M, tron=35)
+        ds.append((hop('k', b, H - 2 * b, d, .0022, 2), Tr((s - .5) * (W - b), H / 2, -.012), 2))
+    dat('bang-lich', gop('bang-lich', ds), [khung, nen, V.go_sang('#7C5636', '#533521', .42, 'y')], M, tron=35)          # thanh đứng: thớ chạy dọc thanh
     # cột tiêu đề và các dải nam châm
     y0, hh = b + .010, H - 2 * b - .020
     dat('lich-dau', tam_anh('lich-dau', .082, hh, .0022), [V.giay_in('lich-dau.png', 0, .5, .35), V.son_bong('#D9D2C2', .5)], M @ Tr(-W / 2 + b + .049, y0, -.0018), tron=20)

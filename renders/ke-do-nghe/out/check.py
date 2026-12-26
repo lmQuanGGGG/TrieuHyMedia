@@ -4,6 +4,7 @@
     python check.py                 # cả bộ, khoảng một phút
     python check.py 0.5 5.5         # vài chỗ
     python check.py --hinh          # ghi thêm ảnh so sánh vào check/so-*.webp
+    python check.py --bu            # thử các hình bù fill-xx: so với hình d ở những chỗ cả hai cùng thấy
 
 Cách thử: đứng ở chỗ nằm giữa hai mốc máy (nơi không có hình nào dựng sẵn), lấy khối trong mesh.bin làm hình học,
 mỗi điểm ảnh lấy màu từ hai hình d-xx gần nhất nhìn thấy điểm đó, rồi so với hình Cycles dựng thật ở đúng chỗ ấy
@@ -146,20 +147,82 @@ def lech_pha(a, b):
     return 99., 99.
 
 
+def diem_nhin(V, T, m):
+    """Điểm 3D ở từng điểm ảnh của máy m: hàng, cột, toạ độ, số tam giác."""
+    iz, tri = to_sau(V, T, m)
+    j, i = np.nonzero(iz > 0)
+    z = 1 / iz[j, i]
+    return j, i, m.e + z[:, None] * m.f + ((i + .5 - m.w / 2) / m.F * z)[:, None] * m.r - ((j + .5 - m.h / 2) / m.F * z)[:, None] * m.u, tri
+
+
+def lay_tu_hinh(P, x, D, nguon, xa=2.6):
+    """Màu của các điểm P: mỗi điểm lấy từ hai hình gần x nhất nhìn thấy nó. Trả màu và cờ có màu."""
+    gom, tong, dem = np.zeros((len(P), 3)), np.zeros(len(P)), np.zeros(len(P), int)
+    for v in sorted(D, key=lambda v: abs(v['eye'][0] - x)):
+        if not (dem < 2).any() or abs(v['eye'][0] - x) > xa:
+            break
+        A, m, zs = nguon(v)
+        sx, sy, sz = m.chieu(P)
+        tr = (sz > .05) & (sx > .5) & (sx < m.w - .5) & (sy > .5) & (sy < m.h - .5) & (dem < 2)
+        i, j = np.clip(sx.astype(int), 0, m.w - 1), np.clip(sy.astype(int), 0, m.h - 1)
+        sau = np.zeros(len(P))                              # so với chỗ xa nhất trong ô 3x3 để mép không bị coi là khuất
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                sau = np.maximum(sau, 1 / np.maximum(zs[np.clip(j + a, 0, m.h - 1), np.clip(i + b, 0, m.w - 1)], 1e-6))
+        c = tr & (sz < sau + .004 + .0015 * sz)
+        g = 1 / (abs(v['eye'][0] - x) + .02)
+        gom[c] += g * lay_mau(A, sx[c], sy[c])
+        tong[c] += g
+        dem[c] += 1
+    co = tong > 0
+    return gom / np.maximum(tong, 1e-9)[:, None], co
+
+
+def noi(a, r):
+    """Nới vùng đúng/sai ra r điểm ảnh."""
+    for truc in (0, 1):
+        p = np.swapaxes(a, 0, truc)
+        q = p.copy()
+        for k in range(1, r + 1):
+            q[k:] |= p[:-k]
+            q[:-k] |= p[k:]
+        a = np.swapaxes(q, 0, truc)
+    return a
+
+
+def xe_dich(that, chieu, mat, vat, du=.97, o=96):
+    """Độ xê dịch (điểm ảnh) ở các ô có nhiều nét trong vùng đồ vật."""
+    a = that.mean(2)
+    b = np.where(mat, chieu.mean(2), a)
+    gr = np.hypot(*np.gradient(a)) * vat
+    d = [np.hypot(*lech_pha(a[j:j + o, i:i + o], b[j:j + o, i:i + o])) for j in range(0, a.shape[0] - o + 1, o // 2) for i in range(0, a.shape[1] - o + 1, o // 2)
+         if gr[j:j + o, i:i + o].mean() > 2.2 and mat[j:j + o, i:i + o].mean() > du]
+    return np.array(d) if d else np.array([0.])
+
+
+def ghi_so(ten, that, chieu, mat, lech):
+    """Ba ảnh cạnh nhau: hình thật, hình chiếu lên khối (hồng: không hình nào thấy), sai khác x4."""
+    c = chieu.copy()
+    c[~mat] = (255, 0, 255)
+    C = np.concatenate([that, c, 255 - np.clip(lech[..., None] * 4, 0, 255).repeat(3, 2)], 1).round().astype(np.uint8)
+    d = os.path.join(O, 'check', ten)
+    Image.fromarray(C).save(d + '.tam', 'WEBP', quality=80)
+    os.replace(d + '.tam', d)
+
+
 def main():
     t0 = time.time()
     J = json.load(open(os.path.join(O, 'views.json')))
     D = [v for v in J['views'] if v['set'] == 'd' and v['ready']]
     V, T, K, N = doc_khoi()
+    st = np.array([('station' in d) for d in N])
     print(f'khối: {len(V)} đỉnh, {len(T)} tam giác, {len(N)} vật; hình: {len(D)}', flush=True)
-    moc = sorted(v['eye'][0] for v in D)
-    xs = [float(a) for a in sys.argv[1:] if not a.startswith('--')]
-    if not xs:
-        xs = sorted(float(f[5:-5]) for f in os.listdir(os.path.join(O, 'check')) if f.startswith('that-') and f.endswith('.webp'))
     kho = {}
 
     def nguon(v):
         if v['file'] not in kho:
+            while len(kho) > 7:
+                del kho[next(iter(kho))]
             im = Image.open(os.path.join(O, v['file'])).convert('RGB')
             w = 1024
             h = round(w * im.height / im.width)
@@ -168,79 +231,31 @@ def main():
             kho[v['file']] = (A, m, to_sau(V, T, m)[0])
         return kho[v['file']]
 
+    if '--bu' in sys.argv:
+        return hinh_bu(J, D, V, T, K, st, nguon, t0)
+    xs = [float(a) for a in sys.argv[1:] if not a.startswith('--')]
+    if not xs:
+        xs = sorted(float(f[5:-5]) for f in os.listdir(os.path.join(O, 'check')) if f.startswith('that-') and f.endswith('.webp'))
     ra, xau = [], 0
     for x in xs:
-        p = os.path.join(O, 'check', f'that-{x:g}.webp')
-        that = np.asarray(Image.open(p).convert('RGB'), np.float32)
+        that = np.asarray(Image.open(os.path.join(O, 'check', f'that-{x:g}.webp')).convert('RGB'), np.float32)
         h, w = that.shape[:2]
-        m = May((x, -2.3, 1.45), (x, 0, 1.45), 46, w, h)
-        iz, tri = to_sau(V, T, m)
-        yy, xx = np.nonzero(iz > 0)
-        z = 1 / iz[yy, xx]
-        P = m.e + z[:, None] * m.f + ((xx + .5 - w / 2) / m.F * z)[:, None] * m.r - ((yy + .5 - h / 2) / m.F * z)[:, None] * m.u
-        gom, tong = np.zeros((len(P), 3)), np.zeros(len(P))
-        dem = np.zeros(len(P), int)
-        for v in sorted(D, key=lambda v: abs(v['eye'][0] - x)):
-            if (dem < 2).sum() == 0 or abs(v['eye'][0] - x) > 2.6:
-                break
-            A, ms, zs = nguon(v)
-            sx, sy, sz = ms.chieu(P)
-            tr = (sz > .05) & (sx > .5) & (sx < ms.w - .5) & (sy > .5) & (sy < ms.h - .5) & (dem < 2)
-            i, j = np.clip(sx.astype(int), 0, ms.w - 1), np.clip(sy.astype(int), 0, ms.h - 1)
-            # so với chỗ xa nhất trong ô 3x3 để mép không bị coi là khuất
-            sau = np.full(len(P), 0.)
-            for a in (-1, 0, 1):
-                for b in (-1, 0, 1):
-                    q = zs[np.clip(j + a, 0, ms.h - 1), np.clip(i + b, 0, ms.w - 1)]
-                    sau = np.maximum(sau, 1 / np.maximum(q, 1e-6))
-            c = tr & (sz < sau + .004 + .0015 * sz)
-            g = 1 / (abs(v['eye'][0] - x) + .02)
-            gom[c] += g * lay_mau(A, sx[c], sy[c])
-            tong[c] += g
-            dem[c] += 1
-        co = tong > 0
-        chieu = np.zeros_like(that)
-        chieu[yy[co], xx[co]] = gom[co] / tong[co, None]
-        mat = np.zeros((h, w), bool)
-        mat[yy[co], xx[co]] = True
+        yy, xx, P, tri = diem_nhin(V, T, May((x, -2.3, 1.45), (x, 0, 1.45), 46, w, h))
+        mau, co = lay_tu_hinh(P, x, D, nguon)
+        chieu, mat = np.zeros_like(that), np.zeros((h, w), bool)
+        chieu[yy[co], xx[co]], mat[yy[co], xx[co]] = mau[co], True
         lech = np.abs(chieu - that).mean(2)
-        # vùng đồ vật: mọi vật thuộc trạm, nới 6 điểm ảnh
-        st = np.array([('station' in d) for d in N])
-        vat = np.zeros((h, w), bool)
-        vat[tri >= 0] = st[K[tri[tri >= 0]]]
-        r = vat.copy()
-        for a in range(1, 7):
-            r[a:] |= vat[:-a]; r[:-a] |= vat[a:]
-        q = r.copy()
-        for a in range(1, 7):
-            q[:, a:] |= r[:, :-a]; q[:, :-a] |= r[:, a:]
-        vat = q
-        # độ xê dịch: ô 96 điểm có nhiều nét nhất trong vùng đồ vật
-        a1, b1 = that.mean(2), chieu.mean(2)
-        b1 = np.where(mat, b1, a1)
-        gr = np.hypot(*np.gradient(a1)) * vat
-        o, dich = 96, []
-        for j in range(0, h - o + 1, o // 2):
-            for i in range(0, w - o + 1, o // 2):
-                if gr[j:j + o, i:i + o].mean() > 2.2 and mat[j:j + o, i:i + o].mean() > .97:
-                    dich.append(np.hypot(*lech_pha(a1[j:j + o, i:i + o], b1[j:j + o, i:i + o])))
-        dich = np.array(dich) if dich else np.array([0.])
+        vat = noi((tri >= 0) & st[K[np.maximum(tri, 0)]], 6)
+        d = xe_dich(that, chieu, mat, vat)
         kq = dict(x=x, che=round(100 * float(mat.mean()), 2), lech=round(float(lech[mat].mean()), 2), lech_vat=round(float(lech[mat & vat].mean()), 2) if (mat & vat).any() else 0,
-                  xau=round(100 * float((lech[mat] > 24).mean()), 2), xe=round(float(np.median(dich)), 2), xe90=round(float(np.percentile(dich, 90)), 2))
+                  xau=round(100 * float((lech[mat] > 24).mean()), 2), xe=round(float(np.median(d)), 2), xe90=round(float(np.percentile(d, 90)), 2))
         ra.append(kq)
         dat = kq['che'] > 98.5 and kq['lech'] < 4 and kq['xe'] < .6 and kq['xau'] < 3
         xau += not dat
         print(f"x={x:5.2f}  phủ {kq['che']:6.2f}%  lệch màu tb {kq['lech']:5.2f}/255 (vùng đồ vật {kq['lech_vat']:5.2f})  điểm lệch hơn 24: {kq['xau']:5.2f}%  xê dịch {kq['xe']:.2f} px (90%: {kq['xe90']:.2f})  {'KHỚP' if dat else 'XEM LẠI'}  {time.time() - t0:.0f}s", flush=True)
         if '--hinh' in sys.argv:
-            sai = 255 - np.clip(lech[..., None] * 4, 0, 255).repeat(3, 2)
-            chieu[~mat] = (255, 0, 255)
-            C = np.concatenate([that, chieu, sai], 1).round().astype(np.uint8)
-            d = os.path.join(O, 'check', f'so-{x:g}.webp')
-            Image.fromarray(C).save(d + '.tam', 'WEBP', quality=80)
-            os.replace(d + '.tam', d)
-        for f in [f for f in kho if abs([v for v in D if v['file'] == f][0]['eye'][0] - x) > 4]:
-            del kho[f]
-    if not xs or not ra:
+            ghi_so(f'so-{x:g}.webp', that, chieu, mat, lech)
+    if not ra:
         print('chưa có hình check/that-*.webp')
         return 1
     t = os.path.join(O, 'check', 'ket-qua.json')
@@ -248,6 +263,32 @@ def main():
     os.replace(t + '.tam', t)
     print(f"TỔNG: {len(ra) - xau}/{len(ra)} chỗ khớp, lệch màu tb {np.mean([k['lech'] for k in ra]):.2f}/255, xê dịch giữa {np.median([k['xe'] for k in ra]):.2f} px trên ảnh rộng {w}, {time.time() - t0:.0f}s")
     return int(xau > 0)
+
+
+def hinh_bu(J, D, V, T, K, st, nguon, t0):
+    """Hình bù nhìn từ góc khác hẳn nên mặt gỗ, men bóng đổi màu theo góc; ở đây chỉ xét nét có nằm đúng chỗ không.
+    Máy bù đứng sát đồ vật nên một điểm ảnh của hình d phủ hơn một điểm ở đây: lệch dưới 2 điểm trên ảnh rộng 512 là khớp."""
+    xau, n = 0, 0
+    for v in [v for v in J['views'] if v['set'] == 'fill' and v['ready']]:
+        w = h = 512
+        that = np.asarray(Image.open(os.path.join(O, v['file'])).convert('RGB').resize((w, h), Image.LANCZOS), np.float32)
+        yy, xx, P, tri = diem_nhin(V, T, May(v['eye'], v['look'], v['fovX'], w, h))
+        chieu, mat = np.zeros_like(that), np.zeros((h, w), bool)
+        gan = np.abs(P[:, 0] - v['look'][0]) < 2.2
+        for x in np.unique(np.round(P[gan, 0])):
+            q = np.nonzero(gan & (np.round(P[:, 0]) == x))[0]
+            mau, co = lay_tu_hinh(P[q], x, D, nguon, 1.8)
+            q = q[co]
+            chieu[yy[q], xx[q]], mat[yy[q], xx[q]] = mau[co], True
+        lech = np.abs(chieu - that).mean(2)
+        d = xe_dich(that, chieu, mat, noi(mat, 1), .80)
+        dat = np.median(d) < 2
+        xau, n = xau + (not dat), n + 1
+        print(f"{v['file'][6:-5]}  cùng thấy {100 * mat.mean():5.1f}% khung hình  lệch màu giữa {np.median(lech[mat]) if mat.any() else 0:5.1f}/255  xê dịch {np.median(d):.2f} px ({len(d)} ô)  {'KHỚP' if dat else 'XEM LẠI'}  {time.time() - t0:.0f}s", flush=True)
+        if '--hinh' in sys.argv:
+            ghi_so(f"so-{v['file'][6:-5]}.webp", that, chieu, mat, lech)
+    print(f'TỔNG: {n - xau}/{n} hình bù khớp, {time.time() - t0:.0f}s')
+    return int(xau > 0 or n == 0)
 
 
 if __name__ == '__main__':
