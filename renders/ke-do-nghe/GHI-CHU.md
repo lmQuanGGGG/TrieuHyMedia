@@ -88,5 +88,5 @@ python out/check.py
 Chụp vài khung ở giữa trạm bằng trang thử WebGL2 (cần Node và Playwright):
 
 ```bash
-node ma/xem/chay.js out /tmp 0.5 1.5 13.5
+node ma/xem/chay.cjs out /tmp 0.5 1.5 13.5
 ```
