@@ -256,8 +256,12 @@ def views(ra):
                 theo[n].setdefault('extra', []).append(f's{k}')
         for bo, ds in va['doan'].items():
             doan[bo] = [dict(p=[DM.P[i], DM.P[i + 1]], lamps=list(DM.LOP[i + 1][0]), use=[[n, x] for n, x in q if all(y in theo[n]['files'] for y in x) and theo[n]['ready']]) for i, q in enumerate(ds)]
+    lot = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lot.json')             # màu lót từng vật (ma/mau_lot.py)
+    for v in V:                                                                            # bản đồ độ tin (ma/do_tin.py)
+        if os.path.exists(os.path.join(ra, 'views', v['name'] + '-w.webp')):
+            v['trust'] = f"views/{v['name']}-w.webp"
     s = json.dumps(dict(exposure=dung.E, groupGain=dung.KHUECH, encoding='y = clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14), 0, 1) ** (1/2.2), c = anh tuyen tinh * exposure',
-                        combine='linear(a) + t * linear(b)', segments=doan, views=V), ensure_ascii=False, indent=1)
+                        combine='linear(a) + t * linear(b)', segments=doan, views=V) | (dict(fallback=json.load(open(lot))) if os.path.exists(lot) else {}), ensure_ascii=False, indent=1)
     s = re.sub(r'\[[^][{}]*\]', lambda m: re.sub(r'\s+', ' ', m[0]).replace('[ ', '[').replace(' ]', ']'), s)              # danh sách ngắn thì gọn trên một dòng
     t = os.path.join(ra, 'views.json')
     open(t + '.tam', 'w').write(s)

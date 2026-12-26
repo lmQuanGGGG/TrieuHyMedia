@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Chọn 12 góc hình bù (fill) -> bu.json, và công thức từng đoạn (dùng hình nào, lớp nào) -> va.json.
   python chon_bu.py [thư-mục-out]
+  python chon_bu.py [thư-mục-out] --giu-bu      # hình bù đã dựng xong: giữ bu.json, chỉ tính lại công thức đoạn
 Cách chọn: đi dọc đường máy của khung ngang và khung dọc, mỗi điểm trên màn hình chấm xem hình tốt nhất đang có cho nó tốt tới đâu:
   - có hình nào thấy nó không;
   - hình đó có đủ nét không (một điểm màn hình ứng với mấy điểm hình): máy lướt sát đồ vật mà chỉ có hình chụp từ xa thì bị nhoè;
@@ -12,7 +13,8 @@ import multiprocessing as mp
 import numpy as np
 DAY = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, DAY)
-RA = sys.argv[1] if len(sys.argv) > 1 else os.path.join(DAY, '..', 'out')
+GIU = '--giu-bu' in sys.argv
+RA = next((a for a in sys.argv[1:] if not a.startswith('--')), os.path.join(DAY, '..', 'out'))
 sys.path.insert(0, os.path.join(DAY, '..', 'out'))
 import check
 import duong_may as DM
@@ -165,7 +167,9 @@ def main():
         j, u, w = rs.choice(i, 400000, p=s[i] / s[i].sum()), np.sqrt(rs.rand(400000, 1)), rs.rand(400000, 1)
         rai.append(A[j, 0] * (1 - u) + A[j, 1] * u * (1 - w) + A[j, 2] * u * w)
     cay = cKDTree(np.concatenate(rai))
-    THU = [q for k, q in enumerate(THU) if k < 3 or (cay.query(q[0])[0] > .18 and np.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) > .05)]
+    if GIU:                                                                               # hình bù đã dựng rồi: giữ nguyên chỗ đặt máy, chỉ tính lại công thức đoạn
+        THU = [(tuple(c['eye']), tuple(c['look'])) for c in json.load(open(os.path.join(DAY, 'bu.json')))]
+    THU = [q for k, q in enumerate(THU) if GIU or k < 3 or (cay.query(q[0])[0] > .18 and np.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) > .05)]
     print(f'{len(THU)} chỗ thử, {len(kem) / 1e6:.2f} triệu điểm còn kém, {time.time() - t0:.0f}s', flush=True)
     with mp.Pool(3) as pool:
         U = [q.astype(np.float16) for q in pool.imap(viec, [(e, l, 'fill') for e, l in THU], 4)]
@@ -173,7 +177,7 @@ def main():
     bu = []
     for lan in range(SO):
         loi = np.array([(S2['w'] * np.maximum(ich(np.maximum(u, tot)) - ich(tot), 0)).sum() if u is not None else -1 for u in U]) / so_cho / 2 * 100
-        j = lan if lan < 3 else int(np.argmax(loi))
+        j = lan if lan < 3 or GIU else int(np.argmax(loi))
         e, l = THU[j]
         truoc = ich(tot)
         tot = np.maximum(tot, U[j])
@@ -205,7 +209,7 @@ def main():
             while U2:
                 loi = {n: (w * np.maximum(ich(np.maximum(u, hien)) - ich(hien), 0)).sum() for n, u in U2.items()}
                 n = max(loi, key=loi.get)
-                if loi[n] < .5:
+                if loi[n] < .25:
                     break
                 hien = np.maximum(hien, U2.pop(n))
                 lay.append(n)
@@ -219,7 +223,7 @@ def main():
                 dung = [f'{bo}-{k:02d}', f'{bo}-{k + 1:02d}']
                 hien = np.maximum(day[dung[0]][ii], day[dung[1]][ii]).astype(np.float32)
                 d1, con = (w * ich(hien)).sum(), [n for n in cung_den + lay if n not in dung]
-                while con:
+                while con and len(dung) < 10:                                             # nhiều hơn thì trang phải đọc quá nhiều hình cho một điểm
                     loi = {n: (w * np.maximum(ich(np.maximum(day[n][ii], hien)) - ich(hien), 0)).sum() for n in con}
                     n = max(loi, key=loi.get)
                     if loi[n] < .12:
@@ -229,8 +233,9 @@ def main():
                     con.remove(n)
                 doan[bo][k] = [[n, lop(n, d0)] for n in dung]
                 print(f"   đoạn {k:02d}-{k + 1:02d}: hai mốc {d1:.1f} -> {(w * ich(hien)).sum():.1f}: " + ', '.join(f"{n}({'+'.join(x)})" for n, x in doan[bo][k]), flush=True)
+    them = [t for t in them if any([t[0], [f's{t[1]}']] == q for ds in doan.values() for d in ds for q in d)]
     va = dict(doan=doan, them=them)
-    for ten, x in (('bu', bu), ('va', va)):
+    for ten, x in (('va', va),) if GIU else (('bu', bu), ('va', va)):
         t = os.path.join(DAY, ten + '.json')
         json.dump(x, open(t + '.tam', 'w'), indent=0 if ten == 'bu' else None, ensure_ascii=False)
         os.replace(t + '.tam', t)

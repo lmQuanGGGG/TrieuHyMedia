@@ -36,13 +36,17 @@ Giữa hai mốc luôn có chỗ hai mốc hai bên không thấy (sau lưng gh�
 - `views/d-04-s3.webp` là góc `d-04` ở trạng thái ba đèn đầu đang sáng (`s0` chỉ có ánh nền, `s5` đủ cả năm). Trong `views.json` chúng nằm ở `files` và `extra` của góc đó; `layers` vẫn chỉ gồm a và b như đề.
 - `segments.d[i]` và `segments.m[i]` là công thức của đoạn từ mốc i sang mốc i+1: `use` liệt kê hình và lớp cần cộng, hai mốc hai bên đứng đầu, rồi tới hình vá theo thứ tự đáng dùng. Mọi hình trong một đoạn đều đúng một trạng thái đèn (`lamps`), nên khỏi phải tính chuyện đèn khi trộn.
 
-Phần này không bắt buộc. Chỉ dùng a, b của hai mốc thì trang vẫn chạy, nhưng đoạn tệ nhất (chấm trên 100, xét độ nét, hướng nhìn, và trừ nặng chỗ trống không hình nào thấy) chỉ được 44 ở khung ngang và 32 ở khung dọc, đều là đoạn 06 sang 07 vì máy lướt sát lưng máy quay phim; theo `segments` thì đoạn tệ nhất được 98 và 97.
+Phần này không bắt buộc. Chỉ dùng a, b của hai mốc thì trang vẫn chạy, nhưng đoạn tệ nhất (chấm trên 100, xét độ nét, hướng nhìn, và trừ nặng chỗ trống không hình nào thấy) chỉ được 44 ở khung ngang và 32 ở khung dọc, đều là đoạn 06 sang 07 vì máy lướt sát lưng máy quay phim; theo `segments` thì đoạn tệ nhất được 99 và 96. Mỗi đoạn ghi nhiều nhất 10 hình, xếp theo mức đáng dùng, nên máy yếu có thể chỉ đọc 4 hình đầu.
+
+- `trust` của mỗi góc là **bản đồ độ tin** `views/<góc>-w.webp` (xám, 270 tới 400 điểm bề ngang, cả bộ 200 KB, dùng chung cho mọi lớp của góc đó): trắng là đáng lấy màu, tối dần về mép khung và mép chỗ vật này che vật kia. Nhân nó vào độ nặng thì hình này nhường hình kia dần dần; không có nó thì sàn hiện những mảng sáng mép thẳng ngay chỗ hết khung.
 
 Cách trộn mà `out/check.py` đang dùng (hàm `lay_tu_hinh`, chép sang mã tô bóng được):
 
 1. Với mỗi điểm trên khối, xét từng hình trong `use`: điểm có nằm trong khung và không bị che không (nới 4 mm so với chỗ **xa** nhất trong ô 3×3 của bộ đệm sâu, để mép vật không bị coi là khuất).
-2. Lượt đầu bỏ hình nào có vật **gần** hơn trong ô 5×5 quanh chỗ lấy màu, vì màu của vật đó lem sang tường phía sau và để lại bóng ma viền ghế, viền chân máy. Điểm nào còn trống thì lượt sau nhận lại.
-3. Trộn hai hình nặng nhất, `nặng = (net * (1 - 0,45 * góc/60))² / (góc + 0,3)`: `góc` là số độ lệch giữa hướng máy đang nhìn điểm đó và hướng hình đã chụp nó; `net` tăng từ 0 tới 1 khi một điểm màn hình ứng với 0,2 tới 0,7 điểm hình. Đứng đúng mốc thì góc bằng 0 nên hình của mốc thắng hẳn.
+2. `nặng = tin * (net * (1 - 0,45 * góc/60))² / (góc + 0,3)`. `góc` là số độ lệch giữa hướng máy đang nhìn điểm đó và hướng hình đã chụp nó. `net` tăng từ 0 tới 1 khi một điểm màn hình ứng với 0,2 tới 0,7 điểm hình. `tin = max(trust, 1 - góc/0,7, 0,002)`: đứng đúng mốc thì góc bằng 0 nên hình của mốc thắng hẳn, trang hiện y như hình.
+3. Chỗ lấy màu lùi khỏi mép vật che. Xét 8 điểm quanh nó, cách 0,25% bề rộng hình; điểm nào trong bộ đệm sâu gần máy hơn quá `0,02 + 0,004 z²` thì phía đó có vật che. Dời chỗ lấy màu đi 1,5 lần trung bình cộng những hướng còn thoáng. Không dời thì màu viền ghế lem thành một nét cam lơ lửng trên phông.
+4. Lấy hai hình nặng nhất, mỗi hình trừ đi độ nặng của hình đứng thứ ba rồi mới trộn. Lúc hình thứ hai và thứ ba đổi chỗ cho nhau thì cả hai đang góp 0, nên màu không nhảy bậc.
+5. Điểm không hình nào thấy (khe hẹp, thường dưới 1% khung): tô `fallback.nodes[tên vật]`, cộng những nhóm đèn đang sáng theo thứ tự `fallback.order` (màu tuyến tính, đã nhân mức phơi sáng). Đã đo ở năm chỗ: lấy bừa hình gần nhất mà bỏ qua chuyện bị che thì có chỗ để lại bóng ma cái ghế trên phông, còn màu lót thì khe trông như bóng đổ.
 
 ## Mốc máy thật
 
@@ -134,6 +138,16 @@ ve/bin/python ma/chon_bu.py out
 
 ```bash
 ve/bin/python ma/them.py <thư-mục> out/views
+```
+
+Tính lại bản đồ độ tin sau khi đổi khối hoặc đổi mốc, và màu lót từng vật sau khi dựng lại hình:
+
+```bash
+ve/bin/python ma/do_tin.py out
+```
+
+```bash
+ve/bin/python ma/mau_lot.py <thư-mục> out
 ```
 
 Xuất khối, ghi lại `views.json`, so khối với cảnh thật:

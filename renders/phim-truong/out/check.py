@@ -175,46 +175,63 @@ def cong_thuc(J, c):
 
 def lay_tu_hinh(P, NP, may, ds, nguon):
     """Màu tuyến tính của các điểm P (pháp tuyến NP) khi máy đứng ở may, lấy từ các hình ds = [(góc, lớp), ...].
-    Mỗi điểm trộn hai hình tốt nhất nhìn thấy nó. Hình tốt là hình đủ nét ở điểm đó (một điểm màn hình ứng với ít nhất .7 điểm hình)
-    và nhìn từ hướng gần với hướng đang nhìn: nặng = (net * (1 - .45 * goc/60))^2 / (goc + .3), goc tính bằng độ. Đứng đúng mốc thì goc = 0
-    nên hình của mốc đó thắng hẳn. Lượt đầu bỏ những chỗ sát mép vật khác nằm gần máy hơn (màu của vật đó lem sang), lượt sau mới nhận.
+    Mỗi điểm trộn hai hình tốt nhất nhìn thấy nó. Hình tốt là hình đủ nét ở điểm đó (một điểm màn hình ứng với ít nhất .7 điểm hình),
+    nhìn từ hướng gần với hướng đang nhìn, và đáng tin ở chỗ đó (bản đồ độ tin <góc>-w.webp: tối dần về mép khung và mép vật che):
+        nặng = tin * (net * (1 - .45 * goc/60))^2 / (goc + .3), goc tính bằng độ.
+    Đứng đúng mốc thì goc = 0 và tin = 1 nên hình của mốc đó thắng hẳn. Hai hình nặng nhất đều bị trừ đi độ nặng của hình đứng thứ ba:
+    lúc hình thứ hai và thứ ba đổi chỗ cho nhau thì cả hai đang góp 0, nên màu trên sàn không nhảy bậc.
+    Sát mép một vật che phía trước thì màu vật đó lem sang, nên chỗ lấy màu lùi ra xa mép ấy tới 3 điểm hình (tính trên hình rộng 1200).
     Trả màu, chỗ có màu, số thứ tự hình góp nhiều nhất."""
     n = len(P)
-    w, mau, tu = np.zeros((2, n)), np.zeros((2, n, 3)), np.full(n, -1)
+    w, mau, tu = np.zeros((3, n)), np.zeros((2, n, 3)), np.full(n, -1)
     h0 = P - may.e
     r0 = np.linalg.norm(h0, axis=1)
     h0 /= r0[:, None]
     c0 = np.maximum(np.abs((h0 * NP).sum(1)), .02)
-    for luot in (0, 1):
-        for k, (v, lop) in enumerate(ds):
-            con = np.arange(n) if luot == 0 else np.nonzero(w[0] == 0)[0]
-            m = may_hinh(v)
-            x, y, z = m.chieu(P[con])
-            c = (z > .05) & (x > .5) & (x < m.w - .5) & (y > .5) & (y < m.h - .5)
-            if not c.any():
-                continue
-            con, x, y, z = con[c], x[c], y[c], z[c]
-            A, xa, gan = nguon(v, tuple(lop))
-            i, j = x.astype(int), y.astype(int)
-            c = z < xa[j, i] + .004 + .0015 * z                 # chỗ xa nhất trong ô 3x3: mép vật không bị coi là khuất
-            if luot == 0:
-                c &= z < gan[j, i] + .02 + .012 * z             # chỗ gần nhất trong ô 5x5: không đứng sát mép vật che phía trước
-            con, x, y = con[c], x[c], y[c]
-            d = P[con] - m.e
-            r = np.linalg.norm(d, axis=1)
-            net = m.F * v['size'][0] / m.w / may.F * r0[con] / r * np.sqrt(np.abs((d * NP[con]).sum(1)) / r / c0[con])
-            goc = np.degrees(np.arccos(np.clip((d * h0[con]).sum(1) / r, -1, 1)))
-            s = np.clip((net - .2) / .5, 0, 1)
-            g = (np.maximum(s * s * (3 - 2 * s), .02) * (1 - .45 * np.minimum(1, goc / 60))) ** 2 / (goc + .3)
-            q = lay_mau(A, x, y)
-            nhat = g > w[0, con]
-            nhi = ~nhat & (g > w[1, con])
-            i = con[nhat]
-            w[1, i], mau[1, i] = w[0, i], mau[0, i]
-            w[0, i], mau[0, i], tu[i] = g[nhat], q[nhat], k
-            i = con[nhi]
-            w[1, i], mau[1, i] = g[nhi], q[nhi]
-    return (mau[0] * w[0, :, None] + mau[1] * w[1, :, None]) / np.maximum(w.sum(0), 1e-12)[:, None], w[0] > 0, tu
+    for k, (v, lop) in enumerate(ds):
+        m = may_hinh(v)
+        x, y, z = m.chieu(P)
+        con = np.nonzero((z > .05) & (x > .5) & (x < m.w - .5) & (y > .5) & (y < m.h - .5))[0]
+        if not len(con):
+            continue
+        A, xa, Z, W = nguon(v, tuple(lop))
+        x, y, z = x[con], y[con], z[con]
+        c = z < xa[y.astype(int), x.astype(int)] + .004 + .0015 * z                       # chỗ xa nhất trong ô 3x3: mép vật không bị coi là khuất
+        con, x, y, z = con[c], x[c], y[c], z[c]
+        d = P[con] - m.e
+        r = np.linalg.norm(d, axis=1)
+        net = m.F * v['size'][0] / m.w / may.F * r0[con] / r * np.sqrt(np.abs((d * NP[con]).sum(1)) / r / c0[con])
+        goc = np.degrees(np.arccos(np.clip((d * h0[con]).sum(1) / r, -1, 1)))
+        s = np.clip((net - .2) / .5, 0, 1)
+        tin = lay_mau(W, x * W.shape[1] / m.w, y * W.shape[0] / m.h)[:, 0]
+        tin = np.maximum(np.maximum(tin, 1 - goc / .7), .0005)
+        g = tin * (np.maximum(s * s * (3 - 2 * s), .02) * (1 - .45 * np.minimum(1, goc / 60))) ** 2 / (goc + .3)
+        lui, dem = np.zeros((2, len(con))), np.zeros(len(con))                             # tám điểm quanh chỗ lấy màu: tránh phía có vật gần máy hơn
+        for a in np.arange(8) * np.pi / 4:
+            a = 3 * m.w / 1200 * np.array([np.cos(a), np.sin(a)])
+            thoang = Z[np.clip(y + a[1], 0, m.h - 1).astype(int), np.clip(x + a[0], 0, m.w - 1).astype(int)] > z - .02 - .004 * z * z
+            lui += a[:, None] * thoang
+            dem += thoang
+        lui *= 1.5 / np.maximum(dem, 1)
+        q = lay_mau(A, x + lui[0], y + lui[1])
+        nhat = g > w[0, con]
+        nhi = ~nhat & (g > w[1, con])
+        i = con[~nhat & ~nhi]
+        w[2, i] = np.maximum(w[2, i], g[~nhat & ~nhi])
+        i = con[nhat]
+        w[2, i], w[1, i], mau[1, i] = w[1, i], w[0, i], mau[0, i]
+        w[0, i], mau[0, i], tu[i] = g[nhat], q[nhat], k
+        i = con[nhi]
+        w[2, i] = w[1, i]
+        w[1, i], mau[1, i] = g[nhi], q[nhi]
+    a, b = w[0] - w[2] + 1e-9, w[1] - w[2]
+    return (mau[0] * a[:, None] + mau[1] * b[:, None]) / (a + b)[:, None], w[0] > 0, tu
+
+
+def mau_lot(den):
+    """Màu lót tuyến tính của từng vật (theo thứ tự trong khối) khi những đèn này đang sáng."""
+    L = G['J'].get('fallback')
+    return np.array([sum(np.array(L['nodes'][d['name']][L['order'].index(g)]) for g in den) for d in G['khoi'][3]], float) if L else None
 
 
 def noi(a, r):
@@ -333,14 +350,15 @@ def may_hinh(v, w=1200):
 
 
 def nguon(v, lop):
-    """Hình của mốc v (tuyến tính, đã cộng lớp), chỗ xa nhất trong ô 3x3 và chỗ gần nhất trong ô 5x5 của bộ đệm sâu."""
+    """Hình của mốc v (tuyến tính, đã cộng lớp), chỗ xa nhất trong ô 3x3 của bộ đệm sâu, bộ đệm sâu, bản đồ độ tin."""
     n, m = v['name'], may_hinh(v)
     w, h = m.w, m.h
     if n not in G['zs']:
         z = 1 / np.maximum(to_sau(*G['khoi'][:2], m)[0], 1e-6)
-        q = np.pad(z, 2, mode='edge')
-        o = lambda a, b: q[2 + a:2 + a + h, 2 + b:2 + b + w]
-        G['zs'][n] = (np.max([o(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)], 0), np.min([o(a, b) for a in range(-2, 3) for b in range(-2, 3)], 0))
+        q = np.pad(z, 1, mode='edge')
+        f = os.path.join(O, 'views', n + '-w.webp')
+        W = np.asarray(Image.open(f).convert('L'), np.float32)[..., None] / 255 if os.path.exists(f) else np.ones((4, 4, 1), np.float32)
+        G['zs'][n] = (np.max([q[1 + a:1 + a + h, 1 + b:1 + b + w] for a in (-1, 0, 1) for b in (-1, 0, 1)], 0), z, W)
     if (n, lop) not in G['kho']:
         while len(G['kho']) > 7:
             del G['kho'][next(iter(G['kho']))]
@@ -359,6 +377,8 @@ def giua(c):
     NP = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
     NP /= np.linalg.norm(NP, axis=1)[:, None] + 1e-15
     ds = cong_thuc(G['J'], c)
+    lot = mau_lot(c['lamps'])                               # chỗ không hình nào thấy: màu lót của vật, như trang làm
+    lot = lot[K[tri[yy, xx]]] if lot is not None else None
     mau, co, tu = lay_tu_hinh(P, NP, May(c['eye'], c['look'], c['fovX'], MAN[c['set']], 100), ds, nguon)
     va = tu >= 2
     chieu, mat = np.zeros_like(that), np.zeros((h, w), bool)
@@ -371,9 +391,10 @@ def giua(c):
     b = vien(that, V, T, K, N, (c['eye'], c['look'], c['fovX']))
     q = [np.hypot(*v[:2]) for v in b.values()]
     if '--hinh' in sys.argv:
-        s = chieu.copy()
-        s[~mat] = (255, 0, 255)
-        C = np.concatenate([that, s, 255 - np.clip(lech[..., None] * 4, 0, 255).repeat(3, 2)], 1).round().clip(0, 255).astype(np.uint8)
+        s, u, sai = chieu.copy(), ~co, 255 - np.clip(lech[..., None] * 4, 0, 255).repeat(3, 2)      # ô thứ ba: chỗ không hình nào thấy để tím
+        s[yy[u], xx[u]] = (255, 0, 255) if lot is None else ma_hoa(lot[u])
+        sai[yy[u], xx[u]] = (255, 0, 255)
+        C = np.concatenate([that, s, sai], 1).round().clip(0, 255).astype(np.uint8)
         t = os.path.join(O, 'check', 'so-' + c['file'].split('-', 1)[1])
         Image.fromarray(C).save(t + '.tam', 'WEBP', quality=82)
         os.replace(t + '.tam', t)
