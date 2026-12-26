@@ -2,13 +2,13 @@
 
 Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc bàn dài, qua cửa gỗ và hành lang vào văn phòng TRIEU HY MEDIA, rồi nâng thẳng lên xuyên sàn tầng trên. Toàn bộ là khối dựng bằng Python, ánh sáng tính bằng Cycles (Blender), không dùng công cụ AI tạo ảnh. Kích thước và màu lấy từ bốn ảnh thật `public/hy-garden/front-yard.jpg`, `coffee-workspace.jpg`, `trieu-hy-office.jpg`, `upstairs-workspace.jpg`.
 
-**Tình trạng:** khối đã chốt (233.304 tam giác, `mesh.bin` 2,03 MB, trong đó 0,39 MB là màu dự phòng), không đổi nữa. Hình đang ra theo đợt, `views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`).
+**Tình trạng:** xong, mọi tệp là bản cuối. Khối 236.889 tam giác, `mesh.bin` 2,05 MB, trong đó 0,39 MB là màu dự phòng. Đủ 52 hình, `views.json` ghi cỡ (`size`) từng hình.
 
 - [x] Khối, vật liệu, ánh sáng, đường máy đã bắn tia kiểm tra
 - [x] Đợt 1: 16 hình ngang, đã lên thẳng 2240×1400
 - [x] Đợt 2: 16 hình dọc, đã lên thẳng 1080×1920
 - [x] Đợt 3: 20 hình bù 1280×960
-- [ ] Đợt 4: lượt dựng thứ hai cộng vào cho mịn, đè cùng tên cùng cỡ
+- [x] Đợt 4: lượt dựng thứ hai đã cộng vào cả bộ ngang và bộ dọc, đè cùng tên cùng cỡ
 
 ## Tệp giao
 
@@ -30,7 +30,7 @@ Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc
 - `p` trong `views.json`: với bộ `d` và `m` là tiến độ của mốc; với `fill` là tiến độ gần chỗ đặt máy nhất, dùng để biết nên tải hình bù nào trước, không dùng để tính trọng số.
 - `kind`: `static`; `glass` là kính trong (trang không vẽ, hình đã chứa sẵn phần phản chiếu); riêng vách kính mặt tiền tầng trên (`kinh-tren`) là `static`, vì từ sân chỉ thấy trời soi trên kính, bỏ đi thì hình in lên đồ phía sau và vỡ mảng; `tv` là màn hình trong quán, kèm `corners` trên trái, trên phải, dưới phải, dưới trái.
 - Vòm trời là một nút `static` tên `troi`, bán kính 70 m: đặt `far` của máy quay từ 150 m. Máy có lúc cách vật chỉ 12 cm, nên `near` 0,05 m trở xuống.
-- **Vẽ cả hai mặt** (`side: DoubleSide`). Lá cây, chụp đèn, vải là mặt một lớp, và những tam giác không góc nào nhìn thấy đã được bỏ khỏi khối.
+- **Vẽ cả hai mặt** (`side: DoubleSide`). Lá cây, vải là mặt một lớp, và những tam giác không góc nào nhìn thấy đã được bỏ khỏi khối.
 - Ảnh gốc ở góc trên trái, điểm ảnh (i, j) phủ từ i tới i+1. Máy là lỗ kim, không méo, không viền tối, không loé, không nhoè.
 - Mã hoá màu như đề bài: `y = clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14), 0, 1) ** (1/2.2)` trên từng kênh, `c` là màu tuyến tính nhân `exposure` ghi trong `views.json`.
 
@@ -42,18 +42,42 @@ Các hàm `nhin_thay`, `lay_tu_hinh` và `mau_dinh` trong `out/check.py` là b�
 - **Sạch mép:** trong ô 3×3 quanh điểm ảnh đó của hình không có vật nào gần máy hơn P. Thiếu điều kiện này thì viền ghế, viền lá để lại vệt mảnh trên mặt bàn và sàn. Điểm không sạch chỉ còn trọng số 0,0001.
 - **Mềm dần ở mép:** trọng số giảm về 0 trong 5% sát mép khung, và giảm theo số điểm bị che trong 16 điểm quanh đó (hai vòng, bán kính 0,7% và 1,5% bề rộng hình). Nhờ vậy chỗ chuyển từ hình này sang hình kia không thành đường ranh, nhất là trên mặt bóng như cánh cửa gỗ và sàn bê tông.
 
-Trọng số theo tiến độ: `((nhỏ nhất + 0,004) / (|Δp| + 0,004))³`, lấy 4 hình cùng bộ gần nhất. Đứng đúng mốc thì ra y như hình; lúc cuộn, màu đổi trơn, không giật ở giữa hai mốc như khi chỉ lấy hai hình. Hình bù góp với hệ số 0,03, nên chỉ lộ ra ở chỗ hình chính không thấy. Chọn hình bù theo `p`, lấy 8 tấm gần nhất. Đừng chọn theo khoảng cách đường chim bay: đứng ở văn phòng sẽ vớ phải hình bù của tầng trên, phần trống ở p = 0,60 tăng từ 0,6% lên 2,2%. Chỗ nào vẫn trống thì hỏi các hình còn lại, cuối cùng mới chịu lấy màu của mặt bên kia (chỉ còn vài chiếc lá).
+Trọng số theo tiến độ: `((nhỏ nhất + 0,004) / (|Δp| + 0,004))³`, lấy 4 hình cùng bộ gần nhất. Đứng đúng mốc thì ra y như hình; lúc cuộn, màu đổi trơn, không giật ở giữa hai mốc như khi chỉ lấy hai hình. Hình bù góp với hệ số 0,03, nên chỉ lộ ra ở chỗ hình chính không thấy. Chọn hình bù theo `p`, lấy 8 tấm gần nhất. Đừng chọn theo khoảng cách đường chim bay: đứng ở văn phòng sẽ vớ phải hình bù của tầng trên, chỗ trống nhiều lên hẳn. Chỗ nào vẫn trống thì hỏi các hình còn lại, cuối cùng mới chịu lấy màu của mặt bên kia (chỉ còn vài chiếc lá).
 
-**Bộ nhớ và số ảnh nạp cùng lúc.** 4 hình chính cộng 8 hình bù, mỗi hình kèm bản đồ độ sâu, là 24 ảnh, vượt mức 16 mà nhiều máy cho một lần tô. Gộp theo cỡ vào mảng ảnh (`sampler2DArray`) thì chỉ còn 4: hình chính, hình bù và hai mảng độ sâu. Mỗi hình ngang chiếm 12,5 MB bộ nhớ đồ hoạ, hình dọc 8,3 MB, hình bù 4,9 MB, nên chỉ giữ những hình quanh `p` đang đứng. Máy yếu lấy 2 hình chính và 4 hình bù là đủ: phần trống tăng thêm chừng 0,3% khung, đã có màu dự phòng lo.
+**Bộ nhớ và số ảnh nạp cùng lúc.** 4 hình chính cộng 8 hình bù, mỗi hình kèm bản đồ độ sâu, là 24 ảnh, vượt mức 16 mà nhiều máy cho một lần tô. Gộp theo cỡ vào mảng ảnh (`sampler2DArray`) thì chỉ còn 4: hình chính, hình bù và hai mảng độ sâu. Mỗi hình ngang chiếm 12,5 MB bộ nhớ đồ hoạ, hình dọc 8,3 MB, hình bù 4,9 MB, nên chỉ giữ những hình quanh `p` đang đứng. Máy yếu thì bớt hình chính trước, giữ hình bù. Phần khung không hình nào thấy, trung bình dọc cả đường:
+
+| Hình nạp | Khung ngang | Khung dọc |
+| --- | --- | --- |
+| 4 chính, 8 bù (nên dùng) | 0,7% | 0,4% |
+| 2 chính, 8 bù | 0,8% | 0,6% |
+| 4 chính, 4 bù | 1,3% | 0,8% |
+| 2 chính, 4 bù | 1,8% | 1,5% |
+
+Chỗ trống đông nhất là 3,4% ở p = 0,78 (gầm ghế mây lúc máy vừa lên khỏi sàn), màu dự phòng lo phần này.
 
 **Màu dự phòng.** Sau tất cả các hình vẫn còn chừng nửa phần trăm khung là chỗ không hình nào chụp được: khe sau lá, gầm ghế, mép tường khuất. Mỗi lưới trong `scene.json` có thêm trường `color`: chỗ bắt đầu trong `mesh.bin` của 3 byte đỏ, lục, lam cho từng đỉnh, theo đúng thứ tự đỉnh, đã mã hoá y như hình. Nạp thành một thuộc tính đỉnh nữa (`new BufferAttribute(new Uint8Array(buf, color, vertices * 3), 3, true)`), rồi luôn trộn với một trọng số nền rất nhỏ, khỏi cần rẽ nhánh:
 
 ```
 màu = (tổng(trọng số × màu hình) + n × màu đỉnh) / (tổng trọng số + n)
-n = 0,00005 cho mọi vật; n = 0,02 cho nút `troi`
+n = trường `nen` của nút trong scene.json, không có thì 0,0001
 ```
 
-Điểm nào hình thấy rõ thì không đổi. Điểm chỉ thấy sát mép vật khác thì hết vệt viền (viền lá in lên trời là lỗi dễ thấy nhất). Điểm không hình nào thấy thì ra màu tường, màu lá thay vì vệt đen. Hai số trên đo từ sáu góc dựng thật, là mức cho sai số thấp nhất. Trang nào không cần thì bỏ qua trường này, phần vị trí và chỉ số vẫn y như kệ đồ nghề.
+Điểm nào hình thấy rõ thì không đổi. Điểm chỉ thấy sát mép vật khác thì hết vệt viền (viền lá in lên trời là lỗi dễ thấy nhất). Điểm không hình nào thấy thì ra màu tường, màu lá thay vì vệt đen. Vòm trời mang `nen` 0,02 vì chỉ là dải màu trơn. Các chụp đèn mang `nen` 0,2: thành đèn dày hơn 1 mm nên bản đồ độ sâu hay nhìn nhầm mặt đen ngoài với lòng trắng, mà lòng đèn thì trơn một màu, màu đỉnh đủ dùng. Mức 0,0001 chọn bằng cách đo với sáu góc dựng thật. Trang nào không cần thì bỏ qua trường này, phần vị trí và chỉ số vẫn y như kệ đồ nghề.
+
+### Kết quả phép thử khớp
+
+`python out/check.py --hinh` dựng lại khung người xem thấy ở sáu góc nằm giữa hai mốc rồi so với hình Cycles dựng thật ở đúng góc đó. Hình so nằm trong `out/check/so-*.webp`: dựng thật, chiếu lên khối, phần lệch (càng đậm càng lệch). Kết quả với bộ tệp đang giao, tính trên cả khung kể cả chỗ dùng màu dự phòng: khớp 6/6, xê dịch giữa 0,09 điểm ảnh.
+
+| Góc | Chỗ đứng | Hình phủ | Xê dịch giữa (điểm ảnh) | Lệch màu giữa (/255) | Điểm lệch hơn 24/255 |
+| --- | --- | --- | --- | --- | --- |
+| ngang p = 0,130 | sân vườn | 98,4% | 0,08 | 3,0 | 3,1% |
+| ngang p = 0,425 | góc cà phê | 99,4% | 0,10 | 2,5 | 4,9% |
+| ngang p = 0,645 | cửa văn phòng | 99,8% | 0,10 | 2,5 | 2,1% |
+| ngang p = 0,930 | tầng trên | 99,9% | 0,07 | 2,0 | 1,3% |
+| dọc p = 0,200 | sân vườn | 99,9% | 0,07 | 2,7 | 0,9% |
+| dọc p = 0,360 | góc cà phê | 99,9% | 0,17 | 2,7 | 2,4% |
+
+Phần lệch còn lại là bản chất của cách chiếu hình: vệt sáng soi trên mặt bàn, sàn bóng và kính không chạy theo mắt mà chuyển dần từ hình này sang hình kia. Dễ thấy nhất là ô cửa kính bên phải quán quanh p = 0,43: bóng màn hình soi trong kính hiện ở chỗ hơi khác.
 
 ### Chữ đè lên hình
 
@@ -75,7 +99,7 @@ Khung dọc cùng 16 tiến độ, tự lùi 0,6 tới 1,2 m ở chỗ lùi đư
 ## Tự quyết
 
 - **Đồ dời so với ảnh thật:** vài ghế quanh bàn dài, một ghế mây tầng trên được dời 20 tới 40 cm, một ghế mây bên trái tầng trên bỏ hẳn, để đường máy thông và góc chữ ở các mốc dừng là mặt phẳng yên.
-- **Khối giao nhẹ hơn khối dựng:** giảm lưới tới khi lệch tối đa 2,4 tới 3,6 mm (đo hai chiều), rồi bỏ những tam giác không lọt vào khung nào. Phép thử bỏ khuất đứng ở mọi hình và 101 chỗ dọc mỗi đường, xê dịch 15 cm, khung rộng hơn hình thật (đủ cho màn 4:3 và điện thoại 9:20). Máy của trang nhích theo chuột trong 15 cm thì vẫn đủ khối.
+- **Khối giao nhẹ hơn khối dựng:** giảm lưới tới khi lệch tối đa 2,4 tới 3,6 mm (đo hai chiều), riêng chụp đèn 0,5 mm vì thành mỏng, rồi bỏ những tam giác không lọt vào khung nào. Phép thử bỏ khuất đứng ở mọi hình và 101 chỗ dọc mỗi đường, xê dịch 15 cm, khung rộng hơn hình thật (đủ cho màn 4:3 và điện thoại 9:20). Máy của trang nhích theo chuột trong 15 cm thì vẫn đủ khối.
 - **Nét mảnh chỉ có trong hình:** chữ, logo, dây tóc bóng đèn, viền và đường may, phím máy tính, sợi mây đan (khối giao là một tấm phẳng đúng chỗ).
 - **Giàn gỗ sau chừa ô cho cây:** kèo trái đặt giữa hai thân cây, mái để trống hai ô, nên ba thân cây vươn lên khuất sau giàn như `front-yard.jpg`.
 - **Lá cây trong hình mịn hơn lá trong khối:** cây ngoài sân, cây góc phòng và dây leo dựng hình bằng lá mép bầu, phiến cong; khối giao giữ đúng chiếc lá ấy ở dạng gập thô, lệch nhiều nhất 3,3 mm.

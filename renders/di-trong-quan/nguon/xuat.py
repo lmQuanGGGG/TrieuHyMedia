@@ -56,6 +56,7 @@ def vung(c, r):
     return 'hanh-lang' if x < 3.4 else 'van-phong'
 def bot(ten, la):
     """Sai số cho phép khi giảm lưới (mét): đồ sát đường máy chặt hơn, vỏ cây sần và gối mềm nới hơn, luôn dưới 4 mm."""
+    if ten.startswith('den-chao'): return .0005          # thành chụp đèn dày hơn 1 mm: lệch nhiều hơn thì sơn đen mặt ngoài lòi qua lòng trắng
     if ten.startswith('cay-') or 'goi' in ten or ten == 'san-sofa': return .0036
     if ten.startswith(('san-ghe', 'tren-ghe-banh', 'vp-sofa')): return .0031
     return .0024 if ten.startswith(('quan-ghe', 'quan-nem', 'tren-ghe', 'vp-ghe')) else .0028

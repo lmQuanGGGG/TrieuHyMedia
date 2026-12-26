@@ -15,7 +15,7 @@ from PIL import Image
 from multiprocessing import Pool
 
 O = os.path.dirname(os.path.abspath(__file__))
-NEN, NEN_TROI = 5e-5, 2e-2              # trọng số nền của màu dự phòng: mọi vật, và riêng vòm trời
+NEN = 1e-4              # trọng số nền của màu dự phòng; nút nào có trường `nen` trong scene.json thì theo số đó
 
 
 def doc_khoi():
@@ -50,7 +50,7 @@ def doc_mau():
         return None
     B = np.fromfile(os.path.join(O, 'mesh.bin'), np.uint8)
     C = np.concatenate([B[M[d['mesh']]['color']:][:M[d['mesh']]['vertices'] * 3].reshape(-1, 3) for d in S['nodes']]).astype(np.float32)
-    return C, np.array([NEN_TROI if d['name'] == 'troi' else NEN for d in S['nodes']])
+    return C, np.array([d.get('nen', NEN) for d in S['nodes']])
 
 
 def mau_dinh(V, T, C, P, t):
