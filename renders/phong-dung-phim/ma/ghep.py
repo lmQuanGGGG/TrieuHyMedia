@@ -92,25 +92,45 @@ def khu(mau, alb, nor, sach=True, hdr=True):
     return ra
 
 
-def mep_man(B, day=2):
+MAN = np.array([(-.28, .72, 1.48125), (.72, .72, 1.48125), (.72, .72, .91875), (-.28, .72, .91875)])      # bốn góc màn hình, trùng 'corners' trong scene.json
+
+
+def sau_mep(ten, w, h):
+    """Tâm từng điểm ảnh nằm sâu bao nhiêu điểm ảnh bên trong mép màn hình (âm: ở ngoài). Tính thẳng từ bốn góc và máy của hình 'ten'."""
+    import duong_may as DM
+    bo, i = ten.rsplit('-', 1)
+    eye, look, fov = DM.goc_may(bo, int(i))
+    e = np.array(eye)
+    f = np.array(look) - e
+    f /= np.linalg.norm(f)
+    r = np.cross(f, [0, 0, 1.])
+    r /= np.linalg.norm(r)
+    u, F = np.cross(r, f), w / 2 / np.tan(np.radians(fov) / 2)
+    x, y = (np.arange(w) + .5 - w / 2) / F, -(np.arange(h)[:, None] + .5 - h / 2) / F
+    ra = np.full((h, w), 1e9)
+    for k in range(4):
+        n = np.cross(MAN[k] - e, MAN[(k + 1) % 4] - e)
+        n *= np.sign(n @ (MAN.mean(0) - e))
+        ra = np.minimum(ra, (n @ f + x * (n @ r) + y * (n @ u)) * F / np.hypot(n @ r, n @ u))
+    return np.where((f[1] + x * r[1] + y * u[1]) * (MAN[0, 1] - e[1]) > 0, ra, -1e9)
+
+
+def mep_man(B, ten, day=2):
     """Lớp b: mặt màn hình trắng đúng 1,0. Hạ dải hẹp quanh mép (2 điểm ảnh mỗi bên) về mức của khung đen, để lúc trang chiếu hình
-    lên khối, khung không ăn lẹm màu trắng của màn hình thành một viền sáng. Trang tự vẽ phim lên nút tv nên không mất gì."""
+    lên khối, khung không ăn lẹm màu trắng của màn hình thành một viền sáng. Trang tự vẽ phim lên nút tv nên không mất gì.
+    Mép khung lấy từ bốn góc màn hình nên thẳng tuyệt đối; mép vật đứng trước màn hình (tai nghe, lá) lấy từ hình."""
     from scipy import ndimage as nd
-    m = B.mean(2) > .5
-    lb, n = nd.label(m)
-    if not n:
+    sd = sau_mep(ten, *B.shape[1::-1])
+    trang = (B.mean(2) > .5) & (sd > 0)
+    if trang.sum() < 50:
         return B
-    c = np.bincount(lb.ravel())[1:]
-    m = np.isin(lb, np.nonzero(c > max(400, .1 * c.max()))[0] + 1)      # chỉ mặt màn hình, không phải bóng phản chiếu nhỏ
-    m &= np.abs(B.mean(2) - 1) < .5
-    if m.sum() < 400:
-        return B
-    m = nd.binary_fill_holes(m)
-    ngoai = nd.binary_dilation(m, iterations=day) if day else m
-    trong = nd.binary_erosion(m, iterations=day + 1, border_value=1)
-    thap = np.minimum(B, nd.minimum_filter(np.where(trong[..., None], 9., B), size=(2 * day + 5, 2 * day + 5, 1), mode='nearest'))
-    s = nd.gaussian_filter(trong.astype(np.float32), .8, mode='nearest')[..., None]          # mép trắng dốc mềm, nằm gọn bên trong màn hình
-    return np.where(ngoai[..., None], thap + (B - thap) * s, B)
+    che = nd.binary_dilation((sd > 1) & ~trang, iterations=day + 1)
+    s = np.clip((sd - day) / 1.5, 0, 1)
+    s = s * s * (3 - 2 * s) * (1 - nd.gaussian_filter(che.astype(np.float32), .7))          # 1: giữ trắng, 0: hạ về mức khung
+    s[che] = 0
+    thap = np.minimum(B, nd.minimum_filter(np.where((s > .01)[..., None], 9., B), size=(2 * day + 5, 2 * day + 5, 1), mode='nearest'))
+    vung = ((sd > -day - .5) & (sd < 4) & nd.binary_dilation(trang, iterations=day + 3)) | (nd.binary_dilation(trang, iterations=day) & (sd >= 4))
+    return np.where(vung[..., None], thap + (B - thap) * s[..., None], B).astype(np.float32)
 
 
 def ghi(y, dich, q=89, hat=1):
@@ -153,7 +173,7 @@ if __name__ == '__main__':
         B = lop(k, 'Combined_man') / SANG_MAN
         A, B = khu(A, alb, nor), khu(B, alb, nor)
         if a.xem is None:
-            B = mep_man(B)
+            B = mep_man(B, ten)
         if a.xem is not None:
             ghi(cong(A + B * a.xem), f'{a.ra}/{ten}.{a.duoi}')
         else:
