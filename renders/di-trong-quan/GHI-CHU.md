@@ -2,7 +2,7 @@
 
 Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc bàn dài, qua cửa gỗ và hành lang vào văn phòng TRIEU HY MEDIA, rồi nâng thẳng lên xuyên sàn tầng trên. Toàn bộ là khối dựng bằng Python, ánh sáng tính bằng Cycles (Blender), không dùng công cụ AI tạo ảnh. Kích thước và màu lấy từ bốn ảnh thật `public/hy-garden/front-yard.jpg`, `coffee-workspace.jpg`, `trieu-hy-office.jpg`, `upstairs-workspace.jpg`.
 
-**Tình trạng:** xong, mọi tệp là bản cuối. Khối 256.334 tam giác, `mesh.bin` 2,26 MB, trong đó 0,42 MB là màu dự phòng. Đủ 52 hình, `views.json` ghi cỡ (`size`) từng hình.
+**Tình trạng:** xong, mọi tệp là bản cuối. Khối 256.430 tam giác, `mesh.bin` 2,26 MB, trong đó 0,42 MB là màu dự phòng. Đủ 52 hình, `views.json` ghi cỡ (`size`) từng hình.
 
 - [x] Khối, vật liệu, ánh sáng, đường máy đã bắn tia kiểm tra
 - [x] Đợt 1: 16 hình ngang, đã lên thẳng 2240×1400
@@ -16,7 +16,7 @@ Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc
 | --- | --- |
 | `out/views/d-00.webp` … `d-15.webp` | 16 mốc khung ngang, góc ngang 76 độ |
 | `out/views/m-00.webp` … `m-15.webp` | 16 mốc khung dọc, góc ngang 50 độ |
-| `out/views/fill-00.webp` … `fill-19.webp` | hình bù chỗ khuất, góc ngang 88 độ |
+| `out/views/fill-00.webp` … `fill-19.webp` | hình bù chỗ khuất, góc ngang 88 độ. Tấm 02 đứng sát sàn tầng trên 22 cm (p = 0,78) cho lúc máy vừa xuyên sàn |
 | `out/mesh.bin`, `out/scene.json` | khối đã dựng hình |
 | `out/views.json` | mắt, điểm nhìn, góc, cỡ, tiến độ từng hình; mức phơi sáng; đường máy |
 | `out/check.py`, `out/check/` | phép thử khối khớp hình |
@@ -73,7 +73,7 @@ n = trường `nen` của nút trong scene.json, không có thì 0,0001
 | ngang p = 0,130 | sân vườn | 98,4% | 0,08 | 3,0 | 3,1% |
 | ngang p = 0,425 | góc cà phê | 99,4% | 0,10 | 2,5 | 4,8% |
 | ngang p = 0,645 | cửa văn phòng | 99,8% | 0,10 | 2,5 | 1,9% |
-| ngang p = 0,930 | tầng trên | 99,9% | 0,06 | 2,0 | 1,2% |
+| ngang p = 0,930 | tầng trên | 100,0% | 0,06 | 2,0 | 1,2% |
 | dọc p = 0,200 | sân vườn | 99,9% | 0,07 | 2,7 | 0,9% |
 | dọc p = 0,360 | góc cà phê | 99,8% | 0,16 | 2,7 | 2,3% |
 
