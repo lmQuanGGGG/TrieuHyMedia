@@ -303,7 +303,7 @@ def son_mau(mau, nham=.5, san=.08, mon=.0):
 def tran():
     s = N('tran')
     g = s.n('NewGeometry').outputs['Position']
-    return s.xong(s.bs(s.tron(s.nhieu(g, 3, 4), '#1B1A19', '#242220'), .92, 0, s.go(s.nhieu(g, 160, 3), .25, .0012), Specular_IOR_Level=.2), '#201E1D')
+    return s.xong(s.bs(s.tron(s.nhieu(g, 3, 4), '#292725', '#33302D'), .92, 0, s.go(s.nhieu(g, 160, 3), .25, .0012), Specular_IOR_Level=.2), '#2E2B29')
 
 
 @nho
@@ -329,7 +329,7 @@ def nhom_den(nham=.40, mau='#151516'):
 
 
 @nho
-def nhom_phay(mau='#BDBDBB', nham=.24):
+def nhom_phay(mau='#D2D2CF', nham=.35):
     """Nhôm phay: vết dao tiện đồng tâm quanh trục Z của vật, bóng loang hình quạt; phủ mờ rất mỏng vân tay."""
     s = N('nhom-phay')
     o = s.toa()
@@ -341,7 +341,7 @@ def nhom_phay(mau='#BDBDBB', nham=.24):
     t = s.n('Tangent', direction_type='RADIAL', axis='Z').outputs[0]
     c = s.tron(s.doi(v2, .3, .7, 0, .22), mau, tt(mau, 1, .70))
     nh = s.toan('ADD', nham, s.toan('ADD', s.doi(k, .42, .80, 0, .07), s.doi(v2, .3, .7, -.02, .03)))
-    return s.xong(s.bs(c, nh, 1, s.go(v, .10, .0001), Anisotropic=.72, Tangent=t))
+    return s.xong(s.bs(c, nh, 1, s.go(v, .10, .0001), Anisotropic=.58, Tangent=t))
 
 
 @nho

@@ -430,9 +430,9 @@ def num_xoay():
             ch.append(1 if k >= len(r_) + 3 else 0)
     me = luoi('num', VV, FF, chat=ch)
     M = BANG @ Tr(.140, -.004, .0002)
-    dat('num', me, [V.nhom_phay(), V.nhom_phay('#B5B5B2', .30)], M @ Rz(118), tron=32)
+    dat('num', me, [V.nhom_phay(), V.nhom_phay('#BEBEBB', .36)], M @ Rz(118), tron=32)
     kh = hop('k', .0005, .00095, .0165, .0001, 1)
-    dat('num-khia', gop('num-khia', [(kh, Rz(a) @ Tr(.0650, 0, .0062), None) for a in np.arange(0, 360, 2.)]), V.nhom_phay('#C2C2BF', .28), M, xuat=False, tron=None)
+    dat('num-khia', gop('num-khia', [(kh, Rz(a) @ Tr(.0650, 0, .0062), None) for a in np.arange(0, 360, 2.)]), V.nhom_phay('#C6C6C3', .34), M, xuat=False, tron=None)
 
 
 def ban_phim():

@@ -149,11 +149,11 @@ def go_ban():
     n = n - .09 * tay * (.4 + .6 * nhieu(h, w, 9 * R, rs))
     im = Image.new('L', (w // 2, h // 2), 0)
     d = ImageDraw.Draw(im)
-    for x, y, r, m in ((392, 640, 39, 150), (355, 566, 39, 90), (2330, 700, 36, 80)):
+    for x, y, r, m in ((392, 640, 39, 120), (355, 566, 39, 70)):
         d.arc([(x - r) * R / 2, (y - r) * R / 2, (x + r) * R / 2, (y + r) * R / 2], rs.uniform(0, 90), rs.uniform(200, 340), fill=m, width=int(2.2 * R / 2))
     vong = cv2.resize(cv2.GaussianBlur(np.asarray(im, np.float32), (0, 0), 1.2), (w, h)) / 255 * (.3 + .7 * nhieu(h, w, 14 * R, rs))
-    c = c * (1 - .10 * vong)[..., None]
-    n = n + .12 * vong
+    c = c * (1 - .05 * vong)[..., None]
+    n = n + .08 * vong
     im = Image.new('L', (w, h), 0)
     d = ImageDraw.Draw(im)
     for _ in range(170):
