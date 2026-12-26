@@ -1,3 +1,4 @@
+import { keep } from "@/src/lib/keep";
 import { DRINKS } from "./drinks";
 
 export type ShelfGroup = { id: string; title: string; items: { code: string; name: string; price: string; image: string }[] };
@@ -26,7 +27,7 @@ export function MenuShelf({ groups, note }: { groups: readonly ShelfGroup[]; not
                     <img src={`/fx/shelf/${item.image}.webp`} alt={item.name} width={width} height={height} loading="lazy" />
                   </span>
                   <div className="shelf-tag">
-                    <h4>{item.name}</h4>
+                    <h4>{keep(item.name)}</h4>
                     <p><strong>{item.price}</strong><span>{item.code}</span></p>
                   </div>
                 </li>

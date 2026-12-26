@@ -45,7 +45,7 @@ export function HouseStage({ eyebrow, title, description, note, cta, href, rooms
         <div className="house-text">
           <div className="house-hello" data-cue={`-1 ${HELLO} 0.04`} style={{ "--on": 1 }}>
             <p className="small">{eyebrow}</p>
-            <h2 className="title">{name} — <span className="house-rest">{rest}</span></h2>
+            <h2 className="title">{name}{"\u00a0— "}<span className="house-rest">{rest}</span></h2>
             <p>{description}</p>
           </div>
           <ul className="house-rooms">

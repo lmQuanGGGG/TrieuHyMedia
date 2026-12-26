@@ -25,7 +25,7 @@ export function PaintStage({ story, soundOn, soundOff }: { story: NovemberStory;
             <img className="stage-still" src="/fx/paint/mo.webp" alt="" loading="lazy" />
           </picture>
         </div>
-        <div ref={words} className="paint-words" data-cue={`${WORDS.join(" ")} 0.05`}>
+        <div ref={words} className="paint-words" data-cue={`${WORDS.join(" ")} 0.05`} style={{ "--on": 1 }}>
           <p className="story-when"><time dateTime={story.date.split(".").reverse().join("-")}>{story.date}</time>{story.label}</p>
           <h2 className="display">{story.title}</h2>
           <p className="lead">{story.body}</p>

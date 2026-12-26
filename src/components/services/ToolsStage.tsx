@@ -56,7 +56,7 @@ export function ToolsStage({ title, intro, services, labels, closing }: Props) {
             <img className="tools-still" src={`/fx/tools/${i + 1}.webp`} alt="" width={960} height={720} loading="lazy" />
             <div>
               <p className="tools-group">{service.own ? labels.self : labels.daily}</p>
-              <h2 className="title">{service.name}</h2>
+              <h2 className="title">{keep(service.name)}</h2>
               <p className="tools-lead">{service.description}</p>
               <dl className="tools-facts">
                 <div><dt>{labels.scope}</dt><dd>{service.scope}</dd></div>
