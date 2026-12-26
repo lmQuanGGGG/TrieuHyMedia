@@ -119,7 +119,10 @@ window.khung=async(x,dy=0,dz=0)=>{ const L=[haiBen(x),gan(BU.filter(v=>v.eye[2]>
     gl.disable(gl.POLYGON_OFFSET_FILL); lop[s]=CHO[s].file; if(s<ND) moi.push(s) }
   if(moi.length){ gl.bindFramebuffer(gl.FRAMEBUFFER,fe); gl.disable(gl.DEPTH_TEST); gl.useProgram(PE); gl.activeTexture(gl.TEXTURE0+N); gl.bindTexture(A,sau); gl.uniform1i(U(PE,'sau'),N); gl.bindVertexArray(rong);
     for(const s of moi){ gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,mep,0,s); gl.uniform1i(U(PE,'lop'),s); gl.drawArrays(gl.TRIANGLES,0,3) } gl.enable(gl.DEPTH_TEST) }
-  const m=may([x,-2.3+dy,1.45+dz],[x,0,1.45],FOV,W/H); gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,W,H); gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.useProgram(PM);
+  const m=may([x,-2.3+dy,1.45+dz],[x,0,1.45],FOV,W/H); gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,W,H); gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  // Vẽ độ sâu trước, lùi ra sau một chút, rồi mới tô màu: chỉ mặt nằm trước nhất phải tô. Xấp kịch bản, quạt màu có cả chục tờ chồng nhau, tô hết thì chậm gấp mấy lần.
+  gl.useProgram(PD); gl.uniformMatrix4fv(U(PD,'VP'),false,m.M); gl.colorMask(false,false,false,false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1,4); ve(PD); gl.disable(gl.POLYGON_OFFSET_FILL); gl.colorMask(true,true,true,true);
+  gl.useProgram(PM);
   gl.uniformMatrix4fv(U(PM,'VP'),false,m.M); gl.uniform3fv(U(PM,'eye'),m.eye); gl.uniform1i(U(PM,'sau'),N); gl.uniform1f(U(PM,'hong'),+(Q.get('hong')||0)); gl.activeTexture(gl.TEXTURE0+N); gl.bindTexture(A,sau); gl.uniform1i(U(PM,'mep'),N+1); gl.activeTexture(gl.TEXTURE0+N+1); gl.bindTexture(A,mep);
   for(let s=0;s<N;s++){ const k=K[s]||K[0]; gl.activeTexture(gl.TEXTURE0+s); gl.bindTexture(gl.TEXTURE_2D,k.t); gl.uniform1i(U(PM,`anh[${s}]`),s); gl.uniformMatrix4fv(U(PM,`VPs[${s}]`),false,k.m.M);
     // chỗ trống (chưa có hình bù) đặt máy trùng máy đang nhìn ở tít xa phía sau: mọi điểm đều ngoài khung

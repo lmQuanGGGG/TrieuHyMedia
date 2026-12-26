@@ -81,6 +81,8 @@ Mỗi hình phủ góc ngang 46 độ, góc dọc 51 độ.
 6. Các lượt trên chỉ nhận góc nhìn không quá xiên (cos từ 0,15) và trùng từ 3 điểm, không nhận khe hẹp. Chỗ vẫn gần như trống (n dưới 0,001) thì làm lại cả hai với mức nới: cos từ 0,01, trùng 1 điểm, nhận cả khe hẹp, hệ số 0,0001.
 7. Còn vài điểm lẻ không hình nào thấy: lấy trung bình màu của các điểm dò theo cách ở bước 5. Dò không ra điểm nào thì lấy màu tại chỗ chiếu tới trong hình `d` đứng gần điểm đó nhất. Trang thử mở với `hong=1` thì tô hồng các điểm này; `check.py` không tính chúng.
 
+Để vẽ nhanh, trang thử vẽ độ sâu của cả cảnh trước một lượt (tắt ghi màu, lùi ra sau bằng `polygonOffset(1, 4)`) rồi mới tô màu, nên chỉ mặt nằm trước nhất phải tô. Xấp kịch bản và quạt màu có cả chục tờ chồng nhau: bỏ bước này thì hình vẫn y hệt nhưng ở trạm 2 chậm gấp năm lần. Bốn bước đầu đọc kết cấu nhiều nhất 44 lần cho mỗi điểm ảnh (bốn hình, mỗi hình chín điểm độ sâu, một điểm mặt nạ, một điểm màu). Các bước từ 5 trở đi nặng hơn nhiều nhưng chỉ trung bình 0,6 % số điểm của khung ngang phải chạy, nhiều nhất 1,5 %.
+
 Trang thử dùng 11 ảnh màu, một mảng bản đồ sâu và một mảng mặt nạ mép, tức 13 chỗ kết cấu, dưới mức 16 mà WebGL2 bảo đảm. Bản đồ sâu cỡ 1024×1152 là đủ cho hình 2048×2304. Mỗi hình nét chiếm khoảng 25 MB bộ nhớ đồ hoạ, nên chỉ giữ các hình quanh chỗ máy đang đứng và nạp trước hình kế tiếp. Máy yếu thì thu hình về 1024×1152 lúc nạp, chỉ còn khoảng 6 MB mỗi hình; cần nhẹ nữa thì bỏ phần chỉnh màu hình bù ở bước 5, khung chỉ khác ở vài mảng gỗ nhỏ sau lưng đồ vật và ở mép tấm phim lọc.
 
 ## Tự quyết
