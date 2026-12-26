@@ -210,6 +210,7 @@ class Canh:
         o.visible_camera=False; d['e0']=d['w']; d['ob']=o; return d
     # ------------------------------------------------ dieu khien nhom den / cau hinh
     loc_den=staticmethod(lambda m:True)
+    noi=.003                                     # met noi mep mieng `mat` luc xuat
     def bat(s,heso):
         """heso: {nhom: he so}. Den cua nhom khac tat. Den co `roi` di theo cum roi cua no: cum vang mat thi den do cung tat."""
         nen=s.nut['troi']; w=np.zeros(3)
@@ -451,7 +452,7 @@ class Canh:
         os.makedirs(os.path.join(s.ra,'den'),exist_ok=True); tepden=[]
         for k in range(len(B)):
             q=np.round(255*np.sqrt(np.clip(cat_muc(B[k],dinhk[k])/dinhk[k],0,1))).astype(np.uint8); f='den/%d.webp'%k; p=os.path.join(s.ra,f); Image.fromarray(q).save(p+'.tam','WEBP',quality=84,method=6); os.replace(p+'.tam',p); tepden.append(f)
-        noi=noi_het(s.mon)
+        noi=noi_het(s.mon,s.noi)
         # hop bao
         P=np.concatenate([m['V'] for m in s.mon if m['khoi']=='dinh']+[noi[id(q)] for m in s.mon if m['khoi']=='mat' for q in m['mieng']]); lo,hi=P.min(0),P.max(0)
         vli=list(s.vl); 

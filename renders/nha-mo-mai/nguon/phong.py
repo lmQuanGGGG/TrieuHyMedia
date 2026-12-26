@@ -5,7 +5,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from luoi import *; from nuong import Canh, lin, srgb; import be_mat
 GOC=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); RA=os.environ.get('RA') or os.path.join(GOC,'out-phong'); TAM=os.path.join(os.environ.get('TAM','/root/lam/tam'),'phong')
 PHIM=os.path.join(RA,'phim-mau.webp')
-C=Canh('phong',RA,TAM,2048,.0085)
+C=Canh('phong',RA,TAM,2048,.0085); C.noi=.0012
 def nhuom(mau,anh): return srgb(np.clip(lin(mau)/be_mat.tb(RA,anh),0,1))      # mau nhuom sao cho trung binh ra dung `mau`
 def vat_lieu():
     v=C.vatlieu

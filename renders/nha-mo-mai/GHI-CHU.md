@@ -32,6 +32,7 @@ mau = beMat * tong_k( heSo_k * S_k ) + phat * anh * heSo[phatNhom]
 - `kinh` vẽ sau cùng, không ghi chiều sâu. Tam giác của `la` và `kinh` đã xếp từ xa tới gần theo hướng nhìn của mốc `tong`.
 - Mặt gần của máy quay nên lùi theo khoảng cách: `kẹp(0,4 × khoảng cách từ mắt tới hộp bao, 0,05 m, 4 m)`, tính cả độ cao cụm đang nhấc. Để cố định 5 cm thì nhìn từ mốc `tong` chiều sâu thô đi nhiều.
 - Biến truyền sang fragment shader (`S`, `uv`, `uvDen`) nên khai báo `centroid`. Thiếu nó thì mép vật nhỏ hiện chấm đen hoặc chấm sáng khi bật khử răng cưa.
+- Kiểm bằng Chromium không card đồ hoạ (SwiftShader) thì mép hai tường giáp nhau và quanh chụp đèn có vệt chấm li ti. Đó là do SwiftShader dùng chung một chiều sâu cho cả 4 mẫu khử răng cưa nên để lộ mặt nằm ngay sau; tắt khử răng cưa là hết. Theo chuẩn WebGL2, card đồ hoạ tính chiều sâu riêng cho từng mẫu nên không bị, nhưng chưa thử trên máy có card thật. Muốn chụp hình sạch ở máy không card thì mở `xem.html?chup=3` với `deviceScaleFactor` 3 (mỗi điểm một mẫu) rồi thu nhỏ ba lần; `so_sanh.py` làm như vậy.
 
 Trường thêm ngoài khung đề bài, trang có thể bỏ qua:
 
@@ -55,15 +56,15 @@ Trường thêm ngoài khung đề bài, trang có thể bỏ qua:
 - Ba nhóm `man-tren`, `man-giua`, `man-duoi` nướng với ánh trắng bằng một đơn vị. Muốn phòng nhuộm theo phim thì lấy màu trung bình tuyến tính của từng phần ba khung phim, nhân khoảng 9, đặt làm hệ số ba kênh. Số 9 cao hơn vật lý một chút để rèm và tay ghế còn thấy màu phim khi đèn tường vẫn bật.
 - `den-tuong` để 1 là lúc phòng đang đón khách; khi phim chạy nên hạ về 0,15 tới 0,3.
 - `phim-mau.webp` chỉ để xem thử, cắt từ ảnh ứng dụng có sẵn trong kho mã. Trang thật không cần tệp này.
-- So sánh ở ba mốc: lệch vị trí 0 điểm ảnh, sai trung bình 0,9 tới 1,5 trên 255, tỉ lệ sáng 0,99 tới 1,01.
+- So sánh ở ba mốc: lệch vị trí 0 điểm ảnh, sai trung bình 0,8 tới 1,5 trên 255, tỉ lệ sáng 0,99 tới 1,01.
 
 Thêm bớt so với đề bài: hai xà gỗ ngang trần, cửa hai lớp bọc vải ở tường sau, vài gối tựa, khăn vắt và ly trên tay ghế để phòng có dấu người ở.
 
 ## Ngôi nhà Hỷ Garden (`out-nha/`)
 
-- 65.846 đỉnh ở lưới `dinh`, 6.093 đỉnh ở lưới `mat`, 97.080 tam giác, 5,94 MB cả `xem.html` (chưa tính `so-sanh/`). Phần nặng nhất là `dinh.bin` (4,29 MB); nén gzip còn 1,95 MB, nên máy chủ nên bật nén cho tệp `.bin`.
+- 65.846 đỉnh ở lưới `dinh`, 6.093 đỉnh ở lưới `mat`, 97.080 tam giác, 5,96 MB cả `xem.html` (chưa tính `so-sanh/`). Phần nặng nhất là `dinh.bin` (4,29 MB); nén gzip còn 1,95 MB, nên máy chủ nên bật nén cho tệp `.bin`.
 - 109 món, bảy nhóm đèn, mười mốc, 14 ảnh bề mặt.
-- So sánh ở mười mốc: lệch vị trí 0 điểm ảnh, sai trung bình 1,7 tới 4,0 trên 255, tỉ lệ sáng 0,98 tới 1,01. Chỗ còn lệch là bóng nắng trên bàn dựng phim, bậc thang và tán lá, vì ánh sáng ở đó nằm theo đỉnh lưới.
+- So sánh ở mười mốc: lệch vị trí 0 điểm ảnh, sai trung bình 1,6 tới 3,9 trên 255, tỉ lệ sáng 0,98 tới 1,01. Chỗ còn lệch là bóng nắng trên bàn dựng phim, bậc thang và tán lá, vì ánh sáng ở đó nằm theo đỉnh lưới.
 
 ### Cụm rời và cách nhấc
 
@@ -148,7 +149,7 @@ python so_sanh.py ../out-phong <thư mục tạm>/phong
 - Sau đó chia thêm tối đa 1.200 đỉnh ở những chỗ còn sai nhiều nhất khi nhìn từ mười mốc.
 - Mặt nào bị mái đóng áp sát thì tối đen lúc nướng (mặt trên khung kính, đầu xà chạm mép mái). Các mặt đó, và mặt quay vào trong nhà của khung kính, lấy ánh sáng lúc mái đã nhấc.
 - Khe hở: `va_lung.py` bắn tia từ 91 góc nhìn (các mốc, dọc đường bay, quanh nhà lúc đóng, mở, nhấc nửa chừng) để tìm mặt nào lộ lưng, ví dụ lòng cốc, chụp đèn hở đầu, vành ghế. Danh sách nằm ở `mat-lung.json`; lúc dựng, các tam giác đó được thêm một lớp quay lưng. Phòng chiếu cũng vậy: `va_lung.py phong`, 33 góc nhìn, ghi `mat-lung-phong.json`.
-- `khe_ho.py ../out-nha <thư mục tạm>` dò tiếp ngay trên hình trình duyệt vẽ ra: nền tô hồng tím, mọi vật tô đen, chỗ nào lộ nền thành vệt mảnh là có khe. Dòng `SAT` là khe thật, dòng `xuyen` thường là khoảng trống giữa các thanh khung. Lúc xuất, mỗi miếng `mat` được nới mép tối đa 3 mm để hai miếng giáp nhau gối lên nhau; mép nào nới ra sẽ thò khỏi mặt ngoài của miếng bên cạnh thì giữ nguyên. Phần còn lại trong danh sách là khoảng trống thật giữa xà, song, cành cây.
+- `khe_ho.py ../out-nha <thư mục tạm>` dò tiếp ngay trên hình trình duyệt vẽ ra: nền tô hồng tím, mọi vật tô đen, chỗ nào lộ nền thành vệt mảnh là có khe. Dòng `SAT` là khe thật, dòng `xuyen` thường là khoảng trống giữa các thanh khung. Lúc xuất, mỗi miếng `mat` được nới mép tối đa 3 mm để hai miếng giáp nhau gối lên nhau; mép nào nới ra sẽ thò khỏi mặt ngoài của miếng bên cạnh thì giữ nguyên (phòng chiếu chỉ nới 1,2 mm, `C.noi` trong `phong.py`). Phần còn lại trong danh sách là khoảng trống thật giữa xà, song, cành cây.
 
 ### Hình so sánh ở các mốc nhấc mái
 

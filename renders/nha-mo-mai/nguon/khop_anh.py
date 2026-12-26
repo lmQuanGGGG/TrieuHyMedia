@@ -24,7 +24,7 @@ def giai(out,tam):
         K[t]={n:round(float(v),3) for n,v in zip(N,x)}; print(t,K[t],'lech %.1f -> %.1f / 255, sang anh %.0f ve %.0f'%(np.abs(ve(x0)-sr(y)).mean(),np.abs(ve(x)-sr(y)).mean(),sr(y).mean(),ve(x).mean()))
     json.dump(K,open(os.path.join(DAY,'khop-anh.json'),'w'),indent=1)
 def doi(out,tam):
-    J=json.load(open(os.path.join(out,'canh.json'))); V=[dict(ra=os.path.join(tam,'d-%s.png'%m['ten']),moc=m['ten'],he=m['tanAnh']['heSo'],nhac=m['tanAnh']['nhac'],an=[]) for m in J['moc'] if m.get('tanAnh')]; chup(out,V,tam,1200,900)
+    J=json.load(open(os.path.join(out,'canh.json'))); V=[dict(ra=os.path.join(tam,'d-%s.png'%m['ten']),moc=m['ten'],he=m['tanAnh']['heSo'],nhac=m['tanAnh']['nhac'],an=[]) for m in J['moc'] if m.get('tanAnh')]; chup(out,V,tam,1200,900,to=2)
     for v in V:
         a=anhthat(v['moc'],(800,600)); b=Image.open(v['ra']).convert('RGB').resize((800,600),Image.LANCZOS); W=Image.new('RGB',(1608,600),(244,241,234)); W.paste(a,(0,0)); W.paste(b,(808,0)); p=os.path.join(out,'so-sanh','doi-%s.jpg'%v['moc']); W.save(p+'.tam','JPEG',quality=88); os.replace(p+'.tam',p); print(p,'sang tb anh %.0f, ve %.0f'%(np.asarray(a).mean(),np.asarray(b).mean()))
 if __name__=='__main__':
