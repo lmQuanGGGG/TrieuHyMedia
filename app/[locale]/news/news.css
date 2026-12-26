@@ -246,7 +246,7 @@
 .album-cover { color: #fdf3e4; background: #a8451d; }
 .album-cover time { color: inherit; }
 .album-page > * + * { margin-top: 18px; }
-.album-story .subtitle span { display: block; }
+.album-story .subtitle > span { display: block; }
 .album-foot { font-size: 0.94em; color: #5b5e50; }
 .album-photos { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 16px; }
 .album-photos figure { margin: 0; }

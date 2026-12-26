@@ -33,7 +33,7 @@ export function AlbumStage({ copy, locale }: { copy: WorkshopRecap19Copy; locale
           <p>{copy.lead}</p>
         </div>
         <div ref={story} className="album-page album-story">
-          <h3 className="subtitle">{copy.intro.split(/(?<=[.。]) ?/).map((line) => <span key={line}>{line}</span>)}</h3>
+          <h3 className="subtitle">{copy.intro.split(/(?<=[.。]) ?/).map((line) => <span key={line}>{whole(line)}</span>)}</h3>
           <p>{copy.story}</p>
           <p className="album-foot">{copy.gallery}</p>
         </div>
