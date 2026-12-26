@@ -49,12 +49,12 @@ Trường thêm ngoài khung đề bài, trang có thể bỏ qua:
 
 ## Phòng chiếu (`out-phong/`)
 
-- 28.254 đỉnh ở lưới `dinh`, 5.540 đỉnh ở lưới `mat`, 2,45 MB cả `xem.html` và ảnh phim mẫu.
+- 28.918 đỉnh ở lưới `dinh`, 5.672 đỉnh ở lưới `mat`, 2,44 MB cả `xem.html` và ảnh phim mẫu.
 - Màn hình là món `loai: "man"`, uv phủ đúng 0..1, gốc ở góc trên bên trái. Trang dán khung phim đang chiếu vào đây.
 - Ba nhóm `man-tren`, `man-giua`, `man-duoi` nướng với ánh trắng bằng một đơn vị. Muốn phòng nhuộm theo phim thì lấy màu trung bình tuyến tính của từng phần ba khung phim, nhân khoảng 9, đặt làm hệ số ba kênh. Số 9 cao hơn vật lý một chút để rèm và tay ghế còn thấy màu phim khi đèn tường vẫn bật.
 - `den-tuong` để 1 là lúc phòng đang đón khách; khi phim chạy nên hạ về 0,15 tới 0,3.
 - `phim-mau.webp` chỉ để xem thử, cắt từ ảnh ứng dụng có sẵn trong kho mã. Trang thật không cần tệp này.
-- So sánh ở ba mốc: lệch vị trí 0 điểm ảnh, sai trung bình 1,1 tới 1,7 trên 255, tỉ lệ sáng 0,98 tới 1,01.
+- So sánh ở ba mốc: lệch vị trí 0 điểm ảnh, sai trung bình 0,9 tới 1,5 trên 255, tỉ lệ sáng 0,99 tới 1,01.
 
 Thêm bớt so với đề bài: hai xà gỗ ngang trần, cửa hai lớp bọc vải ở tường sau, vài gối tựa, khăn vắt và ly trên tay ghế để phòng có dấu người ở.
 
@@ -145,7 +145,7 @@ python so_sanh.py ../out-phong <thư mục tạm>/phong
 - Mỗi mặt được lấy mẫu cách nhau khoảng 9 cm. `min_sang.py` tìm giá trị ở từng đỉnh sao cho phép nội suy của card đồ hoạ ra gần các mẫu nhất, có chặn trên dưới để không sinh vệt đen cạnh bóng đèn.
 - Sau đó chia thêm tối đa 1.500 đỉnh ở những chỗ còn sai nhiều nhất khi nhìn từ mười mốc.
 - Mặt nào bị mái đóng áp sát thì tối đen lúc nướng (mặt trên khung kính, đầu xà chạm mép mái). Các mặt đó, và mặt quay vào trong nhà của khung kính, lấy ánh sáng lúc mái đã nhấc.
-- Khe hở: `va_lung.py` bắn tia từ 91 góc nhìn (các mốc, dọc đường bay, quanh nhà lúc đóng, mở, nhấc nửa chừng) để tìm mặt nào lộ lưng, ví dụ lòng cốc, chụp đèn hở đầu, vành ghế. Danh sách nằm ở `mat-lung.json`; lúc dựng, các tam giác đó được thêm một lớp quay lưng.
+- Khe hở: `va_lung.py` bắn tia từ 91 góc nhìn (các mốc, dọc đường bay, quanh nhà lúc đóng, mở, nhấc nửa chừng) để tìm mặt nào lộ lưng, ví dụ lòng cốc, chụp đèn hở đầu, vành ghế. Danh sách nằm ở `mat-lung.json`; lúc dựng, các tam giác đó được thêm một lớp quay lưng. Phòng chiếu cũng vậy: `va_lung.py phong`, 33 góc nhìn, ghi `mat-lung-phong.json`.
 
 ### Hình so sánh ở các mốc nhấc mái
 

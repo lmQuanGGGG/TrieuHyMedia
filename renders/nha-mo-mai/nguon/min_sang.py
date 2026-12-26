@@ -38,7 +38,7 @@ class Mon:
             d=P-m['mat']; l=np.linalg.norm(d,axis=1); z=d@m['f']; x=np.abs(d@m['r'])/np.maximum(z,1e-6); y=np.abs(d@m['u'])/np.maximum(z,1e-6); cos=np.abs((d*N).sum(1))/l if s.m['loai']!='thuong' else -(d*N).sum(1)/l
             q=(z>.05)&(x<m['tx']*1.05)&(y<m['ty']*1.05)&(cos>.02)
             if not q.any(): continue
-            h=m['he'][None,:,None]; a=srgb((s.S[q]*h).sum(1)*ab[q]); b=srgb((s.du[q]*h).sum(1)*ab[q]); e[q]+=np.minimum(s.w0[q]*cos[q]/np.maximum(z[q],.4)**2*m['F']**2,4000)*((a-b)**2).mean(1)*mo[q]**2*np.where(s.toi[q],.03,1)
+            h=m['he'][None]; a=srgb((s.S[q]*h).sum(1)*ab[q]); b=srgb((s.du[q]*h).sum(1)*ab[q]); e[q]+=np.minimum(s.w0[q]*cos[q]/np.maximum(z[q],.4)**2*m['F']**2,4000)*((a-b)**2).mean(1)*mo[q]**2*np.where(s.toi[q],.03,1)
         return e
     def canh_chia(s,e,ngan=.13):
         """Moi canh hinh hoc: (loi, so dinh them, cac tam giac ke). Chi xet canh dai nhat cua tam giac con du mau."""

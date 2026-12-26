@@ -40,9 +40,13 @@ def rem(x0,x1,z0,z1,seed=0):
         x+=rong[i]
     T.append(dai);Yy.append(.052*bi[k]); T=np.array(T);Yy=np.array(Yy); s=1 if x1>x0 else -1
     P=np.stack([x0+s*T,-.20-Yy],1); tg=np.gradient(P,axis=0); N=np.stack([tg[:,1],-tg[:,0]],1); N/=np.linalg.norm(N,axis=1,keepdims=True); N*=np.where(N[:,1:2].mean()>0,-1,1)
-    le=np.interp(T,[0,.05,dai-.05,dai],[.4,1,1,.4])
+    le=np.interp(T,[0,.05,dai-.05,dai],[.4,1,1,.4]); P0=P; d=.016; g0=(P[1]-P[0])/np.linalg.norm(P[1]-P[0]); n0=np.array([g0[1],-g0[0]]); n0=n0 if n0@N[0]>0 else -n0
+    # mep trong gap lai ra sau thanh go vien: nua nep dau co hai lop, dung gan khong thay mat trai cua vai
+    lui=[P[i]-N[i]*d for i in range(K//2+1,0,-1)]; nl=[-N[i] for i in range(K//2+1,0,-1)]; tam_=P[0]-n0*d/2
+    for a in np.radians((0,45,90,135)): h=-n0*math.cos(a)-g0*math.sin(a); lui.append(tam_+h*d/2); nl.append(h)
+    N=N.copy(); N[0]=n0; P=np.concatenate([lui,P]); N=np.concatenate([nl,N])
     def f(p,ss,t):
-        i=np.argmin(np.abs(P[:,0]-p[0])); q=t/(z1-z0); g=(1-q)**2; return (p[0]+.010*g*math.sin(p[0]*9+seed),-.20+(p[1]+.20)*(.80+.34*g*le[i]+.10*q),p[2])
+        i=np.argmin(np.abs(P0[:,0]-p[0])); q=t/(z1-z0); g=(1-q)**2; return (p[0]+.010*g*math.sin(p[0]*9+seed),-.20+(p[1]+.20)*(.80+.34*g*le[i]+.10*q),p[2])
     # tren rem gom chat hon, duoi xoe
     return trai_dai(P,N,z1-z0,'nhung-dem',z0=z0,uv=.62,nz=5,f=f)
 def vo():
@@ -105,7 +109,7 @@ def coc(x,y,z,do_=True):
 KINH=[]
 def ghe_doi(cx,y_sau,z,mau,goi=None,ph=0,do=()):
     """Ghe doi boc vai: lung may kenh, ba tay go oc cho co cho de ly. Goc: giua mat sau, y huong ve man hinh."""
-    L=[]; W=1.80; ws=.625; xs=(-.3925,.3925); D=.95
+    L=[]; W=1.80; ws=.67; xs=(-.42,.42); D=.95
     L.append(hop(-.86,.86,.07,.86,0,.065,'chan-den',r=.004,bo='-z +z'))
     # than duoi va mep truoc
     for x in xs: L.append(hop_tron(ws+.02,.76,.215,.028,mau,seg=1,uv=.5,bo='-z -x +x -y').bien(dich(x,.52,.165)))
@@ -116,7 +120,7 @@ def ghe_doi(cx,y_sau,z,mau,goi=None,ph=0,do=()):
     for x in xs:
         q=nem_kenh(ws,pr,5,mau,sau=.022,tat=tt); M=dich(x,0,.435)@quay('x',0); L.append(q.bien(M)); L+= [nap_ben(pr,s*ws/2,s,mau).bien(M) for s in(-1,1)]
     # goi dau
-    for x in xs: L.append(hop_tron(.52,.115,.20,.05,mau,seg=1,phong=.012,uv=.5).bien(dich(x,.268,.905)@quay('x',6)))
+    for x in xs: L.append(hop_tron(.56,.115,.20,.05,mau,seg=1,phong=.012,uv=.5).bien(dich(x,.268,.905)@quay('x',6)))
     # vo sau: tam boc kenh lon, dinh bo tron, om ra truoc
     po=[(.165,.60),(.165,.90)]+cung(.0975,.925,.0675,10,180,6)+[(.030,.855),(.030,.80),(.030,.45),(.030,.13),(.030,.085)]; tp=[0]*8+[0,.9,1,.9,0]
     L.append(nem_kenh(W-.02,po,15,mau,sau=.026,K=4,tat=tp)); L+=[nap_ben(po,s*(W-.02)/2,s,mau) for s in(-1,1)]
@@ -131,16 +135,13 @@ def ghe_doi(cx,y_sau,z,mau,goi=None,ph=0,do=()):
         for x,m,g in goi: L.append(goi_tua(.44,.42,.17,m).bien(dich(x,.455,.645)@quay('x',14)@quay('y',g)@quay('z',180+g*.8)))
     return bien(gop(L),dat(cx,y_sau,z))
 def khan(cx,y,z,m):
-    """Khan len gap vat tren tua lung."""
+    """Khan len vat tren tua lung: buong sau, qua dinh lung, qua goi dau roi buong truoc nem."""
+    D=[(-.012,.66),(-.012,.80),(-.008,.925)]+cung(.0975,.925,.0985,170,100,4)+[(.14,1.028),(.20,1.040),(.262,1.042),(.304,1.034),(.338,1.007),(.357,.965),(.367,.90),(.374,.83),(.379,.745)]
+    D=np.array(D); l=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(D,axis=0),axis=1))])
     def f(u,v):
-        x=(u-.5)*.46+.012*math.sin(v*9); q=(v-.45)*1.05; r=.082; 
-        # quan qua dinh lung: sau, dinh, truoc
-        s=q; L=.26
-        if s<-.12: yy=.095-r-.006; zz=1.0+(s+.12)*1.0-.03
-        elif s>.12: yy=.095+r+.010+(s-.12)*.35; zz=1.0-(s-.12)*.85-.03
-        else: a=(s/.12)*90; yy=.095+math.sin(math.radians(a))*(r+.006); zz=.97+math.cos(math.radians(a))*.052
-        w=.006*math.sin(u*31+v*3)*(1 if abs(s)>.12 else .3); return (cx+x,y+yy+(w if s>.12 else -w),z+zz)
-    return vo_day(f,9,12,.010,m,uv=.42,vien=True)
+        q=v*l[-1]; yy=np.interp(q,l,D[:,0]); zz=np.interp(q,l,D[:,1]); k=(q-l[0]<.26)-(l[-1]-q<.22)*1.; w=(.006*math.sin(u*31+v*3)+.004*math.sin(u*13+1))*(1 if k else .35)
+        x=(u-.5)*.46+.010*math.sin(v*9)+(u-.5)*.03*abs(k); le=.012*math.sin(u*5.1+cx) if k else 0; return (cx+x,y+yy-(abs(w) if k>0 else 0)+(abs(w) if k<0 else 0),z+zz+(w*.5 if k==0 else 0)+le)
+    return vo_day(f,10,16,.008,m,uv=.42,vien=True)
 def cac_ghe():
     B=1.45
     ds=[('ghe-1-trai',-B,-3.45,0,'vai-cam',[(-.36,'vai-dem',8)],(0,)),('ghe-1-phai',B,-3.45,0,'vai-cam',[(.42,'vai-kem',-10)],(-.83,)),
@@ -162,7 +163,7 @@ def den_tuong():
         # chao vai: hai mat + vien tren duoi, ba nan giu
         r0,r1,z0,z1=.092,.066,z+.015,z+.185
         S.append(xoay([(r0,0),(r0*.74+r1*.26,.26*(z1-z0)),(r0*.48+r1*.52,.52*(z1-z0)),(r0*.24+r1*.76,.76*(z1-z0)),(r1,z1-z0)],22,'chao',uv=.235).bien(dich(x,y,z0)))
-        for r,zz in((r0,z0),(r1,z1)): L.append(xoay([(r-.003,-.004),(r+.0022,-.004),(r+.0022,.004),(r-.003,.004)],22,'dong-toi',vat=.001,goc=100).bien(dich(x,y,zz)))
+        for r,zz in((r0,z0),(r1,z1)): L.append(xoay([(r-.003,-.004),(r+.0022,-.004),(r+.0022,.004),(r-.003,.004),(r-.003,-.004)],22,'dong-toi',vat=0,goc=100).bien(dich(x,y,zz)))
         for a in(20,140,260): L.append(thanh((x,y,z+.060),(x+math.cos(math.radians(a))*(r0*.62+r1*.38-.003),y+math.sin(math.radians(a))*(r0*.62+r1*.38-.003),z+.075),.0016,'dong-toi',n=4))
     C.them('den-tuong',L); C.them('chao-den',S,loai='la',khongbong=True)
 def cua():
@@ -193,7 +194,7 @@ def phim():
     a=lin(np.asarray(im).astype(float)/255); return {t:a[i*320:(i+1)*320].reshape(-1,3).mean(0) for i,t in enumerate(('man-tren','man-giua','man-duoi'))}
 VA=True      # them mat sau cho cac khe ho (mat-lung-phong.json, do bang va_lung.py phong)
 def dung():
-    os.makedirs(RA,exist_ok=True); be_mat.bo_phong(RA); f=phim(); vat_lieu(); vo(); vien_go(); man_hinh(); cac_ghe(); den_tuong(); cua(); C.them('coc',KINH,loai='kinh'); VA and C.va_lung(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mat-lung-phong.json')); nhom_den()
+    os.makedirs(RA,exist_ok=True); be_mat.bo_phong(RA); f=phim(); vat_lieu(); vo(); vien_go(); man_hinh(); cac_ghe(); den_tuong(); cua(); C.them('coc',KINH,loai='kinh'); C.cat_khuat(); VA and C.va_lung(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mat-lung-phong.json')); nhom_den()
     C.moc=[dict(ten='cuoi-phong',mat=[.35,-6.9,1.7],nhin=[0,0,1.75],gocNgang=74),dict(ten='loi-giua',mat=[0,-4,1.5],nhin=[0,0,1.75],gocNgang=68),dict(ten='sat-man',mat=[0,-1.9,1.78],nhin=[0,0,1.78],gocNgang=70)]
     hs={'den-tuong':1.0}; hs.update({t:[round(float(x)*9,4) for x in v] for t,v in f.items()}); C.hs=hs; return hs
 if __name__=='__main__':
@@ -209,7 +210,7 @@ if __name__=='__main__':
             if not ch or m['ten'] in ch: C.ve(os.path.join(TAM,'thu-%s.png'%m['ten']),m,hs,spp=int(os.environ.get('SPP',24)),w=int(os.environ.get('W',960)),h=int(os.environ.get('W',960))*5//8)
     if 'nuong' in a: C.nuong(spp_mat=int(os.environ.get('SM',64)),spp_dinh=int(os.environ.get('SD',160)))
     elif 'xuat' in a: C.lap()
-    if 'xuat' in a: C.xuat()
+    if 'xuat' in a: C.them_dinh=int(os.environ.get('THEM',300)); C.xuat()
     if 've' in a:
         C.lap()
         for m in C.moc: C.ve(os.path.join(TAM,'cycles-%s.png'%m['ten']),m,hs,spp=int(os.environ.get('SPP',128)))

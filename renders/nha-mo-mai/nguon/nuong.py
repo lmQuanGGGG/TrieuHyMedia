@@ -406,7 +406,7 @@ class Canh:
                 mau.append(np.array([[*(s.vl[t]['mau']*(tb(s.ra,s.vl[t]['anh']) if s.vl[t]['anh'] is not None else 1)),1 if s.vl[t]['mo'] is None else s.vl[t]['mo']] for t in s.mon[i]['mats']]))
         canh=[]
         for m in s.moc:
-            f=np.array(m['nhin'],float)-m['mat']; f/=np.linalg.norm(f); r=np.cross(f,(0,0,1)); r/=np.linalg.norm(r); t=math.tan(math.radians(m['gocNgang'])/2); canh.append(dict(mat=np.array(m['mat'],float),f=f,r=r,u=np.cross(r,f),tx=t,ty=t*.76,F=480/t,he=np.array([(m.get('heSo') or s.hs).get(q,0) for q in nhoms],float),an=set(m.get('nuongKhi') or [])))
+            f=np.array(m['nhin'],float)-m['mat']; f/=np.linalg.norm(f); r=np.cross(f,(0,0,1)); r/=np.linalg.norm(r); t=math.tan(math.radians(m['gocNgang'])/2); canh.append(dict(mat=np.array(m['mat'],float),f=f,r=r,u=np.cross(r,f),tx=t,ty=t*.76,F=480/t,he=np.array([np.broadcast_to(np.asarray((m.get('heSo') or s.hs).get(q,0),float),3) for q in nhoms]),an=set(m.get('nuongKhi') or [])))
         min_sang.dat(ds,canh,mau,getattr(s,'them_dinh',0))
     # ------------------------------------------------ ghep ban do + khu hat
     def _bando(s,nhoms,khu=True):
