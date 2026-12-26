@@ -7,6 +7,7 @@ Tất cả dựng bằng Cycles chạy từ Python, không dùng công cụ AI t
 
 - **Khung ngang** 1600×1000, 96 khung; **khung dọc** 900×1600, 84 khung. Mốc nằm trong `khung.json` → `ngang.moc`, `doc.moc`.
 - Từ khung dừng trở đi (ngang 052, dọc 046) lỗ khẩu độ có alpha 0: đặt `public/home/team-briefing.jpg` ngay sau hình là thấy đội qua lỗ. Các khung trước đó đặc hoàn toàn.
+- Mỗi khung giải mã ra chừng 6 MB bộ nhớ: trang nên tải đủ tệp nhưng chỉ giải mã sẵn một cửa sổ 20 đến 30 khung quanh chỗ đang xem, nhất là trên điện thoại.
 - Trước khung dừng, tấm lót sau lá khẩu sáng dần lên màu giữa của ảnh đội, nên lúc chuyển từ khung đặc sang khung thủng không bị nháy. Ảnh phía sau nên phủ kín khung (`object-fit: cover`) và có sẵn từ khung 052.
 - `khung.json`: `lo` là lỗ khẩu độ, `vong` là vòng trước 114 mm, đều theo phần trăm khung. `bi_che: true` là lúc nhìn quá nghiêng, lỗ chưa thấy được, toạ độ chỉ là chỗ ước lượng.
 - `nghi-ngang-1/2.webp` cùng khung 000 và 052, `nghi-doc-1/2.webp` cùng khung 000 và 046, dựng lại ở cỡ lớn (không phóng từ khung nhỏ); đặt chồng lên khi người xem dừng cuộn. Hình 2 cũng thủng lỗ.
