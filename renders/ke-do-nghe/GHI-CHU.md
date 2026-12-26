@@ -23,8 +23,12 @@ Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, m
 - `scene.json` có thêm hai trường ngoài yêu cầu: `name` và `station` (0 tới 7, chỉ vật thuộc trạm mới có). Không cần thì bỏ qua.
 - Ảnh gốc ở góc trên trái, điểm ảnh (i, j) phủ từ i tới i+1. Máy là lỗ kim hoàn hảo, không méo ống kính.
 - `kind`: `glass` là ly và ba tấm phim lọc (hình đã chứa sẵn cả phần nhìn xuyên qua, cứ chiếu như mặt đục); `tv` là màn hình kiểm tra và điện thoại, muốn chiếu phim thật thì thay đúng hai mặt này. Không có vật `sky`: máy không nhìn thấy cửa sổ hay trời.
-- Mỗi điểm lấy màu từ hai hình gần nhất nhìn thấy nó, trọng số tỉ lệ nghịch với khoảng cách tới máy của hình; so độ sâu thì nới 4 mm và lấy chỗ xa nhất trong ô 3×3 điểm quanh đó để mép vật không bị coi là khuất. `check.py` làm đúng như vậy, chép cách làm ở đó sang mã tô bóng được.
-- Hình bù chỉ nên dùng ở điểm không có hình `d` nào thấy.
+- Cách lấy màu cho mỗi điểm, `check.py` và `ma/xem/index.html` đều làm đúng như vậy:
+  1. Chiếu điểm vào ba hình `d` gần nhất. Hình nào thấy: độ sâu của điểm không vượt chỗ xa nhất trong ô 3×3 điểm ảnh quanh đó quá 4 mm + 0,15 %.
+  2. Trong các hình thấy, lấy hai hình gần nhất thấy *sạch*, tức trong ô 3×3 đó không có vật nào đứng trước hơn 3 cm; trọng số tỉ lệ nghịch với khoảng cách tới máy của hình.
+  3. Không hình nào thấy sạch thì mới lấy hình thấy sát viền. Bỏ qua bước này thì viền vật phía trước in thành nét mảnh lên tường phía sau.
+  4. Không hình `d` nào thấy thì mới dùng hình bù, chọn trong bốn hình có `look` gần đó nhất.
+- `ma/xem/` là trang thử WebGL2 chạy thẳng trên các tệp trong `out/`, có sẵn mã tô bóng cho cách lấy màu trên. Chỗ màu hồng là chỗ không hình nào thấy.
 - Lá cây, nơ và ruy băng là mặt một lớp: vẽ cả hai mặt, đừng loại mặt sau.
 
 ## Tự quyết
@@ -79,4 +83,10 @@ python ma/dung.py --ra out/check --dau that- --mat 0.5 1.5 2.5 --co 512 576 --ma
 
 ```bash
 python out/check.py
+```
+
+Chụp vài khung ở giữa trạm bằng trang thử WebGL2 (cần Node và Playwright):
+
+```bash
+node ma/xem/chay.js out /tmp 0.5 1.5 13.5
 ```

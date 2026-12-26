@@ -145,25 +145,36 @@ def diem_nhin(V, T, m):
     return j, i, m.e + z[:, None] * m.f + ((i + .5 - m.w / 2) / m.F * z)[:, None] * m.r - ((j + .5 - m.h / 2) / m.F * z)[:, None] * m.u, tri
 
 
-def lay_tu_hinh(P, x, D, nguon, xa=2.6):
-    """Màu của các điểm P: mỗi điểm lấy từ hai hình gần x nhất nhìn thấy nó. Trả màu và cờ có màu."""
+def lay_tu_hinh(P, x, D, nguon, xa=2.6, tam='eye'):
+    """Màu của các điểm P: mỗi điểm lấy từ hai hình gần x nhất nhìn thấy nó. Trả màu và cờ có màu.
+    Lượt đầu chỉ nhận chỗ sạch, tức trong ô 3x3 quanh điểm ảnh không có vật nào khác đứng trước hơn 3 cm; điểm không hình nào thấy sạch
+    thì lượt sau mới nhận chỗ sát viền. Không làm vậy thì viền vật phía trước in thành nét mảnh lên tường phía sau."""
     gom, tong, dem = np.zeros((len(P), 3)), np.zeros(len(P)), np.zeros(len(P), int)
-    for v in sorted(D, key=lambda v: abs(v['eye'][0] - x)):
-        if not (dem < 2).any() or abs(v['eye'][0] - x) > xa:
-            break
-        A, m, zs = nguon(v)
-        sx, sy, sz = m.chieu(P)
-        tr = (sz > .05) & (sx > .5) & (sx < m.w - .5) & (sy > .5) & (sy < m.h - .5) & (dem < 2)
-        i, j = np.clip(sx.astype(int), 0, m.w - 1), np.clip(sy.astype(int), 0, m.h - 1)
-        sau = np.zeros(len(P))                              # so với chỗ xa nhất trong ô 3x3 để mép không bị coi là khuất
-        for a in (-1, 0, 1):
-            for b in (-1, 0, 1):
-                sau = np.maximum(sau, 1 / np.maximum(zs[np.clip(j + a, 0, m.h - 1), np.clip(i + b, 0, m.w - 1)], 1e-6))
-        c = tr & (sz < sau + .004 + .0015 * sz)
-        g = 1 / (abs(v['eye'][0] - x) + .02)
-        gom[c] += g * lay_mau(A, sx[c], sy[c])
-        tong[c] += g
-        dem[c] += 1
+    cach = lambda v: abs(v[tam][0] - x)
+    L = [v for v in sorted(D, key=cach) if cach(v) <= xa]
+    for sach in (True, False):
+        con = np.nonzero(dem < (2 if sach else 1))[0]
+        for v in L:
+            con = con[dem[con] < 2]
+            if not len(con):
+                break
+            A, m, zs = nguon(v)
+            sx, sy, sz = m.chieu(P[con])
+            tr = (sz > .05) & (sx > .5) & (sx < m.w - .5) & (sy > .5) & (sy < m.h - .5)
+            i, j = np.clip(sx.astype(int), 0, m.w - 1), np.clip(sy.astype(int), 0, m.h - 1)
+            sau, truoc = np.zeros(len(con)), np.full(len(con), 1e9)
+            for a in (-1, 0, 1):
+                for b in (-1, 0, 1):
+                    q = 1 / np.maximum(zs[np.clip(j + a, 0, m.h - 1), np.clip(i + b, 0, m.w - 1)], 1e-6)
+                    sau, truoc = np.maximum(sau, q), np.minimum(truoc, q)
+            c = tr & (sz < sau + .004 + .0015 * sz)
+            if sach:
+                c &= sz < truoc + .03
+            g = 1 / (cach(v) + .02)
+            k = con[c]
+            gom[k] += g * lay_mau(A, sx[c], sy[c])
+            tong[k] += g
+            dem[k] += 1
     co = tong > 0
     return gom / np.maximum(tong, 1e-9)[:, None], co
 
@@ -299,6 +310,12 @@ def giua(x):
     h, w = that.shape[:2]
     yy, xx, P, tri = diem_nhin(V, T, May((x, -2.3, 1.45), (x, 0, 1.45), 46, w, h))
     mau, co = lay_tu_hinh(P, x, G['D'], nguon)
+    phu, phu_bu = round(100 * float(co.sum()) / (w * h), 2), None
+    if G['bu']:                                             # chỗ không mốc nào thấy: bốn hình bù nhìn tới gần đó nhất
+        k = np.nonzero(~co)[0]
+        B = sorted(G['bu'], key=lambda v: abs(v['look'][0] - x))[:4]
+        mau[k], co[k] = lay_tu_hinh(P[k], x, B, nguon, 9, 'look')
+        phu_bu = round(100 * float(co.sum()) / (w * h), 2)
     chieu, mat = np.zeros_like(that), np.zeros((h, w), bool)
     chieu[yy[co], xx[co]], mat[yy[co], xx[co]] = mau[co], True
     lech = np.abs(chieu - that).mean(2)
@@ -308,10 +325,10 @@ def giua(x):
     q = [np.hypot(*v) for v in b.values()]
     if '--hinh' in sys.argv:
         ghi_so(f'so-{x:g}.webp', that, chieu, mat, lech)
-    kq = dict(x=x, rong=w, phu=round(100 * float(mat.mean()), 2), lech=round(float(lech[mat].mean()), 2), lech_vat=round(float(lech[mat & vat].mean()), 2) if (mat & vat).any() else None,
+    kq = dict(x=x, rong=w, phu=phu, phu_bu=phu_bu, lech=round(float(lech[mat].mean()), 2), lech_vat=round(float(lech[mat & vat].mean()), 2) if (mat & vat).any() else None,
               xau=round(100 * float((lech[mat] > 24).mean()), 2), so_o=len(d), xe=round(float(np.median(d)), 2) if len(d) else None, xe90=round(float(np.percentile(d, 90)), 2) if len(d) else None,
               vien=round(float(np.median(q)), 2) if q else None, vien_max=round(float(max(q)), 2) if q else None, vat={f"{N[k]['name']} (trạm {N[k]['station']})": v for k, v in b.items()})
-    kq['khop'] = bool(kq['phu'] > 98.5 and kq['lech'] < 4 and kq['xau'] < 3 and len(d) and kq['xe'] < .6 and kq['xe90'] < 1.2 and (not q or (kq['vien'] < .5 and kq['vien_max'] < 1)))
+    kq['khop'] = bool(phu > 98.5 and (phu_bu is None or phu_bu > 99.7) and kq['lech'] < 4 and kq['xau'] < 3 and len(d) and kq['xe'] < .6 and kq['xe90'] < 1.2 and (not q or (kq['vien'] < .5 and kq['vien_max'] < 1)))
     return kq
 
 
@@ -368,7 +385,7 @@ def main():
     ra = []
     for k in chay(giua, xs):
         ra.append(k)
-        print(f"x={k['x']:5.2f}  phủ {k['phu']:6.2f}%  lệch màu {k['lech']:4.2f}/255 (đồ vật {so(k['lech_vat'])})  điểm lệch hơn 24: {k['xau']:4.2f}%  xê dịch {so(k['xe'])} px ({k['so_o']} ô, 90% dưới {so(k['xe90'])})  "
+        print(f"x={k['x']:5.2f}  phủ {k['phu']:6.2f}%" + (f" (thêm hình bù {k['phu_bu']:.2f}%)" if k['phu_bu'] is not None else '') + f"  lệch màu {k['lech']:4.2f}/255 (đồ vật {so(k['lech_vat'])})  điểm lệch hơn 24: {k['xau']:4.2f}%  xê dịch {so(k['xe'])} px ({k['so_o']} ô, 90% dưới {so(k['xe90'])})  "
               f"viền {so(k['vien'])} px (xa nhất {so(k['vien_max'])}, {len(k['vat'])} vật)  {'KHỚP' if k['khop'] else 'XEM LẠI'}  {time.time() - t0:.0f}s", flush=True)
     n = sum(k['khop'] for k in ra)
     tram = {int(t.split('trạm ')[1][:-1]) for k in ra for t in k['vat']}
