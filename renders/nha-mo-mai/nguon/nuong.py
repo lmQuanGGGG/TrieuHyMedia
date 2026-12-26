@@ -30,11 +30,29 @@ class Canh:
             for p in gop(ds): v=s.vl.get(p.m,{}); nh['thuong' if loai=='man' else 'la' if v.get('la') else 'kinh' if v.get('mo') is not None else 'thuong'].append(p)
             co_=[q for q in nh if nh[q]]
             for q in co_: s.mon.append(dict(ten=ten if q==co_[0] else ten+'-'+q,loai=loai if loai=='man' else q,phan=nh[q],**k))
+    def va_lung(s,tep,lui=.0006):
+        """Them ban lat nguoc cho cac tam giac ma may nhin thay tu phia sau (danh sach do bang va_lung.py: trong tam mm, phap tuyen x100)."""
+        if not os.path.exists(tep): return
+        J=json.load(open(tep)); n=0; hut=0
+        for m in s.mon:
+            K=J.get(m['ten']); 
+            if not K or m['khoi']!='dinh' or m['loai']!='thuong': continue
+            K=np.array(K,float); con=np.ones(len(K),bool)
+            for p in list(m['phan']):
+                A,B,C=p.V[p.T[:,0]],p.V[p.T[:,1]],p.V[p.T[:,2]]; g=np.cross(B-A,C-A); g/=np.maximum(np.linalg.norm(g,axis=1,keepdims=True),1e-12); c=(A+B+C)/3; chon=[]
+                for i,q in enumerate(K):
+                    if con[i]:
+                        z=np.where((np.abs(c-q[:3]/1000).max(1)<.0015)&(g@(q[3:]/100)>.95))[0]
+                        if len(z): chon.append(z[0]); con[i]=False
+                if chon: T=p.T[sorted(set(chon))]; u,ng=np.unique(T,return_inverse=True); n+=len(T); m['phan'].append(Phan(p.V[u]-p.N[u]*lui,-p.N[u],p.U[u],ng.reshape(-1,3)[:,::-1],p.m))
+            m['phan']=gop(m['phan']); hut+=con.sum()
+        print('VA LUNG them',n,'tam giac mat sau, khong khop',hut,flush=True)
     def cat_khuat(s,gan=.075,tia=24,thoat=2,bao=True):
         """Bo cac tam giac ap sat vat khac: tai bon diem thu, gan het tia phia mat truoc deu cham vat trong `gan` met
-        (cho phep `thoat` tia lot ra). Chi xet vat chan cung cum roi, vi cum khac se duoc nhac di."""
+        (cho phep `thoat` tia lot ra). Tam giac bi loai con duoc thu lai doc ba canh, cach canh 1,5 mm va 4 mm: vien man hinh, khung canh tu, chan tuong
+        chi ho mot dai hep nen bon diem kia khong thay. Chi xet vat chan cung cum roi, vi cum khac se duoc nhac di."""
         from mathutils.bvhtree import BVHTree
-        r=np.random.default_rng(2); D=r.normal(size=(tia,3)); D/=np.linalg.norm(D,axis=1,keepdims=True); tr=sau=0
+        r=np.random.default_rng(2); D=r.normal(size=(tia,3)); D/=np.linalg.norm(D,axis=1,keepdims=True); tr=sau=vot=0
         for roi in sorted({m['roi'] for m in s.mon}):
             Vs=[];Ts=[];o=0
             for m in s.mon:
@@ -55,13 +73,32 @@ class Canh:
                                     k+=1
                                     if k>thoat: break
                             if k>thoat: ho=True;break
+                        if not ho:                                  # dai ho hep doc canh
+                            K=(A[i],B[i],C[i]); hh=l[i]/max(max(np.linalg.norm(K[(z+1)%3]-K[z]) for z in range(3)),1e-9)
+                            for z in range(3):
+                                a_,b_,c_=K[z],K[(z+1)%3],K[(z+2)%3]; e=b_-a_; le=np.linalg.norm(e)
+                                if le<.012: continue
+                                e=e/le; v=c_-a_; v=v-e*(v@e); lv=np.linalg.norm(v); v=v/max(lv,1e-9); so=min(max(int(le/.035),2),40)
+                                for t_ in (np.arange(so)+.5)/so:
+                                    for sau_ in (.0015,.004):
+                                        if sau_*2.2>lv: continue
+                                        k_=sau_/lv; q=a_*(1-t_)*(1-k_)+b_*t_*(1-k_)+c_*k_+n[i]*2e-4; k=0
+                                        for j,h in enumerate(H):
+                                            if b.ray_cast(q,h,gan)[0] is None:
+                                                k+=1
+                                                if k>thoat+2: break
+                                            elif j==9 and k==0: break
+                                        if k>thoat+2: ho=True;break
+                                    if ho: break
+                                if ho: break
+                            vot+=ho
                         giu[i]=ho
                     if not giu.all():
                         p.T=p.T[giu]; u,ng=np.unique(p.T,return_inverse=True); p.V,p.N,p.U=p.V[u],p.N[u],p.U[u]; p.T=ng.reshape(-1,3)
                     sau+=len(p.V)
                 m['phan']=[p for p in m['phan'] if len(p.T)]
         s.mon=[m for m in s.mon if m['khoi']=='mat' or m['phan']]
-        if bao: print('CAT KHUAT dinh %d -> %d'%(tr,sau),flush=True)
+        if bao: print('CAT KHUAT dinh %d -> %d, giu lai %d tam giac ho mot dai hep'%(tr,sau,vot),flush=True)
     def nhom(s,ten,*den): s.den.setdefault(ten,[]).extend(den)
 
     # ------------------------------------------------ lap canh Blender
@@ -497,7 +534,8 @@ class Canh:
         for o,L in giu:
             for i,x in enumerate(L): o.data.materials[i]=x
         for m,o in O: o.visible_camera=True
-        A,B,M=[lin_(np.asarray(Image.open(q).convert('RGB')).astype(float)/255) for q in(ra,p2,p3)]; Image.fromarray(np.round(srgb(A*(1-M)+B*M)*255).astype(np.uint8)).save(ra+'.tam','PNG'); os.replace(ra,ra[:-4]+'-trong.png'); os.replace(ra+'.tam',ra)
+        A,B,M=[lin_(np.asarray(Image.open(q).convert('RGB')).astype(float)/255) for q in(ra,p2,p3)]; M=np.where((B.max(-1)<4e-4)&(A.max(-1)>1.5e-3),0,M.max(-1))[...,None]      # den thui luc dong mai: tep xuat lay anh sang luc da nhac
+        Image.fromarray(np.round(srgb(A*(1-M)+B*M)*255).astype(np.uint8)).save(ra+'.tam','PNG'); os.replace(ra,ra[:-4]+'-trong.png'); os.replace(ra+'.tam',ra)
 
 def cat_muc(S,d):
     """Diem vuot muc d: cat rieng tung kenh. Chi con cho sat bong den, noi mau that da chay trang; ha deu ba kenh thi bong den nga vang."""

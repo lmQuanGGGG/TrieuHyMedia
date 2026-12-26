@@ -3,7 +3,7 @@ Chay: python -W ignore phong.py [nuong] [xuat] [ve]   (khong tham so = lam ca ba
 import sys, os, math, numpy as np, json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from luoi import *; from nuong import Canh, lin, srgb; import be_mat
-GOC=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); RA=os.path.join(GOC,'out-phong'); TAM=os.path.join(os.environ.get('TAM','/root/lam/tam'),'phong')
+GOC=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); RA=os.environ.get('RA') or os.path.join(GOC,'out-phong'); TAM=os.path.join(os.environ.get('TAM','/root/lam/tam'),'phong')
 PHIM=os.path.join(RA,'phim-mau.webp')
 C=Canh('phong',RA,TAM,2048,.0085)
 def nhuom(mau,anh): return srgb(np.clip(lin(mau)/be_mat.tb(RA,anh),0,1))      # mau nhuom sao cho trung binh ra dung `mau`
@@ -191,8 +191,9 @@ def phim():
     from PIL import Image
     im=Image.open(os.path.join(GOC,'..','..','public','cocodrama','app-player-vi.webp')).convert('RGB'); w,h=im.size; hh=int(w*16/9); im=im.crop((0,72,w,72+hh)).resize((540,960),Image.LANCZOS); os.makedirs(RA,exist_ok=True); im.save(PHIM,'WEBP',quality=84)
     a=lin(np.asarray(im).astype(float)/255); return {t:a[i*320:(i+1)*320].reshape(-1,3).mean(0) for i,t in enumerate(('man-tren','man-giua','man-duoi'))}
+VA=True      # them mat sau cho cac khe ho (mat-lung-phong.json, do bang va_lung.py phong)
 def dung():
-    os.makedirs(RA,exist_ok=True); be_mat.bo_phong(RA); f=phim(); vat_lieu(); vo(); vien_go(); man_hinh(); cac_ghe(); den_tuong(); cua(); C.them('coc',KINH,loai='kinh'); nhom_den()
+    os.makedirs(RA,exist_ok=True); be_mat.bo_phong(RA); f=phim(); vat_lieu(); vo(); vien_go(); man_hinh(); cac_ghe(); den_tuong(); cua(); C.them('coc',KINH,loai='kinh'); VA and C.va_lung(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mat-lung-phong.json')); nhom_den()
     C.moc=[dict(ten='cuoi-phong',mat=[.35,-6.9,1.7],nhin=[0,0,1.75],gocNgang=74),dict(ten='loi-giua',mat=[0,-4,1.5],nhin=[0,0,1.75],gocNgang=68),dict(ten='sat-man',mat=[0,-1.9,1.78],nhin=[0,0,1.78],gocNgang=70)]
     hs={'den-tuong':1.0}; hs.update({t:[round(float(x)*9,4) for x in v] for t,v in f.items()}); C.hs=hs; return hs
 if __name__=='__main__':

@@ -54,6 +54,9 @@ def dat_song(q,truc,vt):
     """Dat tam song len tuong. truc: '-y','+y','-x','+x' la huong mat; vt: toa do mat tuong."""
     M={'-y':np.eye(4),'+y':quay('z',180),'-x':quay('z',-90),'+x':quay('z',90)}[truc]; q=quay_mieng(q,M)
     k=1 if 'y' in truc else 0; q.V[:,k]+=vt; return q
+def luoi_mieng(q,nu=2,nv=2):
+    """Doi mot mieng chu nhat (4 dinh) thanh luoi nu x nv cho `dinh`: mieng tuong nho lo ra, khong dang mot cho trong ban do."""
+    s,t=[z.ravel() for z in np.meshgrid(np.linspace(0,1,nu+1),np.linspace(0,1,nv+1))]; W=np.stack([(1-s)*(1-t),s*(1-t),(1-s)*t,s*t],1); return Phan(W@q.V,np.tile(q.N[0],(len(s),1)),W@q.U,luoi_o(nu,nv),q.m)
 def mu(x0,x1,y0,y1,z,m='mu-tuong',chia=.6):
     """Mat tren dau tuong: chi mot mat, ngang mep tuong, nen luc dong mai khong lo vien sang duoi tran."""
     nx,ny=max(1,math.ceil((x1-x0)/chia)),max(1,math.ceil((y1-y0)/chia)); V=[(x,y,z+.0004) for y in np.linspace(y0,y1,ny+1) for x in np.linspace(x0,x1,nx+1)]; T=[]
@@ -111,7 +114,7 @@ def vo_quan(C):
     N+=[ty(4.9,-9.1,1.12,-.12,3.2,1,'be-tong',2.6,do=.4)]
     C.them('ngoai-quan',N,'mat')
     # dau tuong lo ra khi nhac mai
-    v=[mu(-9.1,-4.05,-1.6,-1.45,3.2),mu(-9.1,1.12,4.72,4.9,3.2),mu(1.,1.25,-1.45,4.72,3.2),mu(1.12,1.25,4.72,4.9,3.2),mu(.30,1.05,-1.75,-1.45,3.2),mu(-9.1,-8.92,-1.45,4.72,3.2),hop(-4.05,.30,-1.60,-1.44,2.95,3.202,'thep-den',r=.005,chia=1.,uv=1.)]
+    v=[mu(-9.1,-4.05,-1.6,-1.45,3.2),mu(-9.1,1.12,4.72,4.9,3.2),mu(.985,1.25,-1.46,-.55,3.2),mu(1.,1.25,-.55,4.72,3.2),mu(VOM,1.,4.705,4.72,3.2),mu(1.12,1.25,4.72,4.9,3.2),mu(.30,1.05,-1.75,-1.45,3.2),mu(-9.1,-8.92,-1.45,4.72,3.2),hop(-4.05,.30,-1.60,-1.44,2.95,3.202,'thep-den',r=.005,chia=1.,uv=1.),luoi_mieng(tx(.30,-1.75,-1.60,2.95,3.2,-1,'gach',G1)),luoi_mieng(ty(-1.45,-8.92,-8.85,0,3.2,1,'vua-trang',2.2),1,8)]
     C.them('mu-quan',v,ch='B')
 def cua_quan(C):
     """Vach kinh khung den mat truoc va dau hoi phia trai."""
@@ -120,6 +123,7 @@ def cua_quan(C):
     for x in xs: L.append(hop(x-.025,x+.025,-1.55,-1.485,0,2.68,T,**k))
     L+=[hop(-4.05,.30,-1.555,-1.48,2.62,2.95,T,r=.004,chia=.9,uv=1.),hop(-4.05,.30,-1.555,-1.48,0,.05,T,**k)]
     for a,b in zip(xs,xs[1:]): K.append(kinh_o(a+.025,b-.025,.05,2.62,-1.518))
+    L+=[luoi_mieng(tx(-4.05,a,b,2.70,2.95,1,'be-tong',2.6),1,2) for a,b in((-1.60,-1.555),(-1.48,-1.45))]      # dau tuong hai ben dam cua
     # tay nam inox doi o canh cua giua
     for x in(-2.34,): L+=[thanh((x,-1.60,.75),(x,-1.60,1.85),.013,'inox',n=8,chia=.6)]+[thanh((x,-1.60,z),(x,-1.50,z),.008,'inox',n=6,nap=False) for z in(.9,1.7)]
     # dau hoi X=-9: hai tru gach, khung kinh ba o, da kieng
@@ -145,6 +149,7 @@ def mai_cafe(C):
     k=dict(r=.006,chia=1.1); L=[]
     for z0,z1,e in((Z1-.035,Z1+.005,.022),(Z0,Z0+.03,.020)):
         L+=[hop(X0-e,X1+e,Y0-e,Y0+.07,z0,z1,'diem-vien',**k),hop(X0-e,X1+e,Y1-.07,Y1+e,z0,z1,'diem-vien',**k),hop(X0-e,X0+.07,Y0+.07,Y1-.07,z0,z1,'diem-vien',**k),hop(X1-.07,X1+e,Y0+.07,Y1-.07,z0,z1,'diem-vien',**k)]
+    L+=[luoi_mieng(ty(Y1-.02,X0+.06,X1,Z0+.02,3.2,-1,'diem-trong'),12,1),luoi_mieng(tz(3.2,X1-.07,X1,-.63,Y1,-1,'diem-trong'),1,6)]      # khep mat trong diem mai phia sau va phia giap nha
     # do tren mai: cuc nong may lanh, ong, o lay sang
     for x,y in((-1.2,3.6),(-2.35,3.6)): L+=cuc_nong(x,y,3.35)
     L+=[ong(muot([(-1.2,3.95,3.62),(-1.2,4.4,3.55),(-1.2,4.4,3.36)],3),.022,'xam-nhat',n=6),hop(-7.4,-5.4,1.0,2.6,3.35,3.47,'diem-vien',r=.008,chia=1.,bo='-z'),hop(-7.32,-5.48,1.08,2.52,3.47,3.485,'kinh-mo',r=.004,chia=1.,bo='-z')]
@@ -189,6 +194,7 @@ def cua_luoi(C):
     L+=[hop(2.50,3.42,-.59,-.53,2.08,2.14,X,**k),hop(2.50,3.42,-.59,-.53,0,.06,X,**k)]+[hop(2.53,3.39,-.58,-.54,z-.02,z+.02,X,**k) for z in(.50,1.02,1.55)]
     for a,b in zip(xs,xs[1:]): K.append(kinh_o(a+.026,b-.026,.06,2.08,-.56))
     L+=[thanh((x,-.64,.92),(x,-.64,1.20),.009,'inox',n=6) for x in(2.91,3.01)]
+    L+=[hop(a,b,-.622,-.498,-.125,-.0015,'da-vien',r=.004,chia=1.,bo='-z +y') for a,b in((5.24,7.93),(2.50,3.42))]      # nguong cua
     C.them('cua-luoi',L); C.them('kinh-cua-luoi',K,loai='kinh')
 def vach_kinh(C):
     """Vach kinh suot ngan van phong voi hanh lang, ray den tren duoi, canh cua tay nam inox."""
@@ -220,13 +226,13 @@ def kinh_tang_tren(C):
     R='tang-tren'; T='thep-den'; Z=T3; k=dict(r=.004,chia=1.); L=[];K=[]
     xs=[1.16,2.72,4.28,5.84,7.40,8.96]
     for x in xs: L.append(hop(x-.032,x+.032,-.595,-.525,Z+.02,H3-.08,T,**k))
-    L+=[hop(X0T,9.,-.61,-.51,H3-.12,H3+.002,T,**k),hop(X0T,9.,-.619,-.51,Z,Z+.10,T,**k),hop(1.16,8.96,-.585,-.535,Z+.98,Z+1.02,T,**k)]
+    L+=[hop(X0T,9.,-.61,-.51,H3-.12,H3+.002,T,**k),hop(X0T,9.,-.619,-.495,Z,Z+.104,T,**k),hop(1.16,8.96,-.585,-.535,Z+.98,Z+1.02,T,**k)]
     for a,b in zip(xs,xs[1:]): K.append(kinh_o(a+.03,b-.03,Z+.10,H3-.12,-.56))
     ys=[-.56,1.02,2.60,4.18,5.76,7.26]
     for y in ys: L.append(hop(1.13,1.20,y-.032,y+.032,Z+.02,H3-.08,T,**k))
     L+=[hop(X0T,1.21,-.51,7.3,H3-.12,H3+.002,T,**k),hop(X0T-.003,1.21,-.61,7.3,Z,Z+.10,T,**k),hop(1.14,1.19,-.56,7.26,Z+.98,Z+1.02,T,**k)]
     for a,b in zip(ys,ys[1:]): K.append(kinh_x(1.165,a+.03,b-.03,Z+.10,H3-.12))
-    L.append(hop(X0T-.006,1.20,7.29,7.456,Z-.10,H3,T,r=.004,chia=1.1,bo='-y'))      # nep goc che dau tuong gach phia tay
+    L.append(hop(X0T-.006,1.20,7.29,7.456,Z-.10,H3,T,r=.004,chia=1.1))      # nep goc che dau tuong gach phia tay
     C.them('khung-kinh-tren',L,roi=R); C.them('kinh-tren',K,loai='kinh',roi=R)
     # vach trong Y=2.66: ray san, dam tren den, ba nep, canh cua hai tay nam
     L=[hop(3.1,9.,YK-.045,YK+.045,Z,Z+.045,T,**k),hop(3.1,9.,YK-.07,YK+.07,Z+2.86,Z+3.10,T,**k)]; K=[]; xs=[3.12,4.30,5.92,7.50,8.98]
@@ -247,7 +253,7 @@ def mai_tren(C):
     C.them('mai-tren',A,'mat',roi=R)
     k=dict(r=.007,chia=1.1); L=[]
     # vien mai den quanh
-    z0,z1=Z-.04,Z+.30; L+=[hop(X0-.03,X1+.03,Y0-.03,Y0+.09,z0,z1,'thep-den',**k),hop(X0-.03,X0+.09,Y0+.09,Y1-.09,z0,z1,'thep-den',**k),hop(X1-.09,X1+.03,Y0+.09,hy-.1,z0,z1,'thep-den',**k),hop(X0-.03,x0,Y1-.09,Y1+.03,z0,z1,'thep-den',**k)]
+    z0,z1=Z-.04,Z+.30; L+=[hop(X0-.03,X1+.03,Y0-.03,Y0+.09,z0,z1,'thep-den',**k),hop(X0-.03,X0+.09,Y0+.09,Y1-.09,z0,z1,'thep-den',**k),hop(X1-.09,X1+.03,Y0+.09,hy+.004,z0,z1,'thep-den',**k),hop(X0-.03,hx+.004,Y1-.09,Y1+.03,z0,z1,'thep-den',**k)]
     # vanh hop thang va do kinh
     L+=[hop(x0-.03,x1+.03,y0-.03,y0+.15,zz,zz+.05,'thep-den',**k),hop(x0-.03,x1+.03,y1-.15,y1+.03,zz,zz+.05,'thep-den',**k),hop(x0-.03,x0+.15,y0+.15,y1-.15,zz,zz+.05,'thep-den',**k),hop(x1-.15,x1+.03,y0+.15,y1-.15,zz,zz+.05,'thep-den',**k)]
     for y in np.linspace(y0+.15,y1-.15,6)[1:-1]: L.append(hop(x0+.12,x1-.12,y-.03,y+.03,zz-.03,zz+.045,'thep-den',**k))

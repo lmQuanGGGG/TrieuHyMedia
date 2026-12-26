@@ -106,10 +106,11 @@ def moc():
         m['nuongKhi']=NK[cfg(m)]
         if m['ten'] in QUA: m['qua']=list(QUA[m['ten']])
         if m['ten'] in KHOP: m['tanAnh']=dict(nhac={},heSo={t:KHOP[m['ten']].get(t,0.) for t in C.den})      # trang thai de tan vao anh that: mai khep lai, tran den nhu anh
+VA=True      # them mat sau cho cac khe ho (mat-lung.json, do bang va_lung.py)
 def dung():
     vat_lieu(); V=nha_vo
     for f in(V.san_ngoai,V.vo_quan,V.cua_quan,V.mai_cafe,V.vo_van_phong,V.cua_luoi,V.vach_kinh,V.vo_tang_tren,V.kinh_tang_tren,V.mai_tren,nha_do.quan,nha_do.van_phong,nha_do.tang_tren,nha_san.san): f(C)
-    C.cat_khuat(); nhom_den(); moc()
+    C.cat_khuat(); VA and C.va_lung(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mat-lung.json')); nhom_den(); moc()
     C.ch={k:(lambda m,k=k:m['roi'] not in NK[k]) for k in NK}
     C.muc={'den-vuon':5.,'den-nha':4.4}      # cao hon muc 99,7%: giu quang sang canh bong den tren xa va tren tuong
     C.hs=he_gio(7.); C.nen=NEN; C.nenmau=lin(GIAY)
