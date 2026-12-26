@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Phép thử khối và hình có khớp nhau không. Chỉ cần numpy và Pillow:
 
-    python check.py                 # cả bộ, một tới hai phút trên máy bốn nhân
+    python check.py                 # cả bộ, gần ba phút trên máy bốn nhân
     python check.py 0.5 5.5         # vài chỗ
     python check.py --hinh          # ghi thêm ảnh so sánh vào check/so-*.webp
     python check.py --bu            # thử các hình bù fill-xx: so với hình d ở những chỗ cả hai cùng thấy
@@ -132,9 +132,9 @@ def to_sau(V, T, may, gan=.02, lech=(0, 0)):
 
 def sau_hinh(V, T, K, N, m):
     """Bản đồ 1/độ sâu của một hình. Vật mảnh hơn một điểm ảnh (cuống lá, dây, mép giấy) có thể lọt giữa hai tâm điểm: bản đồ không thấy mà hình vẫn có
-    màu, tường phía sau sẽ dính vệt. Nên vẽ thêm các vật trên kệ bốn lần, lệch nửa điểm, lùi ra sau chừng 8 mm (ở cách 2 m) để không đè lên chính mặt nó."""
+    màu, tường phía sau sẽ dính vệt. Nên vẽ thêm các vật trên kệ và ke sắt bốn lần, lệch nửa điểm, lùi ra sau chừng 8 mm (ở cách 2 m) để không đè lên chính mặt nó."""
     zs = to_sau(V, T, m)[0]
-    T = T[np.array(['station' in d for d in N])[K]]
+    T = T[np.array(['station' in d or d['name'].startswith('ke-sat') for d in N])[K]]
     a, b, c = V[T[:, 0]], V[T[:, 1]], V[T[:, 2]]
     n = np.cross(b - a, c - a)
     lui = np.maximum(np.abs(n @ m.r), np.abs(n @ m.u)) / m.F / np.maximum(np.abs((n * (a - m.e)).sum(1)), 1e-15) + .00214     # như polygonOffset(1, 1800)
@@ -169,12 +169,13 @@ def phap(V, T, t, P, mat):
     return n * np.where(((mat - P) * n).sum(1) < 0, -1., 1.)[:, None]
 
 
-def lay_tu_hinh(P, n3, L, nguon, goc=.15, khop=3):
+def lay_tu_hinh(P, n3, L, nguon, goc=.15, khop=3, mat=None):
     """Màu của các điểm P (pháp tuyến n3) lấy từ các hình L = [(hình, trọng số)], đúng như mã tô bóng trong ma/xem/index.html. Trả tổng màu và tổng trọng số.
     Một hình chỉ góp màu khi bề mặt quay về phía nó (cos góc nhìn trên goc) và độ sâu của nó quanh đó trùng với chính bề mặt ấy (từ khop điểm). So ở chín điểm ảnh với mặt phẳng tiếp xúc chứ không
     với một con số: 1/độ sâu của mặt phẳng là hàm bậc nhất trên ảnh, nên nhìn xiên tới đâu cũng so được với dung sai vài li.
     Điểm sát mép vật khác chỉ trùng một phần trong chín điểm: lấy màu lùi về phía trùng, và nhẹ cân đi. Không làm vậy thì viền vật phía trước in thành
-    nét mảnh lên tường phía sau. Không xét mặt trước mặt sau thì lòng loa lấy nhầm màu mặt ngoài, vì tôn chỉ dày một li."""
+    nét mảnh lên tường phía sau. Không xét mặt trước mặt sau thì lòng loa lấy nhầm màu mặt ngoài, vì tôn chỉ dày một li.
+    mat là chỗ máy đang đứng, chỉ đưa vào cho hình bù: hình chụp lệch hướng máy đang nhìn thì nhẹ đi, theo cos bình phương của góc lệch."""
     gom, tong = np.zeros((len(P), 3)), np.zeros(len(P))
     for v, nang in L:
         m = khung(v)
@@ -201,8 +202,11 @@ def lay_tu_hinh(P, n3, L, nguon, goc=.15, khop=3):
         c = dem >= khop
         k, sx, sy, cos, dem = k[c], sx[c], sy[c], cos[c], dem[c]
         t = np.clip(np.minimum(sx, m.w - sx) / (.2 * m.w), 0, 1)
-        g = nang * (t * t * (3 - 2 * t) + .001) * (dem / 9) ** 2 * np.clip(cos * 5, .02, 1)                           # nhạt dần về hai mép hình
-        gom[k] += g[:, None] * lay_mau(A, sx + 1.5 * dx[c] / dem, sy + 1.5 * dy[c] / dem)
+        g = nang * (t * t * (3 - 2 * t) + .001) * (dem / 9) ** 4 * np.clip(cos * 5, .02, 1)                           # nhạt dần về hai mép hình
+        if mat is not None:
+            e = mat - P[k]
+            g *= np.maximum((d[k] * e).sum(1) / np.linalg.norm(d[k], axis=1) / np.linalg.norm(e, axis=1), .1) ** 2
+        gom[k] += g[:, None] * lay_mau(A, sx + 1.25 * dx[c] / dem, sy + 1.25 * dy[c] / dem)
         tong[k] += g
     return gom, tong
 
@@ -397,7 +401,7 @@ def giua(x):
         for q, L in nhom:
             i = q[k]
             if L and i.any():
-                a, b = lay_tu_hinh(P[k[i]], n3[k[i]], L, nguon, **k2)
+                a, b = lay_tu_hinh(P[k[i]], n3[k[i]], L, nguon, mat=m.e, **k2)
                 t[k[i]] += he[i, None] * a
                 n[k[i]] += he[i] * b
 

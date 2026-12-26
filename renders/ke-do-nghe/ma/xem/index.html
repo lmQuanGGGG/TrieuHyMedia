@@ -15,6 +15,7 @@ const FD=`#version 300 es
 precision highp float; void main(){}`;
 // Một điểm trên khối hỏi hình k: có thấy ta không, màu gì. 1/độ sâu của một mặt phẳng là hàm bậc nhất trên ảnh, nên so được độ sâu ở chín điểm ảnh quanh đó
 // với chính mặt phẳng của bề mặt đang tô, dù nhìn xiên tới đâu. Điểm sát mép vật khác chỉ khớp một phần trong chín điểm: lấy màu lùi về phía khớp, và nhẹ cân đi.
+// Hình bù chụp lệch hướng máy đang nhìn thì cũng nhẹ đi (cos² của góc lệch), để hình đứng gần hướng nhìn hơn được dùng trước.
 const XET=k=>`void xet${k}(){ vec3 h=es[${k}]-w; float c=dot(P,h),xa=length(h); if(c<goc*xa) return;                       // mặt này quay lưng về máy k, hay máy k nhìn nó quá xiên
   vec4 p=VPs[${k}]*vec4(w,1.); vec2 u=p.xy/p.w*.5+.5; if(p.w<.05||min(u.x,u.y)<0.||max(u.x,u.y)>1.) return;                    // ngoài khung hình
   vec4 px=VPs[${k}]*vec4(wx,0.),py=VPs[${k}]*vec4(wy,0.); vec2 i=(px.xy-p.xy*px.w/p.w)/p.w*vec2(.5,-.5),j=(py.xy-p.xy*py.w/p.w)/p.w*vec2(.5,-.5);
@@ -24,12 +25,12 @@ const XET=k=>`void xet${k}(){ vec3 h=es[${k}]-w; float c=dot(P,h),xa=length(h); 
     if(abs(${(1/GAN).toFixed(6)}-texelFetch(sau,ivec3(e,${k}),0).r*${(1/GAN-1/XA).toFixed(6)}-z)<.0025*z*z+.0005*z){ d+=1.; l+=s; } }
   if(d<kh) return;                                                                                                        // bị vật khác che
   vec2 v=u+LUI*l/d/CO;
-  float m=he*gs[${k}]*(smoothstep(0.,.2,min(u.x,1.-u.x))+.001)*d*d/81.*clamp(c/xa*5.,.02,1.);                                  // gần thì nặng, nhạt dần sát hai mép hình
-  t+=m*textureGrad(anh[${k}],vec2(v.x,1.-v.y),i,j).rgb; n+=m; }`;
+  float m=he*gs[${k}]*(smoothstep(0.,.2,min(u.x,1.-u.x))+.001)*d*d*d*d/6561.*clamp(c/xa*5.,.02,1.);                            // gần thì nặng, nhạt dần sát hai mép hình
+${k<ND?'':'  m*=pow(max(dot(h,eye-w)/xa/length(eye-w),.1),2.);\n'}  t+=m*textureGrad(anh[${k}],vec2(v.x,1.-v.y),i,j).rgb; n+=m; }`;
 const FM=`#version 300 es
 precision highp float; precision highp sampler2D; precision highp sampler2DArray; in vec3 w; out vec4 o;
 uniform sampler2D anh[${N}]; uniform sampler2DArray sau; uniform mat4 VPs[${N}]; uniform vec3 es[${N}],rs[${N}],us[${N}],eye; uniform float gs[${N}],hong;
-const vec2 CO=vec2(${SW}.,${SH}.); const float LUI=1.5; vec3 P,wx,wy,t=vec3(0.); float n=0.,goc=.15,kh=3.,he=1.;
+const vec2 CO=vec2(${SW}.,${SH}.); const float LUI=1.25; vec3 P,wx,wy,t=vec3(0.); float n=0.,goc=.15,kh=3.,he=1.;
 ${Array.from({length:N},(_,k)=>XET(k)).join('\n')}
 void moc(){ ${Array.from({length:ND},(_,k)=>`xet${k}();`).join(' ')} }
 void bu(){ if(w.z>.92){ ${Array.from({length:NB},(_,k)=>`xet${ND+k}();`).join(' ')} } else { ${Array.from({length:NT},(_,k)=>`xet${ND+NB+k}();`).join(' ')} } }
@@ -50,7 +51,7 @@ function may(eye,look,fovX,ti){ const f=nrm(look.map((v,i)=>v-eye[i])),r=nrm(cr(
   const V=[r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dt(r,eye),-dt(u,eye),dt(f,eye),1],C=[1/t,0,0,0,0,ti/t,0,0,0,0,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0],M=new Float32Array(16);
   for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=C[k*4+j]*V[i*4+k];M[i*4+j]=s}
   return {M,eye,r:r.map(v=>v*2*t/SW),u:u.map(v=>v*2*t/ti/SH)} }                                                              // r, u: tia nhìn đổi bao nhiêu khi sang một điểm của bản đồ sâu
-function ve(p,vat){ for(const n of S.nodes){ if(vat&&!('station' in n)) continue; const m=S.meshes[n.mesh]; gl.uniform3fv(U(p,'lo'),m.min); gl.uniform3fv(U(p,'hi'),m.max); gl.uniformMatrix4fv(U(p,'M'),false,n.matrix); gl.bindVertexArray(vao[n.mesh]);
+function ve(p,vat){ for(const n of S.nodes){ if(vat&&!('station' in n||n.name.startsWith('ke-sat'))) continue; const m=S.meshes[n.mesh]; gl.uniform3fv(U(p,'lo'),m.min); gl.uniform3fv(U(p,'hi'),m.max); gl.uniformMatrix4fv(U(p,'M'),false,n.matrix); gl.bindVertexArray(vao[n.mesh]);
   gl.drawElements(gl.TRIANGLES,m.triangles*3,m.indexType==='u16'?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,0) } }
 // bản đồ sâu của các hình đang dùng: một mảng, mỗi hình một lớp, vẽ lại lớp nào đổi hình
 const sau=gl.createTexture(),fb=gl.createFramebuffer(),A=gl.TEXTURE_2D_ARRAY,lop=Array(N).fill(null); gl.activeTexture(gl.TEXTURE0+N); gl.bindTexture(A,sau); gl.texStorage3D(A,1,gl.DEPTH_COMPONENT24,SW,SH,N);
@@ -75,7 +76,7 @@ window.khung=async(x,dy=0,dz=0)=>{ const L=[haiBen(x),gan(BU.filter(v=>v.eye[2]>
   for(let s=0;s<N;s++) if(K[s]&&lop[s]!==CHO[s].file){ gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,sau,0,s); if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw 'fbo';
     gl.clear(gl.DEPTH_BUFFER_BIT); gl.uniformMatrix4fv(U(PD,'VP'),false,K[s].m.M); ve(PD);
     // Vật mảnh hơn một điểm của bản đồ sâu (cuống lá, dây, mép giấy) có thể lọt giữa hai tâm điểm: bản đồ không thấy mà hình vẫn có màu, tường phía sau sẽ dính vệt.
-    // Nên vẽ thêm các vật trên kệ bốn lần, lệch nửa điểm, lùi ra sau chừng 8 mm (ở cách 2 m) để không đè lên chính mặt nó.
+    // Nên vẽ thêm các vật trên kệ và ke sắt bốn lần, lệch nửa điểm, lùi ra sau chừng 8 mm (ở cách 2 m) để không đè lên chính mặt nó.
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1,1800);
     for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const M=K[s].m.M.slice(); for(let i=0;i<16;i+=4){ M[i]+=a/SW*M[i+3]; M[i+1]+=b/SH*M[i+3] } gl.uniformMatrix4fv(U(PD,'VP'),false,M); ve(PD,true) }
     gl.disable(gl.POLYGON_OFFSET_FILL); lop[s]=CHO[s].file }

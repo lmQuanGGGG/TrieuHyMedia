@@ -2,19 +2,29 @@
 
 Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, mỗi trạm một món đồ nghề làm phim. Mọi khối và mọi hình vẽ trên giấy đều dựng bằng mã (thư mục `ma/`), không dùng công cụ AI tạo ảnh. Ảnh thật chỉ có hai chỗ: màn hình kiểm tra ở trạm 3 (`public/home/careers-shoot.webp`) và điện thoại ở trạm 6 (`public/cocodrama/app-player-vi.webp`).
 
-**Tình trạng:** khối, 19 hình cỡ 1024×1152 và đủ 23 hình bù trong `out/` khớp nhau, ghép trang được ngay. Bản nét 2048×2304 đã đủ 19 hình, tạm nằm trong `cho-thay/`; đang dựng lại hình bù và hình đối chứng cho khối mới. Khi soi cỡ lớn, vài món đã được hạ và tựa lại cho chạm hẳn mặt kệ (dời tối đa 3 cm), nên bản nét đi với khối mới: xong hình bù thì cả hình lẫn khối thay vào `out/` cùng một lượt, định dạng và tên tệp giữ nguyên, `cho-thay/` bị xoá. `views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`).
-
 ## Tệp giao
 
 | Tệp | Nội dung |
 | --- | --- |
-| `preview/tram-*.webp` | bốn trạm cỡ nhỏ, đẩy sớm để ghép thử |
-| `out/views/d-00.webp` … `d-18.webp` | 19 mốc dọc đường máy, góc ngang 46 độ |
-| `out/views/fill-*.webp` | hình bù chỗ khuất, góc ngang 60 độ, 1600×1600 |
-| `out/mesh.bin`, `out/scene.json` | khối đã dựng hình |
+| `out/views/d-00.webp` … `d-18.webp` | 19 mốc dọc đường máy, góc ngang 46 độ, 2048×2304 |
+| `out/views/fill-00.webp` … `fill-24.webp` | 25 hình bù chỗ khuất, góc ngang 60 độ, 1600×1600 |
+| `out/mesh.bin`, `out/scene.json` | khối đã dựng hình, 154.662 tam giác (lưu 130.086, đồ lặp lại dùng chung lưới), `mesh.bin` 1,18 MB |
 | `out/views.json` | mắt, điểm nhìn, cỡ từng hình và đường máy |
-| `out/check.py`, `out/check/` | phép thử khối khớp hình |
-| `ma/` | mã dựng cảnh, vật liệu, dựng hình, xuất khối |
+| `out/check.py`, `out/check/` | phép thử khối khớp hình, hình thật đối chứng, kết quả |
+| `preview/tram-*.webp` | bốn trạm cỡ nhỏ để xem nhanh |
+| `ma/` | mã dựng cảnh, vật liệu, dựng hình, xuất khối, trang thử |
+
+## Kết quả kiểm tra
+
+`check.py` trên bản giao: **18/18 chỗ KHỚP**, `check.py --bu`: 25/25 hình bù khớp. Ảnh so từng chỗ (hình thật, hình chiếu lên khối, sai khác ×4) nằm ở `out/check/so-*.webp`.
+
+| Phép đo ở 18 chỗ giữa hai mốc | Kết quả |
+| --- | --- |
+| Màu hình chiếu so với hình Cycles dựng thật tại đó | lệch trung bình 1,86 trên 255, chỗ nhiều nhất 2,21 |
+| Các mảng hình xê dịch | 0,12 điểm trên ảnh rộng 512 (một điểm bằng 3,5 mm ở chỗ đồ vật) |
+| Đường bao đồ vật | lệch giữa 0,11 điểm, tức 0,4 mm; xa nhất 0,57 điểm, 2,0 mm |
+| Phần khung hình các mốc phủ được | từ 99,19 %, thêm hình bù thì từ 99,99 % |
+| Khối đã xuất so với cảnh trong Blender (`ma/kiem_khoi.py`, bắn tia ở mười chỗ) | lệch giữa không quá 0,001 mm, 99 % số tia dưới 0,02 mm |
 
 ## Quy ước
 
@@ -22,19 +32,34 @@ Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, m
 - `mesh.bin`: vị trí uint16 ×3 theo hộp `min`..`max` của từng lưới, mỗi khối dữ liệu canh theo bội số 4 byte; chỉ số u16 hoặc u32; little endian. `matrix` xếp theo cột.
 - `scene.json` có thêm hai trường ngoài yêu cầu: `name` và `station` (0 tới 7, chỉ vật thuộc trạm mới có). Không cần thì bỏ qua.
 - Ảnh gốc ở góc trên trái, điểm ảnh (i, j) phủ từ i tới i+1. Máy là lỗ kim hoàn hảo, không méo ống kính.
-- `kind`: `glass` là ly và ba tấm phim lọc (hình đã chứa sẵn cả phần nhìn xuyên qua, cứ chiếu như mặt đục); `tv` là màn hình kiểm tra và điện thoại, muốn chiếu phim thật thì thay đúng hai mặt này. Không có vật `sky`: máy không nhìn thấy cửa sổ hay trời.
-- Cách lấy màu cho mỗi điểm. `ma/xem/index.html` là trang thử WebGL2 chạy thẳng trên các tệp trong `out/`, mã tô bóng ở đó chép dùng được ngay; `check.py` tính y như vậy:
-  1. Xét bốn hình `d`: hai mốc bên trái và hai mốc bên phải chỗ máy đang đứng. Mỗi hình phủ góc ngang 46 độ, góc dọc 51 độ: khung nào cũng phải giữ góc dọc dưới 51 độ (điện thoại dựng đứng 390×844 thì góc ngang tối đa 24,8 độ), khung ngang thì góc ngang rộng tới 80 độ vẫn đủ hình.
-  2. Một hình chỉ được góp màu khi bề mặt quay về phía nó (pháp tuyến tính từ `dFdx`, `dFdy`) và độ sâu của nó quanh đó trùng với chính bề mặt ấy. So ở chín điểm ảnh với mặt phẳng tiếp xúc, lệch dưới 2,5 mm + 0,05 %: 1/độ sâu của mặt phẳng là hàm bậc nhất trên ảnh nên nhìn xiên tới đâu cũng so được. Bỏ phép xét mặt thì lòng loa lấy nhầm màu mặt ngoài, vì tôn chỉ dày 1 mm.
-     Bản đồ sâu của mỗi hình phải vẽ thêm các vật trên kệ (nút có `station`) bốn lần, lệch nửa điểm về bốn góc và lùi ra sau bằng `polygonOffset(1, 1800)`. Cuống lá, dây, mép giấy mảnh hơn một điểm nên hay lọt giữa hai tâm điểm; bỏ bước này thì tường phía sau dính vệt màu của chúng.
-  3. Điểm sát mép vật khác chỉ trùng một phần trong chín điểm: lấy màu lùi về phía trùng 1,5 lần độ lệch và nhân trọng số với (số điểm trùng / 9)². Bỏ bước này thì viền vật phía trước in thành nét mảnh lên tường phía sau. Khung vẽ nhỏ (dưới chừng 800 điểm ngang ở góc 60 độ) thì một điểm khung phủ hơn một điểm bản đồ sâu: bước xét chín điểm phải nới ra bấy nhiêu, không thì màu của vật loang ra tường thành nét mờ.
-  4. Trọng số của một hình là f/(d + 0,02), d là khoảng cách ngang từ máy tới mốc (mét). f nhạt dần về 0 trước khi hình rời bộ, bỏ f thì khung nháy khi máy đi ngang mốc: hình `d` lấy f = mượt(2 − 2d/R), R là khoảng cách từ hình đó tới mốc thứ hai kế nó về phía máy; hình bù lấy f = mượt((d' − d)/0,3), d' là khoảng cách của hình bù kế tiếp sắp vào thay. Trọng số còn giảm trong 20 % sát hai mép trái phải của hình, để không lộ đường nối trên mặt gỗ bóng, và giảm khi nhìn quá xiên.
-  5. Tổng trọng số n của bốn hình `d` dưới 0,1 thì hình bù pha dần vào, cùng cách tính, hệ số 0,02·(1 − 10n). Điểm thấp hơn 0,92 m (dưới kệ, sàn) xét hai hình bù chụp từ dưới kệ (`eye` có z < 0,9) có `look` gần chỗ máy nhất; điểm cao hơn xét năm hình bù nhìn đồ vật (`eye` có z > 0,9) có `look` gần nhất.
-  6. Các lượt trên chỉ nhận góc nhìn không quá xiên (cos từ 0,15) và trùng từ 3 điểm. Chỗ vẫn gần như trống (n dưới 0,001) thì làm lại cả hai với mức nới: cos từ 0,01, trùng 1 điểm, hệ số 0,0001.
-  7. Còn vài điểm lẻ trong khe giữa các tờ giấy không hình nào thấy: lấy màu của hình `d` đứng gần điểm đó nhất, tại chỗ chiếu tới. Trang thử mở với `hong=1` thì tô hồng các điểm này.
-- Trang thử dùng 11 ảnh màu và một mảng bản đồ sâu, tức 12 chỗ kết cấu, dưới mức 16 mà WebGL2 bảo đảm. Bản đồ sâu cỡ 1024×1152 là đủ cho hình 2048×2304. Mỗi hình nét chiếm khoảng 25 MB bộ nhớ đồ hoạ, nên chỉ giữ các hình quanh chỗ máy đang đứng và nạp trước hình kế tiếp.
-- Khoảng tường trống cho chữ (X = 2k−0,95 .. 2k−0,05, Z từ 1,62 lên) có nền từ #D9C9B6 tới #E9D8C5. Chữ xanh rêu #123A32 đạt tương phản ít nhất 7:1, xanh đêm #0E2338 ít nhất 9:1 ở cả tám trạm, tính cả chỗ tối nhất. Cam đất #C6572B chỉ được 2,5:1, đừng dùng cho chữ nhỏ.
+- `kind`: `glass` là ly và ba tấm phim lọc (hình đã chứa sẵn cả phần nhìn xuyên qua, cứ chiếu như mặt đục); `tv` là màn hình kiểm tra và điện thoại. Không có vật `sky`: máy không nhìn thấy cửa sổ hay trời.
+- Muốn chiếu phim thật lên hai màn hình thì thay màu đúng hai vật `tv`. Toạ độ ảnh lấy thẳng từ toạ độ của lưới trước khi nhân `matrix`: u = (x − min.x)/(max.x − min.x), v = (y − min.y)/(max.y − min.y), v hướng lên. Màn hình kiểm tra 224×126 mm (16:9), điện thoại 72,4×157,4 mm, đã bo góc sẵn. Trong hình, ảnh sáng như nhìn qua mặt kính dưới nắng: màu thấy = 0,78 × màu gốc + 0,10 (thang sRGB từ 0 tới 1); nhân cộng như vậy thì phim chiếu lên khớp với hình đã dựng.
+- Khoảng tường trống cho chữ: bên trái món đồ, X = 2k−0,95 .. 2k−0,05, và phía trên Z = 1,62. Đo trên hình nét ở cả tám trạm, tính cả chỗ có nắng lẫn chỗ có bóng: chữ xanh rêu #123A32 tương phản 5,9 tới 8,3 lần, xanh đêm #0E2338 7,5 tới 10,6 lần, đều đọc tốt ở mọi cỡ chữ. Cam #C6572B chỉ 2,1 tới 2,9 và đỏ #B23F35 2,7 tới 3,8: hợp cho nét trang trí, đừng dùng cho chữ nhỏ. Chữ màu giấy #F4F1EA chìm hẳn vào tường.
 - Lá cây, nơ và ruy băng là mặt một lớp: vẽ cả hai mặt, đừng loại mặt sau.
+
+## Đặt máy
+
+Mỗi hình phủ góc ngang 46 độ, góc dọc 51 độ.
+
+- Góc dọc của khung không được quá 51 độ, tức tan(góc ngang / 2) ≤ 0,4775 × rộng / cao. Quá mức đó thì phần tường sát trần và sàn không có hình nào phủ.
+- Điện thoại dựng đứng (390×844): góc ngang tối đa 24,8 độ. Giữ 46 độ thì một phần tư khung bị trống. Cho máy đứng ở x = 2k + 0,44 thì món đồ vào giữa khung, chữ nằm ở 42 % phía trên. Đã xem cả tám trạm ở khung này.
+- Khung ngang 16:9: nên lấy góc ngang 55 tới 65 độ, máy đứng ở x = 2k. Giữ 46 độ thì khung chỉ cao 1,1 m, cắt mất chân đồ vật và mép kệ.
+- Khung rộng hơn 46 độ thì hai đầu đường máy hụt hình, vì `d-00` và `d-18` chỉ phủ tường từ X = −2,58 tới 16,78. Cho máy dừng trong khoảng x từ −2,58 + 2,3·tan(góc/2) tới 16,78 − 2,3·tan(góc/2): khung 60 độ là −1,25 tới 15,45.
+
+## Cách lấy màu cho mỗi điểm
+
+`ma/xem/index.html` là trang thử WebGL2 chạy thẳng trên các tệp trong `out/`, mã tô bóng ở đó chép dùng được ngay; `check.py` tính y như vậy.
+
+1. Xét bốn hình `d`: hai mốc bên trái và hai mốc bên phải chỗ máy đang đứng.
+2. Một hình chỉ được góp màu khi bề mặt quay về phía nó (pháp tuyến tính từ `dFdx`, `dFdy`) và độ sâu của nó quanh đó trùng với chính bề mặt ấy. So ở chín điểm ảnh với mặt phẳng tiếp xúc, lệch dưới 2,5 mm + 0,05 %: 1/độ sâu của mặt phẳng là hàm bậc nhất trên ảnh nên nhìn xiên tới đâu cũng so được. Bỏ phép xét mặt thì lòng loa lấy nhầm màu mặt ngoài, vì tôn chỉ dày 1 mm.
+   Bản đồ sâu của mỗi hình phải vẽ thêm các vật trên kệ (nút có `station`) và ke sắt (tên bắt đầu bằng `ke-sat`) bốn lần, lệch nửa điểm về bốn góc và lùi ra sau bằng `polygonOffset(1, 1800)`. Cuống lá, dây, mép giấy mảnh hơn một điểm nên hay lọt giữa hai tâm điểm; bỏ bước này thì tường phía sau dính vệt màu của chúng.
+3. Điểm sát mép vật khác chỉ trùng một phần trong chín điểm: lấy màu lùi về phía trùng 1,25 lần độ lệch và nhân trọng số với (số điểm trùng / 9)⁴. Bỏ bước này thì viền vật phía trước in thành nét mảnh lên tường phía sau. Khung vẽ nhỏ (dưới chừng 800 điểm ngang ở góc 60 độ) thì một điểm khung phủ hơn một điểm bản đồ sâu: bước xét chín điểm phải nới ra bấy nhiêu, không thì màu của vật loang ra tường thành nét mờ.
+4. Trọng số của một hình là f/(d + 0,02), d là khoảng cách ngang từ máy tới mốc (mét). f nhạt dần về 0 trước khi hình rời bộ, bỏ f thì khung nháy khi máy đi ngang mốc: hình `d` lấy f = mượt(2 − 2d/R), R là khoảng cách từ hình đó tới mốc thứ hai kế nó về phía máy; hình bù lấy f = mượt((d' − d)/0,3), d' là khoảng cách của hình bù kế tiếp sắp vào thay. Trọng số còn giảm trong 20 % sát hai mép trái phải của hình, để không lộ đường nối trên mặt gỗ bóng, và giảm khi nhìn quá xiên.
+5. Tổng trọng số n của bốn hình `d` dưới 0,1 thì hình bù pha dần vào, cùng cách tính, hệ số 0,02·(1 − 10n), nhân thêm cos² của góc giữa hướng nhìn của hình bù và hướng máy đang nhìn điểm đó (cos lấy ít nhất 0,1): hình chụp từ bên hông chỉ được dùng khi không có hình nào đứng gần hướng nhìn hơn. Điểm thấp hơn 0,92 m (dưới kệ, sàn) xét hai hình bù chụp từ dưới kệ (`eye` có z < 0,9) có `look` gần chỗ máy nhất; điểm cao hơn xét năm hình bù nhìn đồ vật (`eye` có z > 0,9) có `look` gần nhất.
+6. Các lượt trên chỉ nhận góc nhìn không quá xiên (cos từ 0,15) và trùng từ 3 điểm. Chỗ vẫn gần như trống (n dưới 0,001) thì làm lại cả hai với mức nới: cos từ 0,01, trùng 1 điểm, hệ số 0,0001.
+7. Còn vài điểm lẻ trong khe giữa các tờ giấy không hình nào thấy: lấy màu của hình `d` đứng gần điểm đó nhất, tại chỗ chiếu tới. Trang thử mở với `hong=1` thì tô hồng các điểm này.
+
+Trang thử dùng 11 ảnh màu và một mảng bản đồ sâu, tức 12 chỗ kết cấu, dưới mức 16 mà WebGL2 bảo đảm. Bản đồ sâu cỡ 1024×1152 là đủ cho hình 2048×2304. Mỗi hình nét chiếm khoảng 25 MB bộ nhớ đồ hoạ, nên chỉ giữ các hình quanh chỗ máy đang đứng và nạp trước hình kế tiếp. Máy yếu thì thu hình về 1024×1152 lúc nạp, chỉ còn khoảng 6 MB mỗi hình.
 
 ## Tự quyết
 
@@ -44,17 +69,23 @@ Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, m
 - Hai ảnh trên màn hình được đảo ngược đường cong màu trước khi dựng nên giữ đúng màu gốc. Ảnh trên điện thoại chêm thêm dải đen phía trên cho đúng tỉ lệ màn hình, vì ảnh chụp đã bị cắt mất dải đồng hồ.
 - Nắng: phương vị 47 độ từ trái, cao 33 độ, bóng song cửa thiết kế riêng cho từng trạm. Một số trạm có thêm bóng cành cây ngoài cửa nên sáng mỗi nơi một khác.
 - Tấm chắn nắng và dải trời phía sau máy không xuất khối, máy quay không thấy.
-- 23 hình bù (`ma/bu.json`): 14 hình nhìn đồ vật và 8 hình chụp ngược từ dưới kệ do `ma/chon_bu.py` chọn, thêm một hình đặt tay nhìn vào lòng loa. Máy tìm chỗ không mốc nào thấy, ưu tiên những chỗ sẽ lộ ra ngay trên đường máy đi, rồi lần lượt chọn vị trí che được nhiều nhất.
+- 25 hình bù (`ma/bu.json`): 14 hình nhìn đồ vật và 8 hình chụp ngược từ dưới kệ do `ma/chon_bu.py` chọn. Mã tìm chỗ không mốc nào thấy, ưu tiên những chỗ sẽ lộ ra ngay trên đường máy đi, rồi lần lượt chọn vị trí che được nhiều nhất. Ba hình còn lại đặt tay: `fill-22` nhìn vào lòng loa; `fill-23` và `fill-24` đứng trên đường máy, đúng chỗ điện thoại dừng ở trạm 3 và trạm 7, để mẩu mặt kệ khuất sau cột màn hình và lá cây trong kẽ lá phản chiếu nắng đúng như chung quanh.
 - Tia sáng dội lần hai dùng màu phẳng của từng vật liệu thay cho vân chi tiết, nhanh gần gấp đôi; đo ở trạm 5 thì chỉ lệch trung bình 0,5 trên 255. Đặt `CHAM=1` nếu muốn tính đủ.
 - Vết trét tay trên tường là một ảnh cao độ phủ trọn 19 m, không lặp lại chỗ nào.
-- `check.py` đo ba thứ ở mỗi chỗ giữa hai mốc, so hình chiếu lên khối với hình Cycles dựng thật tại đó: màu; xê dịch của các mảng hình; và viền, tức đường bao từng vật tính từ khối có nằm đúng chỗ hình thật đổi màu hay không. Chỉ đo màu thì không đủ: đồ vật dời 5 tới 10 mm vẫn cho màu gần như cũ. Đã cố tình làm sai để thử: dời đồ vật 3 mm, 5 mm, nâng cả cảnh 4 mm, góc máy sai 1,2 %, ma trận xếp sai chiều, lần nào cũng báo `XEM LẠI`.
 - Mọi món đều đã đo bằng mã là chạm mặt kệ hoặc tựa vào tường, vật bên cạnh, hở không quá 0,2 mm, nên phóng to không thấy đồ lơ lửng.
 - Chữ trên kịch bản, bảng lịch quay, thẻ mẫu màu là nét ghép ngẫu nhiên xếp theo khuôn chữ đánh máy: nhìn từ xa ra trang in thật, phóng to không đọc được chữ nào. Bảng lịch có số cảnh, số vai theo hàng, tên bối cảnh xoay dọc; mỗi dải một nội dung, không dải nào lặp.
 - Tờ phân cảnh vẽ chì sinh từ ảnh thật của công ty: tách nét theo ảnh và theo ảnh chiều sâu của `renders/chieu-sau/`, rồi rung nét như vẽ tay.
+- `check.py` đo ba thứ ở mỗi chỗ giữa hai mốc, so hình chiếu lên khối với hình Cycles dựng thật tại đó: màu; xê dịch của các mảng hình; và viền, tức đường bao từng vật tính từ khối có nằm đúng chỗ hình thật đổi màu hay không. Chỉ đo màu thì không đủ: đồ vật dời 5 tới 10 mm vẫn cho màu gần như cũ.
+
+## Hạn chế còn lại
+
+- Phản chiếu trên mặt gỗ bóng và men đổi theo góc nhìn. Giữa hai trạm, trang trộn hình hai bên nên phản chiếu ở đó hơi nhoè hơn hình thật.
+- Phần nhìn xuyên qua ly và phim lọc nằm sẵn trong hình, nên khi máy đi thì nó trượt nhẹ theo mặt kính.
+- Hai đầu đường máy, xem mục Đặt máy.
 
 ## Chạy lại
 
-Cần Python 3.11, `pip install bpy==4.5.* numpy pillow scipy opencv-python-headless`. Trên máy 4 nhân, chạy hai tiến trình cùng lúc với `--luong 2`; thêm `--bo-qua` thì chạy lại chỉ làm phần còn thiếu.
+Cần Python 3.11, `pip install bpy==4.5.* numpy pillow scipy opencv-python-headless`. Trên máy 4 nhân, chạy hai tiến trình cùng lúc với `--luong 2`; thêm `--bo-qua` thì chạy lại chỉ làm phần còn thiếu. Khi hai tiến trình cùng chạy, mỗi hình nét mất 13 tới 20 phút, cả bộ 19 hình gần ba tiếng.
 
 ```bash
 export TEX=/tmp/ke-tex
