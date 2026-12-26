@@ -1,3 +1,4 @@
+import { slices, type Strip } from "./decode";
 import { build, type Program } from "./gl";
 import { bytes } from "./pack";
 import { cross, dot, gaze, lens, minus, times, unit, type Mat4, type Vec3 } from "./space";
@@ -284,15 +285,14 @@ type Rack = {
   tall: number;
   deepWide: number;
   deepTall: number;
+  /** Số bản của mỗi tấm, tấm gốc rồi tới các bản nhỏ đi một nửa. */
+  levels: number;
   slots: { shot: number; ready: boolean }[];
   cameras: Float32Array;
   /** Chỗ chụp của từng tấm, và ba trục của máy (sang phải, lên trên, tới trước) đã nhân góc mở: đi từ một điểm trong hình ra chỗ của nó trong phòng. */
   eyes: Float32Array;
   rays: Float32Array;
 };
-
-/** Một dải ngang của tấm hình, bắt đầu từ hàng `from`. */
-type Strip = { from: number; image: ImageBitmap };
 
 const IDENTITY = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
@@ -357,12 +357,12 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
   };
 
   // ---- hình
-  const target = gl.createFramebuffer(), store2 = (count: number, wide: number, aspect: number): Rack => {
-    const tall = Math.round(wide / aspect), deepWide = Math.min(1024, wide), deepTall = Math.round(deepWide / aspect);
+  const target = gl.createFramebuffer(), big = gl.createFramebuffer(), half = gl.createFramebuffer(), store2 = (count: number, wide: number, aspect: number): Rack => {
+    const tall = Math.round(wide / aspect), levels = Math.min(7, 1 + Math.floor(Math.log2(Math.max(wide, tall)))), deepWide = Math.min(1024, wide), deepTall = Math.round(deepWide / aspect);
     const photo = gl.createTexture(), deep = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, photo);
-    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.min(7, 1 + Math.floor(Math.log2(Math.max(wide, tall)))), gl.RGBA8, wide, tall, count * layers);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, gl.RGBA8, wide, tall, count * layers);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -373,15 +373,15 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return { photo, deep, wide, tall, deepWide, deepTall, slots: Array.from({ length: count }, () => ({ shot: -1, ready: false })), cameras: new Float32Array(16 * count), eyes: new Float32Array(3 * count), rays: new Float32Array(9 * count) };
+    return { photo, deep, wide, tall, deepWide, deepTall, levels, slots: Array.from({ length: count }, () => ({ shot: -1, ready: false })), cameras: new Float32Array(16 * count), eyes: new Float32Array(3 * count), rays: new Float32Array(9 * count) };
   };
   const inSet = (name: string) => sheet.shots.map((shot, index) => ({ shot, index })).filter(({ shot }) => shot.set === name);
   const spare = borrow ? sheet.shots.map((shot, index) => ({ shot, index })).filter(({ shot }) => shot.set !== set) : inSet("fill"), named = new Map(sheet.shots.map((shot, index) => [shot.file[0], index]));
   let gone = false, chosen = inSet(set), rack = store2(main, size, chosen[0].shot.aspect);
   const extra = store2(fill, spare.length || chosen.some(({ shot }) => shot.help) ? fillSize : 4, spare[0]?.shot.aspect ?? 1);
 
-  /** Hình đã giải nén, chờ tới lượt đưa lên card. Tấm lớn cắt thành mấy dải, mỗi khung hình chỉ đưa chừng vài phần nghìn giây để cuộn không khựng. */
-  const waiting: (() => void)[] = [];
+  /** Hình đã giải nén, chờ tới lượt đưa lên card, mỗi khung hình vài việc để cuộn không khựng. Việc nặng trả về `true`: làm xong thì nghỉ tới khung sau. */
+  const waiting: (() => boolean)[] = [];
   /** Tệp hình giữ nguyên dạng nén cho nhẹ bộ nhớ, tới lúc cần mới giải. */
   const known = new Map<string, Promise<Blob>>();
   const fetchShot = (shot: Shot) => Promise.all(shot.file.slice(0, layers).map((name) => {
@@ -394,30 +394,25 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     coming.catch(() => known.delete(src));
     return coming;
   }));
-  /**
-   * Giải nén ở luồng phụ để trang đang cuộn không khựng. Hình lấp có cỡ khác hình chính thì kéo giãn cho vừa ô;
-   * toạ độ trong hình tính theo tỉ lệ nên không lệch.
-   */
-  const RAW: ImageBitmapOptions = { colorSpaceConversion: "none", premultiplyAlpha: "none" };
-  const open = async (file: Blob, { wide, tall }: Rack): Promise<Strip[]> => {
-    const image = await createImageBitmap(file, RAW), same = image.width === wide && image.height === tall;
-    const whole = same ? image : await createImageBitmap(image, { ...RAW, resizeWidth: wide, resizeHeight: tall, resizeQuality: "high" }), high = Math.ceil(tall / 4);
-    const strips = await Promise.all([0, 1, 2, 3].map(async (i) => ({ from: i * high, image: await createImageBitmap(whole, 0, i * high, wide, Math.min(high, tall - i * high), RAW) })));
-    image.close();
-    whole.close();
-    return strips;
-  };
   const lay = (to: Rack, layer: number, { from, image }: Strip) => {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, to.photo);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, from, layer, image.width, image.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, image);
   };
+  /** Tạo các bản nhỏ của đúng một tấm. `generateMipmap` làm lại cho cả chồng, tức gấp nhiều lần việc cần làm mỗi khi thêm một tấm. */
+  const shrink = ({ photo, wide, tall, levels }: Rack, layer: number) => {
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, big);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, half);
+    for (let level = 1; level < levels; level += 1) {
+      gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, photo, level - 1, layer);
+      gl.framebufferTextureLayer(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, photo, level, layer);
+      gl.blitFramebuffer(0, 0, Math.max(1, wide >> (level - 1)), Math.max(1, tall >> (level - 1)), 0, 0, Math.max(1, wide >> level), Math.max(1, tall >> level), gl.COLOR_BUFFER_BIT, gl.LINEAR);
+    }
+  };
   /** Mọi dải đã lên đủ: tạo bản thu nhỏ, vẽ bản đồ chiều sâu từ chỗ chụp. */
   const settle = (to: Rack, slot: number, shot: Shot) => {
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D_ARRAY, to.photo);
-    gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+    for (let layer = 0; layer < layers; layer += 1) shrink(to, slot * layers + layer);
     const view = shotCamera(shot), before = gl.getParameter(gl.VIEWPORT) as Int32Array;
     gl.bindFramebuffer(gl.FRAMEBUFFER, target);
     gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, to.deep, 0, slot);
@@ -440,15 +435,17 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     at.shot = index;
     at.ready = false;
     try {
-      const pictures = await Promise.all((await fetchShot(shot)).map((file) => open(file, to))), wanted = () => !gone && at.shot === index;
-      const jobs = pictures.flatMap((strips, layer) => strips.map((strip) => () => {
+      const pictures = await Promise.all((await fetchShot(shot)).map((file) => slices(file, to.wide, to.tall))), wanted = () => !gone && at.shot === index;
+      const jobs: (() => boolean)[] = pictures.flatMap((strips, layer) => strips.map((strip) => () => {
         if (wanted()) lay(to, slot * layers + layer, strip);
         strip.image.close();
+        return false;
       }));
       jobs.push(() => {
-        if (!wanted()) return;
+        if (!wanted()) return false;
         settle(to, slot, shot);
         at.ready = true;
+        return true;
       });
       if (now) jobs.forEach((job) => job());
       else waiting.push(...jobs);
@@ -523,7 +520,7 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
       if (calls) void seat(rack, calls.flatMap(({ name }) => named.get(name) ?? []));
       else void seat(rack, nearest(chosen, eye, away));
       void seat(extra, helpers(eye));
-      for (const until = performance.now() + 4; waiting.length && performance.now() < until;) waiting.shift()?.();
+      for (let done = 0, until = performance.now() + 4; done < 4 && waiting.length && performance.now() < until; done += 1) if (waiting.shift()?.()) break;
       let least = Infinity;
       const wanted = rack.slots.map(({ shot, ready }) => ready && (!calls || calls.some(({ name }) => named.get(name) === shot)));
       // Vừa nhảy tới chỗ mới, chưa tấm nào kịp về: tạm dùng những tấm đang có chứ không để tối đen.
