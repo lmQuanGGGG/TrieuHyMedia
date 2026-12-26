@@ -135,7 +135,7 @@ def man_nho(M):
     dat('man-nho', gop('man-nho', ds), [den, V.sat_son('#25272A', .4, .3), V.vai_tho('#131415', .0012, .3)], tron=35)
     a, b = .155, .087
     ob = dat('man-nho-hinh', luoi('man-nho-hinh', [(-a / 2, -b / 2, 0), (a / 2, -b / 2, 0), (a / 2, b / 2, 0), (-a / 2, b / 2, 0)], [(0, 1, 2, 3)], uv=[(0, 0), (1, 0), (1, 1), (0, 1)]),
-             V.man_xam(.50), S @ Tr(0, .006, .0010), loai='tv', tron=None)
+             V.man_xam(.36), S @ Tr(0, .006, .0010), loai='tv', tron=None)
     ob['den'] = 'den2'
     # tay đỡ khớp bi nối với ray trên tay cầm máy
     a0, b0 = M @ Vector((-.080, .006, .150)), S @ Vector((0, -.012, -.050))

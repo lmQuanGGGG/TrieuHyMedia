@@ -83,65 +83,63 @@ def cuon_keo(ten, M, mau, R=.066, w=.048):
     return dat(ten, me, [V.bang_keo(mau), V.giay('#B79C74', 0), lop], M, tron=30)
 
 
-def gang_tay(ten, M, trai=False, hat=1, mau='#A9783F'):
-    """Găng da: lòng bàn tay, năm ngón mềm hơi cong, cổ vải; hợp khối bằng lưới voxel rồi làm mềm."""
+def gang_tay(ten, M, trai=False, hat=1, mau='#8A5C32'):
+    """Găng da lộn nằm úp, ngón theo +Y: lòng bàn, bốn ngón tách rõ, ngón cái choãi, cổ vải bạt. Hợp khối bằng lưới voxel rồi ép xẹp như găng không có tay."""
     rs = random.Random(hat)
     s = -1 if trai else 1
     khoi = []
-    def nang(a, b, ra, rb, det=.62):
+    def nang(a, b, ra, rb):
         a, b = Vector(a), Vector(b)
-        n = 9
-        ho = [(ra * math.sin(t), -ra * math.cos(t)) for t in np.linspace(0, math.pi / 2, 6)]
         L = (b - a).length
+        ho = [(ra * math.sin(t), -ra * math.cos(t)) for t in np.linspace(0, math.pi / 2, 6)]
         ho += [(rb * math.sin(t), L + rb * math.cos(t)) for t in np.linspace(math.pi / 2, 0, 6)]
-        me = tien('n', [(max(r, 0), z) for r, z in ho], 16)
-        khoi.append((me, tu_toi(a, b), 0))
-    # lòng bàn tay
-    for i in range(5):
-        x = -.034 + .017 * i
-        nang((x * .92, .010, .0), (x, .092 + .004 * math.sin(i), .001), .0195, .0150)
-    dai = (.056, .070, .076, .068)
-    for i in range(4):
-        x = -.0345 + .023 * i
-        c = rs.uniform(-.004, .010)
-        g = rs.uniform(-.05, .05) + (i - 1.5) * .06
-        a = Vector((x, .094 + .004 * (1.5 - abs(i - 1.5)), .002))
-        b = a + Vector((math.sin(g), math.cos(g), 0)) * dai[3 - i] * .52 + Vector((0, 0, c))
-        e = b + Vector((math.sin(g), math.cos(g), 0)) * dai[3 - i] * .50 + Vector((0, 0, -c * .4 - .003))
-        nang(a, b, .0128, .0118)
-        nang(b, e, .0118, .0100)
-    a = Vector((s * .036, .030, .001))
-    b = a + Vector((s * .032, .032, .006))
-    e = b + Vector((s * .014, .034, .001))
-    nang(a, b, .0165, .0140)
-    nang(b, e, .0140, .0115)
+        khoi.append((tien('n', [(max(r, 0), z) for r, z in ho], 16), tu_toi(a, b), 0))
+    xs = (-.0335, -.0112, .0112, .0335)
+    for x in xs:
+        nang((x * .84, .006, 0), (x, .084, 0), .0150, .0135)
+    nang((-.024, .040, 0), (.024, .040, 0), .0150, .0150)
+    dai, toe = (.058, .074, .080, .070), (-10, -3.5, 1.5, 7)
+    for i in range(4):                                                     # từ ngón út tới ngón trỏ (găng phải)
+        x = xs[i] * s
+        g = RAD(toe[i] * s + rs.uniform(-2.5, 2.5))
+        h = Vector((math.sin(g), math.cos(g), 0))
+        c = rs.uniform(-.002, .009)
+        a = Vector((x, .090, .0))
+        b = a + h * dai[i] * .50 + Vector((0, 0, c))
+        g2 = g + RAD(rs.uniform(-7, 7))
+        e = b + Vector((math.sin(g2), math.cos(g2), 0)) * dai[i] * .50 + Vector((0, 0, -c * .5))
+        nang(a, b, .0112, .0106)
+        nang(b, e, .0106, .0094)
+    a = Vector((s * .030, .018, .001))
+    b = a + Vector((s * .031, .030, .005))
+    e = b + Vector((s * .012, .036, -.001))
+    nang(a, b, .0150, .0128)
+    nang(b, e, .0128, .0104)
     me = gop('gang', khoi)
     o = bpy.data.objects.new('_g', me)
     bpy.context.scene.collection.objects.link(o)
-    m = o.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = .0030; m.use_smooth_shade = True
-    m = o.modifiers.new('s', 'SMOOTH'); m.factor = .5; m.iterations = 7
+    m = o.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = .0021; m.use_smooth_shade = True
+    m = o.modifiers.new('s', 'SMOOTH'); m.factor = .5; m.iterations = 4
+    m = o.modifiers.new('d', 'DECIMATE'); m.ratio = .55
     dg = bpy.context.evaluated_depsgraph_get()
     me2 = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
     bpy.data.objects.remove(o)
-    for v in me2.vertices:                                             # xẹp như găng không có tay bên trong, nhăn
+    for v in me2.vertices:
         c = v.co
-        c.z = c.z * .58 + .0030 * mn.noise(Vector((c.x * 60, c.y * 45, hat))) + .0016 * math.sin(c.y * 210 + 3 * mn.noise(c * 40))
-        c.z += .013
-    # cổ găng: ống dẹt loe
-    n, P, F = 40, [], []
+        nep = max(0, math.sin((c.y - .010) * 95 + 1.2 * mn.noise(Vector((c.x * 50, 0, hat))))) ** 6       # nếp gập ngang ở khớp ngón
+        c.z = c.z * .60 * (1 - .16 * nep) + .0016 * mn.noise(Vector((c.x * 42, c.y * 34, hat))) + .0088
+    n, P, F = 44, [], []
     for j in range(8):
         t = j / 7
         for i in range(n):
             a = 2 * math.pi * i / n
-            rx, rz = .044 + .012 * t, .0115 + .003 * t
-            z = rz * math.sin(a) + .0135 + .0022 * math.sin(5 * a + 6 * t) * t
-            P.append((rx * math.cos(a) * 1., .012 - .072 * t, z))
+            rx, rz = .041 + .013 * t, .0088 + .0035 * t
+            P.append((rx * math.cos(a), .012 - .066 * t, max(.0006, rz * math.sin(a) + .0098 + .0014 * math.sin(5 * a + 6 * t) * t)))
     for j in range(7):
         for i in range(n):
             F.append((j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i))
-    co = luoi('co', P, F)
-    me = gop(ten, [(me2, Matrix(), 0), (co, Matrix(), 1)])
-    return dat(ten, me, [V.da(mau), V.vai_tho('#1D2F45', .0016, .3)], M, tron=70)
+    me = gop(ten, [(me2, Matrix(), 0), (luoi('co', P, F), Matrix(), 1), (ong('vien', [Vector(P[7 * n + i]) for i in range(n)], .0016, 6, kin=True), Matrix(), 2)])
+    return dat(ten, me, [V.da(mau, .78), V.vai_tho('#22364D', .0013, .3), V.vai_tho('#D8CFBC', .0012, .3)], M, tron=70)
 
 
 def cuon_day(ten, M, R=.135, vong=6, r=.0042, mau='#17181A', hat=3, dai='#C6572B', duoi=None):
@@ -263,8 +261,8 @@ def xe_do_nghe():
     cuon_keo('keo-3', A @ Tr(-.155, -.150, 0) @ Rz(200), '#B23F35', .060)
     cuon_keo('keo-4', A @ Tr(-.165, -.010, .0605) @ Rz(25) @ Rx(90) @ Tr(0, 0, -.024) @ Rz(120), '#17493F', .0605)
     # đôi găng vắt mép khay
-    gang_tay('gang-1', A @ Tr(.045, -.135, .001) @ Rz(-152), False, 2)
-    gang_tay('gang-2', A @ Tr(.105, -.105, .0215) @ Rz(-118) @ Rx(3) @ Ry(-4), True, 5)
+    gang_tay('gang-1', A @ Tr(.118, -.172, .0004) @ Rz(84), False, 2)
+    gang_tay('gang-2', A @ Tr(.104, -.092, .0062) @ Rz(104) @ Ry(3) @ Rx(-3.2), True, 5)
     # cuộn dây trên khay
     cuon_day('day-cuon', A @ Tr(.265, .020, 0), .118, 6, .0044, '#17181A', 3, '#C6572B')
     # hộp phấn, bút đánh dấu, kéo, thước cuộn
@@ -300,8 +298,10 @@ def xe_do_nghe():
     dat('den-kep-day', ong('d', duong_cong(d2, 8), .0036, 8), V.cao_su('#141415', .5), tron=60)
     # tấm hắt sáng tròn và cờ đen dựa đầu xe bên phải
     R = .395
-    tam_hat('tam-hat', XE @ Tr(XW / 2 + .150, .035, .0) @ Ry(0) @ Rz(90 - 6) @ Rx(90 - 13) @ Tr(0, R + .010, 0) @ Rz(17), R)
-    co_den('co-den', XE @ Tr(XW / 2 + .285, .045, .008) @ Rz(90 - 10) @ Rx(90 - 17) @ Tr(-.03, 0, 0) @ Rz(0), .60, .90)
+    # tấm hắt sáng đứng sau xe, nghiêng tựa vào trụ sau bên phải; cờ đen tựa tay đẩy
+    g = 13.5
+    tam_hat('tam-hat', XE @ Tr(.690, XD / 2 + .012 + (2 * R + .01) * math.sin(RAD(g)) * .97, .0055) @ Rz(-3) @ Rx(90 + g) @ Tr(0, R + .006, 0) @ Rz(17), R)
+    co_den('co-den', XE @ Tr(XW / 2 + .330, -.090, .008) @ Rz(90 - 24) @ Rx(90 - 17) @ Tr(-.03, 0, 0), .60, .90)
 
 
 def do_dua_tuong():

@@ -174,14 +174,14 @@ def thuan(me):
 
 def ly(ten, M, r=.0335, h=.118, t=.0021):
     ho = vat([(0, 0), (r * .86, 0), (r, h), (r - t, h), (r * .86 - t, .011), (0, .009)], [0, .004, .0009, .0009, .004, 0], 3)
-    ob = dat(ten, thuan(tien(ten, ho, 40)), V.kinh(), M, loai='glass', tron=50)
+    ob = dat(ten, thuan(tien(ten, ho, 40)), V.kinh_mong(), M, loai='glass', tron=50)
     ob.visible_shadow = True
     a, b = r * .86 - t - .00005, r - t - .00005
     q = .66
     nuoc = tien('nuoc', [(0, .0092), (a * .93, .0095), (a, .0135), (a + (b - a) * q, .011 + (h - .011) * q), (0, .0108 + (h - .011) * q)], 36)
     s = V.N('nuoc')
     s.xong(s.n('BsdfGlass', {'Color': (.97, .99, .99, 1), 'IOR': 1.33}).outputs[0]) if False else None
-    dat(ten + '-nuoc', thuan(nuoc), V.kinh('#F1F7F5', 0., 1.33), M, loai='glass', tron=40)
+    dat(ten + '-nuoc', thuan(nuoc), V.kinh('#F1F7F5', 0., 1.33, .82), M, loai='glass', tron=40)
 
 
 def ban_nho(x, y):
@@ -366,7 +366,7 @@ def ban_dung():
     dat('man-24', gop('man-24', ds), [nhua_, V.sat_son('#2A2C2E', .4, .4)], tron=35)
     a, b = .53, .30
     dat('man-24-hinh', luoi('man-24-hinh', [(-a / 2, -b / 2, 0), (a / 2, -b / 2, 0), (a / 2, b / 2, 0), (-a / 2, b / 2, 0)], [(0, 1, 2, 3)], uv=[(0, 0), (1, 0), (1, 1), (0, 1)]),
-        V.man_xam(.55), S @ Tr(0, .004, .0012), loai='tv', tron=None)['den'] = 'den5'
+        V.man_xam(.31), S @ Tr(0, .004, .0012), loai='tv', tron=None)['den'] = 'den5'
     # máy tính xách tay mở
     L = Tr(3.985, 2.560, z) @ Rz(-38)
     vo = V.nhom_xuoc('#77797B', .38, 'x')

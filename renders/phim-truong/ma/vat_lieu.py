@@ -355,13 +355,29 @@ def gom(mau='#B9BBAA', nham=.55):
 
 
 @nho
-def kinh(mau='#FAFCFB', nham=.0, ior=1.47):
+def kinh(mau='#FAFCFB', nham=.0, ior=1.47, thang=0.):
+    """thang: phần nhìn xuyên thẳng không khúc xạ, cho ly nước khỏi tối sầm trong phòng tối."""
     s = N('kinh')
     g = s.n('BsdfGlass', {'Color': mau, 'Roughness': nham, 'IOR': ior}).outputs[0]
     t = s.n('BsdfTransparent', {'Color': tt(mau, 1, .93)}).outputs[0]
+    if thang:
+        g = s.n('MixShader', {0: thang, 1: g, 2: t}).outputs[0]
     lp = s.n('LightPath')
     f = s.toan('MAXIMUM', lp.outputs['Is Shadow Ray'], lp.outputs['Is Diffuse Ray'])
     return s.xong(s.n('MixShader', {0: f, 1: g, 2: t}).outputs[0])
+
+
+@nho
+def kinh_mong(mau='#F2F7F4'):
+    """Thành cốc mỏng: nhìn xuyên thẳng, viền sẫm hơn, phản chiếu theo góc. Không bẻ hình như khối kính đặc."""
+    s = N('kinh-mong')
+    f = s.n('Fresnel', {'IOR': 1.5}).outputs[0]
+    c = s.n('LayerWeight', {'Blend': .5}).outputs['Facing']
+    t = s.n('BsdfTransparent', {'Color': s.tron(s.doi(c, .78, 1.0), tt(mau), tt('#E2ECE7'))}).outputs[0]
+    g = s.n('BsdfGlossy', {'Color': (1, 1, 1, 1), 'Roughness': .02}).outputs[0]
+    lp = s.n('LightPath')
+    f = s.toan('MULTIPLY', f, s.toan('SUBTRACT', 1., s.toan('MAXIMUM', lp.outputs['Is Shadow Ray'], lp.outputs['Is Diffuse Ray'])))
+    return s.xong(s.n('MixShader', {0: f, 1: t, 2: g}).outputs[0])
 
 
 @nho
@@ -388,10 +404,10 @@ def be_tong():
     v = s.nhieu(g, 38, 4, .65)
     c = s.tron(s.doi(m, .55, .78, 0, .28), c, tt('#2B2A28'))
     c = s.tron(s.doi(m, .22, .40, .20, 0), c, tt('#B5B0A6'))
-    c = s.tron(1., c, (.62, .61, .60, 1), 'MULTIPLY')
+    c = s.tron(1., c, (.50, .49, .48, 1), 'MULTIPLY')
     nh = s.toan('ADD', r, s.doi(v, .3, .72, -.05, .09))
-    b = s.go(m, .10, .0006, s.go(h, .9, .0045))
-    return s.xong(s.bs(c, nh, 0, b, Specular_IOR_Level=.46), (.105, .102, .096, 1))
+    b = s.go(m, .08, .0005, s.go(h, .6, .0030))
+    return s.xong(s.bs(c, nh, 0, b, Specular_IOR_Level=.46), (.085, .082, .077, 1))
 
 
 @nho
@@ -436,7 +452,7 @@ def giay_phong(mau='#123A32'):
     z = s.n('SeparateXYZ', {'Vector': g}).outputs[2]
     c = s.tron(s.doi(k, .3, .7), tt(mau, 1, .80), tt(mau, 1, .96))
     c = s.tron(s.doi(f, .55, .8, 0, .25), c, tt(mau, 1, 1.35))
-    bui = s.toan('MULTIPLY', s.doi(z, .06, .0, 0, 1), s.doi(s.nhieu(g, 7, 5, .7), .52, .74, 0, .30))
+    bui = s.toan('MULTIPLY', s.doi(z, .06, .0, 0, 1), s.doi(s.nhieu(g, 4.5, 6, .72), .55, .80, 0, .20))
     c = s.tron(bui, c, tt('#5E6A60'))
     ph = s.go(f, .12, .0003, s.go(m, .16, .0016))
     return s.xong(s.bs(c, s.doi(k, .3, .7, .74, .86), 0, ph, Specular_IOR_Level=.28), tt(mau, 1, .88))
@@ -596,7 +612,7 @@ def man_xam(manh=.42):
 
 
 @nho
-def kinh_troi(manh=.62, roi=7.):
+def kinh_troi(manh=.40, roi=7.):
     """Ô kính mờ bụi của cửa sổ cao: phát ánh trời xanh dịu, trên sáng dưới tối, bụi bám góc ô. manh: độ sáng máy nhìn thấy, roi: độ sáng rọi vào phòng."""
     s = N('kinh-troi')
     g = s.n('NewGeometry')

@@ -98,17 +98,15 @@ def bao_cat_yen(ten, M, mau='#1A1B1D', hat=3, k=1.):
         W, H, D = .125 * k, .098 * k, .046 * k
         for v in bm.verts:
             x, y, z = v.co
-            n = 2.6
-            r = (abs(x) ** n + abs(z) ** n) ** (1 / n)
-            day = max(0, 1 - max(abs(x), abs(z)) ** 3.2) ** .5              # dẹp dần về mép may
-            u = Vector((x * W, 0, z * H))
-            bung = 1 + .30 * (-z) - .10 * z * z                              # cát dồn xuống đáy
-            yy = y * D * day * bung if abs(y) > .999 else y * D * day * bung
-            nhan = .0055 * math.sin(6 * x + 2.2 * z + hat) * math.sin(4.5 * z + 1.3 * x + s) + .0035 * math.sin(13 * x - 7 * z + hat * 2)
-            v.co = Vector((u.x + .004 * math.sin(3 * z + s), yy + (nhan if y > 0 else -nhan) * day, u.z))
+            day = (max(0, 1 - abs(x) ** 2.5) * max(0, 1 - abs(z) ** 2.5)) ** .5      # phồng tròn như gối, dẹp dần về mép may
+            bung = 1 - .42 * z                                                        # cát dồn xuống đáy
+            eo = 1 - .055 * (1 - z * z) * abs(x) ** 3 + .03 * (1 - z) * .5
+            cao = 1 - .050 * (1 - x * x) * abs(z) ** 3
+            nhan = (.0050 * math.sin(9 * x + 1.7 * math.sin(3 * z + hat) + hat) * max(0, z + .25) + .0028 * math.sin(7 * x - 8 * z + hat * 2) + .0022 * math.sin(17 * x + 5 * z)) * day
+            v.co = Vector((x * W * eo + .004 * math.sin(3 * z + s), y * (D * 1.35 * day * bung + nhan), z * H * cao))
         t = tu_bm('tui', bm)
         # túi nằm nghiêng tựa sàn
-        A = Tr(0, s * (.082 * k), z0 + H * .93) @ Rx(s * -17)
+        A = Tr(0, s * (.088 * k), z0 + H * .95) @ Rx(s * -13)
         ds.append((t, A, 0))
         # viền may và quai
         vi = [Vector((W * 1.0 * math.copysign(abs(math.cos(a)) ** .75, math.cos(a)), 0, H * 1.0 * math.copysign(abs(math.sin(a)) ** .75, math.sin(a)))) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)]
@@ -342,7 +340,11 @@ def mat_tan(manh, mau):
     x = s.n('VectorMath', {0: o}, operation='LENGTH').outputs[1]
     f = s.doi(x, .0, .60, 1.25, .62, True)
     v = s.nhieu(o, 5, 3)
-    e = s.n('Emission', {'Color': (*mau, 1), 'Strength': s.toan('MULTIPLY', s.toan('MULTIPLY', f, manh), s.doi(v, .3, .7, .95, 1.05))}).outputs[0]
+    # lưới tổ ong mềm gắn trước chao: ánh sáng gom về phía ghế, ít tràn ra sàn và phông
+    g = s.n('NewGeometry')
+    c = s.toan('ABSOLUTE', s.n('VectorMath', {0: g.outputs['Incoming'], 1: g.outputs['Normal']}, operation='DOT_PRODUCT').outputs[1])
+    gom = s.toan('MAXIMUM', s.toan('MULTIPLY', s.toan('POWER', c, 3.2), 1.35), s.toan('MULTIPLY', s.n('LightPath').outputs['Is Glossy Ray'], .8))
+    e = s.n('Emission', {'Color': (*mau, 1), 'Strength': s.toan('MULTIPLY', s.toan('MULTIPLY', s.toan('MULTIPLY', f, manh), gom), s.doi(v, .3, .7, .95, 1.05))}).outputs[0]
     d = s.n('BsdfDiffuse', {'Color': (.62, .62, .60, 1)}).outputs[0]
     m = s.xong(s.n('AddShader', {0: e, 1: d}).outputs[0])
     m.cycles.emission_sampling = 'FRONT'

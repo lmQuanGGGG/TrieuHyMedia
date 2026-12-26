@@ -44,7 +44,15 @@ def goc_2():
     dich = (.95, -1.42, 1.22)
     xo, ng = huong_toi((x, y, cao + .215), dich)
     D.chan_c('chan-den-2', x, y, cao, xoay=70)
-    D.dau_fresnel('den-2', Tr(x, y, cao + .025) @ Rz(xo), ng, 1.12, 'den2', 420., 3200, 44, (62, 60, 40, 46))
+    D.dau_fresnel('den-2', Tr(x, y, cao + .025) @ Rz(xo), ng, 1.12, 'den2', 170., 3200, 42, (62, 60, 40, 46))
+    # viền sáng cho máy và chân ba: cùng chỗ, cùng hướng với đầu đèn nhưng chỉ rọi vào máy quay, để vệt sáng trên sàn không gắt (chỗ đó có chữ)
+    k = bpy.data.collections.new('nhan-vien-sang')
+    for o in bpy.data.objects:
+        if o.get('tram') == 'may-quay':
+            k.objects.link(o)
+    g = bpy.data.objects['den-2-roi']
+    v = D.nguon('den-2-vien', 'SPOT', g.matrix_world.copy(), 520., 3200, 'den2', spot_size=math.radians(42), spot_blend=.6, shadow_soft_size=.075)
+    v.light_linking.receiver_collection = k
     # dây đèn: rủ từ đuôi đầu đèn, quấn quanh cột hai vòng rồi xuống sàn, chạy về nẹp
     u = Rz(xo).to_3x3() @ Vector((0, -1, 0))
     q = Vector((x, y, 0))
@@ -82,7 +90,7 @@ def goc_5():
     G.ban_dung()
     nhom('ban-dung')
     z = .7402
-    D.den_ban('den-ban', 3.045, 2.845, z, -46, 'den5', 26.)
+    D.den_ban('den-ban', 3.045, 2.845, z, -46, 'den5', 40.)
     day_san('ban-day', [(3.50, 2.79, .80), (3.50, 2.93, .76), (3.52, 2.985, .60), (3.60, 2.99, .20), (3.72, 3.05), (3.95, 3.40), (4.36, 3.80), (4.40, 3.945, .06), (4.40, 3.945, .27)], .0036, '#161617', hat=5)
     day_san('ban-day-2', [(3.045, 2.92, .752), (3.05, 2.965, .748), (3.05, 2.995, .55), (3.06, 3.00, .16), (3.10, 3.12), (2.90, 3.50), (2.56, 3.84), (2.52, 3.945, .08), (2.52, 3.945, .27)], .0030, '#161617', hat=6)
     G.ghe_dau('ghe-dau', 3.05, 1.72, 24) if hasattr(G, 'ghe_dau') else None
