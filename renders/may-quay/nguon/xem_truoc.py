@@ -5,7 +5,7 @@ import os
 from PIL import Image
 
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-for bo, ks in (("ngang", (0, 20, 40, 52, 75, 81, 90)), ("doc", (0, 24, 46, 75))):
+for bo, ks in (("ngang", (0, 20, 40, 52, 75, 81, 90)), ("doc", (0,))):
     for k in ks:
         p = os.path.join(GOC, "out", bo, f"{k:03d}.webp")
         if not os.path.exists(p):

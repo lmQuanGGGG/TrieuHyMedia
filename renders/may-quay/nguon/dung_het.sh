@@ -6,6 +6,7 @@ set -e
 cd "$(dirname "$0")"
 PY=${PY:-python}; T=${MQ_TAM:-../tam}; export MQ_TAM=$T; mkdir -p "$T"
 viec=${*:-hoa_tiet toan_canh ngang doc nghi clap lup}
+$PY khung_json.py          # toạ độ lỗ khẩu độ tính thẳng từ hình học ống kính, bước ghép cần tệp này
 
 for v in $viec; do case $v in
 hoa_tiet)
@@ -34,5 +35,5 @@ lup)
   $PY lup.py --ra "$T/lup" --mau 256
   $PY lup.py --ghep "$T/lup" ;;
 esac; done
-$PY khung_json.py
+$PY xem_truoc.py
 $PY kiem.py

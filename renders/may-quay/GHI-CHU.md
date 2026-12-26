@@ -8,7 +8,7 @@ Tất cả dựng bằng Cycles chạy từ Python, không dùng công cụ AI t
 - **Khung ngang** 1600×1000, 96 khung; **khung dọc** 900×1600, 84 khung. Mốc nằm trong `khung.json` → `ngang.moc`, `doc.moc`.
 - Từ khung dừng trở đi (ngang 052, dọc 046) lỗ khẩu độ có alpha 0: đặt `public/home/team-briefing.jpg` ngay sau hình là thấy đội qua lỗ. Các khung trước đó đặc hoàn toàn.
 - Mỗi khung giải mã ra chừng 6 MB bộ nhớ: trang nên tải đủ tệp nhưng chỉ giải mã sẵn một cửa sổ 20 đến 30 khung quanh chỗ đang xem, nhất là trên điện thoại.
-- Trước khung dừng, tấm lót sau lá khẩu sáng dần lên màu giữa của ảnh đội, nên lúc chuyển từ khung đặc sang khung thủng không bị nháy. Ảnh phía sau nên phủ kín khung (`object-fit: cover`) và có sẵn từ khung 052.
+- Tám khung ngay trước khung dừng, chấm ở tâm lá khẩu sáng dần tới đúng màu phần ảnh đội nằm sau lỗ, nên lúc chuyển từ khung đặc sang khung thủng không bị nháy. Màu đó tính theo ảnh phủ kín khung, canh giữa (`object-fit: cover; object-position: center`), đặt sẵn từ khung 052. Đổi sang ảnh khác thì chạy lại `ghep.py` cho các khung 044 tới 051 (dọc 038 tới 045), không phải dựng lại.
 - `khung.json`: `lo` là lỗ khẩu độ, `vong` là vòng trước 114 mm, đều theo phần trăm khung. `bi_che: true` là lúc nhìn quá nghiêng, lỗ chưa thấy được, toạ độ chỉ là chỗ ước lượng.
 - `nghi-ngang-1/2.webp` cùng khung 000 và 052, `nghi-doc-1/2.webp` cùng khung 000 và 046, dựng lại ở cỡ lớn (không phóng từ khung nhỏ); đặt chồng lên khi người xem dừng cuộn. Hình 2 cũng thủng lỗ.
 - **Cờ-lắp**: `o.json` ghi từng ô theo phần trăm hình, đứng yên ở cả 16 khung. Chữ nên màu phấn (#F4F1EA độ đậm 85 đến 92%), không cần đổ bóng.
@@ -34,6 +34,7 @@ cd renders/may-quay/nguon && sh dung_het.sh
 - `may_quay.py`: máy quay tự nghĩ, đúng cỡ đời thật (vòng trước 114 mm, mặt kính 96 mm, thanh 15 mm, răng mô-đun 0,8, 11 lá khẩu).
 - `phan_chieu.py`: phản chiếu mặt kính dò tia chính xác qua bốn mặt cầu, tách khỏi lượt chính nên không có hạt và tan dần được ở đoạn đẩy vào.
 - `duong_may.py`: đường máy; `dung.py`: lượt chính (EXR); `ghep.py`: ghép, chỉnh màu, ghi WebP; `khung_json.py`: toạ độ lỗ khẩu độ và vòng trước; `mau.py`: một đường cong màu phim cho cả bộ.
+- `kiem.py`: tự kiểm đủ tệp, cỡ, dung lượng, lỗ trong suốt đúng chỗ, vùng chữ êm, không cháy, không chớp; `xem_truoc.py`: làm lại `preview/`.
 - `clap.py`, `lup.py`: cờ-lắp và kính lúp, mỗi tệp tự lo hình khối, hoạ tiết, ánh sáng, ghép.
 
 ## Quyết định đã tự chọn
@@ -46,5 +47,5 @@ cd renders/may-quay/nguon && sh dung_het.sh
 - **Lá khẩu chìm khi nhìn chéo**, hiện dần khi nhìn thẳng, và chỉ sáng hẳn lúc đẩy vào. Để hiện sớm thì thấu kính uốn mép lá thành vòng sáng lơ lửng, trông như đèn vòng.
 - Vận tốc máy vào ga và ra ga mềm, đoạn giữa đều: hai khung liền nhau không lệch quá 1,8 độ (ngang), 2 độ (dọc).
 - Hạt khử cố định một kiểu cho mọi khung, phông nền là ánh sáng chiếu trực tiếp nên không chớp khi tua chậm.
-- **Cờ-lắp** chiếm chừng 74% bề ngang hình để thanh gõ mở 24 độ vẫn nằm trọn trong khung; bảng 320×206 mm. Thanh gõ rơi nhanh dần như thật, không đều tay.
+- **Cờ-lắp** chiếm chừng 74% bề ngang hình để thanh gõ mở 24 độ vẫn nằm trọn trong khung; bảng 320×206 mm. Thanh gõ rơi nhanh dần như thật, không đều tay. Thanh dưới vát góc ở bản lề, chừa chỗ cho đuôi thanh trên xoay xuống như bảng thật.
 - **Kính lúp** nghiêng 45 độ, tay cầm xuống góc dưới phải; bóng tính như kính nhấc khỏi mặt phim 10 mm nên bóng mềm và lệch ra ngoài vành.
