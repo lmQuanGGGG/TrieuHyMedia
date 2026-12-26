@@ -26,13 +26,13 @@ export function WalkStage({ head, title, intro, corners }: Props) {
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
           <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/garden/v1/mo-doc.webp" />
-            <img className="stage-still" src="/fx/garden/v1/mo.webp" alt="" fetchPriority="high" />
+            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/garden/v2/mo-doc.webp" />
+            <img className="stage-still" src="/fx/garden/v2/mo.webp" alt="" fetchPriority="high" />
           </picture>
         </div>
         <div className="walk-head" data-cue={`-1 ${HEAD} 0.035`} style={{ "--on": 1 }}>{head}</div>
         <div className="walk-corners">
-          <h2 className="walk-label" data-cue={`${STOPS[0][0]} 2 0.03`}>{title}</h2>
+          <h2 className="walk-label" data-cue={STOPS.map(([from, to]) => `${from} ${to} 0.022`).join(", ")}>{title}</h2>
           <p className="walk-intro">{intro}</p>
           <ol>
             {corners.map(([name, line], i) => (

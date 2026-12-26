@@ -4,9 +4,11 @@ import type { Span } from "../ease";
 
 export const COUNT = 5;
 /** Lúc từng ngọn tắt ở đầu cảnh; ngọn cuối tắt trước. */
-export const OFF = [0.076, 0.07, 0.062, 0.054, 0.046] as const;
-export const OPEN: Span = [0, 0.056];
-export const TEAM: Span = [0.078, 0.166];
+export const OFF = [0.086, 0.08, 0.073, 0.066, 0.059] as const;
+export const OPEN: Span = [0, 0.05];
+/** Năm chấm đèn chỉ hiện khi chữ mở trang đã tan, vì hai thứ đứng cùng một chỗ. */
+export const DOTS: Span = [0.044, 1.1];
+export const TEAM: Span = [0.086, 0.168];
 
 const FIRST = 0.17, STEP = 0.147;
 /** Máy tới góc thứ `i`. */

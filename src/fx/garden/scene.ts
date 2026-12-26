@@ -24,8 +24,8 @@ vec3 finish(vec3 c[LAYERS], vec3 at, vec3 normal, int kind) {
   vec3 light = c[0];
   // Chỗ để chữ tối thêm một chút, như góc đó nằm ngoài vùng đèn.
   vec2 on = gl_FragCoord.xy / uFrame;
-  float far = mix(smoothstep(0.22, 1.02, length(on * vec2(1.15, 0.92))), smoothstep(0.04, 0.56, on.y), uLow);
-  light *= mix(1.0, mix(0.16, 1.0, far), uQuiet);
+  float far = mix(smoothstep(0.26, 1.04, length(on * vec2(1.1, 0.92))), smoothstep(0.04, 0.56, on.y), uLow);
+  light *= mix(1.0, mix(0.1, 1.0, far), uQuiet);
   // Mép trên cũng dịu xuống để hàng chữ đầu trang đọc được trên dàn đèn.
   light *= mix(1.0, 0.16, smoothstep(0.78, 0.98, on.y) * uQuiet);
   // Lúc xuyên qua sàn thì chỉ còn bóng tối trong lòng sàn.
@@ -36,7 +36,7 @@ vec3 finish(vec3 c[LAYERS], vec3 at, vec3 normal, int kind) {
 const Garden: Make<GardenData> = async (canvas) => {
   const gl = open(canvas), small = window.matchMedia("(max-width: 760px), (hover: none)").matches;
   let rig: Rig = window.innerWidth / Math.max(1, window.innerHeight) < 0.8 ? "m" : "d";
-  const room = await views(gl, { folder: "/fx/garden/v1", size: LENS[rig].wide, fillSize: 1280, set: rig, main: small ? 4 : 5, fill: small ? 4 : 5, borrow: rig === "m" && window.innerWidth / window.innerHeight > 0.62, start: rig === "m" ? [-0.32, -13.4, 1.75] : [-0.3, -12.2, 1.75], own: OWN, each: "undevelop(c)" });
+  const room = await views(gl, { folder: "/fx/garden/v2", size: LENS[rig].wide, fillSize: 1280, set: rig, main: small ? 4 : 5, fill: small ? 4 : 5, borrow: rig === "m" && window.innerWidth / window.innerHeight > 0.62, start: rig === "m" ? [-0.32, -13.4, 1.75] : [-0.3, -12.2, 1.75], own: OWN, each: "undevelop(c)" });
   void room.warm();
 
   const rails = Object.fromEntries(Object.entries(room.sheet.path ?? {}).map(([name, stops]) => {

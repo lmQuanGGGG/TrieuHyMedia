@@ -2,7 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { Arrow } from "@/src/components/Arrow";
-import { COUNT, GOAL, OFF, OPEN, say, TEAM, turn } from "@/src/fx/set/beats";
+import { DOTS, GOAL, OPEN, say, TEAM, turn } from "@/src/fx/set/beats";
 import type { SetData } from "@/src/fx/set/scene";
 import { useStage } from "@/src/fx/useStage";
 import { whole } from "@/src/lib/keep";
@@ -66,7 +66,7 @@ export function SetStage({ open, team, qualities, goal }: Props) {
           </article>
         ))}
 
-        <nav ref={switches} className="set-lamps" aria-label={team.title} data-cue={cue([OFF[COUNT - 1] - 0.02, 1.1], 0.012)}>
+        <nav ref={switches} className="set-lamps" aria-label={team.title} data-cue={cue(DOTS, 0.012)}>
           {qualities.map(([number, title], i) => <a key={number} href={`#lamp-${i + 1}`} data-lit=""><span>{title}</span></a>)}
         </nav>
 

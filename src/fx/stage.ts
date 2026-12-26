@@ -7,7 +7,7 @@ import { pacer, ready, sharpness } from "./gl";
 //   <section class="stage" style="--travel: 260">      cao = 260% màn hình + một màn hình
 //     <div class="stage-pin">                          khung dính
 //       <div class="stage-view" data-stage-view></div>   canvas được đặt vào đây
-//       <p class="cue" data-cue="0.1 0.3">…</p>          chữ hiện trong quãng 0.1 tới 0.3 của khu
+//       <p class="cue" data-cue="0.1 0.3">…</p>          chữ hiện trong quãng 0.1 tới 0.3 của khu; nhiều quãng thì cách nhau bằng dấu phẩy
 
 export type Tilt = { x: number; y: number };
 export type Frame = {
@@ -59,13 +59,16 @@ function later(work: () => void) {
   setTimeout(look, 300);
 }
 
-type Cue = { element: HTMLElement; from: number; to: number; fade: number };
+type Cue = { element: HTMLElement; spans: readonly { from: number; to: number; fade: number }[] };
 
 function readCues(section: HTMLElement): Cue[] {
-  return [...section.querySelectorAll<HTMLElement>("[data-cue]")].map((element) => {
-    const [from, to, fade] = (element.dataset.cue ?? "").split(" ").map(Number);
-    return { element, from, to, fade: fade || 0.03 };
-  });
+  return [...section.querySelectorAll<HTMLElement>("[data-cue]")].map((element) => ({
+    element,
+    spans: (element.dataset.cue ?? "").split(",").map((span) => {
+      const [from, to, fade] = span.trim().split(" ").map(Number);
+      return { from, to, fade: fade || 0.03 };
+    }),
+  }));
 }
 
 export function runStage<T>(section: HTMLElement, { make, data, pixels = 3.4e6, onFrame }: Options<T>): () => void {
@@ -172,11 +175,17 @@ export function runStage<T>(section: HTMLElement, { make, data, pixels = 3.4e6, 
       tilt.x += (aim.x - tilt.x) * (1 - Math.exp(-dt / 0.28));
       tilt.y += (aim.y - tilt.y) * (1 - Math.exp(-dt / 0.28));
       const frame: Frame = { p, enter: clamp01(1 - box.top / tall), leave: clamp01((tall - box.bottom) / tall), time, dt, tilt };
-      for (const { element, from, to, fade } of cues) {
-        const on = Math.min(smooth(clamp01((p - from) / fade)), smooth(clamp01((to - p) / fade)));
-        const shown = from <= 0 && p <= to ? Math.max(on, smooth(clamp01((to - p) / fade))) : to >= 1 && p >= from ? Math.max(on, smooth(clamp01((p - from) / fade))) : on;
+      for (const { element, spans } of cues) {
+        let shown = 0, way = "1";
+        for (const { from, to, fade } of spans) {
+          // Quãng chạm đầu hay cuối khu thì phía đó không mờ đi.
+          const on = Math.min(from <= 0 ? 1 : smooth(clamp01((p - from) / fade)), to >= 1 ? 1 : smooth(clamp01((to - p) / fade)));
+          if (on <= shown) continue;
+          shown = on;
+          way = p < (from + to) / 2 ? "1" : "-1";
+        }
         element.style.setProperty("--on", shown.toFixed(4));
-        element.style.setProperty("--way", p < (from + to) / 2 ? "1" : "-1");
+        element.style.setProperty("--way", way);
         element.toggleAttribute("data-off", shown < 0.01);
       }
       onFrame?.(frame);
@@ -199,9 +208,9 @@ export function runStage<T>(section: HTMLElement, { make, data, pixels = 3.4e6, 
     // Bấm Tab tới một nút đang ẩn thì cuộn tới đúng quãng có nút đó.
     const focus = (event: FocusEvent) => {
       const cue = cues.find(({ element }) => element.contains(event.target as Node));
-      if (!cue || !(event.target as Element).matches(":focus-visible") || (p >= cue.from && p <= cue.to)) return;
+      if (!cue || !(event.target as Element).matches(":focus-visible") || cue.spans.some(({ from, to }) => p >= from && p <= to)) return;
       const box = section.getBoundingClientRect(), room = box.height - pin.offsetHeight;
-      window.scrollTo({ top: window.scrollY + box.top + room * clamp01((Math.max(0, cue.from) + Math.min(1, cue.to)) / 2), behavior: "smooth" });
+      window.scrollTo({ top: window.scrollY + box.top + room * clamp01((Math.max(0, cue.spans[0].from) + Math.min(1, cue.spans[0].to)) / 2), behavior: "smooth" });
     };
 
     const near = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) void raise(); }, { rootMargin: "130% 0px" });

@@ -9,7 +9,11 @@ import { cross, dot, gaze, lens, minus, times, unit, type Mat4, type Vec3 } from
 // Khối: z hướng lên, đơn vị mét. Mỗi hình có thể gồm vài lớp (đèn phòng, đèn màn hình…) để trang tự cộng với cường độ tuỳ lúc.
 
 type Box = readonly [min: Vec3, max: Vec3];
-type MeshInfo = { vertices: number; triangles: number; position: number; index: number; wide: boolean; box: Box };
+type MeshInfo = {
+  vertices: number; triangles: number; position: number; index: number; wide: boolean; box: Box;
+  /** Chỗ bắt đầu của màu dự phòng (3 byte mỗi đỉnh, mã hoá như hình): dùng ở chỗ không hình nào chụp tới. */
+  color?: number;
+};
 export type Node = { mesh: number; kind: string; name: string; matrix: readonly number[]; station?: number };
 export type Shot = {
   /** Tên tệp không đuôi; nhiều lớp thì mỗi lớp một tên. */
@@ -95,14 +99,17 @@ const NEAR = 0.04, FAR = 90;
 
 const VERTEX = `#version 300 es
 layout(location = 0) in vec3 aAt;
+layout(location = 1) in vec4 aBase;
 uniform mat4 uNode, uCamera, uMove;
 // centroid: điểm ảnh nằm vắt ngang mép vật thì lấy chỗ ở trong mép, không thì vị trí văng ra ngoài vật và lấy nhầm màu nền.
 centroid out vec3 vAt, vHere;
+centroid out vec4 vBase;
 invariant gl_Position;
 void main() {
   vec4 at = uNode * vec4(aAt, 1.0), here = uMove * at;
   vAt = at.xyz;
   vHere = here.xyz;
+  vBase = aBase;
   gl_Position = uCamera * here;
 }`;
 
@@ -116,6 +123,8 @@ precision highp int;
 precision highp sampler2DArray;
 #define LAYERS ${layers}
 centroid in vec3 vAt, vHere;
+// Màu dự phòng gắn sẵn ở từng đỉnh; a = 0 là khối này không có.
+centroid in vec4 vBase;
 uniform sampler2DArray uPhoto, uDeep, uSpare, uSpareDeep;
 uniform mat4 uShot[${main}], uFill[${fill}];
 uniform float uShare[${main}], uGain[${main}], uPart[${main}], uHelp[${fill}];
@@ -272,6 +281,12 @@ void main() {
     owed = max(owed, 1e-20);
     // Chỉ có mặt lưng (lòng chụp đèn trắng mà hình chụp vỏ ngoài đen), hay chỉ có màu dính viền: mượn được màu ngay cạnh trên cùng mặt thì bỏ hẳn màu ấy đi.
     if (need < 1.0 && front < 0.5) need = 0.0;
+    // Quanh đó không có chỗ nào cùng mặt phẳng mà thấy được thì màu mượn chỉ là màu của vật khác: thay bằng màu dự phòng của chính nó.
+    if (vBase.a > 0.5) {
+      float blind = 1.0 - smoothstep(0.02, 0.2, same);
+      loan[0] = mix(loan[0] / owed, each(vBase.rgb), blind) * owed;
+      same = max(same, 0.2 * blind);
+    }
     float swap = need > 0.0 ? 0.0 : smoothstep(0.02, 0.12, same);
     if (swap > 0.0) {
       for (int l = 0; l < LAYERS; l++) sum[l] = mix(sum[l] / max(weight, 1e-20), loan[l] / owed, swap);
@@ -354,9 +369,15 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, corners);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 3, gl.UNSIGNED_SHORT, true, 6, info.position);
+    if (info.color !== undefined) {
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 3, gl.UNSIGNED_BYTE, true, 3, info.color);
+    }
     return shape;
   });
   gl.bindVertexArray(null);
+  // Khối không có màu dự phòng thì mọi đỉnh nhận giá trị này.
+  gl.vertexAttrib4f(1, 0, 0, 0, 0);
   const nodes = sheet.nodes.map((node) => {
     const [lo, hi] = sheet.meshes[node.mesh].box;
     const matrix = times(new Float32Array(node.matrix), new Float32Array([hi[0] - lo[0], 0, 0, 0, 0, hi[1] - lo[1], 0, 0, 0, 0, hi[2] - lo[2], 0, lo[0], lo[1], lo[2], 1]));
