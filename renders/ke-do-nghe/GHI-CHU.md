@@ -37,6 +37,8 @@ Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, m
 - Tấm chắn nắng và dải trời phía sau máy không xuất khối, máy quay không thấy.
 - Hai mươi hình bù chọn bằng máy: lấy mẫu mặt khối, tìm chỗ không mốc nào thấy, rồi lần lượt chọn vị trí máy che được nhiều nhất, chia đều cho tám trạm (`ma/bu.json`). Phần còn khuất chủ yếu là mặt trong giữa các tờ giấy, không góc nào thấy được.
 - Tia sáng dội lần hai dùng màu phẳng của từng vật liệu thay cho vân chi tiết, nhanh gần gấp đôi; đo ở trạm 5 thì chỉ lệch trung bình 0,5 trên 255. Đặt `CHAM=1` nếu muốn tính đủ.
+- Vết trét tay trên tường là một ảnh cao độ phủ trọn 19 m, không lặp lại chỗ nào.
+- `check.py` đo hai thứ: màu (hai hình gần nhất chiếu lên khối so với hình dựng thật) và viền (đường bao từng vật trong khối so với nét trong hình thật). Chỉ đo màu thì không đủ: đồ vật dời 5 tới 10 mm vẫn cho màu gần như cũ. Đã cố tình làm sai để thử: dời đồ vật 5 mm, nâng cả cảnh 4 mm, góc máy sai 1,2 %, ma trận xếp sai chiều, lần nào cũng báo `XEM LẠI`.
 - Tờ phân cảnh vẽ chì sinh từ ảnh thật của công ty: tách nét theo ảnh và theo ảnh chiều sâu của `renders/chieu-sau/`, rồi rung nét như vẽ tay.
 
 ## Chạy lại
