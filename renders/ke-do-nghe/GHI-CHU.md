@@ -44,6 +44,7 @@ Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, m
 - Vết trét tay trên tường là một ảnh cao độ phủ trọn 19 m, không lặp lại chỗ nào.
 - `check.py` đo ba thứ ở mỗi chỗ giữa hai mốc, so hình chiếu lên khối với hình Cycles dựng thật tại đó: màu; xê dịch của các mảng hình; và viền, tức đường bao từng vật tính từ khối có nằm đúng chỗ hình thật đổi màu hay không. Chỉ đo màu thì không đủ: đồ vật dời 5 tới 10 mm vẫn cho màu gần như cũ. Đã cố tình làm sai để thử: dời đồ vật 3 mm, 5 mm, nâng cả cảnh 4 mm, góc máy sai 1,2 %, ma trận xếp sai chiều, lần nào cũng báo `XEM LẠI`.
 - Mọi món đều đã đo bằng mã là chạm mặt kệ hoặc tựa vào tường, vật bên cạnh, hở không quá 0,2 mm, nên phóng to không thấy đồ lơ lửng.
+- Chữ trên kịch bản, bảng lịch quay, thẻ mẫu màu là nét ghép ngẫu nhiên xếp theo khuôn chữ đánh máy: nhìn từ xa ra trang in thật, phóng to không đọc được chữ nào. Bảng lịch có số cảnh, số vai theo hàng, tên bối cảnh xoay dọc; mỗi dải một nội dung, không dải nào lặp.
 - Tờ phân cảnh vẽ chì sinh từ ảnh thật của công ty: tách nét theo ảnh và theo ảnh chiều sâu của `renders/chieu-sau/`, rồi rung nét như vẽ tay.
 
 ## Chạy lại
