@@ -451,15 +451,17 @@ def tram1(X):
     # mối gấp dọc thân
     P = [(r(t) + .0006, 0, t) for t in np.linspace(.034, L - .026, 24)]
     moi = ong('moi', P, 1.0, tiet=[(.0010 * a, .0034 * b) for a, b in ((-1, -1), (1, -.8), (1, .8), (-1, 1))])
-    # quai thép cong tán đinh, đặt ở đỉnh khi loa nằm
+    # quai thép cong tán đinh, đặt ở đỉnh khi loa nằm; hai chân nằm sát theo độ dốc của thân
     ta, tb = .205, .365
     ra, rb = r(ta), r(tb)
-    Q = [(ra + .0008, 0, ta - .026), (ra + .0012, 0, ta - .004), (ra + .011, 0, ta + .004), (ra + .043, 0, ta + .016), (ra + .054, 0, ta + .046), (rb + .042, 0, tb - .044), (rb + .036, 0, tb - .014), (rb + .012, 0, tb - .003), (rb + .0014, 0, tb + .005), (rb + .0060, 0, tb + .027)]
+    chan = lambda t: (r(t) + .0009, 0, t)                 # đường giữa bản thép dày 2,8 mm, mặt dưới ăn vào thân nửa mm
+    Q = [chan(ta - .026), chan(ta - .015), chan(ta - .004), (ra + .011, 0, ta + .004), (ra + .043, 0, ta + .016), (ra + .054, 0, ta + .046), (rb + .042, 0, tb - .044), (rb + .036, 0, tb - .014), (rb + .012, 0, tb - .003), chan(tb + .005), chan(tb + .016), chan(tb + .027)]
     quai = ong('quai', duong_cong(Q, 7), 1.0, tiet=[(.0014 * a, .0105 * b) for a, b in ((-1, -.85), (-.4, -1), (.4, -1), (1, -.85), (1, .85), (.4, 1), (-.4, 1), (-1, .85))])
     dinh = tien('dinh', vat([(0, .0030), (.0034, .0026), (.0050, 0)], [0, .002, 0], 3), 14)
     ds = [(than, Matrix(), None), (mieng, Matrix(), None), (moi, Rz(0), 0), (quai, Rz(-90), 0)]
-    for t, k in ((ta - .015, 1), (tb + .017, 1)):
-        ds.append((dinh, Rz(-90) @ Tr(r(t) + .0022 + (.0035 if t > .3 else 0), 0, t) @ Ry(90), 3))
+    for t in (ta - .015, tb + .016):
+        doc = math.degrees(math.atan((r(t + .002) - r(t - .002)) / .004))
+        ds.append((dinh, Rz(-90) @ Tr(r(t) + .0020, 0, t) @ Ry(90 + doc), 3))
     me = gop('loa', ds)
     # gộp làm mất thuộc tính nên ghi lại theo thứ tự đỉnh
     s2 = np.zeros(len(me.vertices), np.float32)
@@ -618,10 +620,10 @@ def tram3(X):
     # ---- cuộn cáp dựa tường, đai vải cam đất
     rs = random.Random(5)
     P = []
-    vong = 7
-    for i in range(vong * 42 + 1):
-        t = 2 * math.pi * i / 42
-        k = i / 42
+    vong, m = 7, 60
+    for i in range(round((vong - .5) * m) + 1):                # sáu vòng rưỡi: vòng cuối dừng ở bên trái, đang đi xuống
+        t = 2 * math.pi * i / m
+        k = i / m
         R = .113 + .0065 * math.sin(k * 2.3) + .004 * math.sin(t * 2 + k)
         P.append(Vector((R * math.cos(t), R * math.sin(t) * .97, -.012 + .0042 * (k - vong / 2) + .0026 * math.sin(3 * t + 1.9 * k))))
     cu = tua(X + .690, -.108, 20) @ Tr(0, .1195, .010)
@@ -631,29 +633,20 @@ def tram3(X):
     a = P[0]
     dau = [a + Vector((.004, -.030, -.028)), a + Vector((.010, -.070, -.068)), Vector((X + .800, -.215, ZK + .0052)), Vector((X + .752, -.292, ZK + .0044)), Vector((X + .672, -.318, ZK + .0044)), Vector((X + .612, -.300, ZK + .0044))]
     cuoi = P[-1]
-    toi = [cuoi + Vector((-.010, -.022, -.030)), Vector((X + .760, -.130, ZK + .012)), Vector((X + .640, -.150, ZK + .0046)), Vector((X + .500, -.215, ZK + .0046)), Vector((X + .430, -.250, ZK + .010)), Vector((X + .398, -.268, ZK + .090)), Vector((X + .388, -.296, ZK + .190)), Vector((X + .384, -.306, ZK + .262))]
-    dg = duong_cong(list(reversed(dau)), 8)[:-1] + P + duong_cong(toi, 8)
+    toi = [cuoi + Vector((.002, -.016, -.044)), Vector((X + .572, -.152, ZK + .036)), Vector((X + .550, -.200, ZK + .0070)), Vector((X + .505, -.238, ZK + .0044)), Vector((X + .452, -.252, ZK + .0080)), Vector((X + .417, -.259, ZK + .048)), Vector((X + .396, -.282, ZK + .130)), Vector((X + .388, -.298, ZK + .200)), Vector((X + .384, -.306, ZK + .262))]
+    dg = duong_cong(list(reversed(dau)) + P[::5] + toi, 6)                  # một đường cong liền từ đầu nối tới màn hình
     dg = [Vector((p.x, p.y, max(p.z, ZK + .0041))) for p in dg]             # đường cong không được lún xuống mặt kệ
     dat('cap', ong('cap', dg, .0040, 10), cap, tron=60)
     dn = tien('dn', vat([(0, 0), (.0062, 0), (.0070, .001), (.0070, .010), (.0058, .0115), (.0058, .023), (.0048, .026), (.0042, .038)], [0, .0006, .0006, .001, .0006, .001, .002, 0], 2), 20)
     h = (dau[-1] - dau[-2]).normalized()
     dat('dau-noi', dn, V.thep('#C9C6BE', .2), Matrix.Translation(dau[-1] + h * .036 + Vector((0, 0, .0030))) @ (-h).to_track_quat('Z', 'Y').to_matrix().to_4x4(), tron=35)
-    # đai vải quấn quanh cuộn ở đỉnh
-    da = [(.0215 * math.cos(t), .0215 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 25)]
-    VV, FF = [], []
-    for i, (p, q) in enumerate(da):
-        for s in (-.011, .011):
-            VV.append((s, .1130 + p * .84, -.012 + q * .92 + .0006 * i / 24))
-    for i in range(24):
-        FF.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
-    g = len(VV)
-    for i in range(9):
-        u = i / 8
-        for s in (-.011, .011):
-            VV.append((s + .002 * u, .1325 + .010 * u - .036 * u * u, .0085 + .010 * u))
-    for i in range(8):
-        FF.append((g + 2 * i, g + 2 * i + 1, g + 2 * i + 3, g + 2 * i + 2))
-    dat('dai-vai', luoi('dai-vai', VV, FF), V.vai('#C6572B'), cu @ Rz(24), tron=60)
+    # đai vải quấn quanh cuộn ở đỉnh, đầu đai dán chồng lên vòng đầu, mép hơi bung
+    D = []
+    for t in np.linspace(0, 2 * math.pi + 1.75, 40):
+        q = max(0., (t - 2 * math.pi) / 1.75)
+        R = .0215 + .0021 * t / (2 * math.pi) + .0052 * q ** 2.5
+        D.append(Vector((.0012 * q, .1130 + R * math.cos(t) * .84, -.012 + R * math.sin(t) * .92)))
+    dai_day('dai-vai', D, .022, .0015, V.vai('#C6572B'), Vector((1, 0, 0)), 1, cu @ Rz(24))
 
 
 # ================================================================= trạm 4: mẫu màu xoè quạt và phim lọc
