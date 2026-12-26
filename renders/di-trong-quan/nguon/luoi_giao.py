@@ -43,8 +43,10 @@ def chia_mat(q, t, lo, hi, to):
 
 
 SAN = ('san-go-khoi', 'san-quan', 'san-van-phong', 'san-hanh-lang', 'san-tren', 'dat-vuon')
+THAM = ('tham-quan', 'vp-tham', 'tren-tham')
 def rong(ten):
-    """Mặt rộng nhất cho phép (mét vuông) theo tên lưới. Sàn chia mau nhất vì bóng chân ghế nằm ở đó."""
+    """Mặt rộng nhất cho phép (mét vuông) theo tên lưới. Thảm và sàn chia mau nhất vì bóng chân ghế và các ô màu của thảm nằm ở đó."""
     if ten in ('dat-xa', 'nha-xa', 'troi', 'kinh', 'kinh-tren', 'quan-ti-vi'): return None
     if ten == 'dat-vuon': return .07
+    if ten in THAM: return .02
     return .034 if ten in SAN else .16 if ten.startswith(('tuong', 'rao')) else .3

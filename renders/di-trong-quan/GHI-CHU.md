@@ -2,7 +2,7 @@
 
 Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc bàn dài, qua cửa gỗ và hành lang vào văn phòng TRIEU HY MEDIA, rồi nâng thẳng lên xuyên sàn tầng trên. Toàn bộ là khối dựng bằng Python, ánh sáng tính bằng Cycles (Blender), không dùng công cụ AI tạo ảnh. Kích thước và màu lấy từ bốn ảnh thật `public/hy-garden/front-yard.jpg`, `coffee-workspace.jpg`, `trieu-hy-office.jpg`, `upstairs-workspace.jpg`.
 
-**Tình trạng:** xong, mọi tệp là bản cuối. Khối 255.364 tam giác, `mesh.bin` 2,24 MB, trong đó 0,42 MB là màu dự phòng. Đủ 52 hình, `views.json` ghi cỡ (`size`) từng hình.
+**Tình trạng:** xong, mọi tệp là bản cuối. Khối 258.716 tam giác, `mesh.bin` 2,28 MB, trong đó 0,42 MB là màu dự phòng. Đủ 52 hình, `views.json` ghi cỡ (`size`) từng hình.
 
 - [x] Khối, vật liệu, ánh sáng, đường máy đã bắn tia kiểm tra
 - [x] Đợt 1: 16 hình ngang, đã lên thẳng 2240×1400
@@ -68,7 +68,7 @@ màu = (tổng(trọng số × màu hình) + n × màu đỉnh) / (tổng trọn
 n = trường `nen` của nút trong scene.json, không có thì 0,0001
 ```
 
-Điểm nào hình thấy rõ thì không đổi. Điểm chỉ thấy sát mép vật khác thì hết vệt viền (viền lá in lên trời là lỗi dễ thấy nhất). Điểm không hình nào thấy thì ra màu tường, màu lá thay vì vệt đen. Vòm trời mang `nen` 0,02 vì chỉ là dải màu trơn. Các chụp đèn mang `nen` 0,2: thành đèn dày hơn 1 mm nên bản đồ độ sâu hay nhìn nhầm mặt đen ngoài với lòng trắng, mà lòng đèn thì trơn một màu, màu đỉnh đủ dùng. Mức 0,0001, hệ số 0,4 của hình bù và các con số ở phần trên chọn bằng cách đo với 51 góc dựng thật rải dọc hai đường; xê dịch gấp đôi hay một nửa thì kết quả gần như không đổi. Mặt sàn, tường, trần rộng đã chia nhỏ (sàn khoảng 25 cm, tường khoảng 50 cm) để màu ở đỉnh bám được bóng đổ quanh chân ghế. Trang nào không cần thì bỏ qua trường này, phần vị trí và chỉ số vẫn y như kệ đồ nghề.
+Điểm nào hình thấy rõ thì không đổi. Điểm chỉ thấy sát mép vật khác thì hết vệt viền (viền lá in lên trời là lỗi dễ thấy nhất). Điểm không hình nào thấy thì ra màu tường, màu lá thay vì vệt đen. Vòm trời mang `nen` 0,02 vì chỉ là dải màu trơn. Các chụp đèn mang `nen` 0,2: thành đèn dày hơn 1 mm nên bản đồ độ sâu hay nhìn nhầm mặt đen ngoài với lòng trắng, mà lòng đèn thì trơn một màu, màu đỉnh đủ dùng. Mức 0,0001, hệ số 0,4 của hình bù và các con số ở phần trên chọn bằng cách đo với 51 góc dựng thật rải dọc hai đường; xê dịch gấp đôi hay một nửa thì kết quả gần như không đổi. Mặt sàn, thảm, tường, trần rộng đã chia nhỏ (sàn và thảm 20 tới 25 cm, tường khoảng 50 cm) để màu ở đỉnh bám được bóng đổ quanh chân ghế và các ô màu của thảm. Trang nào không cần thì bỏ qua trường này, phần vị trí và chỉ số vẫn y như kệ đồ nghề.
 
 ### Lúc xuyên sàn tầng trên
 
@@ -88,9 +88,9 @@ Tối hẳn khi mắt nằm trong lớp sàn, sáng đủ khi cách trần hoặ
 | --- | --- | --- | --- | --- | --- |
 | ngang p = 0,130 | sân vườn | 98,4% | 0,08 | 3,1 | 3,1% |
 | ngang p = 0,425 | góc cà phê | 99,3% | 0,10 | 2,5 | 4,3% |
-| ngang p = 0,645 | cửa văn phòng | 99,7% | 0,10 | 2,5 | 1,7% |
-| ngang p = 0,930 | tầng trên | 99,4% | 0,07 | 2,0 | 1,3% |
-| dọc p = 0,200 | sân vườn | 99,9% | 0,07 | 2,8 | 1,1% |
+| ngang p = 0,645 | cửa văn phòng | 99,7% | 0,10 | 2,5 | 1,6% |
+| ngang p = 0,930 | tầng trên | 99,4% | 0,06 | 2,0 | 1,3% |
+| dọc p = 0,200 | sân vườn | 99,9% | 0,07 | 2,8 | 1,0% |
 | dọc p = 0,360 | góc cà phê | 99,8% | 0,17 | 2,7 | 2,3% |
 
 Đo rộng hơn, lệch trung bình trên cả khung (/255):

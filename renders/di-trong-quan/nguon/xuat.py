@@ -6,6 +6,7 @@ import sys, os, json, hashlib, pickle, subprocess, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 D_ = os.path.dirname(os.path.abspath(__file__)); TEX = os.environ.get('TEX', '/tmp/tex'); KHO = os.path.join(TEX, 'nhe'); BAN = 'v3'
 import numpy as np
+import luoi_giao
 SAI = .0026
 
 
@@ -99,7 +100,7 @@ def xuat(ra, C=None):
         tung.append((len(T) * len(m['M']), len(m['M']), m['ten'])); loai = {'kinh': 'glass', 'tv': 'tv'}.get(m['loai'], 'static')
         if m['ten'] == 'kinh-tren': loai = 'static'          # vách kính mặt tiền tầng trên: từ sân chỉ thấy trời soi, nên cho hình chiếu thẳng lên tấm kính, không để lọt vào đồ phía sau
         if loai == 'static' and len(m['M']) == 1:
-            W = V @ m['M'][0][:3, :3].T + m['M'][0][:3, 3]; a, b = W.min(0), W.max(0); v = vung((a + b) / 2, (b - a).max()) if not m['ten'].startswith(('dat', 'san-', 'nha-xa', 'rao', 'tuong', 'kinh-tren')) or m['ten'].startswith(('san-sofa', 'san-do', 'san-ban', 'san-binh')) else None
+            W = V @ m['M'][0][:3, :3].T + m['M'][0][:3, 3]; a, b = W.min(0), W.max(0); v = vung((a + b) / 2, (b - a).max()) if not (m['ten'].startswith(('dat', 'san-', 'nha-xa', 'rao', 'tuong', 'kinh-tren')) or m['ten'] in luoi_giao.THAM) or m['ten'].startswith(('san-sofa', 'san-do', 'san-ban', 'san-binh')) else None
             if v: gom.setdefault(v, []).append((W, T)); continue
             i = them(m['ten'], W, T); nut(i, 'static', np.eye(4), name=m['ten']); continue
         if loai == 'glass': gom.setdefault('kinh', []).append((V @ m['M'][0][:3, :3].T + m['M'][0][:3, 3], T)); continue
