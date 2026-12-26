@@ -10,88 +10,385 @@
  },
  "encoding": "y = clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14), 0, 1) ** (1/2.2), c = anh tuyen tinh * exposure",
  "combine": "linear(a) + t * linear(b)",
+ "segments": {
+  "d": [
+   {
+    "p": [0.0, 0.1],
+    "lamps": ["nen"],
+    "use": [
+     [
+      "d-00",
+      ["a"]
+     ],
+     [
+      "d-01",
+      ["a"]
+     ]
+    ]
+   },
+   {
+    "p": [0.1, 0.2],
+    "lamps": ["nen"],
+    "use": [
+     [
+      "d-01",
+      ["a"]
+     ],
+     [
+      "d-02",
+      ["a"]
+     ],
+     [
+      "d-00",
+      ["a"]
+     ]
+    ]
+   },
+   {
+    "p": [0.2, 0.3],
+    "lamps": ["nen", "den1"],
+    "use": [
+     [
+      "d-02",
+      ["a", "b"]
+     ],
+     [
+      "d-03",
+      ["a"]
+     ],
+     [
+      "d-11",
+      ["s1"]
+     ],
+     [
+      "d-04",
+      ["a"]
+     ]
+    ]
+   },
+   {
+    "p": [0.3, 0.37],
+    "lamps": ["nen", "den1"],
+    "use": [
+     [
+      "d-03",
+      ["a"]
+     ],
+     [
+      "d-04",
+      ["a"]
+     ],
+     [
+      "d-11",
+      ["s1"]
+     ]
+    ]
+   },
+   {
+    "p": [0.37, 0.46],
+    "lamps": ["nen", "den1", "den2"],
+    "use": [
+     [
+      "d-04",
+      ["a", "b"]
+     ],
+     [
+      "d-05",
+      ["a"]
+     ]
+    ]
+   },
+   {
+    "p": [0.46, 0.54],
+    "lamps": ["nen", "den1", "den2"],
+    "use": [
+     [
+      "d-05",
+      ["a"]
+     ],
+     [
+      "d-06",
+      ["a"]
+     ]
+    ]
+   },
+   {
+    "p": [0.54, 0.63],
+    "lamps": ["nen", "den1", "den2", "den3"],
+    "use": [
+     [
+      "d-06",
+      ["a", "b"]
+     ],
+     [
+      "d-07",
+      ["a"]
+     ],
+     [
+      "d-04",
+      ["s3"]
+     ],
+     [
+      "d-00",
+      ["s3"]
+     ]
+    ]
+   },
+   {
+    "p": [0.63, 0.7],
+    "lamps": ["nen", "den1", "den2", "den3"],
+    "use": [
+     [
+      "d-07",
+      ["a"]
+     ],
+     [
+      "d-08",
+      ["a"]
+     ],
+     [
+      "d-00",
+      ["s3"]
+     ]
+    ]
+   },
+   {
+    "p": [0.7, 0.79],
+    "lamps": ["nen", "den1", "den2", "den3", "den4"],
+    "use": [
+     [
+      "d-08",
+      ["a", "b"]
+     ],
+     [
+      "d-09",
+      ["a"]
+     ],
+     [
+      "d-05",
+      ["s4"]
+     ],
+     [
+      "d-10",
+      ["a"]
+     ]
+    ]
+   },
+   {
+    "p": [0.79, 0.86],
+    "lamps": ["nen", "den1", "den2", "den3", "den4"],
+    "use": [
+     [
+      "d-09",
+      ["a"]
+     ],
+     [
+      "d-10",
+      ["a"]
+     ],
+     [
+      "d-05",
+      ["s4"]
+     ]
+    ]
+   },
+   {
+    "p": [0.86, 1.0],
+    "lamps": ["nen", "den1", "den2", "den3", "den4", "den5"],
+    "use": [
+     [
+      "d-10",
+      ["a", "b"]
+     ],
+     [
+      "d-11",
+      ["a"]
+     ],
+     [
+      "d-05",
+      ["s5"]
+     ],
+     [
+      "d-04",
+      ["s5"]
+     ],
+     [
+      "d-09",
+      ["s5"]
+     ],
+     [
+      "d-00",
+      ["a", "b"]
+     ]
+    ]
+   }
+  ],
+  "m": [
+   {
+    "p": [0.0, 0.1],
+    "lamps": ["nen"],
+    "use": [
+     [
+      "m-00",
+      ["a"]
+     ],
+     [
+      "m-01",
+      ["a"]
+     ],
+     [
+      "m-11",
+      ["s0"]
+     ]
+    ]
+   },
+   {
+    "p": [0.1, 0.2],
+    "lamps": ["nen"],
+    "use": [
+     [
+      "m-01",
+      ["a"]
+     ],
+     [
+      "m-02",
+      ["a"]
+     ]
+    ]
+   },
+   {
+    "p": [0.2, 0.3],
+    "lamps": ["nen", "den1"],
+    "use": [
+     [
+      "m-02",
+      ["a", "b"]
+     ],
+     [
+      "m-01",
+      ["s1"]
+     ]
+    ]
+   },
+   {
+    "p": [0.3, 0.37],
+    "lamps": ["nen", "den1"],
+    "use": [
+     [
+      "m-04",
+      ["a"]
+     ],
+     [
+      "m-00",
+      ["s1"]
+     ],
+     [
+      "m-01",
+      ["s1"]
+     ]
+    ]
+   },
+   {
+    "p": [0.37, 0.46],
+    "lamps": ["nen", "den1", "den2"],
+    "use": [
+     [
+      "m-04",
+      ["a", "b"]
+     ]
+    ]
+   },
+   {
+    "p": [0.46, 0.54],
+    "lamps": ["nen", "den1", "den2"],
+    "use": [
+     [
+      "m-04",
+      ["a", "b"]
+     ]
+    ]
+   },
+   {
+    "p": [0.54, 0.63],
+    "lamps": ["nen", "den1", "den2", "den3"],
+    "use": []
+   },
+   {
+    "p": [0.63, 0.7],
+    "lamps": ["nen", "den1", "den2", "den3"],
+    "use": []
+   },
+   {
+    "p": [0.7, 0.79],
+    "lamps": ["nen", "den1", "den2", "den3", "den4"],
+    "use": []
+   },
+   {
+    "p": [0.79, 0.86],
+    "lamps": ["nen", "den1", "den2", "den3", "den4"],
+    "use": []
+   },
+   {
+    "p": [0.86, 1.0],
+    "lamps": ["nen", "den1", "den2", "den3", "den4", "den5"],
+    "use": [
+     [
+      "m-11",
+      ["a"]
+     ],
+     [
+      "m-01",
+      ["a", "b"]
+     ],
+     [
+      "m-00",
+      ["a", "b"]
+     ]
+    ]
+   }
+  ]
+ },
  "views": [
   {
    "name": "d-00",
    "set": "d",
    "ready": true,
    "fovX": 66.0,
-   "size": [
-    1600,
-    1000
-   ],
-   "eye": [
-    0.5,
-    -6.6,
-    1.62
-   ],
-   "look": [
-    0.0,
-    2.0,
-    1.3
-   ],
+   "size": [1600, 1000],
+   "eye": [0.5, -6.6, 1.62],
+   "look": [0.0, 2.0, 1.3],
    "p": 0.0,
-   "layers": [
-    "a",
-    "b"
-   ],
+   "layers": ["a", "b"],
    "files": {
     "a": "views/d-00-a.webp",
-    "b": "views/d-00-b.webp"
+    "b": "views/d-00-b.webp",
+    "s3": "views/d-00-s3.webp"
    },
    "lamps": {
-    "a": [
-     "nen"
-    ],
-    "b": [
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen"],
+    "b": ["den1", "den2", "den3", "den4", "den5"],
+    "s3": ["nen", "den1", "den2", "den3"]
    },
-   "stop": true
+   "stop": true,
+   "extra": ["s3"]
   },
   {
    "name": "d-01",
    "set": "d",
    "ready": true,
    "fovX": 66.0,
-   "size": [
-    1600,
-    1000
-   ],
-   "eye": [
-    -0.6,
-    -4.4,
-    1.6
-   ],
-   "look": [
-    -1.6,
-    1.6,
-    1.15
-   ],
+   "size": [1600, 1000],
+   "eye": [-0.6, -4.4, 1.6],
+   "look": [-1.6, 1.6, 1.15],
    "p": 0.1,
-   "layers": [
-    "a",
-    "b"
-   ],
+   "layers": ["a", "b"],
    "files": {
     "a": "views/d-01-a.webp",
     "b": "views/d-01-b.webp"
    },
    "lamps": {
-    "a": [
-     "nen"
-    ],
-    "b": [
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen"],
+    "b": ["den1", "den2", "den3", "den4", "den5"]
    }
   },
   {
@@ -99,36 +396,18 @@
    "set": "d",
    "ready": true,
    "fovX": 66.0,
-   "size": [
-    1600,
-    1000
-   ],
-   "eye": [
-    -1.5,
-    -1.1,
-    1.5
-   ],
-   "look": [
-    -3.65,
-    1.85,
-    0.95
-   ],
+   "size": [1600, 1000],
+   "eye": [-1.5, -1.1, 1.5],
+   "look": [-3.65, 1.85, 0.95],
    "p": 0.2,
-   "layers": [
-    "a",
-    "b"
-   ],
+   "layers": ["a", "b"],
    "files": {
     "a": "views/d-02-a.webp",
     "b": "views/d-02-b.webp"
    },
    "lamps": {
-    "a": [
-     "nen"
-    ],
-    "b": [
-     "den1"
-    ]
+    "a": ["nen"],
+    "b": ["den1"]
    },
    "stop": true
   },
@@ -137,32 +416,16 @@
    "set": "d",
    "ready": true,
    "fovX": 66.0,
-   "size": [
-    1600,
-    1000
-   ],
-   "eye": [
-    -0.9,
-    -2.4,
-    1.56
-   ],
-   "look": [
-    -0.6,
-    1.4,
-    1.1
-   ],
+   "size": [1600, 1000],
+   "eye": [-0.9, -2.4, 1.56],
+   "look": [-0.6, 1.4, 1.1],
    "p": 0.3,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/d-03-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1"
-    ]
+    "a": ["nen", "den1"]
    }
   },
   {
@@ -170,111 +433,65 @@
    "set": "d",
    "ready": true,
    "fovX": 66.0,
-   "size": [
-    1600,
-    1000
-   ],
-   "eye": [
-    0.15,
-    -2.9,
-    1.62
-   ],
-   "look": [
-    1.15,
-    0.8,
-    1.12
-   ],
+   "size": [1600, 1000],
+   "eye": [0.15, -2.9, 1.62],
+   "look": [1.15, 0.8, 1.12],
    "p": 0.37,
-   "layers": [
-    "a",
-    "b"
-   ],
+   "layers": ["a", "b"],
    "files": {
     "a": "views/d-04-a.webp",
-    "b": "views/d-04-b.webp"
+    "b": "views/d-04-b.webp",
+    "s3": "views/d-04-s3.webp",
+    "s5": "views/d-04-s5.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1"
-    ],
-    "b": [
-     "den2"
-    ]
+    "a": ["nen", "den1"],
+    "b": ["den2"],
+    "s3": ["nen", "den1", "den2", "den3"],
+    "s5": ["nen", "den1", "den2", "den3", "den4", "den5"]
    },
-   "stop": true
+   "stop": true,
+   "extra": ["s3", "s5"]
   },
   {
    "name": "d-05",
    "set": "d",
    "ready": true,
    "fovX": 66.0,
-   "size": [
-    1600,
-    1000
-   ],
-   "eye": [
-    1.2,
-    -2.3,
-    1.55
-   ],
-   "look": [
-    2.6,
-    0.6,
-    1.0
-   ],
+   "size": [1600, 1000],
+   "eye": [1.2, -2.3, 1.55],
+   "look": [2.6, 0.6, 1.0],
    "p": 0.46,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
-    "a": "views/d-05-a.webp"
+    "a": "views/d-05-a.webp",
+    "s4": "views/d-05-s4.webp",
+    "s5": "views/d-05-s5.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2"
-    ]
-   }
+    "a": ["nen", "den1", "den2"],
+    "s4": ["nen", "den1", "den2", "den3", "den4"],
+    "s5": ["nen", "den1", "den2", "den3", "den4", "den5"]
+   },
+   "extra": ["s4", "s5"]
   },
   {
    "name": "d-06",
    "set": "d",
    "ready": true,
    "fovX": 66.0,
-   "size": [
-    1600,
-    1000
-   ],
-   "eye": [
-    1.7,
-    -1.75,
-    1.5
-   ],
-   "look": [
-    3.0,
-    0.6,
-    0.85
-   ],
+   "size": [1600, 1000],
+   "eye": [1.7, -1.75, 1.5],
+   "look": [3.0, 0.6, 0.85],
    "p": 0.54,
-   "layers": [
-    "a",
-    "b"
-   ],
+   "layers": ["a", "b"],
    "files": {
     "a": "views/d-06-a.webp",
     "b": "views/d-06-b.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2"
-    ],
-    "b": [
-     "den3"
-    ]
+    "a": ["nen", "den1", "den2"],
+    "b": ["den3"]
    },
    "stop": true
   },
@@ -283,34 +500,16 @@
    "set": "d",
    "ready": true,
    "fovX": 66.0,
-   "size": [
-    1600,
-    1000
-   ],
-   "eye": [
-    0.3,
-    -2.35,
-    1.5
-   ],
-   "look": [
-    0.0,
-    2.1,
-    1.1
-   ],
+   "size": [1600, 1000],
+   "eye": [0.3, -2.35, 1.5],
+   "look": [0.0, 2.1, 1.1],
    "p": 0.63,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/d-07-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3"
-    ]
+    "a": ["nen", "den1", "den2", "den3"]
    }
   },
   {
@@ -318,39 +517,18 @@
    "set": "d",
    "ready": true,
    "fovX": 66.0,
-   "size": [
-    1600,
-    1000
-   ],
-   "eye": [
-    -0.6,
-    -0.9,
-    1.42
-   ],
-   "look": [
-    -0.2,
-    1.9,
-    1.05
-   ],
+   "size": [1600, 1000],
+   "eye": [-0.6, -0.9, 1.42],
+   "look": [-0.2, 1.9, 1.05],
    "p": 0.7,
-   "layers": [
-    "a",
-    "b"
-   ],
+   "layers": ["a", "b"],
    "files": {
     "a": "views/d-08-a.webp",
     "b": "views/d-08-b.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3"
-    ],
-    "b": [
-     "den4"
-    ]
+    "a": ["nen", "den1", "den2", "den3"],
+    "b": ["den4"]
    },
    "stop": true
   },
@@ -359,76 +537,38 @@
    "set": "d",
    "ready": true,
    "fovX": 66.0,
-   "size": [
-    1600,
-    1000
-   ],
-   "eye": [
-    1.2,
-    -0.5,
-    1.5
-   ],
-   "look": [
-    3.0,
-    2.2,
-    1.05
-   ],
+   "size": [1600, 1000],
+   "eye": [1.2, -0.5, 1.5],
+   "look": [3.0, 2.2, 1.05],
    "p": 0.79,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
-    "a": "views/d-09-a.webp"
+    "a": "views/d-09-a.webp",
+    "s5": "views/d-09-s5.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4"
-    ]
-   }
+    "a": ["nen", "den1", "den2", "den3", "den4"],
+    "s5": ["nen", "den1", "den2", "den3", "den4", "den5"]
+   },
+   "extra": ["s5"]
   },
   {
    "name": "d-10",
    "set": "d",
    "ready": true,
    "fovX": 66.0,
-   "size": [
-    1600,
-    1000
-   ],
-   "eye": [
-    1.9,
-    0.1,
-    1.45
-   ],
-   "look": [
-    3.4,
-    2.5,
-    0.95
-   ],
+   "size": [1600, 1000],
+   "eye": [1.9, 0.1, 1.45],
+   "look": [3.4, 2.5, 0.95],
    "p": 0.86,
-   "layers": [
-    "a",
-    "b"
-   ],
+   "layers": ["a", "b"],
    "files": {
     "a": "views/d-10-a.webp",
     "b": "views/d-10-b.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4"
-    ],
-    "b": [
-     "den5"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4"],
+    "b": ["den5"]
    },
    "stop": true
   },
@@ -437,157 +577,84 @@
    "set": "d",
    "ready": true,
    "fovX": 66.0,
-   "size": [
-    1600,
-    1000
-   ],
-   "eye": [
-    -0.2,
-    -6.0,
-    1.95
-   ],
-   "look": [
-    0.1,
-    1.6,
-    1.2
-   ],
+   "size": [1600, 1000],
+   "eye": [-0.2, -6.0, 1.95],
+   "look": [0.1, 1.6, 1.2],
    "p": 1.0,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
-    "a": "views/d-11-a.webp"
+    "a": "views/d-11-a.webp",
+    "s1": "views/d-11-s1.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4", "den5"],
+    "s1": ["nen", "den1"]
    },
-   "stop": true
+   "stop": true,
+   "extra": ["s1"]
   },
   {
    "name": "m-00",
    "set": "m",
-   "ready": false,
+   "ready": true,
    "fovX": 48.0,
-   "size": [
-    900,
-    1600
-   ],
-   "eye": [
-    0.35,
-    -7.2,
-    1.62
-   ],
-   "look": [
-    0.303,
-    1.373,
-    -1.485
-   ],
+   "size": [1080, 1920],
+   "eye": [0.35, -7.2, 1.62],
+   "look": [0.303, 1.373, -1.485],
    "p": 0.0,
-   "layers": [
-    "a",
-    "b"
-   ],
+   "layers": ["a", "b"],
    "files": {
     "a": "views/m-00-a.webp",
-    "b": "views/m-00-b.webp"
+    "b": "views/m-00-b.webp",
+    "s1": "views/m-00-s1.webp"
    },
    "lamps": {
-    "a": [
-     "nen"
-    ],
-    "b": [
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen"],
+    "b": ["den1", "den2", "den3", "den4", "den5"],
+    "s1": ["nen", "den1"]
    },
-   "stop": true
+   "stop": true,
+   "extra": ["s1"]
   },
   {
    "name": "m-01",
    "set": "m",
-   "ready": false,
+   "ready": true,
    "fovX": 48.0,
-   "size": [
-    900,
-    1600
-   ],
-   "eye": [
-    -0.45,
-    -5.1,
-    1.6
-   ],
-   "look": [
-    -1.195,
-    1.417,
-    -1.052
-   ],
+   "size": [1080, 1920],
+   "eye": [-0.45, -5.1, 1.6],
+   "look": [-1.195, 1.417, -1.052],
    "p": 0.1,
-   "layers": [
-    "a",
-    "b"
-   ],
+   "layers": ["a", "b"],
    "files": {
     "a": "views/m-01-a.webp",
-    "b": "views/m-01-b.webp"
+    "b": "views/m-01-b.webp",
+    "s1": "views/m-01-s1.webp"
    },
    "lamps": {
-    "a": [
-     "nen"
-    ],
-    "b": [
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
-   }
+    "a": ["nen"],
+    "b": ["den1", "den2", "den3", "den4", "den5"],
+    "s1": ["nen", "den1"]
+   },
+   "extra": ["s1"]
   },
   {
    "name": "m-02",
    "set": "m",
-   "ready": false,
+   "ready": true,
    "fovX": 48.0,
-   "size": [
-    900,
-    1600
-   ],
-   "eye": [
-    -1.15,
-    -1.75,
-    1.52
-   ],
-   "look": [
-    -2.794,
-    1.857,
-    -0.372
-   ],
+   "size": [1080, 1920],
+   "eye": [-1.15, -1.75, 1.52],
+   "look": [-2.794, 1.857, -0.372],
    "p": 0.2,
-   "layers": [
-    "a",
-    "b"
-   ],
+   "layers": ["a", "b"],
    "files": {
     "a": "views/m-02-a.webp",
     "b": "views/m-02-b.webp"
    },
    "lamps": {
-    "a": [
-     "nen"
-    ],
-    "b": [
-     "den1"
-    ]
+    "a": ["nen"],
+    "b": ["den1"]
    },
    "stop": true
   },
@@ -596,70 +663,35 @@
    "set": "m",
    "ready": false,
    "fovX": 48.0,
-   "size": [
-    900,
-    1600
-   ],
-   "eye": [
-    -0.8,
-    -3.0,
-    1.56
-   ],
-   "look": [
-    -0.662,
-    1.325,
-    -0.379
-   ],
+   "size": [900, 1600],
+   "eye": [-0.8, -3.0, 1.56],
+   "look": [-0.662, 1.325, -0.379],
    "p": 0.3,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/m-03-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1"
-    ]
+    "a": ["nen", "den1"]
    }
   },
   {
    "name": "m-04",
    "set": "m",
-   "ready": false,
+   "ready": true,
    "fovX": 48.0,
-   "size": [
-    900,
-    1600
-   ],
-   "eye": [
-    0.25,
-    -4.05,
-    1.62
-   ],
-   "look": [
-    0.994,
-    -1.215,
-    0.4
-   ],
+   "size": [1080, 1920],
+   "eye": [0.25, -4.05, 1.62],
+   "look": [0.994, -1.215, 0.4],
    "p": 0.37,
-   "layers": [
-    "a",
-    "b"
-   ],
+   "layers": ["a", "b"],
    "files": {
     "a": "views/m-04-a.webp",
     "b": "views/m-04-b.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1"
-    ],
-    "b": [
-     "den2"
-    ]
+    "a": ["nen", "den1"],
+    "b": ["den2"]
    },
    "stop": true
   },
@@ -668,33 +700,16 @@
    "set": "m",
    "ready": false,
    "fovX": 48.0,
-   "size": [
-    900,
-    1600
-   ],
-   "eye": [
-    1.15,
-    -3.2,
-    1.56
-   ],
-   "look": [
-    2.391,
-    0.201,
-    -0.106
-   ],
+   "size": [900, 1600],
+   "eye": [1.15, -3.2, 1.56],
+   "look": [2.391, 0.201, -0.106],
    "p": 0.46,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/m-05-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2"
-    ]
+    "a": ["nen", "den1", "den2"]
    }
   },
   {
@@ -702,38 +717,18 @@
    "set": "m",
    "ready": false,
    "fovX": 48.0,
-   "size": [
-    900,
-    1600
-   ],
-   "eye": [
-    1.75,
-    -2.55,
-    1.52
-   ],
-   "look": [
-    3.218,
-    -0.073,
-    -0.083
-   ],
+   "size": [900, 1600],
+   "eye": [1.75, -2.55, 1.52],
+   "look": [3.218, -0.073, -0.083],
    "p": 0.54,
-   "layers": [
-    "a",
-    "b"
-   ],
+   "layers": ["a", "b"],
    "files": {
     "a": "views/m-06-a.webp",
     "b": "views/m-06-b.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2"
-    ],
-    "b": [
-     "den3"
-    ]
+    "a": ["nen", "den1", "den2"],
+    "b": ["den3"]
    },
    "stop": true
   },
@@ -742,34 +737,16 @@
    "set": "m",
    "ready": false,
    "fovX": 48.0,
-   "size": [
-    900,
-    1600
-   ],
-   "eye": [
-    0.25,
-    -3.1,
-    1.52
-   ],
-   "look": [
-    0.065,
-    1.524,
-    -0.467
-   ],
+   "size": [900, 1600],
+   "eye": [0.25, -3.1, 1.52],
+   "look": [0.065, 1.524, -0.467],
    "p": 0.63,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/m-07-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3"
-    ]
+    "a": ["nen", "den1", "den2", "den3"]
    }
   },
   {
@@ -777,39 +754,18 @@
    "set": "m",
    "ready": false,
    "fovX": 48.0,
-   "size": [
-    900,
-    1600
-   ],
-   "eye": [
-    -0.25,
-    -1.0,
-    1.46
-   ],
-   "look": [
-    0.003,
-    1.668,
-    -0.005
-   ],
+   "size": [900, 1600],
+   "eye": [-0.25, -1.0, 1.46],
+   "look": [0.003, 1.668, -0.005],
    "p": 0.7,
-   "layers": [
-    "a",
-    "b"
-   ],
+   "layers": ["a", "b"],
    "files": {
     "a": "views/m-08-a.webp",
     "b": "views/m-08-b.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3"
-    ],
-    "b": [
-     "den4"
-    ]
+    "a": ["nen", "den1", "den2", "den3"],
+    "b": ["den4"]
    },
    "stop": true
   },
@@ -818,35 +774,16 @@
    "set": "m",
    "ready": false,
    "fovX": 48.0,
-   "size": [
-    900,
-    1600
-   ],
-   "eye": [
-    1.05,
-    -0.55,
-    1.5
-   ],
-   "look": [
-    2.733,
-    1.952,
-    0.019
-   ],
+   "size": [900, 1600],
+   "eye": [1.05, -0.55, 1.5],
+   "look": [2.733, 1.952, 0.019],
    "p": 0.79,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/m-09-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4"]
    }
   },
   {
@@ -854,116 +791,57 @@
    "set": "m",
    "ready": false,
    "fovX": 48.0,
-   "size": [
-    900,
-    1600
-   ],
-   "eye": [
-    2.25,
-    0.52,
-    1.48
-   ],
-   "look": [
-    3.418,
-    2.442,
-    0.236
-   ],
+   "size": [900, 1600],
+   "eye": [2.25, 0.52, 1.48],
+   "look": [3.418, 2.442, 0.236],
    "p": 0.86,
-   "layers": [
-    "a",
-    "b"
-   ],
+   "layers": ["a", "b"],
    "files": {
     "a": "views/m-10-a.webp",
     "b": "views/m-10-b.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4"
-    ],
-    "b": [
-     "den5"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4"],
+    "b": ["den5"]
    },
    "stop": true
   },
   {
    "name": "m-11",
    "set": "m",
-   "ready": false,
+   "ready": true,
    "fovX": 48.0,
-   "size": [
-    900,
-    1600
-   ],
-   "eye": [
-    -0.1,
-    -6.7,
-    1.95
-   ],
-   "look": [
-    0.226,
-    1.301,
-    -1.333
-   ],
+   "size": [1080, 1920],
+   "eye": [-0.1, -6.7, 1.95],
+   "look": [0.226, 1.301, -1.333],
    "p": 1.0,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
-    "a": "views/m-11-a.webp"
+    "a": "views/m-11-a.webp",
+    "s0": "views/m-11-s0.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4", "den5"],
+    "s0": ["nen"]
    },
-   "stop": true
+   "stop": true,
+   "extra": ["s0"]
   },
   {
    "name": "fill-00",
    "set": "fill",
    "ready": false,
    "fovX": 88.0,
-   "size": [
-    1280,
-    960
-   ],
-   "eye": [
-    -1.9,
-    3.62,
-    1.5
-   ],
-   "look": [
-    1.2,
-    3.55,
-    0.4
-   ],
+   "size": [1280, 960],
+   "eye": [-1.9, 3.62, 1.5],
+   "look": [1.2, 3.55, 0.4],
    "p": null,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/fill-00-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4", "den5"]
    }
   },
   {
@@ -971,36 +849,16 @@
    "set": "fill",
    "ready": false,
    "fovX": 88.0,
-   "size": [
-    1280,
-    960
-   ],
-   "eye": [
-    4.45,
-    -0.55,
-    1.25
-   ],
-   "look": [
-    2.9,
-    1.2,
-    0.35
-   ],
+   "size": [1280, 960],
+   "eye": [4.45, -0.55, 1.25],
+   "look": [2.9, 1.2, 0.35],
    "p": null,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/fill-01-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4", "den5"]
    }
   },
   {
@@ -1008,36 +866,16 @@
    "set": "fill",
    "ready": false,
    "fovX": 88.0,
-   "size": [
-    1280,
-    960
-   ],
-   "eye": [
-    2.45,
-    2.0,
-    0.42
-   ],
-   "look": [
-    4.3,
-    3.0,
-    0.35
-   ],
+   "size": [1280, 960],
+   "eye": [2.45, 2.0, 0.42],
+   "look": [4.3, 3.0, 0.35],
    "p": null,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/fill-02-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4", "den5"]
    }
   },
   {
@@ -1045,36 +883,16 @@
    "set": "fill",
    "ready": false,
    "fovX": 88.0,
-   "size": [
-    1280,
-    960
-   ],
-   "eye": [
-    0.651,
-    -2.062,
-    1.581
-   ],
-   "look": [
-    1.043,
-    -1.325,
-    1.397
-   ],
+   "size": [1280, 960],
+   "eye": [0.986, -1.992, 1.419],
+   "look": [0.936, -1.808, 1.358],
    "p": null,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/fill-03-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4", "den5"]
    }
   },
   {
@@ -1082,36 +900,16 @@
    "set": "fill",
    "ready": false,
    "fovX": 88.0,
-   "size": [
-    1280,
-    960
-   ],
-   "eye": [
-    1.628,
-    -2.375,
-    0.844
-   ],
-   "look": [
-    1.495,
-    -1.162,
-    0.506
-   ],
+   "size": [1280, 960],
+   "eye": [0.68, -0.656, 1.512],
+   "look": [0.83, -0.159, 0.071],
    "p": null,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/fill-04-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4", "den5"]
    }
   },
   {
@@ -1119,36 +917,16 @@
    "set": "fill",
    "ready": false,
    "fovX": 88.0,
-   "size": [
-    1280,
-    960
-   ],
-   "eye": [
-    1.827,
-    -3.966,
-    1.046
-   ],
-   "look": [
-    1.305,
-    -1.878,
-    0.453
-   ],
+   "size": [1280, 960],
+   "eye": [-0.73, -2.528, 1.279],
+   "look": [-0.752, -1.678, -0.018],
    "p": null,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/fill-05-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4", "den5"]
    }
   },
   {
@@ -1156,36 +934,16 @@
    "set": "fill",
    "ready": false,
    "fovX": 88.0,
-   "size": [
-    1280,
-    960
-   ],
-   "eye": [
-    2.055,
-    -0.189,
-    0.947
-   ],
-   "look": [
-    1.534,
-    0.805,
-    0.222
-   ],
+   "size": [1280, 960],
+   "eye": [0.815, -2.406, 1.483],
+   "look": [1.081, -1.822, 1.276],
    "p": null,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/fill-06-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4", "den5"]
    }
   },
   {
@@ -1193,36 +951,16 @@
    "set": "fill",
    "ready": false,
    "fovX": 88.0,
-   "size": [
-    1280,
-    960
-   ],
-   "eye": [
-    0.877,
-    -2.1,
-    0.742
-   ],
-   "look": [
-    1.653,
-    -1.422,
-    0.303
-   ],
+   "size": [1280, 960],
+   "eye": [2.191, 0.291, 1.171],
+   "look": [2.418, 0.605, -0.009],
    "p": null,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/fill-07-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4", "den5"]
    }
   },
   {
@@ -1230,36 +968,16 @@
    "set": "fill",
    "ready": false,
    "fovX": 88.0,
-   "size": [
-    1280,
-    960
-   ],
-   "eye": [
-    1.683,
-    -2.402,
-    1.951
-   ],
-   "look": [
-    1.085,
-    -1.504,
-    1.478
-   ],
+   "size": [1280, 960],
+   "eye": [-0.267, -1.119, 1.096],
+   "look": [-0.197, -0.392, -0.005],
    "p": null,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/fill-08-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4", "den5"]
    }
   },
   {
@@ -1267,36 +985,16 @@
    "set": "fill",
    "ready": false,
    "fovX": 88.0,
-   "size": [
-    1280,
-    960
-   ],
-   "eye": [
-    -1.664,
-    0.032,
-    2.113
-   ],
-   "look": [
-    -1.498,
-    0.637,
-    2.06
-   ],
+   "size": [1280, 960],
+   "eye": [1.119, -3.413, 1.358],
+   "look": [1.466, -2.822, 0.1],
    "p": null,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/fill-09-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4", "den5"]
    }
   },
   {
@@ -1304,36 +1002,16 @@
    "set": "fill",
    "ready": false,
    "fovX": 88.0,
-   "size": [
-    1280,
-    960
-   ],
-   "eye": [
-    1.754,
-    -2.315,
-    2.151
-   ],
-   "look": [
-    1.217,
-    -1.996,
-    1.371
-   ],
+   "size": [1280, 960],
+   "eye": [-0.504, -3.225, 1.083],
+   "look": [-0.68, -2.238, 0.171],
    "p": null,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/fill-10-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4", "den5"]
    }
   },
   {
@@ -1341,36 +1019,16 @@
    "set": "fill",
    "ready": false,
    "fovX": 88.0,
-   "size": [
-    1280,
-    960
-   ],
-   "eye": [
-    3.311,
-    -1.603,
-    1.26
-   ],
-   "look": [
-    3.566,
-    0.005,
-    0.843
-   ],
+   "size": [1280, 960],
+   "eye": [-1.012, -1.644, 1.269],
+   "look": [-1.861, -1.177, 0.368],
    "p": null,
-   "layers": [
-    "a"
-   ],
+   "layers": ["a"],
    "files": {
     "a": "views/fill-11-a.webp"
    },
    "lamps": {
-    "a": [
-     "nen",
-     "den1",
-     "den2",
-     "den3",
-     "den4",
-     "den5"
-    ]
+    "a": ["nen", "den1", "den2", "den3", "den4", "den5"]
    }
   }
  ]

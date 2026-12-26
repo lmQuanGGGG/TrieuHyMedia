@@ -5,7 +5,7 @@
 Khối dựng hình có hơn 600 nghìn tam giác. Mỗi lưới được rút gọn tới khi sai lệch chạm mức cho phép (0,7 mm; đồ trên trần 1,1 mm),
 chi tiết mỏng nằm sát mặt khác (phím, ốc, chữ) bỏ hẳn vì chỉ cần có trong hình.
 Vị trí uint16 x3 theo hộp min..max từng lưới, chỉ số u16 hoặc u32, little endian. Mét, X phải, Y vào trong, Z lên."""
-import sys, os, json, time
+import sys, os, re, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import duong_may as DM
@@ -244,8 +244,21 @@ def views(ra):
     if os.path.exists(bu):
         for i, c in enumerate(json.load(open(bu))):
             them(f'fill-{i:02d}', 'fill', c['eye'], c['look'], None, (DM.DU, ()))
+    # hình cộng thêm ở trạng thái đèn khác và công thức từng đoạn; chỉ ghi những gì đã có tệp
+    va, doan, theo = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'va.json'), {}, {v['name']: v for v in V}
+    if os.path.exists(va):
+        va = json.load(open(va))
+        for n, k in va['them']:
+            f = f'views/{n}-s{k}.webp'
+            if os.path.exists(os.path.join(ra, f)):
+                theo[n]['files'][f's{k}'] = f
+                theo[n]['lamps'][f's{k}'] = list(DM.DU[:k + 1])
+                theo[n].setdefault('extra', []).append(f's{k}')
+        for bo, ds in va['doan'].items():
+            doan[bo] = [dict(p=[DM.P[i], DM.P[i + 1]], lamps=list(DM.LOP[i + 1][0]), use=[[n, x] for n, x in q if all(y in theo[n]['files'] for y in x) and theo[n]['ready']]) for i, q in enumerate(ds)]
     s = json.dumps(dict(exposure=dung.E, groupGain=dung.KHUECH, encoding='y = clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14), 0, 1) ** (1/2.2), c = anh tuyen tinh * exposure',
-                        combine='linear(a) + t * linear(b)', views=V), ensure_ascii=False, indent=1)
+                        combine='linear(a) + t * linear(b)', segments=doan, views=V), ensure_ascii=False, indent=1)
+    s = re.sub(r'\[[^][{}]*\]', lambda m: re.sub(r'\s+', ' ', m[0]).replace('[ ', '[').replace(' ]', ']'), s)              # danh sách ngắn thì gọn trên một dòng
     t = os.path.join(ra, 'views.json')
     open(t + '.tam', 'w').write(s)
     os.replace(t + '.tam', t)

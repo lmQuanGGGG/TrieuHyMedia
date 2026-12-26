@@ -2,12 +2,14 @@
 """Phép thử khối và hình có khớp nhau không. Chỉ cần numpy và Pillow:
 
     python check.py                 # mọi hình thật trong check/that.json
+    python check.py d-0.500         # riêng vài chỗ
     python check.py --hinh          # ghi thêm ảnh so sánh vào check/so-*.webp (hình thật | hình chiếu lên khối | sai khác x4)
     python check.py --goc           # đứng đúng từng mốc: khối trong mesh.bin có nằm đúng chỗ trong hình của mốc đó không
 
 Máy đứng ở chỗ nằm GIỮA hai mốc, nơi không có hình nào dựng sẵn, rồi so với hình Cycles dựng thật ở đúng chỗ ấy (check/that-xx.webp).
-  1. Màu: lấy khối trong mesh.bin làm hình học, mỗi điểm ảnh lấy màu từ hai mốc gần nhất nhìn thấy điểm đó (cộng a + b trong không gian
-     tuyến tính theo đúng trạng thái đèn). Bắt được máy quay sai, ảnh lật, lớp đèn sai, chỗ không hình nào thấy.
+  1. Màu: lấy khối trong mesh.bin làm hình học, mỗi điểm ảnh lấy màu từ những hình ghi ở "segments" của views.json cho đoạn đó (hai mốc hai
+     bên trước, rồi tới hình vá chỗ hai mốc không thấy; các lớp cộng trong không gian tuyến tính). Bắt được máy quay sai, ảnh lật, lớp đèn sai,
+     chỗ không hình nào thấy. Thêm --chi-moc để thử khi chỉ dùng lớp a và b của các mốc đúng trạng thái đèn.
   2. Xê dịch: từng ô ảnh của hình chiếu nằm lệch hình thật bao nhiêu điểm ảnh.
   3. Viền: đường bao từng vật trong khối phải nằm đúng chỗ hình thật đổi màu mạnh nhất.
 Mặt bóng (sàn mài, kim loại) đổi vệt sáng theo góc nhìn nên màu không bao giờ trùng tuyệt đối; hai phép đo hình học mới là chỗ phải khớp."""
@@ -17,7 +19,7 @@ import numpy as np
 from PIL import Image
 
 O = os.path.dirname(os.path.abspath(__file__))
-RONG = 960
+MAN = {'d': 1920, 'm': 1080}                                 # bề rộng màn hình đang xem, để biết chỗ nào hình không đủ nét
 
 
 def giai_ma(y):
@@ -157,35 +159,62 @@ def diem_nhin(V, T, m):
 
 
 def dung_den(v, den):
-    """Những lớp của mốc v cộng lại đúng bằng trạng thái đèn cần có; không có thì None."""
-    a, b = set(v['lamps']['a']), set(v['lamps'].get('b', []))
-    d = set(den)
-    return ['a'] if d == a else ['a', 'b'] if b and d == a | b else None
+    """Những lớp của góc v cộng lại đúng bằng trạng thái đèn cần có; không có thì None."""
+    a, b, d = set(v['lamps']['a']), set(v['lamps'].get('b', [])), set(den)
+    return ['a'] if a == d else ['a', 'b'] if b and a | b == d else None
 
 
-def lay_tu_hinh(P, p, den, D, nguon):
-    """Màu tuyến tính của các điểm P: mỗi điểm lấy từ hai mốc gần tiến độ p nhất nhìn thấy nó và có đúng trạng thái đèn.
-    Lượt đầu bỏ những chỗ sát mép vật khác nằm gần máy hơn (màu của vật đó lem sang), lượt sau mới nhận cho điểm còn trống."""
-    gom, tong, dem = np.zeros((len(P), 3)), np.zeros(len(P)), np.zeros(len(P), int)
-    ds = [(v, lop) for v in sorted(D, key=lambda v: abs(v['p'] - p) if v['p'] is not None else 9) for lop in [dung_den(v, den)] if lop]
+def cong_thuc(J, c):
+    """Những hình được dùng ở đoạn chứa c, theo thứ tự ghi trong views.json (segments); hai hình đầu là hai mốc hai bên."""
+    V = {v['name']: v for v in J['views'] if v['ready']}
+    ds = J.get('segments', {}).get(c['set'])
+    if ds and '--chi-moc' not in sys.argv:
+        return [(V[n], lop) for n, lop in ds[int(c['giua'][:2])]['use']]
+    return sorted([(v, l) for v in V.values() if v['set'] == c['set'] for l in [dung_den(v, c['lamps'])] if l], key=lambda t: abs(t[0]['p'] - c['p']))
+
+
+def lay_tu_hinh(P, NP, may, ds, nguon):
+    """Màu tuyến tính của các điểm P (pháp tuyến NP) khi máy đứng ở may, lấy từ các hình ds = [(góc, lớp), ...].
+    Mỗi điểm trộn hai hình tốt nhất nhìn thấy nó. Hình tốt là hình đủ nét ở điểm đó (một điểm màn hình ứng với ít nhất .7 điểm hình)
+    và nhìn từ hướng gần với hướng đang nhìn: nặng = (net * (1 - .45 * goc/60))^2 / (goc + .3), goc tính bằng độ. Đứng đúng mốc thì goc = 0
+    nên hình của mốc đó thắng hẳn. Lượt đầu bỏ những chỗ sát mép vật khác nằm gần máy hơn (màu của vật đó lem sang), lượt sau mới nhận.
+    Trả màu, chỗ có màu, số thứ tự hình góp nhiều nhất."""
+    n = len(P)
+    w, mau, tu = np.zeros((2, n)), np.zeros((2, n, 3)), np.full(n, -1)
+    h0 = P - may.e
+    r0 = np.linalg.norm(h0, axis=1)
+    h0 /= r0[:, None]
+    c0 = np.maximum(np.abs((h0 * NP).sum(1)), .02)
     for luot in (0, 1):
-        for v, lop in ds:
-            con = dem < 2 if luot == 0 and v['p'] is not None else dem == 0      # hình bù chỉ dùng cho chỗ chưa mốc nào thấy
-            if not con.any():
-                break
-            A, m, xa, gan = nguon(v, tuple(lop))
-            sx, sy, sz = m.chieu(P)
-            c = (sz > .05) & (sx > .5) & (sx < m.w - .5) & (sy > .5) & (sy < m.h - .5) & con
-            i, j = np.clip(sx.astype(int), 0, m.w - 1), np.clip(sy.astype(int), 0, m.h - 1)
-            c &= sz < xa[j, i] + .004 + .0015 * sz                  # chỗ xa nhất trong ô 3x3: mép vật không bị coi là khuất
+        for k, (v, lop) in enumerate(ds):
+            con = np.arange(n) if luot == 0 else np.nonzero(w[0] == 0)[0]
+            m = may_hinh(v)
+            x, y, z = m.chieu(P[con])
+            c = (z > .05) & (x > .5) & (x < m.w - .5) & (y > .5) & (y < m.h - .5)
+            if not c.any():
+                continue
+            con, x, y, z = con[c], x[c], y[c], z[c]
+            A, xa, gan = nguon(v, tuple(lop))
+            i, j = x.astype(int), y.astype(int)
+            c = z < xa[j, i] + .004 + .0015 * z                 # chỗ xa nhất trong ô 3x3: mép vật không bị coi là khuất
             if luot == 0:
-                c &= sz < gan[j, i] + .02 + .012 * sz               # chỗ gần nhất trong ô 5x5: không đứng sát mép vật che phía trước
-            g = 1 / (abs((v['p'] if v['p'] is not None else p) - p) + .01)
-            gom[c] += g * lay_mau(A, sx[c], sy[c])
-            tong[c] += g
-            dem[c] += 1
-    co = tong > 0
-    return gom / np.maximum(tong, 1e-9)[:, None], co
+                c &= z < gan[j, i] + .02 + .012 * z             # chỗ gần nhất trong ô 5x5: không đứng sát mép vật che phía trước
+            con, x, y = con[c], x[c], y[c]
+            d = P[con] - m.e
+            r = np.linalg.norm(d, axis=1)
+            net = m.F * v['size'][0] / m.w / may.F * r0[con] / r * np.sqrt(np.abs((d * NP[con]).sum(1)) / r / c0[con])
+            goc = np.degrees(np.arccos(np.clip((d * h0[con]).sum(1) / r, -1, 1)))
+            s = np.clip((net - .2) / .5, 0, 1)
+            g = (np.maximum(s * s * (3 - 2 * s), .02) * (1 - .45 * np.minimum(1, goc / 60))) ** 2 / (goc + .3)
+            q = lay_mau(A, x, y)
+            nhat = g > w[0, con]
+            nhi = ~nhat & (g > w[1, con])
+            i = con[nhat]
+            w[1, i], mau[1, i] = w[0, i], mau[0, i]
+            w[0, i], mau[0, i], tu[i] = g[nhat], q[nhat], k
+            i = con[nhi]
+            w[1, i], mau[1, i] = g[nhi], q[nhi]
+    return (mau[0] * w[0, :, None] + mau[1] * w[1, :, None]) / np.maximum(w.sum(0), 1e-12)[:, None], w[0] > 0, tu
 
 
 def noi(a, r):
@@ -289,7 +318,7 @@ G = {}                                                      # khối, danh sách
 
 def nap():
     J = json.load(open(os.path.join(O, 'views.json')))
-    G['V'] = [v for v in J['views'] if v['ready']]
+    G['J'] = J
     G['khoi'] = doc_khoi()
     G['kho'], G['zs'] = {}, {}
 
@@ -299,16 +328,19 @@ def mo(v, k, w, h):
     return np.asarray(im.resize((w, h), Image.LANCZOS) if im.width != w else im, np.float32)
 
 
+def may_hinh(v, w=1200):
+    return May(v['eye'], v['look'], v['fovX'], w, round(w * v['size'][1] / v['size'][0]))
+
+
 def nguon(v, lop):
-    n = v['name']
-    w = 1200
-    h = round(w * v['size'][1] / v['size'][0])
+    """Hình của mốc v (tuyến tính, đã cộng lớp), chỗ xa nhất trong ô 3x3 và chỗ gần nhất trong ô 5x5 của bộ đệm sâu."""
+    n, m = v['name'], may_hinh(v)
+    w, h = m.w, m.h
     if n not in G['zs']:
-        m = May(v['eye'], v['look'], v['fovX'], w, h)
         z = 1 / np.maximum(to_sau(*G['khoi'][:2], m)[0], 1e-6)
         q = np.pad(z, 2, mode='edge')
         o = lambda a, b: q[2 + a:2 + a + h, 2 + b:2 + b + w]
-        G['zs'][n] = (m, np.max([o(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)], 0), np.min([o(a, b) for a in range(-2, 3) for b in range(-2, 3)], 0))
+        G['zs'][n] = (np.max([o(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)], 0), np.min([o(a, b) for a in range(-2, 3) for b in range(-2, 3)], 0))
     if (n, lop) not in G['kho']:
         while len(G['kho']) > 7:
             del G['kho'][next(iter(G['kho']))]
@@ -323,11 +355,17 @@ def giua(c):
     h, w = that.shape[:2]
     m = May(c['eye'], c['look'], c['fovX'], w, h)
     yy, xx, P, tri = diem_nhin(V, T, m)
-    D = [v for v in G['V'] if v['set'] == c['set']]
-    mau, co = lay_tu_hinh(P, c['p'], c['lamps'], D, nguon)
+    q = V[T[tri[yy, xx]]]
+    NP = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
+    NP /= np.linalg.norm(NP, axis=1)[:, None] + 1e-15
+    ds = cong_thuc(G['J'], c)
+    mau, co, tu = lay_tu_hinh(P, NP, May(c['eye'], c['look'], c['fovX'], MAN[c['set']], 100), ds, nguon)
+    va = tu >= 2
     chieu, mat = np.zeros_like(that), np.zeros((h, w), bool)
     chieu[yy[co], xx[co]], mat[yy[co], xx[co]] = ma_hoa(mau[co]), True
     lech = np.abs(chieu - that).mean(2)
+    mva = np.zeros((h, w), bool)
+    mva[yy[co & va], xx[co & va]] = True
     san = np.isin(K[np.maximum(tri, 0)], [k for k, d in enumerate(N) if d['name'] == 'san']) & (tri >= 0)
     d = xe_dich(that, chieu, mat & ~noi(san, 1))
     b = vien(that, V, T, K, N, (c['eye'], c['look'], c['fovX']))
@@ -339,7 +377,7 @@ def giua(c):
         t = os.path.join(O, 'check', 'so-' + c['file'].split('-', 1)[1])
         Image.fromarray(C).save(t + '.tam', 'WEBP', quality=82)
         os.replace(t + '.tam', t)
-    kq = dict(ten=c['name'], p=c['p'], giua=c['giua'], rong=w, phu=round(100 * float(mat.mean()), 2), lech=round(float(lech[mat].mean()), 2), lech_do=round(float(lech[mat & ~san].mean()), 2),
+    kq = dict(ten=c['name'], p=c['p'], giua=c['giua'], rong=w, phu=round(100 * float(mat.mean()), 2), va=round(100 * float(mva.mean()), 2), lech_va=round(float(lech[mva].mean()), 2) if mva.any() else None, dung=[v['name'] + '-' + '+'.join(l) for v, l in ds], lech=round(float(lech[mat].mean()), 2), lech_do=round(float(lech[mat & ~san].mean()), 2),
               xau=round(100 * float((lech[mat] > 24).mean()), 2), so_o=len(d), xe=round(float(np.median(d)), 2) if len(d) else None, xe90=round(float(np.percentile(d, 90)), 2) if len(d) else None,
               vien=round(float(np.median(q)), 2) if q else None, vien_max=round(float(max(q)), 2) if q else None, vat={k: v for k, v in b.items()})
     kq['khop'] = bool(kq['phu'] > 95 and kq['lech'] < 5 and kq['xau'] < 5 and len(d) and kq['xe'] < .6 and kq['xe90'] < 1.5 and q and kq['vien'] < .6 and kq['vien_max'] < 1.6)
@@ -379,17 +417,21 @@ def main():
         print(f'{time.time() - t0:.0f}s')
         return int(xau > 0)
     C = json.load(open(os.path.join(O, 'check', 'that.json')))
+    ten = [a for a in sys.argv[1:] if not a.startswith('--')]
+    C = [c for c in C if not ten or c['name'] in ten]
     ra = []
     for k in chay(giua, C):
         ra.append(k)
-        print(f"{k['ten']} p={k['p']:.3f} (giữa {k['giua']}): phủ {k['phu']:6.2f}%  lệch màu {k['lech']:4.2f}/255 (trừ sàn bóng {so(k['lech_do'])})  điểm lệch hơn 24: {k['xau']:4.2f}%  "
+        print(f"{k['ten']} p={k['p']:.3f} (giữa {k['giua']}): phủ {k['phu']:6.2f}% (ngoài hai mốc {k['va']:.2f}%, chỗ đó lệch {so(k['lech_va'])})  lệch màu {k['lech']:4.2f}/255 (trừ sàn bóng {so(k['lech_do'])})  điểm lệch hơn 24: {k['xau']:4.2f}%  "
               f"xê dịch {so(k['xe'])} px ({k['so_o']} ô, 90% dưới {so(k['xe90'])})  viền {so(k['vien'])} px (xa nhất {so(k['vien_max'])}, {len(k['vat'])} vật)  {'KHỚP' if k['khop'] else 'XEM LẠI'}  {time.time() - t0:.0f}s", flush=True)
     n = sum(k['khop'] for k in ra)
     print(f"TỔNG: {n}/{len(ra)} chỗ khớp; lệch màu tb {np.mean([k['lech'] for k in ra]):.2f}/255; xê dịch giữa {so(float(np.median([k['xe'] for k in ra if k['xe'] is not None])))} px trên ảnh rộng {ra[0]['rong']}; {time.time() - t0:.0f}s")
     t = os.path.join(O, 'check', 'ket-qua.json')
+    if ten and os.path.exists(t):                           # chạy riêng vài chỗ thì giữ kết quả các chỗ khác
+        ra = sorted([k for k in json.load(open(t)) if k['ten'] not in ten] + ra, key=lambda k: (k['ten'][0], k['p']))
     json.dump(ra, open(t + '.tam', 'w'), indent=0, ensure_ascii=False)
     os.replace(t + '.tam', t)
-    return int(n < len(ra))
+    return int(not all(k['khop'] for k in ra))
 
 
 if __name__ == '__main__':

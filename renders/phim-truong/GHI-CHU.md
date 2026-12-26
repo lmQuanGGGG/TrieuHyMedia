@@ -11,7 +11,8 @@ Một phim trường nhỏ đang chuẩn bị quay, dựng hoàn toàn bằng m�
 | `out/views/d-00-a.webp`, `d-00-b.webp` … `d-11-a.webp` | 12 mốc khung ngang, góc ngang 66 độ |
 | `out/views/m-00-a.webp` … `m-11-a.webp` | 12 mốc khung dọc 9:16, góc ngang 48 độ |
 | `out/views/fill-00-a.webp` … `fill-11-a.webp` | 12 hình bù 1280×960, góc ngang 88 độ, đủ cả năm đèn |
-| `out/views.json` | mắt, điểm nhìn, tiến độ, lớp, cỡ, mức phơi sáng |
+| `out/views/…-s0.webp` … `…-s5.webp` | hình cộng thêm ở trạng thái đèn khác, để vá chỗ khuất giữa hai mốc (tuỳ chọn, xem mục riêng) |
+| `out/views.json` | mắt, điểm nhìn, tiến độ, lớp, cỡ, mức phơi sáng, công thức từng đoạn |
 | `out/mesh.bin`, `out/scene.json` | khối: 122 nghìn tam giác, 1,06 MB |
 | `out/check.py`, `out/check/` | phép thử khối khớp hình ở chỗ giữa hai mốc |
 | `preview/` | sáu góc dừng cỡ nhỏ, đã cộng hai lớp |
@@ -26,14 +27,44 @@ Một phim trường nhỏ đang chuẩn bị quay, dựng hoàn toàn bằng m�
 - Màu: `linear = giải ngược công thức trong đề`, cộng `a + t * b` rồi mã hoá lại. `exposure` đã nhân sẵn trong hình, chỉ ghi để biết. Hàm giải ngược có trong `out/check.py` (`giai_ma`).
 - Mỗi mốc có thêm `files` (đường dẫn từng lớp), `lamps` (mỗi lớp gồm những nhóm đèn nào) và `stop` (mốc dừng). Không cần thì bỏ qua.
 - Đi giữa mốc i và i+1 thì đèn đang sáng là đúng lớp a của mốc i+1. Ở mốc i trạng thái đó là a, hoặc a + b nếu mốc i vừa bật đèn.
-- Hình bù chỉ có một trạng thái đủ đèn: chỉ dùng cho điểm không mốc nào thấy, và nhân nhỏ lại theo số đèn đang bật.
-- Lấy màu từ hai mốc gần nhất nhìn thấy điểm đó, trọng số tỉ lệ nghịch với khoảng cách tiến độ. So độ sâu hai lượt (hàm `lay_tu_hinh` trong `out/check.py`, chép sang mã tô bóng được):
-  1. nới 4 mm so với chỗ **xa** nhất trong ô 3×3 điểm quanh chỗ lấy màu, để mép vật không bị coi là khuất; đồng thời bỏ hình nào có vật **gần** hơn trong ô 5×5, vì màu của vật đó lem sang tường phía sau và để lại bóng ma viền ghế, viền chân máy;
-  2. điểm nào còn trống thì nhận lại những hình đã bỏ ở lượt một.
+- Hình bù `a` luôn đủ cả năm đèn.
+
+## Đi giữa hai mốc: lấy màu từ hình nào
+
+Giữa hai mốc luôn có chỗ hai mốc hai bên không thấy (sau lưng ghế, sau máy quay, sàn sát chân). Lấy thẳng từ mốc khác thì sai đèn: đoạn 08 sang 09 hiện một mảng tối hình cái ghế trên phông. Vì mỗi góc được dựng một lần mà tách riêng sáu nhóm đèn, nên hình của mốc xa vẫn cộng lại được đúng trạng thái đèn của đoạn đang đi. Những hình đó đã cộng sẵn, đặt cạnh lớp a và b:
+
+- `views/d-04-s3.webp` là góc `d-04` ở trạng thái ba đèn đầu đang sáng (`s0` chỉ có ánh nền, `s5` đủ cả năm). Trong `views.json` chúng nằm ở `files` và `extra` của góc đó; `layers` vẫn chỉ gồm a và b như đề.
+- `segments.d[i]` và `segments.m[i]` là công thức của đoạn từ mốc i sang mốc i+1: `use` liệt kê hình và lớp cần cộng, hai mốc hai bên đứng đầu, rồi tới hình vá theo thứ tự đáng dùng. Mọi hình trong một đoạn đều đúng một trạng thái đèn (`lamps`), nên khỏi phải tính chuyện đèn khi trộn.
+
+Phần này không bắt buộc. Chỉ dùng a, b của hai mốc thì trang vẫn chạy, nhưng đoạn tệ nhất (chấm trên 100, xét cả chỗ trống, độ nét và hướng nhìn) chỉ được 88 ở khung ngang và 61 ở khung dọc, đều là đoạn 10 lùi về 11; theo `segments` thì đoạn tệ nhất được 98 và 97.
+
+Cách trộn mà `out/check.py` đang dùng (hàm `lay_tu_hinh`, chép sang mã tô bóng được):
+
+1. Với mỗi điểm trên khối, xét từng hình trong `use`: điểm có nằm trong khung và không bị che không (nới 4 mm so với chỗ **xa** nhất trong ô 3×3 của bộ đệm sâu, để mép vật không bị coi là khuất).
+2. Lượt đầu bỏ hình nào có vật **gần** hơn trong ô 5×5 quanh chỗ lấy màu, vì màu của vật đó lem sang tường phía sau và để lại bóng ma viền ghế, viền chân máy. Điểm nào còn trống thì lượt sau nhận lại.
+3. Trộn hai hình nặng nhất, `nặng = (net * (1 - 0,45 * góc/60))² / (góc + 0,3)`: `góc` là số độ lệch giữa hướng máy đang nhìn điểm đó và hướng hình đã chụp nó; `net` tăng từ 0 tới 1 khi một điểm màn hình ứng với 0,2 tới 0,7 điểm hình. Đứng đúng mốc thì góc bằng 0 nên hình của mốc thắng hẳn.
 
 ## Mốc máy thật
 
-Đường cong nối mốc là Catmull-Rom không đều theo tiến độ, hàm `pchip_catmull` trong `ma/kiem_duong.py`, dùng cho cả mắt và điểm nhìn. Khoảng cách gần vật nhất dọc đường: khung ngang 43 cm, khung dọc 47 cm, đều là cạnh máy quay phim. Toạ độ chính xác nằm trong `views.json`.
+Nối mốc bằng đường **đơn điệu** (như PCHIP) cho cả mắt lẫn điểm nhìn, hàm `don_dieu` trong `ma/kiem_duong.py`: giữa hai mốc máy không bao giờ vọt ra ngoài hai mốc đó. Catmull-Rom cũng không chạm vật nào nhưng quay lố, đoạn 05 sang 06 lộ một dải tường rộng 6% khung mà không mốc nào thấy. Bản JavaScript cho trang, mỗi trục gọi một lần:
+
+```js
+// P: 12 tiến độ, Q: 12 giá trị của một trục, t: tiến độ đang cuộn tới
+function donDieu(P, Q, t) {
+  const n = P.length, h = [], d = [], m = Array(n).fill(0);
+  for (let i = 0; i < n - 1; i++) { h[i] = P[i + 1] - P[i]; d[i] = (Q[i + 1] - Q[i]) / h[i]; }
+  for (let i = 1; i < n - 1; i++) if (d[i - 1] * d[i] > 0) {
+    const a = 2 * h[i] + h[i - 1], b = h[i] + 2 * h[i - 1];
+    m[i] = (a + b) / (a / d[i - 1] + b / d[i]);
+  }
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  let k = 0; while (k < n - 2 && t > P[k + 1]) k++;
+  const s = Math.min(1, Math.max(0, (t - P[k]) / h[k])), s2 = s * s, s3 = s2 * s;
+  return (2 * s3 - 3 * s2 + 1) * Q[k] + (s3 - 2 * s2 + s) * h[k] * m[k] + (3 * s2 - 2 * s3) * Q[k + 1] + (s3 - s2) * h[k] * m[k + 1];
+}
+```
+
+Khoảng cách gần vật nhất dọc đường này: khung ngang 36 cm (lúc 10 lùi về 11), khung dọc 48 cm, đều là cạnh máy quay phim. Nối thẳng hay nối Catmull-Rom cũng đã thử, không chỗ nào dưới 36 cm. Toạ độ chính xác nằm trong `views.json`.
 
 Mốc khác với đề:
 
@@ -54,7 +85,7 @@ Khung dọc: máy lùi hơn khung ngang và chúi xuống, vật chính nằm qu
 - **Đèn 4** có lưới tổ ong nên sáng gom vào ghế, ít tràn ra sàn.
 - **Khối giao** rút gọn từ 590 nghìn tam giác xuống 122 nghìn với sai lệch cho phép 0,7 mm (đồ trên trần 1,1 mm). Đồ lặp lại (lá cây, ghế cong) dùng chung lưới.
 - **Chỉ có trong hình**: dấu chữ T, băng keo cũ, chữ và vạch trên máy quay, thẻ nhớ, tua thảm (cao 5 mm so với sàn, dày hơn 4 mm một chút nhưng nằm sát mặt).
-- **12 hình bù** chọn bằng máy (`ma/chon_bu.py`): ba tấm đặt ở sau phông, sau xe, gầm bàn; chín tấm còn lại lần lượt lấy chỗ vá được nhiều nhất những mảng máy đi ngang nhìn thấy mà mốc hai bên không thấy. Trước khi có hình bù, dọc đường máy thiếu 5,8% diện tích khung; sau khi có thì còn 1,7%.
+- **12 hình bù** chọn bằng máy (`ma/chon_bu.py`): ba tấm đặt sẵn ở sau phông, sau xe, gầm bàn như đề; chín tấm còn lại lần lượt lấy chỗ làm màn hình tốt lên nhiều nhất dọc cả hai đường máy. Bảy tấm chúc xuống sàn, vì khung dọc nhìn sàn sát chân rất nhiều; hai tấm chụp lưng máy quay phim, chỗ đường máy lướt qua gần nhất.
 - Sàn mài và kim loại bóng đổi vệt sáng theo góc nhìn, hình chiếu không thể theo kịp hoàn toàn. Độ nhám sàn được giữ cao để vệt đổi chậm.
 
 ## Chạy lại
@@ -89,6 +120,16 @@ ve/bin/python ma/dung.py --bo d --so 0 2 4 6 8 10 --co 2240 1400 --mau 48 --luon
 ve/bin/python ma/gop_lai.py <thư-mục> out/views
 ```
 
+Chọn lại hình bù và công thức từng đoạn, cộng những hình vá từ các nhóm đèn đã giữ:
+
+```bash
+ve/bin/python ma/chon_bu.py out
+```
+
+```bash
+ve/bin/python ma/them.py <thư-mục> out/views
+```
+
 Xuất khối, ghi lại `views.json`, so khối với cảnh thật:
 
 ```bash
@@ -110,7 +151,7 @@ ve/bin/python ma/kiem_duong.py
 ```
 
 ```bash
-ve/bin/python ma/dung_that.py 0.15 0.50 0.93
+ve/bin/python ma/dung_that.py 0.15 0.50 0.93 m0.585
 ```
 
 ```bash
