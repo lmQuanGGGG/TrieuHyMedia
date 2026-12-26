@@ -3,6 +3,7 @@
 import { useMemo, useRef } from "react";
 import type { FanData } from "@/src/fx/fan/scene";
 import { useStage } from "@/src/fx/useStage";
+import { whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/fan/scene").then((m) => m.default);
 
@@ -28,7 +29,7 @@ export function FanStage({ title, intro, palette, brandsTitle, brands }: Props) 
   return (
     <section className="tones" data-tone="light">
       <header className="wrap tones-head">
-        <h2 className="title">{title}</h2>
+        <h2 className="title">{whole(title)}</h2>
         <p className="lead">{intro}</p>
       </header>
       <article ref={root} className="stage fan" style={{ "--travel": 170 }}>

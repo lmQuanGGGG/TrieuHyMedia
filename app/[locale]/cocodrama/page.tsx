@@ -61,7 +61,7 @@ export default async function CocodramaPage({ params }: { params: Promise<{ loca
               <Image src="/cocodrama/app-icon.png" alt="" width={56} height={56} priority />
               <span><strong>CocoDrama</strong><small>{t.eyebrow}</small></span>
             </p>
-            <h1 className="title">{t.title}</h1>
+            <h1 className="title">{keep(t.title)}</h1>
             <p className="lead">{t.intro}</p>
             <ul className="night-facts">{t.heroFacts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
             <a className="btn" href="#download">{t.downloadApp}<Arrow /></a>

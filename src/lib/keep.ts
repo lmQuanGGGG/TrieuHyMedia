@@ -1,9 +1,17 @@
 import { createElement, type ReactNode } from "react";
 
-/** Giữ các cụm từ không bị xuống dòng giữa chừng, ví dụ "hợp tác", "nội dung số", "short-form". Dấu gạch dài luôn đi cùng chữ đứng trước nó. */
+/** Cụm chữ hay gặp trong tiêu đề, đứt đôi khi xuống dòng thì khó đọc. */
+const PHRASES = [
+  "truyền thông", "câu chuyện", "khoảnh khắc", "phim ngắn", "làm phim", "làm việc", "làm nên", "giọng nói", "nhạc nền", "thảo mộc", "truyền thống", "thức uống", "Thức uống",
+  "sản phẩm số", "bản địa hóa", "Đông Nam Á", "mười lăm buổi", "Một bộ phim", "khách hàng", "thoải mái", "điểm cuốn", "nhận diện", "thương hiệu", "thực chiến", "Đạo diễn", "bằng AI",
+  "Vũ Lee", "Triệu Hỷ Media", "Trieu Hy Media",
+];
+
+/** Giữ các cụm từ không bị xuống dòng giữa chừng, ví dụ "hợp tác", "nội dung số", "short-form". Dấu gạch dài và gạch chéo luôn đi cùng chữ đứng trước nó. */
 export function keep(text: string, ...phrases: readonly string[]): string {
   // Sau dấu nối là chữ nối không bề ngang: trình duyệt không ngắt dòng ở đó nữa.
-  return phrases.reduce((out, phrase) => out.replaceAll(phrase, phrase.replaceAll(" ", "\u00a0").replaceAll("-", "-\u2060")), text).replaceAll(" — ", "\u00a0— ");
+  return [...phrases, ...PHRASES].reduce((out, phrase) => out.replaceAll(phrase, phrase.replaceAll(" ", "\u00a0").replaceAll("-", "-\u2060")), text)
+    .replaceAll(" — ", "\u00a0— ").replaceAll(" / ", "\u00a0/ ");
 }
 
 /** Từ và cụm hay gặp trong các tiêu đề tiếng Trung; cụm dài đứng trước để không bị cụm ngắn nằm trong nó giành mất. */
@@ -15,8 +23,8 @@ const WORDS = [
 ];
 const SPLIT = new RegExp(`(${WORDS.join("|")})`);
 
-/** Chữ Trung xuống dòng được ở bất cứ đâu, kể cả giữa một từ. Bọc từng từ lại để tiêu đề luôn ngắt ở ranh giới từ; chữ khác giữ nguyên. */
-export function whole(text: string): ReactNode {
-  const parts = text.split(SPLIT);
-  return parts.length === 1 ? text : parts.map((part, i) => (i % 2 ? createElement("span", { key: i, className: "whole" }, part) : part));
+/** Như `keep`, thêm phần chữ Trung: chữ Trung xuống dòng được ở bất cứ đâu, kể cả giữa một từ, nên phải bọc từng từ lại. */
+export function whole(text: string, ...phrases: readonly string[]): ReactNode {
+  const parts = keep(text, ...phrases).split(SPLIT);
+  return parts.length === 1 ? parts[0] : parts.map((part, i) => (i % 2 ? createElement("span", { key: i, className: "whole" }, part) : part));
 }

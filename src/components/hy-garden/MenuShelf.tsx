@@ -1,4 +1,4 @@
-import { keep, whole } from "@/src/lib/keep";
+import { whole } from "@/src/lib/keep";
 import { DRINKS } from "./drinks";
 
 export type ShelfGroup = { id: string; title: string; items: { code: string; name: string; price: string; image: string }[] };
@@ -14,7 +14,7 @@ export function MenuShelf({ groups, note }: { groups: readonly ShelfGroup[]; not
         <section className="shelf-group" key={group.id} aria-labelledby={`menu-${group.id}`}>
           <div className="shelf-cell shelf-cell--sign" style={{ "--i": starts[g] }}>
             <span className="shelf-plank" aria-hidden="true" />
-            <h3 className="shelf-sign" id={`menu-${group.id}`}>{group.title}</h3>
+            <h3 className="shelf-sign" id={`menu-${group.id}`}>{whole(group.title)}</h3>
           </div>
           <ul className="shelf-items">
             {group.items.map((item, i) => {
@@ -27,7 +27,7 @@ export function MenuShelf({ groups, note }: { groups: readonly ShelfGroup[]; not
                     <img src={`/fx/shelf/${item.image}.webp`} alt={item.name} width={width} height={height} loading="lazy" />
                   </span>
                   <div className="shelf-tag">
-                    <h4>{whole(keep(item.name))}</h4>
+                    <h4>{whole(item.name)}</h4>
                     <p><strong>{item.price}</strong><span>{item.code}</span></p>
                   </div>
                 </li>

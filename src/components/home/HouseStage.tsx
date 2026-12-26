@@ -5,6 +5,7 @@ import { Arrow } from "@/src/components/Arrow";
 import { DUSK, HELLO, NIGHT, STOPS } from "@/src/fx/house/beats";
 import type { Frame } from "@/src/fx/stage";
 import { useStage } from "@/src/fx/useStage";
+import { whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/house/scene").then((module) => module.default);
 
@@ -53,7 +54,7 @@ export function HouseStage({ eyebrow, title, description, note, cta, href, rooms
               <li key={label} data-cue={`${STOPS[i][0]} ${STOPS[i][1]} 0.025`}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- ảnh chỉ hiện ở bản không chuyển động, trình duyệt không tải khi đang ẩn */}
                 <img src={photo} alt="" width={1448} height={1086} loading="lazy" />
-                <span className="subtitle">{label}</span>
+                <span className="subtitle">{whole(label, "tầng trên")}</span>
               </li>
             ))}
           </ul>

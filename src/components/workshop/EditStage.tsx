@@ -6,7 +6,7 @@ import type { Locale } from "@/src/content/site";
 import { COUNT, END, INTRO, lesson, OPEN, spoken } from "@/src/fx/edit/beats";
 import type { EditData } from "@/src/fx/edit/scene";
 import { useStage } from "@/src/fx/useStage";
-import { keep, whole } from "@/src/lib/keep";
+import { whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/edit/scene").then((m) => m.default);
 
@@ -79,7 +79,7 @@ export function EditStage({ locale, open, intro, phases, labels, close }: Props)
         </header>
 
         <div className="edit-text edit-intro" data-cue={cue(INTRO, 0.012)} style={{ order: 1 }}>
-          <h2 className="title">{intro.title}</h2>
+          <h2 className="title">{whole(intro.title)}</h2>
           <p className="lead">{intro.text}</p>
         </div>
 
@@ -93,7 +93,7 @@ export function EditStage({ locale, open, intro, phases, labels, close }: Props)
                 {/* eslint-disable-next-line @next/next/no-img-element -- chỉ hiện ở bản tĩnh, bản có chuyển động không tải */}
                 <img className="edit-still" src={`/fx/edit/${starts[i] + k + 1}.webp`} alt="" width={800} height={450} loading="lazy" />
                 <p className="edit-no">{locale === "zh" ? `第 ${Number(one.sessionNumber)} 节` : `${labels.session} ${Number(one.sessionNumber)}`} <span>{one.tag}</span></p>
-                <h4 className="subtitle">{whole(keep(one.title, "Veo 3", "Seedance 2.0", "Voice AI"))}</h4>
+                <h4 className="subtitle">{whole(one.title, "Veo 3", "Seedance 2.0", "Voice AI")}</h4>
                 <ul>{one.items.map((item) => <li key={item}>{item}</li>)}</ul>
                 <p className="edit-tools">{one.tools.join(" · ")}</p>
               </article>
@@ -111,7 +111,7 @@ export function EditStage({ locale, open, intro, phases, labels, close }: Props)
         </nav>
 
         <div className="edit-text edit-end" data-cue={cue(END, 0.014)} style={{ order: 20 }}>
-          <h2 className="title">{close.line}</h2>
+          <h2 className="title">{whole(close.line)}</h2>
           <dl>
             {close.stats.map(({ value, label }) => (
               <div key={label}><dt>{label}</dt><dd>{Number(value)}</dd></div>

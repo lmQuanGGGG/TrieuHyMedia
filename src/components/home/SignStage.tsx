@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Arrow } from "@/src/components/Arrow";
 import type { SignData } from "@/src/fx/sign/scene";
 import { useStage } from "@/src/fx/useStage";
+import { whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/sign/scene").then((module) => module.default);
 
@@ -36,7 +37,7 @@ export function SignStage({ title, text, cta, href }: { title: string; text: str
           <img className="stage-still sign-still" src={SIGN.photo} alt="TRIEU HY MEDIA" loading="lazy" />
         </div>
         <div className="sign-text">
-          <h2 className="title">{title}</h2>
+          <h2 className="title">{whole(title)}</h2>
           <p>{text}</p>
           <Link href={href} className="btn">{cta}<Arrow /></Link>
         </div>

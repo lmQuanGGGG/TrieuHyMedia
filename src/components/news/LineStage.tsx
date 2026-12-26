@@ -5,6 +5,7 @@ import { SoundButton } from "@/src/components/SoundButton";
 import type { WorkshopRecapCopy } from "@/src/content/workshopRecap";
 import type { LineData } from "@/src/fx/line/scene";
 import { useStage } from "@/src/fx/useStage";
+import { whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/line/scene").then((m) => m.default);
 const FOLDER = "/news/workshop-2709/", PHOTOS = ["session", "speaker", "portrait", "conversation", "listener", "ideas", "community"].map((name) => `${FOLDER}${name}.webp`);
@@ -52,7 +53,7 @@ export function LineStage({ copy, date, soundOn, soundOff }: { copy: WorkshopRec
           <blockquote>“{copy.quote}”</blockquote>
           <p className="line-place">Triệu Hỷ Media × Hỷ Garden – Vulee<br />Đà Nẵng, 14:00–16:00</p>
         </div>
-        <h3 ref={heading} className="line-wall line-heading title">{copy.gallery}</h3>
+        <h3 ref={heading} className="line-wall line-heading title">{whole(copy.gallery)}</h3>
         <ul className="story-photos line-photos">
           {PHOTOS.map((src, i) => (
             <li key={src}>

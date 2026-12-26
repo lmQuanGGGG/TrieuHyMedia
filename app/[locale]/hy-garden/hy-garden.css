@@ -79,7 +79,7 @@
 .shelf-tag span { font-size: 13px; color: #6b736d; }
 
 /* Bảng tên nhóm đứng trên kệ như một món. */
-.shelf-sign { position: absolute; z-index: 1; left: 10%; right: 10%; bottom: calc(100% - var(--w) * 1.42 + var(--w) * 0.31 * 0.42); display: grid; align-content: center; min-height: calc(var(--w) * 0.94); padding: 12px; font-size: clamp(17px, calc(var(--w) * 0.112), 25px); font-weight: 640; line-height: 1.16; text-wrap: balance; color: var(--paper); background: linear-gradient(150deg, #1d2a26, #101917) padding-box, url("/fx/shelf/mat-ke.webp") 30% 0 / 700px auto border-box; border: 7px solid transparent; border-radius: 3px; box-shadow: 0 0 0 1px rgb(20 8 0 / 0.5), 0 2px 5px rgb(3 12 9 / 0.5) inset, 0 calc(var(--w) * 0.05) calc(var(--w) * 0.06) calc(var(--w) * -0.02) rgb(14 6 0 / 0.8); }
+.shelf-sign { position: absolute; z-index: 1; left: 10%; right: 10%; bottom: calc(100% - var(--w) * 1.42 + var(--w) * 0.31 * 0.42); display: grid; align-content: center; min-height: calc(var(--w) * 0.94); padding: 12px 8px 12px 10px; font-size: clamp(15.5px, calc(var(--w) * 0.1), 25px); font-weight: 640; line-height: 1.16; text-wrap: balance; color: var(--paper); background: linear-gradient(150deg, #1d2a26, #101917) padding-box, url("/fx/shelf/mat-ke.webp") 30% 0 / 700px auto border-box; border: 7px solid transparent; border-radius: 3px; box-shadow: 0 0 0 1px rgb(20 8 0 / 0.5), 0 2px 5px rgb(3 12 9 / 0.5) inset, 0 calc(var(--w) * 0.05) calc(var(--w) * 0.06) calc(var(--w) * -0.02) rgb(14 6 0 / 0.8); }
 .shelf-note { position: relative; z-index: 2; width: min(calc(100% - 22px), 196px); margin: 30px auto 0; font-size: 15px; line-height: 1.4; }
 
 @media (max-width: 1180px) { .shelf { --cols: 5; } }

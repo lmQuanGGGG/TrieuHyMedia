@@ -61,7 +61,7 @@ export function SetStage({ open, team, qualities, goal }: Props) {
           <article key={number} className="set-text set-one" data-cue={cue(say(i), 0.01)} style={{ order: 4 + i * 2 }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- chỉ hiện ở bản tĩnh, bản có chuyển động không tải */}
             <img className="set-still" src={`/fx/set/${i + 1}.webp`} alt="" width={1000} height={625} loading="lazy" />
-            <h3 className="title">{title}</h3>
+            <h3 className="title">{whole(title, "bắt khoảnh khắc")}</h3>
             <p className="lead">{text}</p>
           </article>
         ))}

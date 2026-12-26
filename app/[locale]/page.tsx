@@ -63,7 +63,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </>}
         intro={<p>{t.home.intro}</p>}
         about={<>
-          <h2 className="title">{keep(t.home.overviewTitle, "Trieu Hy Media", "Triệu Hỷ Media")}</h2>
+          <h2 className="title">{keep(t.home.overviewTitle)}</h2>
           <p>{t.home.overview}</p>
           <p className="quiet">{t.home.overviewDetail}</p>
         </>}

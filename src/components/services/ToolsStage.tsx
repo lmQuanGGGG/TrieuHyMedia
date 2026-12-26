@@ -6,7 +6,7 @@ import { Arrow } from "@/src/components/Arrow";
 import { beat, spoken } from "@/src/fx/tools/beats";
 import type { ToolsData } from "@/src/fx/tools/scene";
 import { useStage } from "@/src/fx/useStage";
-import { keep, whole } from "@/src/lib/keep";
+import { whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/tools/scene").then((m) => m.default);
 
@@ -56,7 +56,7 @@ export function ToolsStage({ title, intro, services, labels, closing }: Props) {
             <img className="tools-still" src={`/fx/tools/${i + 1}.webp`} alt="" width={960} height={720} loading="lazy" />
             <div>
               <p className="tools-group">{service.own ? labels.self : labels.daily}</p>
-              <h2 className="title">{whole(keep(service.name))}</h2>
+              <h2 className="title">{whole(service.name)}</h2>
               <p className="tools-lead">{service.description}</p>
               <dl className="tools-facts">
                 <div><dt>{labels.scope}</dt><dd>{service.scope}</dd></div>
@@ -70,7 +70,7 @@ export function ToolsStage({ title, intro, services, labels, closing }: Props) {
           </article>
         ))}
         <div ref={(element) => { texts.current[9] = element; }} className="tools-text tools-text--end" data-cue={cue(services.length + 1)} style={{ order: 20 }}>
-          <h2 className="display">{whole(keep(closing.title, "một dự án", "đang chờ", "bắt đầu"))}</h2>
+          <h2 className="display">{whole(closing.title, "một dự án", "đang chờ", "bắt đầu")}</h2>
           <p className="tools-go"><Link className="btn" href={closing.href}>{closing.cta}<Arrow /></Link></p>
         </div>
       </div>

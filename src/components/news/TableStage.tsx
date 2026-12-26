@@ -51,7 +51,7 @@ export function TableStage({ title, stories, read }: Props) {
           {stories.map((story, i) => (
             <div key={story.id} data-cue={`${spoken(i).map((at) => at.toFixed(4)).join(" ")} 0.018`}>
               <p className="lightbox-when">{story.date}</p>
-              <p className="title">{whole(story.title)}</p>
+              <p className="title">{whole(story.title, "AI Short Drama:", "Khởi nguồn", "sáng tạo")}</p>
               <p className="lead">{story.label}</p>
               <a className="btn" href={`#${story.id}`} tabIndex={-1}>{read}<Arrow /></a>
             </div>

@@ -114,10 +114,18 @@
   .subs:not([data-flat]) .subs-where { font-size: clamp(16px, 1.3vw, 20px); color: rgb(244 244 239 / 0.86); }
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (max-aspect-ratio: 4/5) {
-  .subs:not([data-flat]) .subs-film { inset: 0 0 40%; background-position: 50% -12vw; background-size: 100% auto; -webkit-mask-image: linear-gradient(#000 66%, transparent); mask-image: linear-gradient(#000 66%, transparent); }
+  .subs:not([data-flat]) .subs-film { inset: 0 0 40%; background-position: 50% -16vw; background-size: 100% auto; -webkit-mask-image: linear-gradient(#000 62%, transparent 92%); mask-image: linear-gradient(#000 62%, transparent 92%); }
   .subs:not([data-flat]) .subs-head { top: auto; bottom: calc(100lvh - 100svh + 34px); width: 100%; padding-inline: var(--gut); }
   .subs:not([data-flat]) .subs-head .lead { margin-top: 12px; font-size: clamp(16px, 2.3vw, 21px); line-height: 1.46; }
   .subs:not([data-flat]) .subs-lines li { bottom: calc(100lvh - 100svh + 42svh); gap: 6px; }
+}
+/* Máy tính bảng đứng: khuôn hình dọc nằm giữa, hai bên chìm vào nền, để thấy trọn khuôn mặt. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  .subs:not([data-flat]) .subs-film {
+    background-position: 50% -9.4svh; background-size: 58svh auto; mask-composite: intersect; -webkit-mask-composite: source-in;
+    -webkit-mask-image: linear-gradient(#000 66%, transparent), linear-gradient(90deg, transparent calc(50% - 28.5svh), #000 calc(50% - 14svh) calc(50% + 14svh), transparent calc(50% + 28.5svh));
+    mask-image: linear-gradient(#000 66%, transparent), linear-gradient(90deg, transparent calc(50% - 28.5svh), #000 calc(50% - 14svh) calc(50% + 14svh), transparent calc(50% + 28.5svh));
+  }
 }
 
 /* ---- gói và liên hệ */

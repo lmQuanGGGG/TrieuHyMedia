@@ -8,6 +8,7 @@ import type { WorkshopRecap19Copy } from "@/src/content/workshopRecap19";
 import { TURN } from "@/src/fx/album/beats";
 import type { AlbumData } from "@/src/fx/album/scene";
 import { useStage } from "@/src/fx/useStage";
+import { whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/album/scene").then((m) => m.default);
 const PHOTOS = Array.from({ length: 7 }, (_, i) => `/fx/album/${i + 1}.webp`);
@@ -30,7 +31,7 @@ export function AlbumStage({ copy, locale }: { copy: WorkshopRecap19Copy; locale
         </div>
         <div ref={cover} className="album-page album-cover">
           <p className="story-when"><time dateTime={copy.date.split(".").reverse().join("-")}>{copy.date}</time>{copy.label.split(" / ")[0]}</p>
-          <h2 className="title">{copy.title[0]}<br />{copy.title[1]}</h2>
+          <h2 className="title">{copy.title[0]}<br />{whole(copy.title[1])}</h2>
           <p>{copy.lead}</p>
         </div>
         <div ref={story} className="album-page album-story">
@@ -53,7 +54,7 @@ export function AlbumStage({ copy, locale }: { copy: WorkshopRecap19Copy; locale
         </div>
         <div ref={next} className="album-page album-next">
           <p className="label">{copy.nextLabel}</p>
-          <h3 className="title">{copy.nextTitle}</h3>
+          <h3 className="title">{whole(copy.nextTitle)}</h3>
           <p>{copy.nextCopy}</p>
           <Link className="btn" href={`/${locale}/workshop`}>{copy.cta}<Arrow /></Link>
         </div>

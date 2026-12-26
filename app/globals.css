@@ -119,6 +119,9 @@ main { display: block; overflow-x: clip; }
 .bar[data-solid]::before { opacity: 0.97; }
 .bar[data-tone="dark"], body:has(main > :first-child[data-tone="dark"]) .bar:not([data-tone]) { color: var(--paper); }
 .bar[data-tone="dark"]::before { background: var(--deep); }
+/* Trên ảnh tối, một mảng tối nhẹ đỡ sau logo và menu để chữ luôn rõ; hai bên và phía dưới tan dần vào ảnh. */
+.bar::after { content: ""; position: absolute; z-index: -1; inset: 0 0 -60%; background: linear-gradient(rgb(6 11 10 / 0.72), rgb(6 11 10 / 0.44) 48%, transparent); opacity: 0; transition: opacity 0.3s linear; pointer-events: none; }
+.bar[data-tone="dark"]:not([data-solid])::after, body:has(main > :first-child[data-tone="dark"]) .bar:not([data-tone])::after { opacity: 1; }
 .bar[data-away] { transform: translateY(-101%); }
 .bar:focus-within { transform: none; }
 .bar-in { position: relative; display: flex; align-items: center; gap: clamp(14px, 1.7vw, 30px); height: 100%; padding-inline: var(--gut); }
