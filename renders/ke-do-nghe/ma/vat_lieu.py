@@ -381,20 +381,33 @@ def kinh(mau='#FAFCFB', nham=.0, ior=1.47):
 
 
 @nho
-def phim_loc(mau, dam=1.0, bong=.05):
-    """Tấm phim lọc màu: trong suốt có màu nên nắng xuyên qua hắt màu lên tường, mặt có phản chiếu nhẹ."""
+def phim_loc(mau, bong=.04):
+    """Mặt tấm phim lọc màu: trong suốt có màu nên nắng xuyên qua hắt màu lên tường, mặt phản chiếu nhẹ, xước mờ.
+    Tấm có hai mặt nên mỗi mặt chỉ mang căn bậc hai của màu."""
     s = N('phim-loc-' + mau.strip('#'))
     o = s.toa()
-    b = s.go(s.nhieu(o, 6, 2), .25, .006)
-    t = s.n('BsdfTransparent', {'Color': tt(mau)}).outputs[0]
+    b = s.go(s.nhieu(o, 5, 1), .045, .006)
+    q = tuple(c ** .5 for c in tt(mau)[:3]) + (1,)
+    t = s.n('BsdfTransparent', {'Color': q}).outputs[0]
     gl = s.n('BsdfGlossy', {'Color': (1, 1, 1, 1), 'Roughness': bong, 'Normal': b}).outputs[0]
-    f = s.n('Fresnel', {'IOR': 1.45, 'Normal': b}).outputs[0]
+    f = s.n('Fresnel', {'IOR': 1.36, 'Normal': b}).outputs[0]
     lp = s.n('LightPath')
-    f = s.toan('MULTIPLY', s.toan('ADD', s.toan('MULTIPLY', f, 1.7), .02), s.toan('SUBTRACT', 1, lp.outputs['Is Shadow Ray']))
+    f = s.toan('MULTIPLY', f, s.toan('SUBTRACT', 1, lp.outputs['Is Shadow Ray']))
     x = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (12, 420, 420), 'Rotation': (0, 0, .5)}).outputs[0], 1, 3, .7)
     mo = s.n('BsdfTranslucent', {'Color': tt(mau), 'Normal': b}).outputs[0]                    # xước, bụi: bắt nắng rất nhẹ
-    t = s.n('MixShader', {0: s.toan('ADD', .035, s.doi(x, .62, .80, 0, .10)), 1: t, 2: mo}).outputs[0]
+    t = s.n('MixShader', {0: s.toan('ADD', .02, s.doi(x, .64, .82, 0, .07)), 1: t, 2: mo}).outputs[0]
     return s.xong(s.n('MixShader', {0: f, 1: t, 2: gl}).outputs[0])
+
+
+@nho
+def mep_phim(mau):
+    """Cạnh cắt của tấm phim lọc: ánh sáng dồn ra mép nên đậm và rực hơn mặt."""
+    s = N('mep-phim-' + mau.strip('#'))
+    c = tt(mau)
+    d = tuple(min(1, 1.15 * x ** 1.35) for x in c[:3]) + (1,)
+    p = s.bs(d, .25, 0, None, Specular_IOR_Level=.5)
+    t = s.n('BsdfTranslucent', {'Color': d}).outputs[0]
+    return s.xong(s.n('MixShader', {0: .5, 1: p, 2: t}).outputs[0])
 
 
 @nho
@@ -489,19 +502,26 @@ def mat_so(tep):
 
 @nho
 def vo_dua():
-    """Vỏ dừa xanh: xanh ngả vàng, sọc dọc mờ, vết thâm và chấm nâu."""
+    """Vỏ dừa xanh: xanh ngả vàng, thớ dọc mờ, vết thâm nâu, chấm li ti, xước mảnh do va chạm."""
     s = N('vo-dua')
     o = s.toa()
-    k = s.nhieu(o, 9, 5, .6)
-    d = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (70, 70, 5)}).outputs[0], 1, 3, .6)
-    v = s.nhieu(o, 34, 4, .65)
+    k = s.nhieu(o, 8, 5, .62)
+    d = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (120, 120, 6)}).outputs[0], 1, 4, .68)
+    d2 = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (30, 30, 3)}).outputs[0], 1, 3, .6)
+    v = s.nhieu(o, 30, 5, .7)
+    ch = s.nhieu(o, 420, 2, .5)
+    x = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (260, 26, 40), 'Rotation': (.5, .4, .8)}).outputs[0], 1, 3, .7)
     z = s.n('SeparateXYZ', {'Vector': o}).outputs[2]
-    c = s.tron(s.doi(k, .32, .72), '#58702F', '#7F9142')
-    c = s.tron(s.doi(d, .45, .75, 0, .35), c, '#475F2A')
-    c = s.tron(s.doi(z, .02, .09, 0, .45), c, '#98994F')
-    c = s.tron(s.doi(v, .64, .74, 0, .7), c, '#6F5B34')
-    ph = s.go(d, .12, .0010, s.go(k, .25, .004))
-    return s.xong(s.bs(c, s.doi(k, .3, .75, .36, .52), 0, ph, Specular_IOR_Level=.45, Coat_Weight=.10, Coat_Roughness=.3))
+    c = s.tron(s.doi(k, .30, .74), '#546B2C', '#83964A')
+    c = s.tron(s.doi(d2, .40, .75, 0, .45), c, '#93A25A')
+    c = s.tron(s.doi(d, .44, .74, 0, .42), c, '#445B27')
+    c = s.tron(s.doi(z, .01, .085, 0, .50), c, '#9C9C55')
+    c = s.tron(s.doi(z, -.055, -.088, 0, .45), c, '#8B8A4E')
+    c = s.tron(s.doi(v, .60, .72, 0, .62), c, '#75603A')
+    c = s.tron(s.doi(ch, .68, .74, 0, .45), c, '#6C5A34')
+    c = s.tron(s.doi(x, .70, .78, 0, .40), c, '#A89C66')
+    ph = s.go(d, .16, .0010, s.go(k, .28, .004, s.go(v, .10, .0015)))
+    return s.xong(s.bs(c, s.toan('ADD', s.doi(k, .3, .75, .36, .54), s.doi(v, .6, .72, 0, .15)), 0, ph, Specular_IOR_Level=.42, Coat_Weight=.08, Coat_Roughness=.32))
 
 
 @nho

@@ -91,6 +91,17 @@ def xuat(ra, cac_tram=range(8)):
         i = them(f'tram-{k}', np.vstack(V), np.vstack(T))
         nut(i, 'static', Matrix.Translation(goc), name=f'tram-{k}', station=k)
     tong = sum(M[n['mesh']]['triangles'] for n in NO)
+    # đồ vật không được cắm vào tường hay lún xuống kệ, và phải nằm trong ô 2k+0,02 .. 2k+0,86, thấp hơn 1,62
+    for o in obs:
+        if 'tram' not in o.keys():
+            continue
+        v, _ = lay(o.data)
+        m = np.array(o.matrix_world)
+        v = v @ m[:3, :3].T + m[:3, 3]
+        k = int(o['tram'])
+        a, b = v.min(0), v.max(0)
+        if b[1] > .0005 or (a[2] < .9493 and o.name not in ('kep-chu-c', 'can-man')) or a[0] < 2 * k + .02 or b[0] > 2 * k + .86 or b[2] > 1.62:
+            print('  VỊ TRÍ SAI', o.name, 'x %.3f..%.3f y ..%.4f z %.4f..%.3f' % (a[0] - 2 * k, b[0] - 2 * k, b[1], a[2], b[2]))
     os.makedirs(ra, exist_ok=True)
     def ghi(ten, b):
         with open(os.path.join(ra, ten + '.tam'), 'wb') as f:

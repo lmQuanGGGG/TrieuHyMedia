@@ -194,6 +194,8 @@ if __name__ == '__main__':
     A.add_argument('--so', type=int, nargs='*')
     A.add_argument('--mat', type=float, nargs='*', help='các vị trí x của máy')
     A.add_argument('--tam', type=float, nargs=6, help='mắt và điểm nhìn tuỳ ý')
+    A.add_argument('--bu', type=int, nargs='*', help='số thứ tự hình bù trong bu.json (góc ngang 60 độ)')
+    A.add_argument('--dau', default='x', help='tiền tố tên tệp khi dùng --mat')
     A.add_argument('--fov', type=float, default=46)
     A.add_argument('--tram', type=int, nargs='*')
     A.add_argument('--co', type=int, nargs=2, default=(512, 576))
@@ -219,7 +221,12 @@ if __name__ == '__main__':
         e, l = mat_may(i)
         viec.append((f'd-{i:02d}', e, l))
     for x in a.mat or []:
-        viec.append((a.ten or f'x{x:g}', (x, -2.3, 1.45), (x, 0, 1.45)))
+        viec.append((a.ten or f'{a.dau}{x:g}', (x, -2.3, 1.45), (x, 0, 1.45)))
+    if a.bu is not None:
+        L = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bu.json')))
+        a.fov = 60
+        for i in a.bu:
+            viec.append((f'fill-{i:02d}', L[i]['eye'], L[i]['look']))
     if a.tam:
         viec.append((a.ten or 'tuy-y', a.tam[:3], a.tam[3:]))
     for n, e, l in viec:
