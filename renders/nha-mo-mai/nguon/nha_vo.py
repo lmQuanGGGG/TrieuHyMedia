@@ -111,7 +111,7 @@ def vo_quan(C):
     N+=[ty(4.9,-9.1,1.12,-.12,3.2,1,'be-tong',2.6,do=.4)]
     C.them('ngoai-quan',N,'mat')
     # dau tuong lo ra khi nhac mai
-    v=[mu(-9.1,-4.05,-1.6,-1.45,3.2),mu(-9.1,1.12,4.72,4.9,3.2),mu(1.,1.25,-1.45,4.72,3.2),mu(.30,1.05,-1.75,-1.45,3.2),mu(-9.1,-8.92,-1.45,4.72,3.2),hop(-4.05,.30,-1.60,-1.44,2.95,3.202,'thep-den',r=.005,chia=1.,uv=1.)]
+    v=[mu(-9.1,-4.05,-1.6,-1.45,3.2),mu(-9.1,1.12,4.72,4.9,3.2),mu(1.,1.25,-1.45,4.72,3.2),mu(1.12,1.25,4.72,4.9,3.2),mu(.30,1.05,-1.75,-1.45,3.2),mu(-9.1,-8.92,-1.45,4.72,3.2),hop(-4.05,.30,-1.60,-1.44,2.95,3.202,'thep-den',r=.005,chia=1.,uv=1.)]
     C.them('mu-quan',v,ch='B')
 def cua_quan(C):
     """Vach kinh khung den mat truoc va dau hoi phia trai."""
@@ -132,7 +132,7 @@ def cua_quan(C):
     C.them('be-kinh',[tx(-9.1,-.86,4.12,-.12,.30,-1,'be-tong',2.6,do=.6),tz(.30,-9.1,-8.92,-.86,4.12,1,'be-tong',2.6)],'mat'); C.them('be-kinh-trong',[tx(-8.92,-.86,4.12,0,.30,1,'vua-trang',2.2)],'mat',ch='B')
     C.them('khung-quan',L); C.them('kinh-quan',K,loai='kinh')
 def mai_cafe(C):
-    X0,X1,Y0,Y1=-9.35,1.25,-1.9,5.05; Z0,Z1=2.93,3.68
+    X0,X1,Y0,Y1=-9.35,1.13,-1.9,5.05; Z0,Z1=2.93,3.68
     A=[tz(3.35,X0+.06,X1-.06,Y0+.06,Y1-.06,1,'mai-be-tong',2.6,do=.4),tz(3.2,X0+.06,X1-.06,Y0+.06,Y1-.06,-1,'tran-den',1.4,do=.45)]
     b=.105
     A.append(dat_song(tam_song(X0,X1,b,.016,'diem-xanh',Z1-Z0-.05,Z0+.02,do=.62),'-y',Y0))
@@ -158,12 +158,16 @@ def cuc_nong(x,y,z):
 # ------------------------------------------------ hanh lang + van phong
 YV0,YV1=-.5,7.3
 CUA=(5.24,7.93,0,2.70); CONG=(2.50,3.42,0,2.14)
+HOC=(1.25,1.35,1.74,2.25)            # hoc tuong trang hanh lang: X day hoc, X mat gach, Y cuoi hoc, Z mep duoi dai gach
+BP=(2.70,3.355,.375,.425,2.42)       # binh phong trang ngay sau cong: x0 x1 y0 y1 dinh
+THAP=2.59                            # tran hanh lang ha thap, di cung tang-tren
 def vo_van_phong(C):
     C.them('san-hanh-lang',[tz(0,1.25,3.4,YV0,YV1,1,'san-mai',2.6)],'mat',ch='B')
     C.them('san-van-phong',[tz(0,3.4,9.,YV0,YV1,1,'san-xuong-ca',3.0,goc45=True)],'mat',ch='B')
     L=[tx(9.,YV0,YV1,0,3.2,-1,'gach',G1),ty(YV0,3.4,9.,0,3.2,1,'gach',G1,lo=[(5.24,7.93,0,2.70),(3.4,3.42,0,2.14)]),ty(YV1,3.4,9.,0,3.2,-1,'be-tong',2.6)]
-    L+=[tx(1.25,YV0,2.0,0,2.38,1,'vua-trang',2.2,lo=[(-.42,.36,0,2.10)]),tx(1.25,YV0,2.0,2.38,3.2,1,'gach',G1),tx(1.25,2.0,YV1,0,3.2,1,'gach',G1)]
-    L+=[ty(YV0,1.75,3.4,0,3.2,1,'vua-trang',2.2,lo=[(2.50,3.4,0,2.14)]),ty(YV0+.06,1.25,1.75,0,3.2,1,'gach',G1),tx(1.75,YV0,YV0+.06,0,3.2,1,'gach',G1),ty(YV1,1.25,3.4,0,3.2,-1,'vua-trang',2.2)]
+    XH,XG,YH,ZH=HOC; YT=YV0+.08; L+=[tx(XH,YV0,YH,0,ZH,1,'vua-trang',2.2),tx(XG,YT,YH,ZH,3.2,1,'gach',G1),tx(XG,YH,YV1,0,3.2,1,'gach',G1),ty(YH,XH,XG,0,ZH,-1,'gach',G1),tz(ZH,XH,XG,YV0,YH,-1,'vua-trang',2.2)]
+    a,b=1.77,2.21; L+=[ty(YV0,XH,a,0,ZH,1,'vua-trang',2.2),ty(YT,XG,a,ZH,3.2,1,'gach',G1),ty(YT,a,b,0,3.2,1,'gach',G1),tx(a,YV0,YT,0,ZH,-1,'gach',G1),tx(b,YV0,YT,0,3.2,1,'gach',G1),tz(ZH,XG,a,YV0,YT,-1,'vua-trang',2.2),ty(YV0,b,3.4,0,3.2,1,'vua-trang',2.2,lo=[(2.50,3.4,0,2.14)]),ty(YV1,XG,3.4,0,3.2,-1,'vua-trang',2.2)]
+    a,b,c,d,z1=BP; L+=[ty(d,a,b,0,z1,1,'vua-trang',2.2),ty(c,a,b,0,z1,-1,'vua-trang',2.2)]
     # ma cua
     x0,x1,_,z1=CUA; L+=[tx(x0,-.62,YV0,0,z1,1,'gach',G1),tx(x1,-.62,YV0,0,z1,-1,'gach',G1),tz(z1,x0,x1,-.62,YV0,-1,'gach',G1)]
     x0,x1,_,z1=CONG; L+=[tx(x0,-.62,YV0,0,z1,1,'gach',G1),tx(x1,-.62,YV0,0,z1,-1,'gach',G1),tz(z1,x0,x1,-.62,YV0,-1,'gach',G1)]
@@ -171,7 +175,7 @@ def vo_van_phong(C):
     # ngoai
     N=[ty(-.62,2.5,9.15,-.12,3.2,-1,'gach',G1,lo=[CUA,CONG]),ty(-.62,1.05,2.5,-.12,3.2,-1,'be-tong',2.6),tx(9.15,-.62,7.45,-.12,3.2,1,'gach',G1,do=.5),ty(7.45,1.0,9.15,-.12,3.2,1,'gach',G1,do=.4),tx(1.0,4.9,7.45,-.12,3.2,-1,'gach',G1,do=.4)]
     C.them('ngoai-van-phong',N,'mat')
-    v=[mu(1.0,2.5,-.62,-.5,3.2),mu(2.5,9.15,-.62,-.5,3.2),mu(9.,9.15,-.5,7.3,3.2),mu(1.0,9.15,7.3,7.45,3.2),mu(1.0,1.25,4.9,7.3,3.2)]; C.them('mu-van-phong',v,ch='B')
+    v=[mu(1.0,2.5,-.62,-.5,3.2),mu(2.5,9.15,-.62,-.5,3.2),mu(9.,9.15,-.5,7.3,3.2),mu(1.0,9.15,7.3,7.45,3.2),mu(1.0,1.35,4.9,7.3,3.2),mu(1.25,1.35,-.5,4.9,3.2),mu(1.35,2.21,-.5,-.42,3.2)]; C.them('mu-van-phong',v,ch='B')
 def cua_luoi(C):
     """Cua luoi thep xanh cua van phong va cong vao hanh lang."""
     X='thep-xanh'; k=dict(r=.004,chia=.9); L=[];K=[]
@@ -209,6 +213,7 @@ def vo_tang_tren(C):
     e=.035; k2=dict(r=.004,chia=1.); C.them('cua-so-tren',[hop(cs[0],cs[1],y1-.08,y1-.04,cs[2],cs[2]+e,'thep-xanh',**k2),hop(cs[0],cs[1],y1-.08,y1-.04,cs[3]-e,cs[3],'thep-xanh',**k2)]+[hop(x-e/2,x+e/2,y1-.08,y1-.04,cs[2],cs[3],'thep-xanh',**k2) for x in(cs[0]+e/2,(cs[0]+cs[1])/2,cs[1]-e/2)],roi=R,ch='C')
     N=[ty(7.45,X0T,X1T,3.2,H,1,'gach',G1,do=.4),tx(X1T,-.62,7.45,3.2,H,1,'be-tong',2.6,do=.4),ty(-.62,X0T,X1T,3.2,Z+.10,-1,'thep-den',do=.4),tx(X0T,-.62,7.45,3.2,Z+.10,-1,'thep-den',do=.4),tz(3.2,X0T,X1T,-.62,7.45,-1,'tran-den',1.4,do=.45),ty(-.62,9.,X1T,Z+.10,H,-1,'be-tong',2.6,do=.4)]+[bt(ty,y1,x0,x1,H,zz,1,do=.4,lo=[cs]),bt(tx,x1,y0,y1,H,zz,1,do=.4),bt(tx,x0,YV1,y1,H,zz,-1,do=.4),bt(ty,y0,9.,x1,H,zz,-1,do=.4),bt(tz,H,x0,x1,7.45,y1,-1,do=.4),bt(tz,H,X1T,x1,y0,7.45,-1,do=.4)]
     C.them('ngoai-tren',N,'mat',roi=R)
+    a=1.36; C.them('tran-hanh-lang',[tz(THAP,a,3.355,-.41,7.29,-1,'tran-den',1.4,do=.45),tx(3.355,-.41,7.29,THAP,3.2,1,'tran-den',1.4,do=.45),tx(a,-.41,7.29,THAP,3.2,-1,'tran-den',1.4,do=.3),ty(-.41,a,3.355,THAP,3.2,-1,'tran-den',1.4,do=.3),ty(7.29,a,3.355,THAP,3.2,1,'tran-den',1.4,do=.3)],'mat',roi=R)
     C.them('mu-tren',[mu(X0T,x0,7.3,7.45,H),mu(9.,X1T,-.62,y0,H),mu(x0,x1,7.3,y1,zz),mu(9.,x1,y0,7.3,zz)],roi=R,ch='C')
 def kinh_tang_tren(C):
     """Vach kinh khung den mat truoc va ben trai tang tren; vach kinh trong."""

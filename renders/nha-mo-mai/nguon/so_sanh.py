@@ -15,7 +15,7 @@ def ghep(a,b,ra,ten,nh):
 def chup(out,viec,tam,w=960,h=600,bang=False):
     f=os.path.join(tam,'viec-%d.json'%os.getpid()); json.dump(dict(w=w,h=h,viec=viec,bang=bang),open(f,'w')); r=subprocess.run(['node',os.path.join(os.path.dirname(os.path.abspath(__file__)),'chup.cjs'),out,f],capture_output=True,text=True); print(r.stdout.strip(),r.stderr.strip()[-600:]); os.remove(f); assert r.returncode==0
 if __name__=='__main__':
-    out,tam=sys.argv[1:3]; J=json.load(open(os.path.join(out,'canh.json'))); os.makedirs(os.path.join(out,'so-sanh'),exist_ok=True); viec=json.load(open(os.path.join(tam,'viec.json'))) if os.path.exists(os.path.join(tam,'viec.json')) else [dict(ten=m['ten'],moc=m['ten'],he=m.get('heSo') or J['heSoMau'],an=list(m.get('nhac') or {})) for m in J['moc']]
+    out,tam=sys.argv[1:3]; J=json.load(open(os.path.join(out,'canh.json'))); os.makedirs(os.path.join(out,'so-sanh'),exist_ok=True); viec=json.load(open(os.path.join(tam,'viec.json'))) if os.path.exists(os.path.join(tam,'viec.json')) else [dict(ten=m['ten'],moc=m['ten'],he=m.get('heSo') or J['heSoMau'],an=m.get('nuongKhi') or []) for m in J['moc']]
     for v in viec: v['ra']=os.path.join(tam,'gl-%s.png'%v['ten'])
     chup(out,viec,tam); tk={}
     for v in viec:

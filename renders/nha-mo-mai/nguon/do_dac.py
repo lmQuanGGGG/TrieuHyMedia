@@ -30,6 +30,12 @@ def ghe_vo(m,mc='thep-den',m2=None):
         y,z,w=nsp(pr,v); s=2*u-1; b=min(1,max(0,(v-.50)/.18)); return (w*s*(1+.02*b),y+.105*b*s*s-.02*(1-b)*s**4*(1 if v<.15 else 0),z+(1-b)*.040*s*s-(.045*s**4 if v>.93 else 0))
     L=vo_day(f,6,8,lambda a,b:.040*(1-.35*abs(2*a-1)**3),m,uv=.5,m2=m2)
     return L+[ong([(a,b,.435),(c,d,0)],[.010,.0075],mc,n=4,nap=False) for a,b,c,d in ((-.15,.14,-.205,.205),(.15,.14,.205,.205),(-.15,-.13,-.205,-.225),(.15,-.13,.205,-.225))]+[ong([(-.15,.14,.425),(-.15,-.13,.415),(.15,-.13,.415),(.15,.14,.425)],.007,mc,n=3,kin=True)]
+def ghe_thung(m='vai-cam',m2='vai-reu',mc='thep-den',w=.252):
+    """Ghe bau thap cua quan: vo om hai ben, tay doc xuong truoc; ngoai mau m, long va nem mau m2, bon chan thep manh."""
+    def f(u,v):
+        a=2*u-1; g=math.radians(a*116); q=abs(a); k=min(1,max(0,(q-.30)/.40)); e=min(1,max(0,(q-.68)/.32)); top=.405-.012*(q/.3)**2*(q<.3)-.012*(q>=.3)*(1-k)-.165*k*k*(3-2*k)-.115*e*e*(3-2*e); r=w*(.90+.10*v**.8); s_,c_=math.sin(g),math.cos(g); b=(abs(s_)**2.5+abs(c_)**2.5)**(-1/2.5); return (r*b*s_,-r*b*c_*.97-.035*v*max(0,c_),.400+top*v)
+    L=vo_day(f,14,2,.036,m2,uv=.5,lat=True,m2=m); L.append(hop_tron(.45,.47,.105,.045,m2,seg=1,phong=.014,chia=.4,bo='-z').bien(dich(0,.025,.420)))
+    return L+[ong([(a,b,.40),(c,d,0)],[.0115,.0085],mc,n=5,nap=False) for a,b,c,d in ((-.165,.17,-.205,.225),(.165,.17,.205,.225),(-.16,-.16,-.20,-.235),(.16,-.16,.20,-.235))]
 def sao(n,r,m,z=.075,banh=None,ho=.03,goc=0,m2=None):
     """Chan xoay hinh sao n canh, co banh xe neu banh."""
     L=[]
@@ -49,9 +55,9 @@ def ghe_xoay(ml='luoi-xam',mk='nhua-xam',mn='vai-xam'):
     return L+[ong([(0,0,.10),(0,0,.41)],[.026,.020],mk,n=7,nap=False)]+sao(5,.29,mk,z=.078,banh=True,goc=18)
 def ghe_bau(m,mc='thep-den',w=.31,cao=.395,tay=.215,chan='sao4',sang=1.):
     """Ghe bau boc vai: thanh om tron, tay thap dan ra truoc."""
-    am=128
+    am=124
     def f(u,v):
-        a=(2*u-1); a=.62*a+.38*a**3 if abs(a)<1 else a; g=math.radians(a*am); q=abs(a); k=min(1,max(0,(q-.36)/.30)); e=min(1,max(0,(q-.72)/.28)); h=cao-.022*(q/.36)**2*(q<.36)-.022*(q>=.36)*(1-k)-(cao-tay)*k*k*(3-2*k)+.022*e*e; r=w*(.76+.26*v**.62); s_,c_=math.sin(g),math.cos(g); b=(abs(s_)**2.7+abs(c_)**2.7)**(-1/2.7); b=1+(b-1)*.72; x=r*b*s_*1.02; y=-r*b*c_*.96; return (x,y-.045*v*max(0,c_),.425+h*v)
+        a=(2*u-1); a=.62*a+.38*a**3 if abs(a)<1 else a; g=math.radians(a*am); q=abs(a); k=min(1,max(0,(q-.30)/.44)); e=min(1,max(0,(q-.76)/.24)); h=cao-.016*(q/.30)**2*(q<.30)-.016*(q>=.30)*(1-k)-(cao-tay)*k*k*(3-2*k)+.008*e*e; r=w*(.76+.26*v**.62); s_,c_=math.sin(g),math.cos(g); b=(abs(s_)**2.7+abs(c_)**2.7)**(-1/2.7); b=1+(b-1)*.72; x=r*b*s_*1.02; y=-r*b*c_*.96; return (x,y-.045*v*max(0,c_),.425+h*v)
     L=vo_day(f,18,3,lambda a,b:.046*(.72+.28*(1-b)),m,uv=.5,lat=True)
     L.append(xoay([(.08,.372),(w*.52,.384),(w*.74,.430)],13,m,goc=80,uv=.5)); L.append(xoay([(w*.74,.418),(w*.77,.455),(w*.64,.478),(w*.33,.486),(0,.488)],13,m,goc=60,uv=.5))
     if chan=='sao4': L+=[ong([(0,0,.09),(0,0,.385)],[.026,.024],mc,n=7,nap=False)]+sao(4,.30,mc,z=.040,ho=.055,goc=45)
@@ -88,7 +94,7 @@ def ghe_dau(mg='go-nau',mc='thep-den'):
     a=[(.147,.172,.30),(-.147,.172,.30),(-.150,-.186,.30),(.150,-.186,.30)]; L.append(ong(a,.007,mc,n=4,kin=True)); return L
 def ghe_day(mg='go-teak',mn='vai-kem',goi=True):
     """Ghe an ngoai san: khung go teak, lung va tay quan day."""
-    L=[hop(-.235,.235,-.21,.225,.385,.420,mg,r=.006,chia=.3,uv=1.,bo='-z +z'),hop_tron(.45,.42,.065,.028,mn,seg=1,phong=.012,chia=.42,bo='-z').bien(dich(0,.0,.452))]
+    L=[hop(-.235,.235,-.21,.225,.385,.420,mg,r=.006,chia=.3,uv=1.,bo='-z +z'),hop_tron(.42,.345,.065,.028,mn,seg=1,phong=.012,chia=.42,bo='-z').bien(dich(0,.035,.452))]
     T=[(.262,.20,.615),(.272,.02,.655),(.252,-.15,.715),(.15,-.262,.765),(0,-.285,.778),(-.15,-.262,.765),(-.252,-.15,.715),(-.272,.02,.655),(-.262,.20,.615)]; Tm=muot(T,2); L.append(ong(Tm,.0145,mg,n=5,nap=False))
     D=[(x*.93,y*.93+.005,.425) for x,y,z in T]; Dm=muot(D,2); u0,v0,u1,v1=o_uv('day')
     for i in range(1,len(Tm)-2): a=(i%2)*.5; L.append(tam_anh([Dm[i],Dm[i+1],Tm[i+1],Tm[i]],(u0+(u1-u0)*a,v0,u0+(u1-u0)*(a+.5),v1),'day-dan'))
@@ -97,7 +103,7 @@ def ghe_day(mg='go-teak',mn='vai-kem',goi=True):
     return L
 def ghe_banh_day(mg='go-teak',mn='vai-kem'):
     """Ghe banh ngoai san: khung go, thanh day dan, nem kem day."""
-    L=[hop(-.33,.33,-.29,.31,.235,.275,mg,r=.007,chia=.35,bo='-z +z'),hop_tron(.60,.60,.13,.045,mn,seg=1,phong=.014,chia=.3,bo='-z').bien(dich(0,.02,.34)),goi_tua(.56,.50,.19,mn,k=5).bien(dich(0,-.20,.62)@quay('x',16)@quay('z',180))]
+    L=[hop(-.33,.33,-.29,.31,.235,.275,mg,r=.007,chia=.35,bo='-z +z'),hop_tron(.575,.52,.13,.045,mn,seg=1,phong=.014,chia=.3,bo='-z').bien(dich(0,.055,.34)),goi_tua(.56,.50,.19,mn,k=5).bien(dich(0,-.20,.62)@quay('x',16)@quay('z',180))]
     T=[(.36,.29,.555),(.372,.02,.585),(.345,-.20,.65),(.20,-.345,.735),(0,-.375,.755),(-.20,-.345,.735),(-.345,-.20,.65),(-.372,.02,.585),(-.36,.29,.555)]; Tm=muot(T,2); L.append(ong(Tm,.018,mg,n=6,nap=False)); Dm=muot([(x*.93,y*.93,.262) for x,y,z in T],2); u0,v0,u1,v1=o_uv('day')
     for i in range(1,len(Tm)-2): a=(i%2)*.5; L.append(tam_anh([Dm[i],Dm[i+1],Tm[i+1],Tm[i]],(u0+(u1-u0)*a,v0,u0+(u1-u0)*(a+.5),v1),'day-dan'))
     for s in(-1,1): L.append(ong([(s*.36,.29,.565),(s*.335,.29,.25),(s*.35,.33,0)],[.018,.021,.014],mg,n=5,nap=False)); L.append(ong([(s*.27,-.32,.71),(s*.28,-.29,.25),(s*.30,-.36,0)],[.015,.020,.014],mg,n=5,nap=False))
@@ -178,14 +184,16 @@ def den_ray(L_,n,m='thep-den',cui=40,quay_=0):
     return R
 def den_ong(z,tran,m='thep-den',r=.036): return [xoay([(0,0),(r-.007,0)],10,'bong-sang',goc=80).bien(dich(0,0,z+.004)),xoay([(r-.007,.012),(r-.004,0),(r,.002),(r,tran-z)],10,m,goc=60,vat=.0015).bien(dich(0,0,z))]
 def den_long_may(z,tran,s=1.):
-    """Den long may dan: vo dan phinh, bong ben trong."""
-    pr=[(a*s,b*s) for a,b in((.115,0),(.20,.015),(.238,.07),(.240,.13),(.205,.185),(.11,.215))]; L=[]; H=ho_so(pr,goc=90); u0,v0,u1,v1=o_uv('dan'); K=len(H); mg=4      # moi mang 4 mui dan mot lan o anh
-    for q in range(4):
-        V=[];N=[];U=[]
-        for i,(rr,zz,nr,nz) in enumerate(H):
-            for k in range(mg+1): a=2*math.pi*(q*mg+k)/(4*mg); V.append((rr*math.cos(a),rr*math.sin(a),zz)); N.append((nr*math.cos(a),nr*math.sin(a),nz)); U.append((u0+(u1-u0)*k/mg,v0+(v1-v0)*i/(K-1)))
-        V=np.array(V);N=np.array(N); L.append(Phan(V,N,U,sua_chieu(V,N,luoi_o(mg,K-1)),'dan-may'))
-    for zz,rr in((0.,.115*s),(.215*s,.11*s)): L.append(ong([(rr*math.cos(t),rr*math.sin(t),zz) for t in np.linspace(0,2*math.pi,12,endpoint=False)],.006,'go-nau-sang',n=3,kin=True))
+    """Den long may dan: vo dan phinh hai dai mui dan, vanh go duoi, bong ben trong."""
+    pr=[(a*s,b*s) for a,b in((.115,0),(.20,.015),(.238,.07),(.240,.13),(.205,.185),(.11,.215))]; L=[]; H=ho_so(pr,goc=90); u0,v0,u1,v1=o_uv('dan'); K=len(H)
+    for q in range(8):
+        for i0,i1 in((0,K//2),(K//2,K-1)):
+            V=[];N=[];U=[]
+            for i in range(i0,i1+1):
+                rr,zz,nr,nz=H[i]
+                for k in range(3): a=2*math.pi*(q*2+k)/16; V.append((rr*math.cos(a),rr*math.sin(a),zz)); N.append((nr*math.cos(a),nr*math.sin(a),nz)); U.append((u0+(u1-u0)*k/2,v0+(v1-v0)*(i-i0)/(i1-i0)))
+            V=np.array(V);N=np.array(N); L.append(Phan(V,N,U,sua_chieu(V,N,luoi_o(2,i1-i0)),'dan-may'))
+    L.append(xoay([(.112*s,.004*s),(.110*s,-.040*s),(.118*s,-.040*s),(.121*s,.004*s)],14,'go-nau-sang',goc=80)); L.append(ong([(.11*s*math.cos(t),.11*s*math.sin(t),.215*s) for t in np.linspace(0,2*math.pi,12,endpoint=False)],.006,'go-nau-sang',n=3,kin=True))
     L.append(xoay([(0,.06*s),(.03,.07*s),(.045,.07*s+.04),(.03,.07*s+.08),(.014,.07*s+.11)],8,'bong-sang',goc=95)); L+=[ong([(0,0,.07*s+.11),(0,0,tran-z)],.004,'thep-den',n=3,nap=False)]
     return bien(L,dich(0,0,z))
 def den_dung(h=1.50):
@@ -193,7 +201,7 @@ def den_dung(h=1.50):
     return [xoay([(0,0),(.13,0),(.13,.014),(.02,.022),(0,.022)],16,'thep-den',vat=.002),ong([(0,0,.02),(0,0,h-.02)],.008,'thep-den',n=6),ong(muot([(0,0,h-.06),(.05,0,h-.02),(.10,0,h-.03)],2),.006,'thep-den',n=5),xoay([(.150,0),(.118,.10),(.085,.185)],16,'chao-vai',uv=.3).bien(dich(.12,0,h-.185)),xoay([(0,0),(.022,.01),(.028,.04),(.018,.07)],8,'bong-sang',goc=80).bien(dich(.12,0,h-.13)),ong([(.12,0,h-.05),(.12,0,h-.30)],.0015,'dong',n=3)]
 def den_ban():
     """Den ban nam: chao trang, than go."""
-    return [xoay([(.075,0),(.075,.012),(.03,.020),(.019,.04),(.019,.17)],12,'go-dam',vat=.002,goc=60),xoay([(.11,0),(.108,.03),(.088,.082),(.05,.112),(0,.122)],16,'chao-sang',goc=95).bien(dich(0,0,.155))]
+    return [xoay([(.058,0),(.058,.010),(.024,.018),(.015,.035),(.013,.165)],12,'go-dam',vat=.002,goc=60),xoay([(.086,0),(.084,.028),(.069,.073),(.040,.099),(0,.107)],16,'chao-sang',goc=95).bien(dich(0,0,.158))]
 def den_long_sat(z,tran):
     """Den hien nha: chup sat den, long kinh, bong soi dot."""
     L=[xoay([(.21,.165),(.205,.180),(.12,.215),(.07,.235),(.055,.31),(0,.315)],16,'thep-den',goc=60),xoay([(0,.21),(.11,.208),(.206,.166)],16,'thep-den',goc=60),xoay([(0,0),(.05,.012),(.074,.06),(.074,.13),(.052,.19)],10,'kinh-am',goc=95)]
@@ -214,7 +222,7 @@ def la_xoe(n,dai,rong,o,m,z=0,r0=.0,nghieng=(20,70),seed=1,cong=.18,cuong=0.,tl=
         if cuong: L.append(ong([P,P+d*cuong*(1.1-.4*t)],[.007,.004],'cuong-la',n=3,nap=False)); P=P+d*cuong*(1.1-.4*t)
         L.append(the_la(P,d,np.array([-d[0]*math.cos(g),-d[1]*math.cos(g),math.sin(g)+.001]),rong*k/dai,k,U,m,cong=-cong*math.sin(g)*1.2))
     return L
-def cay_agave(r=.055,h=.10,m='chau-xam',n=16,dai=.17,seed=1,ml='la-non'): return chau(r,h,m,day=.006,n=10)+la_xoe(n,dai,dai*.21,'agave',ml,z=h-.04,r0=.006,nghieng=(8,74),seed=seed,cong=.16)
+def cay_agave(r=.055,h=.10,m='chau-xam',n=16,dai=.17,seed=1,ml='la-cay'): return chau(r,h,m,day=.006,n=10)+la_xoe(n,dai,dai*.29,'agave',ml,z=h-.04,r0=.006,nghieng=(8,74),seed=seed,cong=.16)
 def cay_co_canh(h=1.75,seed=2,n=20,chau_=(.17,.34,'chau-toi'),dai=.98):
     """Cay co canh trong chau: nhieu tau la long chim."""
     r,hh,m=chau_; L=chau(r,hh,m); R=np.random.default_rng(seed); z=hh-.05
@@ -230,6 +238,18 @@ def cay_thien_dieu(h=1.75,seed=3,n=11,chau_=(.17,.36,'chau-toi'),be=.375,mo=33,x
             if Q[0]>han[0]: d[0]=-abs(d[0])*.8
             if Q[1]<han[1]: d[1]=abs(d[1])*.8
         L.append(ong([P,P+d*k*.45],[.010,.007],'cuong-la',n=4,nap=False)); L.append(the_la(P+d*k*.40,hg(d),np.array([-d[0]*d[2],-d[1]*d[2],d[0]**2+d[1]**2+.03]),k*.62*be*.98,k*.66,o_uv('chuoi'),'la-cay',cong=cong))
+    return L
+def chum(r,h,m,n=16):
+    """Chau hinh chum: bung phinh, mieng thu lai."""
+    L=[xoay([(r*.70,0),(r*.92,h*.24),(r,h*.55),(r*.95,h*.86),(r*.90,h),(r*.80,h),(r*.79,h-.05)],n,m,vat=.003,goc=50),xoay([(0,h-.045),(r*.80,h-.045)],n,'dat',uv=.6)]; p=L[1]; p.N[:]=(0,0,1); p.T=sua_chieu(p.V,p.N,p.T); return L
+def cay_la_lon(h,ban,chau_,seed=4,than=4,n=46,dai=.34,rong=.082,z0=.6,xuoi=(24,104),cong=.20,o='chuoi',m='la-cay',mt='vo-cay-nho'):
+    """Cay canh la mac lon: vai than nho, la don moc vong quanh than, dung o ngon, cup dan xuong thap."""
+    L=chau(*chau_); R=np.random.default_rng(seed); zc=chau_[1]-.05; k=math.ceil(n/than)
+    for j in range(than):
+        a=j*2*math.pi/than+R.uniform(-.4,.4); q=ban*R.uniform(.30,.55); top=h-dai*.60-(0 if j==0 else R.uniform(.04,.42)); P=muot([(math.cos(a)*.02,math.sin(a)*.02,zc),(math.cos(a)*q*.35,math.sin(a)*q*.35,zc+(top-zc)*.45),(math.cos(a+.3)*q,math.sin(a+.3)*q,top)],3); L.append(ong(P,np.linspace(.014,.006,len(P)),mt,n=5))
+        for i in range(k):
+            t=(i+.5)/k; z=top-(top-z0)*t**1.15; p=np.array([np.interp(z,P[:,2],P[:,0]),np.interp(z,P[:,2],P[:,1]),z]); g=math.radians(xuoi[0]+(xuoi[1]-xuoi[0])*t**.7+R.uniform(-10,10)); b=(i+j*.37)*2.39996+R.uniform(-.3,.3); d=np.array([math.cos(b)*math.sin(g),math.sin(b)*math.sin(g),math.cos(g)]); s=R.uniform(.80,1.12)
+            L.append(the_la(p,d,np.array([-d[0]*math.cos(g),-d[1]*math.cos(g),math.sin(g)+.001]),rong*s*1.16,dai*s,o_uv(o),m,cong=-cong*math.sin(g)))
     return L
 def cay_bui(h,ban,chau_=None,seed=4,than=4,n=26,o='canh1',m='la-cay',tam_=.40,z0=None,mt='vo-cay-nho'):
     """Cay than go trong chau: vai than nho, tan la bang the canh."""

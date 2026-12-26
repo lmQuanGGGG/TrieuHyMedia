@@ -41,7 +41,7 @@ def xuong_ca(seed=501,N=20,n=5):
     """Go xuong ca (truc theo canh anh; xoay 45 do khi dat len san). 1 lan lap = 20 o, thanh 1x5 o."""
     r=np.random.default_rng(seed); G=go('#b08d6b','#75583f',seed=seed+1,vong=6,doc=8,lo_=.5,net=.8); u=X*N;v=Y*N; i=np.floor(u).astype(int);j=np.floor(v).astype(int); k=(i-j)%(2*n); ng=k<n; i0=np.where(ng,(i-k)%N,i); j0=np.where(ng,j,(j-(2*n-1-k))%N); sx=np.where(ng,(k+u-i),(u-i)); sy=np.where(ng,v-j,(2*n-1-k)+v-j)     # toa do trong thanh
     doc=np.where(ng,sx,sy);nga=np.where(ng,sy,sx); a=r.uniform(0,1,(N,N,2)); s=a[j0,i0]*S; P=S/N; gx=(s[...,0]+nga*P)%S; gy=(s[...,1]+doc*P)%S; c=G[gy.astype(int)%S,gx.astype(int)%S]; to=np.array([1+.10*np.random.default_rng(q).normal() for q in range(N*N)]).reshape(N,N)[j0,i0]; am=np.random.default_rng(9).normal(0,1,(N,N))[j0,i0]
-    c=c*to[...,None]*np.stack([1+.015*am,np.ones_like(am),1-.03*am],2); d=np.minimum(np.minimum(nga,1-nga),np.minimum(doc,n-doc)); return pha(np.broadcast_to(lin('#a08a6e'),c.shape),c,buoc(.010,.028,d))
+    c=c*to[...,None]*np.stack([1+.015*am,np.ones_like(am),1-.03*am],2); d=np.minimum(np.minimum(nga,1-nga),np.minimum(doc,n-doc)); return pha(np.broadcast_to(lin('#a28b6f'),c.shape),c,buoc(.012,.034,d))
 def be_tong(seed=601):
     v=1+.075*nhieu(seed,1.8,1,1,0,40)+.05*nhieu(seed+1,1.2,1.8,1,8,200)+.028*nhieu(seed+2,.3,1,1,120,500); l=buoc(2.35,3.2,nhieu(seed+3,.2,1,1,60,300)); v*=1-.22*l; vet=buoc(1.2,2.4,nhieu(seed+4,1.6,.35,1.8,4,90)); v*=1-.04*vet; g=np.repeat((np.clip(v,.3,1.4)*.60)[...,None],3,2); return g*np.array([1.01,1.,.985])
 def da_lat(seed=701,n=3,W=1.8):
@@ -49,7 +49,7 @@ def da_lat(seed=701,n=3,W=1.8):
     r=np.random.default_rng(seed); u=X*n;v=Y*n; i=np.floor(u).astype(int)%n;j=np.floor(v).astype(int)%n; d=hop_bo((u-np.floor(u)-.5)*.6,(v-np.floor(v)-.5)*.6,.2965,.2965,.004); to=(1+.045*r.normal(0,1,(n,n)))[j,i]; am=r.normal(0,1,(n,n))[j,i]; c=lin('#cbbfa9')*(to*(1+.06*nhieu(seed+1,1.5,1,1,3,80)+.045*nhieu(seed+2,.5,1,1,60,480)))[...,None]; c*=np.stack([1+.012*am,np.ones_like(am),1-.02*am],2); lo=buoc(2.0,2.9,nhieu(seed+3,.4,1,1,60,300)); c*=(1-.22*lo)[...,None]; return pha(np.broadcast_to(lin('#7f7564'),c.shape),c,buoc(.0008,-.0016,d))
 def tham_soi(seed=801):
     """Tham long ngan trung tinh: loang nhe, co duong tia hoa van chim nhu tham trong anh van phong."""
-    k=nhieu(seed+4,.5,1,1,16,40); tia=np.exp(-(k/.30)**2); v=(1+.10*nhieu(seed,.25,1,1,90,500)+.085*nhieu(seed+1,1.3,1,1,6,110)+.075*nhieu(seed+2,1.8,1,1,0,16))*(1.06-.20*tia); return np.repeat((np.clip(v,.3,1.7)*.55)[...,None],3,2)
+    k=nhieu(seed+4,.5,1,1,16,40); tia=np.exp(-(k/.30)**2); v=(1+.10*nhieu(seed,.25,1,1,90,500)+.135*nhieu(seed+1,1.3,1,1,6,110)+.095*nhieu(seed+2,1.8,1,1,0,16))*(1.10-.33*tia); return np.repeat((np.clip(v,.3,1.7)*.55)[...,None],3,2)
 def dat(seed=901):
     r=np.random.default_rng(seed); n1=nhieu(seed,1.3,1,1,4,200);n2=nhieu(seed+1,.3,1,1,80,480); c=lin('#5d4a37')*(1+.16*n1+.14*n2)[...,None]
     for k,(m,ng) in enumerate((('#7d6b52',1.5),('#3f4a2c',1.35),('#94856b',2.1),('#30261c',1.6))): t=buoc(ng,ng+.35,nhieu(seed+3+k,.9,1,1,18,150)); c=pha(c,lin(m)*(1+.12*n2)[...,None],t*.85)
