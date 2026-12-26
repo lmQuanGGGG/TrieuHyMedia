@@ -66,6 +66,8 @@ type Options = {
   /** Số hình chính và hình lấp giữ cùng lúc. */
   main?: number;
   fill?: number;
+  /** Mượn thêm hình của các bộ khung khác làm hình lấp, cho cửa sổ rộng hơn hẳn khung đã dựng (máy tính bảng dựng đứng). */
+  borrow?: boolean;
   /** Chỗ máy đứng lúc mở cảnh, để nạp trước đúng mấy hình ở đó. */
   start: Vec3;
   /** GLSL riêng của cảnh, phải có `vec3 finish(vec3 c[LAYERS], vec3 at, vec3 normal, int kind)`. */
@@ -103,25 +105,42 @@ uniform sampler2DArray uPhoto, uDeep, uSpare, uSpareDeep;
 uniform mat4 uShot[${main}], uFill[${fill}];
 uniform float uShare[${main}], uGain[${main}], uPart[${main}], uHelp[${fill}];
 uniform vec2 uGrain, uFillGrain;
-uniform vec3 uEye;
+uniform vec3 uEye, uFrom[${main}], uAside[${fill}];
 uniform int uKind;
 out vec4 color;
 
 float reach(float d) { return ${((2 * FAR * NEAR) / (FAR - NEAR)).toFixed(7)} / (${((FAR + NEAR) / (FAR - NEAR)).toFixed(7)} - (d * 2.0 - 1.0)); }
 
 // Hình có nhìn thấy điểm này không. x: có thấy; y: thấy sạch, tức quanh đó không có vật nào đứng trước nó.
+// Mặt nằm xiên thì chính nó đã xa gần khác nhau giữa hai điểm ảnh liền kề; phải trừ phần đó đi, không thì mặt bàn nhìn chéo bị tưởng là có vật che.
 // Bản đồ chiều sâu do card vẽ nên gốc ở dưới, còn hình thì gốc ở trên.
 vec2 see(sampler2DArray deep, float layer, vec2 uv, float far1, vec2 dot1) {
   uv.y = 1.0 - uv.y;
+  vec2 gx = dFdx(uv), gy = dFdy(uv);
+  float wx = dFdx(far1), wy = dFdy(far1), det = gx.x * gy.y - gx.y * gy.x;
+  vec2 slope = abs(det) < 1e-14 ? vec2(0.0) : vec2(wx * gy.y - wy * gx.y, wy * gx.x - wx * gy.x) / det * dot1;
+  slope = clamp(slope, -0.12 * far1, 0.12 * far1);
   float most = 0.0, least = 1e9;
   for (int i = 0; i < 5; i++) {
     vec2 off = i == 0 ? vec2(0.0) : vec2(i < 3 ? 1.0 : -1.0, (i & 1) == 0 ? 1.0 : -1.0);
-    float q = reach(textureLod(deep, vec3(uv + off * dot1, layer), 0.0).r);
+    // Bản đồ ghi chiều sâu ở giữa ô, nên phần trừ tính từ giữa ô chứ không phải từ điểm đang xét.
+    vec2 cell = floor(uv / dot1 + off) + 0.5;
+    float q = reach(textureLod(deep, vec3(cell * dot1, layer), 0.0).r) - dot(slope, cell - uv / dot1);
     most = max(most, q);
     least = min(least, q);
   }
   return vec2(step(far1, most + 0.004 + 0.0015 * far1), 1.0 - smoothstep(0.02, 0.045, far1 - least));
 }
+
+// Chỗ chụp tấm hình và mắt người xem có ở cùng một phía của mặt này không. Khác phía thì tấm đó chụp mặt lưng (nắp máy tính, mặt ngoài chụp đèn),
+// chỉ dùng tới khi không còn tấm nào khác.
+float alike(vec3 normal, vec3 from) {
+  float mine = dot(normal, uEye - vAt), theirs = dot(normal, normalize(from - vAt));
+  return mix(0.00002, 1.0, smoothstep(-0.02, 0.01, mine < 0.0 ? -theirs : theirs));
+}
+
+// Điểm này không hình nào thấy, màu chỉ là mượn tạm; phần riêng của cảnh có thể dựa vào đây để bỏ bớt lớp đèn mạnh.
+bool lent = false;
 
 ${own}
 
@@ -140,7 +159,7 @@ void main() {
     if (uShare[k] > 0.0 && c.w > 0.05 && inside > 0.0) {
       vec2 s = see(uDeep, float(k), uv, c.w, uGrain);
       // Thấy nhưng sát mép vật khác thì chỉ được nói nhỏ, để viền vật phía trước không in lên tường phía sau.
-      float w = uShare[k] * inside * s.x * (s.y + 0.0004);
+      float w = uShare[k] * inside * s.x * (s.y + 0.0004) * alike(normal, uFrom[k]);
       if (w > 0.0) {
         for (int l = 0; l < LAYERS; l++) sum[l] += each(textureGrad(uPhoto, vec3(uv, float(k * LAYERS + l)), dx, dy).rgb) * (w * uGain[k]);
         weight += w * uPart[k];
@@ -156,7 +175,7 @@ void main() {
       float inside = smoothstep(0.0, 0.03, min(side.x, side.y));
       if (uHelp[k] > 0.0 && c.w > 0.05 && inside > 0.0) {
         vec2 s = see(uSpareDeep, float(k), uv, c.w, uFillGrain);
-        float w = uHelp[k] * inside * s.x * (s.y + 0.02) * 0.002;
+        float w = uHelp[k] * inside * s.x * (s.y + 0.02) * 0.002 * alike(normal, uAside[k]);
         if (w > 0.0) {
           for (int l = 0; l < LAYERS; l++) sum[l] += each(textureLod(uSpare, vec3(uv, float(k * LAYERS + l)), 0.0).rgb) * w;
           weight += w;
@@ -165,7 +184,8 @@ void main() {
     }
   }
   // Không hình nào thấy (khe sau lưng đồ vật, ngoài khung): mượn màu chung quanh đó, đã nhoè.
-  if (weight < 0.00000001) {
+  lent = weight < 0.00000001;
+  if (lent) {
     for (int k = 0; k < ${main}; k++) {
       vec4 c = uShot[k] * vec4(vAt, 1.0);
       if (uShare[k] > 0.0 && c.w > 0.05) {
@@ -200,13 +220,15 @@ type Rack = {
   deepTall: number;
   slots: { shot: number; ready: boolean }[];
   cameras: Float32Array;
+  /** Chỗ chụp của từng tấm. */
+  eyes: Float32Array;
 };
 
 const IDENTITY = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
 export type Views = Awaited<ReturnType<typeof views>>;
 
-export async function views(gl: WebGL2RenderingContext, { folder, pictures = "views", size, fillSize = size, set, layers = 1, main = 4, fill = 3, start, own, each = "c", kinds = ["static", "tv", "glass", "sky"] }: Options) {
+export async function views(gl: WebGL2RenderingContext, { folder, pictures = "views", size, fillSize = size, set, layers = 1, main = 4, fill = 3, borrow = false, start, own, each = "c", kinds = ["static", "tv", "glass", "sky"] }: Options) {
   const [sheet, raw] = await Promise.all([
     fetch(`${folder}/canh.json`).then((answer) => answer.json() as Promise<Sheet>),
     fetch(`${folder}/mesh.bin`).then((answer) => answer.arrayBuffer()),
@@ -280,10 +302,10 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return { photo, deep, wide, tall, deepWide, deepTall, slots: Array.from({ length: count }, () => ({ shot: -1, ready: false })), cameras: new Float32Array(16 * count) };
+    return { photo, deep, wide, tall, deepWide, deepTall, slots: Array.from({ length: count }, () => ({ shot: -1, ready: false })), cameras: new Float32Array(16 * count), eyes: new Float32Array(3 * count) };
   };
   const inSet = (name: string) => sheet.shots.map((shot, index) => ({ shot, index })).filter(({ shot }) => shot.set === name);
-  const spare = inSet("fill"), named = new Map(sheet.shots.map((shot, index) => [shot.file[0], index]));
+  const spare = borrow ? sheet.shots.map((shot, index) => ({ shot, index })).filter(({ shot }) => shot.set !== set) : inSet("fill"), named = new Map(sheet.shots.map((shot, index) => [shot.file[0], index]));
   let gone = false, chosen = inSet(set), rack = store2(main, size, chosen[0].shot.aspect);
   const extra = store2(fill, spare.length ? fillSize : 4, spare[0]?.shot.aspect ?? 1);
 
@@ -326,6 +348,7 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(before[0], before[1], before[2], before[3]);
     to.cameras.set(view, slot * 16);
+    to.eyes.set(shot.eye, slot * 3);
   };
   const load = async (to: Rack, slot: number, index: number, now: boolean) => {
     const at = to.slots[slot], shot = sheet.shots[index];
@@ -386,7 +409,7 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     },
     /** Tải sẵn mọi hình về máy, lần lượt, để cuộn nhanh không phải chờ. */
     async warm() {
-      for (const { shot } of [...chosen, ...spare]) {
+      for (const { shot } of [...chosen, ...spare.filter(({ shot: { set: from } }) => from === "fill")]) {
         if (gone) return;
         await fetchShot(shot).catch(() => undefined);
       }
@@ -399,7 +422,9 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
       void arrange(extra, spare, eye, aside);
       waiting.shift()?.();
       let least = Infinity;
-      const called = rack.slots.map(({ shot, ready }) => ready && (!calls || calls.some(({ name }) => named.get(name) === shot)));
+      const wanted = rack.slots.map(({ shot, ready }) => ready && (!calls || calls.some(({ name }) => named.get(name) === shot)));
+      // Vừa nhảy tới chỗ mới, chưa tấm nào kịp về: tạm dùng những tấm đang có chứ không để tối đen.
+      const called = wanted.some(Boolean) ? wanted : rack.slots.map(({ ready }) => ready);
       rack.slots.forEach(({ shot }, k) => { if (called[k]) least = Math.min(least, away(sheet.shots[shot], eye)); });
       rack.slots.forEach(({ shot }, k) => {
         const call = calls?.find(({ name }) => named.get(name) === shot);
@@ -430,6 +455,8 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
       });
       gl.uniformMatrix4fv(program.at("uShot"), false, rack.cameras);
       gl.uniformMatrix4fv(program.at("uFill"), false, extra.cameras);
+      gl.uniform3fv(program.at("uFrom"), rack.eyes);
+      gl.uniform3fv(program.at("uAside"), extra.eyes);
       gl.uniform1fv(program.at("uShare"), share);
       gl.uniform1fv(program.at("uGain"), gain);
       gl.uniform1fv(program.at("uPart"), part);

@@ -39,11 +39,12 @@ vec3 finish(vec3 c[LAYERS], vec3 at, vec3 normal, int kind) {
     // Màu hắt ra phòng: trung bình cả khung phim, chỗ nào gần nửa trái thì nghiêng về màu nửa trái.
     float side = clamp((at.x - ${SCREEN.left.toFixed(2)}) * 0.7 + 0.15, 0.2, 0.8);
     vec3 film1 = mix(pow(textureLod(uFilm, vec2(0.5), 12.0).rgb, vec3(2.2)), pow(textureLod(uFilm, vec2(side, 0.4), 8.0).rgb, vec3(2.2)), 0.45);
-    light = room * uRoom + undevelop(c[1]) / uExposed.y * film1 * uGlow;
+    // Chỗ không hình nào thấy thì màu là mượn tạm: bỏ lớp ánh màn hình đi, không thì mép tường loé trắng.
+    light = room * uRoom + (lent ? vec3(0.0) : undevelop(c[1]) / uExposed.y * film1 * uGlow);
   }
   // Phía để chữ thì đèn trong phòng yếu dần, như ánh đèn không vươn tới.
   vec2 on = gl_FragCoord.xy / uFrame;
-  float dim = mix(smoothstep(0.22, 0.52, on.x), smoothstep(0.16, 0.56, on.y), uUpright) * smoothstep(-0.10, 0.20, on.y);
+  float dim = mix(smoothstep(0.22, 0.52, on.x), smoothstep(0.32, 0.64, on.y), uUpright) * smoothstep(-0.10, 0.20, on.y);
   if (kind != 1) light *= mix(0.13, 1.0, mix(dim, 1.0, uDirect));
   return develop(light) + grain(gl_FragCoord.xy) * 0.012;
 }`;
@@ -60,7 +61,7 @@ const EditScene: Make<EditData> = async (canvas, data) => {
   const reel = await film(gl, data, small);
   // Khung ngang và khung dọc là hai bộ hình riêng, đường máy cũng riêng: khung dọc đứng cao hơn, chúi xuống bàn để chừa nửa dưới cho chữ.
   let set: "d" | "m" = window.innerWidth < window.innerHeight * 0.8 ? "m" : "d";
-  const room = await views(gl, { folder: "/fx/edit/v2", size: WIDE[set], fillSize: 1600, set, layers: 2, main: small ? 3 : 5, fill: 2, start: set === "m" ? [0.15, -3.6, 1.6] : [-1.9, -3.3, 1.62], own: OWN });
+  const room = await views(gl, { folder: "/fx/edit/v2", size: WIDE[set], fillSize: 1280, set, layers: 2, main: small ? 3 : 5, fill: 3, borrow: set === "m", start: set === "m" ? [0.15, -3.6, 1.6] : [-1.9, -3.3, 1.62], own: OWN });
   const shots = (name: string) => room.sheet.shots.filter((shot) => shot.set === name);
   const rails = { d: rail(shots("d"), [0, 0.08, 0.14, 0.2, 0.32, 0.42, 0.52, 0.62, 0.72, 0.82, 0.91, 1]), m: rail(shots("m"), [0, 0.1, 0.2, 0.45, 0.65, 0.85, 1]) };
   const exposed = shots("d")[0].exposure ?? [1, 1], knob = room.sheet.nodes.findIndex(({ name }) => name === "num"), pivot = room.sheet.nodes[knob]?.matrix;
