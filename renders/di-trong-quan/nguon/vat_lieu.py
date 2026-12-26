@@ -108,6 +108,9 @@ def kim_loai(ten, mau='#b9b9b6', nham=.22, xuoc=(14, 14, 700)):
 def inox(ten, mau='#cbc9c4', nham=.31):
     """Inox mờ của tay nắm, chân đèn: thanh mảnh nên không vẽ vết xước (vẽ thì thành lốm đốm như vỏ cây)."""
     s = N(ten); return s.xong(s.bs(tt(mau), nham, 1), tt(mau, .6))
+def nhom_min(ten, mau='#8b97a5', nham=.42, kim=.45):
+    """Nhôm phun cát nhuộm xám của máy tính: mịn, không vết; pha chút khuếch tán để còn ra màu nhôm khi soi mặt bàn gỗ."""
+    s = N(ten); k = s.nhieu(s.toa(), 9, 2, .5); return s.xong(s.bs(tt(mau), s.toan('ADD', nham, s.doi(k, .35, .7, -.02, .04)), kim), tt(mau, .7))
 def kinh(ten, mau=(.955, .972, .962), nhan=1.6, ban=.012, tran=.34):
     """Kính tấm mỏng: xuyên thẳng, phản chiếu theo Fresnel của hai mặt, chút bụi tay."""
     s = N(ten); f = s.n('Fresnel', {'IOR': 1.5}).outputs[0]; f = s.toan('MINIMUM', s.toan('MULTIPLY', f, nhan), tran); lp = s.n('LightPath')      # như chụp qua kính lọc phân cực: phản chiếu xiên không quá `tran`
@@ -242,7 +245,7 @@ def vanh_(ten):
     """Vành logo chuyển màu theo UV -1..1."""
     s = N(ten); u = s.n('Mapping', {'Vector': s.uv(), 'Location': (.5, .5, 0), 'Scale': (.5, .5, 1)}).outputs[0]; return s.xong(s.bs(s.anh('in-vanh.png', u, lap='EXTEND').outputs[0], .42, 0, s.go(s.nhieu(s.toa(), 500, 2), .08, .0004)))
 BANG.update({
-    'nhom-xam': (kim_loai, dict(mau='#8f9194', nham=.34, xuoc=(260, 260, 260))), 'nhom-toi': (kim_loai, dict(mau='#808286', nham=.30, xuoc=(260, 260, 260))), 'phim': (son, dict(mau='#17181a', nham=.52, hat=.05)), 'man-hinh-toi': (son, dict(mau='#040405', nham=.07, hat=0, lem=.0)),
+    'nhom-xam': (nhom_min, {}), 'nhom-toi': (nhom_min, dict(mau='#86929f', nham=.36)), 'phim': (son, dict(mau='#17181a', nham=.52, hat=.05)), 'man-hinh-toi': (son, dict(mau='#040405', nham=.07, hat=0, lem=.0)),
     'su-den': (su, dict(mau='#141416')), 'su-xanh': (su, dict(mau='#5f7156')), 'su-kem': (su, dict(mau='#cfc6b4')), 'ca-phe': (son, dict(mau='#1d0f07', nham=.06, hat=0, lem=0)), 'ca-phe-bot': (son, dict(mau='#4f2a11', nham=.22, hat=.25, hat_s=900, lem=.75)),
     'giay-sach': (giay_sach, {}), 'bia-0': (son, dict(mau='#38423b', nham=.55)), 'bia-1': (son, dict(mau='#cbbd9b', nham=.6)), 'bia-2': (son, dict(mau='#8f4d2a', nham=.55)), 'bia-3': (son, dict(mau='#212a3a', nham=.5)), 'bia-den': (son, dict(mau='#1b1b1c', nham=.55, hat=.3, hat_s=700)), 'in-bia': (in_, dict(tep='in-bia.png', nham=.5)),
     'nuoc': (nuoc_, {}), 'soi-chau': (tex, dict(anh='be-tong', mau='#6e675c', bong=.25)), 'dan-may-dac': (son, dict(mau='#b98a4c', nham=.6)), 'toc-den': (phat, dict(mau=(1., .52, .16), w=150.)), 'kinh-tru': (thuy_tinh, {}), 'kinh-bong': (vo_bong, {}), 'kinh-ong': (son, dict(mau='#0a0d14', nham=.03, hat=0, lem=0, lop=1.)),
