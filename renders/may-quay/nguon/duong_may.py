@@ -114,7 +114,7 @@ class Duong:
         """Bán kính lỗ khi mở: vào chậm, trôi đều, hãm nhẹ."""
         h = buoc(g) * 0.55 + (g * g * (3 - 2 * g)) * 0.45
         return self.r_kin + (self.r_mo - self.r_kin) * h
-    r_mo = 27.4
+    r_mo = 24.0                                                        # tính lại ở chuan_day()
 
     @staticmethod
     def _day(g, v0):
@@ -165,6 +165,8 @@ class Duong:
         nua = 0.5 * math.hypot(1, self.ti)                             # nửa đường chéo, tính theo bề ngang
         t = nua * CAM / self.f_cuoi
         self.r_goc = tia_toi_la(t, self.x_cuoi)
+        # lỗ mười một cạnh có bán kính trong = 0,984 bán kính danh nghĩa; mở vừa quá bốn góc 1,6% để lá khẩu còn chuyển động tới tận khung cuối
+        self.r_mo = tia_toi_la(t / 0.984 * 1.016, self.x_cuoi)
         # gốc ảo: điểm mà kích thước lỗ ~ 1/(x - x_ao)
         a1, a2 = self.anh_lo(self.r_kin, VONG_TRUOC_X + self.d64, 50), self.anh_lo(self.r_kin, self.x_cuoi, 50)
         x1, x2 = VONG_TRUOC_X + self.d64, self.x_cuoi

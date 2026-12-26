@@ -7,6 +7,7 @@ Tất cả dựng bằng Cycles chạy từ Python, không dùng công cụ AI t
 
 - **Khung ngang** 1600×1000, 96 khung; **khung dọc** 900×1600, 84 khung. Mốc nằm trong `khung.json` → `ngang.moc`, `doc.moc`.
 - Từ khung dừng trở đi (ngang 052, dọc 046) lỗ khẩu độ có alpha 0: đặt `public/home/team-briefing.jpg` ngay sau hình là thấy đội qua lỗ. Các khung trước đó đặc hoàn toàn.
+- Bản dọc tỉ lệ 9:16. Màn cao hơn 9:16 mà phủ kín thì bị cắt đều hai bên; ở khung dừng vòng trước rộng 82% bề ngang nên vẫn lọt trọn trên máy 390×844, máy hẹp hơn nữa mới chạm mép.
 - Mỗi khung giải mã ra chừng 6 MB bộ nhớ: trang nên tải đủ tệp nhưng chỉ giải mã sẵn một cửa sổ 20 đến 30 khung quanh chỗ đang xem, nhất là trên điện thoại.
 - Tám khung ngay trước khung dừng, chấm ở tâm lá khẩu sáng dần tới đúng màu phần ảnh đội nằm sau lỗ, nên lúc chuyển từ khung đặc sang khung thủng không bị nháy. Màu đó tính theo ảnh phủ kín khung, canh giữa (`object-fit: cover; object-position: center`), đặt sẵn từ khung 052. Đổi sang ảnh khác thì chạy lại `ghep.py` cho các khung 044 tới 051 (dọc 038 tới 045), không phải dựng lại.
 - `khung.json`: `lo` là lỗ khẩu độ, `vong` là vòng trước 114 mm, đều theo phần trăm khung. `bi_che: true` là lúc nhìn quá nghiêng, lỗ chưa thấy được, toạ độ chỉ là chỗ ước lượng.

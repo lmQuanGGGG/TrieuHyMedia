@@ -43,7 +43,7 @@ def bo_khung(ten, W, H, N, moc, tran_mb, vung):
     xet(mb < tran_mb, f"{ten}: tổng {mb:.2f} MB (trần {tran_mb})")
     xet(K["so_khung"] == N and len(K["khung"]) == N, f"{ten}: khung.json đủ {N} mục")
     dung, day, mo_ = moc[1], moc[2], moc[3]
-    sai_co, dac, thung, ngoai, chay, chu_tb, chu_dinh, chop, lech = [], [], [], [], [], [], [], [], []
+    sai_co, dac, thung, ngoai, chay, chu_tb, chu_dinh, chop, lech, trong_het = [], [], [], [], [], [], [], [], [], []
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     truoc = []
     for k, p in enumerate(ds):
@@ -63,6 +63,8 @@ def bo_khung(ten, W, H, N, moc, tran_mb, vung):
             n = q > r * 1.22 + 6
             if n.any() and a[n].min() < 255:
                 ngoai.append((k, float(a[n].min())))
+            if a.max() == 0:
+                trong_het.append(k)
             t = a < 128                                                     # tâm lỗ đo trên hình so với khung.json
             if t.any() and r * 1.1 < H / 2:
                 lech.append((float(np.hypot(xx[t].mean() + 0.5 - cx, yy[t].mean() + 0.5 - cy)), k))
@@ -87,6 +89,7 @@ def bo_khung(ten, W, H, N, moc, tran_mb, vung):
         xet(max(lech)[0] < 1.5, f"{ten}: tâm lỗ trên hình lệch khung.json nhiều nhất {max(lech)[0]:.2f} px (khung {max(lech)[1]:03d})")
     _, a, _ = mo(ds[-1])
     xet(max(a[0, 0], a[0, -1], a[-1, 0], a[-1, -1]) == 0 and a.max() == 0, f"{ten}: khung cuối trống cả bốn góc")
+    xet(len(trong_het) <= 2, f"{ten}: lá khẩu còn chuyển động tới sát khung cuối (khung trống hẳn: {trong_het})")
     xet(max(chay)[0] < 0.002, f"{ten}: cháy trắng nhiều nhất {max(chay)[0] * 100:.3f}% (khung {max(chay)[1]:03d})")
     xet(max(chu_tb) < 0.28, f"{ten}: vùng chữ sáng trung bình {min(chu_tb) * 100:.1f} tới {max(chu_tb) * 100:.1f}%, đỉnh 99,5% là {max(chu_dinh) * 100:.0f}%")
     giua = float(np.median([c[0] for c in chop]))
