@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Phép thử khối và hình có khớp nhau không. Chỉ cần numpy và Pillow:
 
-    python check.py            # ba góc nằm giữa hai mốc, chừng hai phút rưỡi trên máy bốn nhân
+    python check.py            # ba góc nằm giữa hai mốc, chừng hai phút trên máy bốn nhân
     python check.py --hinh     # ghi thêm ảnh so sánh check/so-*.webp: hình thật | hình chiếu lên khối | sai khác x4
     python check.py --bu       # thử hình bù: chỗ hình bù và hình d cùng thấy có trùng nhau không
 
