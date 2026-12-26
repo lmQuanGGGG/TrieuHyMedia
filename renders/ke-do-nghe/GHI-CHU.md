@@ -38,6 +38,12 @@ Phép thử có đủ nhạy không: cố tình làm sai rồi chạy lại ở 
 
 Riêng phép đo viền thử thêm ở mười chỗ, dời cả hai chiều: lệch 3 mm báo 16/20 lần, 4 tới 5 mm báo 39/40 lần, khối đúng không báo nhầm lần nào.
 
+Trang thử đứng đúng trạm (khung 1024×1152, góc 46 độ): cả tám trạm lệch so với hình dựng 0,2 tới 0,3 trên 255, tức nhìn y như hình.
+
+Trang thử ở khung ngang 1280×720, góc 60 độ, so với hình Cycles dựng riêng ở tám chỗ giữa hai trạm (x = 1,5; 3,5; … 15,5): lệch trung bình 2,0 trên 255, chỗ nhiều nhất 2,4 (x = 9,5); điểm lệch quá 48 không tới 0,3 % khung. Phần lệch còn lại chủ yếu là phản chiếu trên mặt gỗ và phim lọc.
+
+Cho máy đi qua 40 chỗ trang thay bộ hình đang dùng: trung bình 0,02 % số điểm của khung đổi quá 6 trên 255 ở ngay chỗ thay, nhìn không thấy nháy.
+
 ## Quy ước
 
 - Mét. X sang phải, Y vào trong, Z lên. Khối giữ nguyên hệ trục này, không xoay sang Y-up. Dùng three.js thì đặt `camera.up = (0, 0, 1)` hoặc bọc cả cảnh trong một nhóm xoay −90 độ quanh X.
@@ -98,7 +104,7 @@ Trang thử dùng 11 ảnh màu, một mảng bản đồ sâu và một mảng 
 - Trang thử mới chạy trên trình duyệt không có card đồ hoạ. Hình ra đúng, nhưng chưa đo được tốc độ, chưa biết mã tô bóng mất bao lâu để dịch, và chưa thử trên điện thoại hay máy tính thật. Nên dịch xong mã và vẽ thử một khung rồi mới cho máy chạy.
 - Phản chiếu trên mặt gỗ bóng và men đổi theo góc nhìn. Giữa hai trạm, trang trộn hình hai bên nên phản chiếu ở đó hơi nhoè hơn hình thật.
 - Phần nhìn xuyên qua ly và phim lọc nằm sẵn trong hình, nên khi máy đi thì nó trượt nhẹ theo mặt kính.
-- Vẫn còn vài điểm không hình nào thấy: trong góc ke sắt, sau chân kẹp trạm 3, trong kẽ lá. Quét cả đường từng 0,1 m, ở góc 46 lẫn 60 độ, thì khung nhiều nhất hở 71 điểm trên 921.600, trang mượn màu ngay cạnh nên nhìn thường không thấy.
+- Vẫn còn vài điểm không hình nào thấy: trong góc ke sắt, sau chân kẹp trạm 3, trong kẽ lá. Quét cả đường từng 0,1 m, ở góc 46 lẫn 60 độ, thì khung nhiều nhất hở 61 điểm trên 921.600, trang mượn màu ngay cạnh nên nhìn thường không thấy.
 
 ## Chạy lại
 
