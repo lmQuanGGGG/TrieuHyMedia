@@ -94,6 +94,7 @@ def he_gio(h):
 def nhin(mat,yaw,pitch): y,p=math.radians(yaw),math.radians(pitch); return [round(float(a+b),5) for a,b in zip(mat,(math.cos(p)*math.sin(y),math.cos(p)*math.cos(y),math.sin(p)))]
 BO={'mai-cafe':1,'mai-tren':1,'tang-tren':1}; BO2={'mai-tren':1}      # cum nhac o tung moc
 NK={'A':[],'B':['mai-cafe','mai-tren','tang-tren'],'C':['mai-cafe','mai-tren']}      # cum bo ra luc nuong
+QUA={'anh-cafe':(-7.9,1.47,5.2),'anh-van-phong':(7.5,6.9,6.0),'anh-tren':(2.6,4.2,8.6)}      # diem lai: may tu tren cao sa xuong goc anh theo duong cong, khong xuyen tuong
 KHOP=os.path.join(os.path.dirname(os.path.abspath(__file__)),'khop-anh.json'); KHOP=json.load(open(KHOP)) if os.path.exists(KHOP) else {}      # he so giai tu anh that (khop_anh.py)
 def moc():
     L=[('tong',(-15,-21,15),(0,-.5,1.2),60.,{},7.),('cao-san',(-3.4,-14.2,8.6),(-1.2,-4.7,.3),58,{},17.2),('anh-san',(-.60,-10.38,1.70),(.2,.24),75.8,{},19.),
@@ -103,6 +104,7 @@ def moc():
     for m in C.moc:                                         # goc ngang, goc dung nho nhat van thay tron nha, cho khung doc va khung ngang
         if m['ten'].startswith('tong'): m['vua']=[47,38]
         m['nuongKhi']=NK[cfg(m)]
+        if m['ten'] in QUA: m['qua']=list(QUA[m['ten']])
         if m['ten'] in KHOP: m['tanAnh']=dict(nhac={},heSo={t:KHOP[m['ten']].get(t,0.) for t in C.den})      # trang thai de tan vao anh that: mai khep lai, tran den nhu anh
 def dung():
     vat_lieu(); V=nha_vo

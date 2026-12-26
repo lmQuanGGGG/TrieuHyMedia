@@ -65,8 +65,12 @@ def luu(ra,ten,A,q=78,alpha=None):
         a8=np.clip(np.round(lap_muot(a8.astype(np.float32),np.asarray(alpha)>.4)),0,255).astype(np.uint8); im=Image.fromarray(np.concatenate([a8,np.round(np.clip(alpha,0,1)*255).astype(np.uint8)[...,None]],2),'RGBA'); im.save(p+'.tam','WEBP',quality=q,method=6,exact=True,alpha_quality=60)
     else: Image.fromarray(a8).save(p+'.tam','WEBP',quality=q,method=6)
     os.replace(p+'.tam',p); B=np.asarray(Image.open(p).convert('RGB')).astype(float)/255; tb=lin(B).reshape(-1,3).mean(0)
-    f=os.path.join(ra,'tex','.tb.json'); d=json.load(open(f)) if os.path.exists(f) else {}; d[ten]=[float(x) for x in tb]; json.dump(d,open(f,'w')); print('  tex %-10s %4d KB  tb %s'%(ten,os.path.getsize(p)//1024,np.round(srgb(tb)*255).astype(int))); return tb
-def tb(ra,ten): return np.array(json.load(open(os.path.join(ra,'tex','.tb.json')))[ten])
+    print('  tex %-10s %4d KB  tb %s'%(ten,os.path.getsize(p)//1024,np.round(srgb(tb)*255).astype(int))); return tb
+def tb(ra,ten,_nho={}):
+    """Mau trung binh (tuyen tinh) cua anh be mat, tinh thang tu tep webp."""
+    p=os.path.join(ra,'tex',ten+'.webp')
+    if p not in _nho: _nho[p]=lin(np.asarray(Image.open(p).convert('RGB')).astype(float)/255).reshape(-1,3).mean(0)
+    return _nho[p]
 def bo_phong(ra):
     luu(ra,'oc-cho',go('#8a5f41','#3a2114',seed=3,vong=6,doc=10,lo_=.8),q=74)
     luu(ra,'nhung',nhung(),q=66); luu(ra,'vai',vai(n=150),q=50); luu(ra,'tham',tham_long(),q=42); luu(ra,'vua',vua(),q=66)

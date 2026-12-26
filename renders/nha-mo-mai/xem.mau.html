@@ -38,11 +38,14 @@ function hong(t,...d){const e=$("loi");e.style.display="grid";e.replaceChildren(
 const xem=window.xem={san:false};
 async function chay(){
  if(!gl)return hong("Trình duyệt này không mở được WebGL2.","Hãy thử Chrome, Edge, Safari hoặc Firefox bản mới.");
- let J;const goc=window.DU_LIEU?null:"";const lay=async(t,k)=>{if(window.DU_LIEU){const b=await(await fetch(window.DU_LIEU[t])).blob();return k==="anh"?createImageBitmap(b,{colorSpaceConversion:"none",premultiplyAlpha:"none"}):k==="js"?JSON.parse(await b.text()):b.arrayBuffer()}
-  const r=await fetch(t);if(!r.ok)throw Error(t+" "+r.status);return k==="js"?r.json():k==="anh"?createImageBitmap(await r.blob(),{colorSpaceConversion:"none",premultiplyAlpha:"none"}):r.arrayBuffer()};
+ let J;const goc=window.DU_LIEU?null:"";
+ // ?nho: nạp bản đồ ánh sáng nửa cỡ, bốn lần ít bộ nhớ hơn, cho điện thoại yếu
+ const coDen=()=>ts.has("nho")?J.bando.co/2:J.bando.co,kieuAnh=k=>({colorSpaceConversion:"none",premultiplyAlpha:"none",...(k==="den"&&ts.has("nho")?{resizeWidth:coDen(),resizeHeight:coDen(),resizeQuality:"high"}:{})}),laAnh=k=>k==="anh"||k==="den";
+ const lay=async(t,k)=>{if(window.DU_LIEU){const b=await(await fetch(window.DU_LIEU[t])).blob();return laAnh(k)?createImageBitmap(b,kieuAnh(k)):k==="js"?JSON.parse(await b.text()):b.arrayBuffer()}
+  const r=await fetch(t);if(!r.ok)throw Error(t+" "+r.status);return k==="js"?r.json():laAnh(k)?createImageBitmap(await r.blob(),kieuAnh(k)):r.arrayBuffer()};
  try{J=await lay("canh.json","js")}catch(e){return hong("Không đọc được canh.json.","Trang này cần mở qua máy chủ tệp, không mở thẳng bằng file://. Trong thư mục này chạy: python3 -m http.server 8000 rồi vào http://localhost:8000/xem.html",String(e))}
  const K=J.nhom.length,laNha=J.nhom.some(n=>n.ten==="troi");document.body.classList.toggle("toi",!laNha);$("ten").textContent=laNha?"Nhà Hỷ Garden":"Phòng chiếu CocoDrama";document.title=$("ten").textContent+" · xem thử";
- const [mat,dinh,film,...anh]=await Promise.all([lay(J.mat.tep),lay(J.dinh.tep),J.mon.some(m=>m.loai==="man")?lay("phim-mau.webp","anh").catch(()=>null):null,...J.anh.map(t=>lay(t,"anh")),...J.bando.tep.map(t=>lay(t,"anh"))]);
+ const [mat,dinh,film,...anh]=await Promise.all([lay(J.mat.tep),lay(J.dinh.tep),J.mon.some(m=>m.loai==="man")?lay("phim-mau.webp","anh").catch(()=>null):null,...J.anh.map(t=>lay(t,"anh")),...J.bando.tep.map(t=>lay(t,"den"))]);
  // ---- chương trình vẽ
  const VS=`#version 300 es
  precision highp float;precision highp int;layout(location=0)in vec4 aVt;layout(location=1)in vec3 aPt;layout(location=2)in vec2 aUv;layout(location=3)in vec2 aUvDen;layout(location=4)in vec4 aDen[8];
@@ -71,7 +74,7 @@ async function chay(){
  const mang=(o,co,ds,dd,mip)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+o);gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,mip?Math.log2(co)+1:1,dd,co,co,Math.max(1,ds.length));ds.forEach((a,i)=>gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,i,co,co,1,gl.RGBA,gl.UNSIGNED_BYTE,a));
   gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(mip){gl.generateMipmap(gl.TEXTURE_2D_ARRAY);const e=gl.getExtension("EXT_texture_filter_anisotropic");if(e)gl.texParameterf(gl.TEXTURE_2D_ARRAY,e.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(e.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))}
   else{gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}};
- mang(0,1024,anh.slice(0,J.anh.length),gl.SRGB8_ALPHA8,true);mang(1,J.bando.co,anh.slice(J.anh.length),gl.RGBA8,false);
+ mang(0,1024,anh.slice(0,J.anh.length),gl.SRGB8_ALPHA8,true);mang(1,coDen(),anh.slice(J.anh.length),gl.RGBA8,false);
  {const v=new Float32Array(J.vatlieu.length*12);J.vatlieu.forEach((m,i)=>{v.set([...m.mau,m.anh,...m.phat,m.phatNhom,m.mo??1,m.bong,0,0],i*12)});gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,3,J.vatlieu.length,0,gl.RGBA,gl.FLOAT,v);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST)}
  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
  if(film){gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,film);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}else gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
@@ -102,7 +105,12 @@ async function chay(){
  const ve=()=>{if(!dang)dang=requestAnimationFrame(veHinh)};
  function dat(m){luot=0;may={mat:m.mat.slice(),nhin:m.nhin.slice(),goc:m.gocNgang,vua:m.vua};ve()}
  let luot=0;const itDong=matchMedia("(prefers-reduced-motion:reduce)");
- function luotToi(m,xong){if(itDong.matches||!may){dat(m);return xong?.()}const a={mat:may.mat.slice(),nhin:may.nhin.slice(),goc:may.goc},t0=performance.now(),id=luot=t0;const b=t=>{if(luot!==id)return;let k=Math.min(1,Math.max(0,(t-t0)/1100));if(k>=1){dat(m);return xong?.()}k=k*k*(3-2*k);const q=(x,y)=>x.map((v,i)=>v+(y[i]-v)*k);may={mat:q(a.mat,m.mat),nhin:q(a.nhin,m.nhin),goc:a.goc+(m.gocNgang-a.goc)*k,vua:k>.5?m.vua:may.vua};ve();requestAnimationFrame(b)};requestAnimationFrame(b)}
+ // đường bay cong qua điểm lái `qua` nên máy không xuyên tường; rời một góc đang khép mái thì chờ mái nhấc rồi mới bay
+ let mocCu=null;
+ function luotToi(m,xong){const cu=mocCu;mocCu=m;if(itDong.matches||!may){dat(m);return xong?.()}
+  const a={mat:may.mat.slice(),nhin:may.nhin.slice(),goc:may.goc},tr=(x,y,k)=>x.map((v,i)=>v+(y[i]-v)*k),q0=cu&&cu!==m&&cu.qua&&Math.hypot(...cu.mat.map((v,i)=>v-a.mat[i]))<.3?cu.qua:null,q1=m.qua;
+  const d1=q0||tr(a.mat,q1||m.mat,q1?.5:1/3),d2=q1||tr(m.mat,q0||a.mat,q0?.5:1/3),t0=performance.now()+(q0?500:0),id=luot=t0;
+  const b=t=>{if(luot!==id)return;let k=Math.min(1,Math.max(0,(t-t0)/1500));if(k>=1){dat(m);return xong?.()}k=k*k*(3-2*k);const u=1-k;may={mat:a.mat.map((v,i)=>u*u*u*v+3*u*u*k*d1[i]+3*u*k*k*d2[i]+k*k*k*m.mat[i]),nhin:tr(a.nhin,m.nhin,k),goc:a.goc+(m.gocNgang-a.goc)*k,vua:k>.5?m.vua:may.vua};ve();requestAnimationFrame(b)};requestAnimationFrame(b)}
  function co(){const d=ts.has("chup")?1:Math.min(2,devicePixelRatio||1);c.width=Math.round(innerWidth*d);c.height=Math.round(innerHeight*d);ve()}addEventListener("resize",co);
  // ---- kéo, lăn, chụm
  const tay=new Map();let chum=0;c.addEventListener("pointerdown",e=>{luot=0;c.setPointerCapture(e.pointerId);tay.set(e.pointerId,[e.clientX,e.clientY])});
