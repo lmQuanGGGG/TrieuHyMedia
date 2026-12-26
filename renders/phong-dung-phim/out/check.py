@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Phép thử khối và hình có khớp nhau không. Chỉ cần numpy và Pillow:
 
-    python check.py            # ba góc nằm giữa hai mốc, dưới một phút trên máy bốn nhân
+    python check.py            # ba góc nằm giữa hai mốc, chừng hai phút rưỡi trên máy bốn nhân
     python check.py --hinh     # ghi thêm ảnh so sánh check/so-*.webp: hình thật | hình chiếu lên khối | sai khác x4
     python check.py --bu       # thử hình bù: chỗ hình bù và hình d cùng thấy có trùng nhau không
 
@@ -168,23 +168,26 @@ def lay_tu_hinh(P, eye, D, nguon, so=2):
     gom, tong, dem = np.zeros((len(P), 6)), np.zeros(len(P)), np.zeros(len(P), int)
     xa = lambda v: float(np.linalg.norm(np.array(v['eye']) - eye))
     for v in sorted(D, key=xa):
-        if not (dem < so).any():
+        con = np.nonzero(dem < so)[0]                       # những điểm chưa đủ hai hình
+        if not len(con):
             break
         A, m, zs = nguon(v)
-        sx, sy, sz = m.chieu(P)
-        tr = (sz > .02) & (sx > .5) & (sx < m.w - .5) & (sy > .5) & (sy < m.h - .5) & (dem < so)
+        sx, sy, sz = m.chieu(P[con])
+        tr = (sz > .02) & (sx > .5) & (sx < m.w - .5) & (sy > .5) & (sy < m.h - .5)
+        con, sx, sy, sz = con[tr], sx[tr], sy[tr], sz[tr]
         i, j = np.clip(sx.astype(int), 0, m.w - 1), np.clip(sy.astype(int), 0, m.h - 1)
-        sau, gan = np.zeros(len(P)), np.full(len(P), 1e9)   # so với chỗ xa nhất trong ô 3x3 để mép không bị coi là khuất
+        sau, gan = np.zeros(len(con)), np.full(len(con), 1e9)   # so với chỗ xa nhất trong ô 3x3 để mép không bị coi là khuất
         for a in (-1, 0, 1):
             for b in (-1, 0, 1):
                 z = 1 / np.maximum(zs[np.clip(j + a, 0, m.h - 1), np.clip(i + b, 0, m.w - 1)], 1e-6)
                 sau, gan = np.maximum(sau, z), np.minimum(gan, z)
-        c = tr & (sz < sau + .004 + .0015 * sz)
-        dinh = c & (gan < sz - .02 - .01 * sz)              # nằm sát mép một vật gần hơn: màu ở đó đã lẫn màu vật ấy, chỉ dùng khi không còn hình nào khác
+        c = sz < sau + .004 + .0015 * sz
+        con, sx, sy, sz, gan = con[c], sx[c], sy[c], sz[c], gan[c]
+        dinh = gan < sz - .02 - .01 * sz                    # nằm sát mép một vật gần hơn: màu ở đó đã lẫn màu vật ấy, chỉ dùng khi không còn hình nào khác
         g = np.where(dinh, .002, 1) / (xa(v) + .02)
-        gom[c] += g[c, None] * lay_mau(A, sx[c], sy[c])
-        tong[c] += g[c]
-        dem[c & ~dinh] += 1
+        gom[con] += g[:, None] * lay_mau(A, sx, sy)
+        tong[con] += g
+        dem[con[~dinh]] += 1
     co = tong > 0
     return gom / np.maximum(tong, 1e-9)[:, None], co
 

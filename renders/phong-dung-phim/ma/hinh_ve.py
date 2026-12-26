@@ -446,15 +446,25 @@ def the_mau():
 
 
 def vuon():
-    """Vườn ngoài cửa: ảnh sân trước làm tối, mờ nhẹ như nằm ngoài vùng nét, xoá màn hình có chữ trong phòng kính; bóng đèn còn sáng."""
+    """Vườn ngoài cửa: ảnh sân trước làm tối, mờ nhẹ như nằm ngoài vùng nét; bóng đèn còn sáng. Phòng kính phía xa giữ nguyên đèn, bàn ghế, chậu cây,
+    chỉ xoá bảng tên trên tường và tắt màn hình treo ở đó, để không tên hiệu nào lọt vào cảnh."""
     a = np.asarray(Image.open(tim('public/hy-garden/front-yard.jpg')).convert('RGB')).astype(np.float32) / 255
     h, w = a.shape[:2]
     l = np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
-    # phòng kính sáng có chữ: thay bằng quầng ấm mờ
+    # bảng tên: lấp bằng màu tường hai bên
+    x0, x1, y0, y1 = 625, 711, 502, 529
+    t, p = l[y0:y1, x0 - 7:x0 - 1].mean(1)[:, None], l[y0:y1, x1:x1 + 4].mean(1)[:, None]
+    s = np.linspace(0, 1, x1 - x0)[None, :, None]
+    l[y0:y1, x0:x1] = t * (1 - s) + p * s
+    # màn hình treo: mặt kính đen, hơi hắt ánh bàn gỗ ở phía dưới
+    s = np.linspace(0, 1, 53)[:, None, None]
+    l[530:583, 612:721] = np.array([.010, .011, .014]) + s ** 2 * np.array([.030, .019, .010])
+    # trong phòng kính sáng hơn sân: hạ xuống cho dịu, đèn thả vẫn sáng
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    m = bac(((xx - 660) / 170) ** 2 + ((yy - 560) / 90) ** 2, 1.5, .8)[..., None]
-    mo = cv2.GaussianBlur(l, (0, 0), 60)
-    l = l * (1 - m) + mo * .20 * m
+    duoi = np.where(xx < 655, 700, 722)
+    m = np.clip(np.minimum(np.minimum(xx - 364, 850 - xx), np.minimum(yy - 444, duoi - yy)) / 8 + .5, 0, 1)
+    y = l.mean(2)
+    l *= (1 - .34 * m * (1 - bac(y, .80, .95)))[..., None]
     y = l.mean(2)
     sang = bac(y, .55, .95)[..., None]                                        # chỉ giữ bóng đèn thật sáng
     toi = l ** 1.25 * .42

@@ -12,6 +12,7 @@ import do_vat as D
 X0, X1, Y0, Y1, Z1 = -3.2, 3.2, -4.4, 1.3, 3.1
 XN = -1.1                                   # hết nan gỗ, bắt đầu gạch
 CUA = (1.45, 2.85, .80, 2.45)               # cửa lưới thép
+CHOM = .02                                  # mặt tường, sàn, trần chờm qua cạnh nhau: vẽ lại khối thì góc phòng không lọt khe li ti
 ZB = .74
 MAN = (.22, .72, 1.20, 1.0, .5625)          # tâm x, mặt kính y, tâm z, rộng, cao
 
@@ -118,7 +119,7 @@ def gach(ten, x0, x1, z0, z1, lo, M, hat, min_=True):
                 F_.append((i, i + 1, i + 2, i + 3))
         return P_, F_
     dat(ten + '-vua', luoi(ten + '-vua', *phang(.0050, .04)), V.vua_mach(), M, xuat=False, tron=None)
-    dat(ten + '-khoi', luoi(ten + '-khoi', *phang(.0014)), None, M, chi_khoi=True, tron=None)
+    dat(ten + '-khoi', luoi(ten + '-khoi', *phang(.0014, CHOM)), None, M, chi_khoi=True, tron=None)
 
 
 # ================================================================= nan gỗ tiêu âm
@@ -148,7 +149,8 @@ def nan(ten, x0, x1, z0, z1, M, hat, sang=.62):
     me = luoi(ten, VV, FF, uv=UV)
     thuoc_tinh(me, 'thanh', TT, 'FLOAT_VECTOR')
     dat(ten, me, V.go('go-oc', sang, .03, .40, '#2E2119', .3), M, tron=50)
-    dat(ten + '-nen', luoi(ten + '-nen', [(x0, 0, z0), (x1, 0, z0), (x1, 0, z1), (x0, 0, z1)], [(0, 1, 2, 3)]), V.nen_toi(), M, tron=None)
+    a, b, c, d = x0 - CHOM, x1 + CHOM * .4, z0 - CHOM, z1 + CHOM
+    dat(ten + '-nen', luoi(ten + '-nen', [(a, 0, c), (b, 0, c), (b, 0, d), (a, 0, d)], [(0, 1, 2, 3)]), V.nen_toi(), M, tron=None)
 
 
 def phong():
@@ -162,8 +164,8 @@ def phong():
     dat('nep-gach', hop('nep-gach', .010, .026, Z1, .0008), V.son_den(.45), Tr(XN - .001, Y1 - .013, 0), tron=30)
     gach('gach-sau', XN + .004, X1, 0, Z1, [(CUA[0], CUA[1], .77, CUA[3])], Tr(0, Y1, 0), 11)
     gach('gach-phai', Y0, Y1, 0, Z1, [], Matrix.Translation((X1, 0, 0)) @ Rz(-90) @ Sc(-1, 1, 1), 12, False)
-    dat('tuong-truoc', q('tuong-truoc', [(X1, Y0, 0), (X0, Y0, 0), (X0, Y0, Z1), (X1, Y0, Z1)]), V.son_mau('#2A2724', .85), tron=None)
-    dat('tran', q('tran', [(X0, Y0, Z1), (X0, Y1, Z1), (X1, Y1, Z1), (X1, Y0, Z1)]), V.tran(), tron=None)
+    dat('tuong-truoc', q('tuong-truoc', [(X1 + CHOM, Y0, -CHOM), (X0 - CHOM, Y0, -CHOM), (X0 - CHOM, Y0, Z1 + CHOM), (X1 + CHOM, Y0, Z1 + CHOM)]), V.son_mau('#2A2724', .85), tron=None)
+    dat('tran', q('tran', [(X0 - CHOM, Y0 - CHOM, Z1), (X0 - CHOM, Y1 + CHOM, Z1), (X1 + CHOM, Y1 + CHOM, Z1), (X1 + CHOM, Y0 - CHOM, Z1)]), V.tran(), tron=None)
     san()
     # thảm dưới bàn, mép viền may
     w, d, t = 3.9, 2.55, .0085
@@ -211,7 +213,7 @@ def san():
     dat('san', me, V.go_san(), xuat=False, tron=20)
     q = [(X0 - .3, Y0 - .3), (X1 + .3, Y0 - .3), (X1 + .3, Y1 + .3), (X0 - .3, Y1 + .3)]
     dat('san-mach', luoi('san-mach', [(x, y, -.0022) for x, y in q], [(0, 1, 2, 3)]), V.san_mach(), xuat=False, tron=None)
-    q = [(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1)]
+    q = [(X0 - CHOM, Y0 - CHOM), (X1 + CHOM, Y0 - CHOM), (X1 + CHOM, Y1 + CHOM), (X0 - CHOM, Y1 + CHOM)]
     dat('san-khoi', luoi('san-khoi', [(x, y, 0) for x, y in q], [(0, 1, 2, 3)]), None, chi_khoi=True, tron=None)
 
 

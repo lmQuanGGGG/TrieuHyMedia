@@ -102,7 +102,9 @@ def ung_vien():
     return U
 
 
-EP = [((-.95, -.02, 1.42), (-1.02, .42, .74)), ((-.25, .02, 1.40), (-.32, .40, .74)), ((.95, .0, 1.42), (1.02, .46, .74))]       # ba tấm chúc xuống mặt bàn, luôn có
+EP = [((-.95, -.02, 1.42), (-1.02, .42, .74)),                       # ba tấm luôn có: hai tấm chúc xuống mặt bàn,
+      ((5.0, 1.75, 1.80), (6.0, 6.3, 1.9)),                          # một tấm đứng ngoài cửa nhìn trọn vườn: nan cửa che những dải vườn hẹp mà không mốc nào nhìn qua được
+      ((.95, .0, 1.42), (1.02, .46, .74))]
 
 
 def trong_troi(e):
