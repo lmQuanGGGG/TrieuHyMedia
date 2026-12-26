@@ -5,6 +5,7 @@ import type { Span } from "@/src/fx/ease";
 import { STOPS, TITLE } from "@/src/fx/ways/beats";
 import type { WaysData } from "@/src/fx/ways/scene";
 import { useStage } from "@/src/fx/useStage";
+import { whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/ways/scene").then((m) => m.default);
 
@@ -28,7 +29,7 @@ export function WaysStage({ title, intro, pay, ways }: Props) {
           </picture>
         </div>
         <header className="ways-text" data-cue={cue(TITLE)} style={{ "--on": 1 }}>
-          <h2 className="title">{title}</h2>
+          <h2 className="title">{whole(title)}</h2>
           <p className="lead">{intro}</p>
         </header>
         {ways.map(({ direction, model, desc, income }, i) => (

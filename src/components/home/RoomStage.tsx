@@ -7,7 +7,7 @@ import { Arrow } from "@/src/components/Arrow";
 import { READ } from "@/src/fx/room/beats";
 import type { RoomData } from "@/src/fx/room/scene";
 import { useStage } from "@/src/fx/useStage";
-import { keep } from "@/src/lib/keep";
+import { keep, whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/room/scene").then((module) => module.default);
 
@@ -32,7 +32,7 @@ export function RoomStage({ eyebrow, title, description, cta, href, film, screen
         </p>
         <div className="room-text" data-cue={`${READ[0]} 2 0.08`}>
           <p className="small">{eyebrow}</p>
-          <h2 className="title">{keep(title, "short-form", "phim ngắn", "bản địa hóa", "thị trường", "Đông Nam Á")}</h2>
+          <h2 className="title">{whole(keep(title, "short-form", "phim ngắn", "bản địa hóa", "thị trường", "Đông Nam Á"))}</h2>
           <p>{description}</p>
           <Link href={href} className="btn">{cta}<Arrow /></Link>
         </div>

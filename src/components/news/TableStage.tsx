@@ -5,6 +5,7 @@ import { Arrow } from "@/src/components/Arrow";
 import { spoken } from "@/src/fx/table/beats";
 import type { TableData } from "@/src/fx/table/scene";
 import { useStage } from "@/src/fx/useStage";
+import { whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/table/scene").then((m) => m.default);
 const FRAMES = Array.from({ length: 14 }, (_, i) => `/fx/table/${i >> 1}-${i % 2}.webp`);
@@ -50,7 +51,7 @@ export function TableStage({ title, stories, read }: Props) {
           {stories.map((story, i) => (
             <div key={story.id} data-cue={`${spoken(i).map((at) => at.toFixed(4)).join(" ")} 0.018`}>
               <p className="lightbox-when">{story.date}</p>
-              <p className="title">{story.title}</p>
+              <p className="title">{whole(story.title)}</p>
               <p className="lead">{story.label}</p>
               <a className="btn" href={`#${story.id}`} tabIndex={-1}>{read}<Arrow /></a>
             </div>

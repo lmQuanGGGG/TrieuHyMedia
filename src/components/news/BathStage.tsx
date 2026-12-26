@@ -5,6 +5,7 @@ import { novemberGalleries, type NovemberStory } from "@/src/content/novemberSto
 import { WORDS } from "@/src/fx/bath/beats";
 import type { BathData } from "@/src/fx/bath/scene";
 import { useStage } from "@/src/fx/useStage";
+import { whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/bath/scene").then((m) => m.default);
 const PHOTOS = (novemberGalleries["lop-ai"] ?? []).map((name) => `/news/2011-11/lop-ai/${name}.webp`);
@@ -26,7 +27,7 @@ export function BathStage({ story }: { story: NovemberStory }) {
         </div>
         <div ref={words} className="bath-words" data-cue={`${WORDS.join(" ")} 0.04`} style={{ "--on": 1 }}>
           <p className="story-when"><time dateTime={story.date.split(".").reverse().join("-")}>{story.date}</time>{story.label}</p>
-          <h2 className="title">{story.title}</h2>
+          <h2 className="title">{whole(story.title)}</h2>
           <p className="lead">{story.body}</p>
         </div>
         <div className="story-photos">

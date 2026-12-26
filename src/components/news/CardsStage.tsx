@@ -6,6 +6,7 @@ import type { TeacherDayCopy } from "@/src/content/teacherDay2011";
 import { READ, REST } from "@/src/fx/cards/beats";
 import type { CardsData } from "@/src/fx/cards/scene";
 import { useStage } from "@/src/fx/useStage";
+import { whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/cards/scene").then((m) => m.default);
 const COVERS = ["/fx/cards/vulee.webp", "/fx/cards/sarah.webp"] as const;
@@ -67,7 +68,7 @@ export function CardsStage({ copy }: { copy: TeacherDayCopy }) {
           <Film film={third} name={FILMS[2]} label={copy.finaleTitle} />
           <div ref={(element) => { words.current[2] = element; }} className="thanks-words" data-cue={cue(2)}>
             <p className="sr-only">{left}. {right}.</p>
-            <h3 className="title">{copy.finaleTitle}</h3>
+            <h3 className="title">{whole(copy.finaleTitle)}</h3>
             <p className="thanks-body">{copy.finaleBody}</p>
             <p className="thanks-sign">{copy.signOff}<br /><strong>Hỷ Garden</strong></p>
             <SoundButton film={third} on={copy.soundOn} off={copy.soundOff} />

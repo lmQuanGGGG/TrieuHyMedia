@@ -68,6 +68,7 @@ main { display: block; overflow-x: clip; }
 :is(:lang(zh), :lang(ko)) .display { font-size: clamp(38px, 5.9vw, 98px); }
 :is(:lang(zh), :lang(ko)) .title { font-size: clamp(31px, 4.1vw, 66px); }
 :lang(zh) :is(.display, .title, .subtitle, .label-big) { word-break: auto-phrase; }
+.whole { white-space: nowrap; }
 
 /* ---- khung */
 .wrap { width: min(100% - 2 * var(--gut), 1800px); margin-inline: auto; }

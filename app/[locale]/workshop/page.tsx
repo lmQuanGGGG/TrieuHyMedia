@@ -10,6 +10,7 @@ import { WorkshopRegisterForm } from "@/src/components/workshop/WorkshopRegister
 import { novemberStories } from "@/src/content/novemberStories";
 import { company } from "@/src/config/company";
 import { getContent, isLocale, type Locale } from "@/src/content/site";
+import { whole } from "@/src/lib/keep";
 import { pageMetadata } from "@/src/lib/metadata";
 import { words } from "./words";
 import "./workshop.css";
@@ -57,7 +58,7 @@ export default async function WorkshopPage({ params }: { params: Promise<{ local
 
       <section className="case" data-tone="dark" aria-labelledby="genres">
         <div className="wrap case-in">
-          <h2 id="genres" className="title">{w.genresTitle}</h2>
+          <h2 id="genres" className="title">{whole(w.genresTitle)}</h2>
           {([[w.genresPromo, t.filmGenres.promo], [w.genresModern, t.filmGenres.modern], [w.genresCommercial, t.filmGenres.commercial]] as const).map(([name, list]) => (
             <ul key={name} className="case-group">
               <li className="tape tape--name" style={{ "--i": 0 }}><h3>{name}</h3></li>
@@ -151,7 +152,7 @@ export default async function WorkshopPage({ params }: { params: Promise<{ local
 
       <section className="start dark" data-tone="dark">
         <div className="wrap start-in">
-          <h2 className="title">{w.closingTitle}</h2>
+          <h2 className="title">{whole(w.closingTitle)}</h2>
           <a className="btn" href="#register">{t.ctaRegister}<Arrow /></a>
         </div>
         <div className="start-tracks" aria-hidden="true"><i /></div>

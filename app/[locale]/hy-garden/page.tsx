@@ -6,7 +6,7 @@ import { MenuShelf } from "@/src/components/hy-garden/MenuShelf";
 import { OrderWebview } from "@/src/components/hy-garden/OrderWebview";
 import { WalkStage } from "@/src/components/hy-garden/WalkStage";
 import { isLocale, type Locale } from "@/src/content/site";
-import { keep } from "@/src/lib/keep";
+import { keep, whole } from "@/src/lib/keep";
 import { pageMetadata } from "@/src/lib/metadata";
 import "./hy-garden.css";
 
@@ -159,7 +159,7 @@ export default async function HyGardenPage({ params }: { params: Promise<{ local
     <section className="visit">
       <div className="wrap visit-grid">
         <div className="visit-text">
-          <h2 className="title">{keep(space.visitTitle, "Hỷ Garden", "một buổi sáng", "Hy Garden")}</h2>
+          <h2 className="title">{whole(keep(space.visitTitle, "Hỷ Garden", "một buổi sáng", "Hy Garden"))}</h2>
           <p className="lead"><span>{t.address}</span><span>{t.hours}</span></p>
           <div className="visit-actions">
             <a className="btn" href="tel:0399219143">0399 219 143</a>

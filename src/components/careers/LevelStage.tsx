@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import { clamp01, smooth } from "@/src/fx/ease";
 import type { FaderData } from "@/src/fx/fader/scene";
 import { useStage } from "@/src/fx/useStage";
+import { whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/fader/scene").then((m) => m.default);
 
@@ -46,7 +47,7 @@ export function LevelStage({ title, note, hint, headers, rows }: Props) {
           <ol className="levels-names" aria-hidden="true">{headers.slice(1).map((name) => <li key={name}>{name}</li>)}</ol>
           {rows.map(([name, ...cells], i) => (
             <div key={name} ref={(element) => { channels.current[i] = element; }} className="channel" data-level="4">
-              <h3>{name}</h3>
+              <h3>{whole(name)}</h3>
               <div className="channel-run">
                 <i ref={(element) => { tracks.current[i] = element; }} aria-hidden="true" />
                 <input

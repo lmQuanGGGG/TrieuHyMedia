@@ -6,6 +6,7 @@ import type { NovemberStory } from "@/src/content/novemberStories";
 import { CARDS } from "@/src/fx/flash/beats";
 import type { FlashData } from "@/src/fx/flash/scene";
 import { useStage } from "@/src/fx/useStage";
+import { whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/flash/scene").then((m) => m.default);
 
@@ -26,7 +27,7 @@ export function FlashStage({ story, watch }: { story: NovemberStory; watch: stri
         </div>
         <div ref={words} className="flash-words">
           <p className="story-when"><time dateTime={story.date.split(".").reverse().join("-")}>{story.date}</time>{story.label}</p>
-          <h2 className="title">{story.title}</h2>
+          <h2 className="title">{whole(story.title)}</h2>
           <p className="lead">{story.body}</p>
           <a className="go" href="#td20-sarah-english">{watch}<Arrow /></a>
         </div>

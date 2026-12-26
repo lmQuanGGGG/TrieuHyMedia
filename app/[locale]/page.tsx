@@ -54,7 +54,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         head={<>
           <p className="lens-kicker">{t.home.eyebrow}</p>
           <h1 className="display">
-            {locale === "vi" ? <>Giải pháp quảng{"\u00a0"}cáo <em>từ sự rõ{"\u00a0"}ràng</em></> : locale === "zh" ? <>以清晰思路 <em>打造创意广告</em></> : t.home.headline}
+            {locale === "vi" ? <>Giải pháp quảng{"\u00a0"}cáo <em>từ sự rõ{"\u00a0"}ràng</em></> : locale === "zh" ? <><span className="whole">以清晰思路</span> <em className="whole">打造创意广告</em></> : t.home.headline}
           </h1>
           <div className="lens-buttons">
             <Link href={`/${locale}/services`} className="btn">{t.home.explore}<Arrow /></Link>

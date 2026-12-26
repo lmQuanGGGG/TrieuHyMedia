@@ -5,6 +5,7 @@ import { Arrow } from "@/src/components/Arrow";
 import { COUNT, GOAL, OFF, OPEN, say, TEAM, turn } from "@/src/fx/set/beats";
 import type { SetData } from "@/src/fx/set/scene";
 import { useStage } from "@/src/fx/useStage";
+import { whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/set/scene").then((m) => m.default);
 
@@ -71,7 +72,7 @@ export function SetStage({ open, team, qualities, goal }: Props) {
 
         <div className="set-text set-goal" data-cue={cue(GOAL, 0.016)} style={{ order: 20 }}>
           <h2 className="set-by">{goal.label}</h2>
-          <p className="title">{goal.text}</p>
+          <p className="title">{whole(goal.text)}</p>
         </div>
       </div>
     </section>

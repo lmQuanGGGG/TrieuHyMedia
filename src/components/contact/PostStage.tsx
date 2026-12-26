@@ -3,6 +3,7 @@
 import { useMemo, useRef } from "react";
 import type { PostData } from "@/src/fx/post/scene";
 import { useStage } from "@/src/fx/useStage";
+import { whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/post/scene").then((m) => m.default);
 
@@ -19,7 +20,7 @@ export function PostStage({ eyebrow, title, intro, number, street, name, head, f
       <div className="stage-pin">
         <div ref={words} className="post-words">
           <p className="post-eyebrow">{eyebrow}</p>
-          <h1 className="display">{title}</h1>
+          <h1 className="display">{whole(title)}</h1>
           <p className="lead">{intro}</p>
         </div>
         <div className="stage-view" data-stage-view>
