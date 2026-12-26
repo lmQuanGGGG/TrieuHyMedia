@@ -24,8 +24,8 @@ doc)
 nghi)
   $PY dung.py --kieu ngang --khung 0,52 --rong 2560 --cao 1600 --mau 96 --nguong 0.01 --ra "$T/nghi_ngang"
   $PY dung.py --kieu doc --khung 0,46 --rong 1170 --cao 2080 --mau 96 --nguong 0.01 --ra "$T/nghi_doc"
-  $PY ghep.py --kieu ngang --vao "$T/nghi_ngang" --ra "$T/nghi_w" --khung 0,52 --toan-canh "$T/toan_canh.exr" --ten "ngang-{:03d}.webp" --cl 86
-  $PY ghep.py --kieu doc --vao "$T/nghi_doc" --ra "$T/nghi_w" --khung 0,46 --toan-canh "$T/toan_canh.exr" --ten "doc-{:03d}.webp" --cl 86
+  $PY ghep.py --kieu ngang --vao "$T/nghi_ngang" --ra "$T/nghi_w" --khung 0,52 --toan-canh "$T/toan_canh.exr" --ten "ngang-{:03d}.webp" --cl 91
+  $PY ghep.py --kieu doc --vao "$T/nghi_doc" --ra "$T/nghi_w" --khung 0,46 --toan-canh "$T/toan_canh.exr" --ten "doc-{:03d}.webp" --cl 91
   cp "$T/nghi_w/ngang-000.webp" ../out/nghi-ngang-1.webp; cp "$T/nghi_w/ngang-052.webp" ../out/nghi-ngang-2.webp
   cp "$T/nghi_w/doc-000.webp" ../out/nghi-doc-1.webp; cp "$T/nghi_w/doc-046.webp" ../out/nghi-doc-2.webp ;;
 clap)
