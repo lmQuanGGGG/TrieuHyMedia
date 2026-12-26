@@ -22,6 +22,8 @@ export type Shot = {
   aspect: number;
   /** Độ phơi sáng đã nhân vào từng lớp lúc xuất hình. */
   exposure?: readonly number[];
+  /** Đứng gần chỗ chụp tấm này thì những tấm nào thấy được nhiều nhất phần nó bỏ sót (số thứ tự trong `shots`), đo sẵn lúc gói cảnh. */
+  help?: readonly number[];
 };
 /** Tệp `canh.json`, gói từ scene.json và views.json của phần dựng Blender. */
 export type Sheet = {
@@ -48,6 +50,8 @@ export type Look = {
   eye: Vec3;
   /** Dời hẳn một món đi chỗ khác (ma trận), hoặc giấu nó (`null`); màu vẫn lấy theo chỗ cũ. */
   move?: (node: Node, index: number) => Mat4 | null | undefined;
+  /** Món tròn đang xoay quanh trục đứng của nó (số thứ tự trong `nodes`): thành của nó giữ ánh sáng đứng yên. */
+  round?: number;
   /** Danh sách hình phải dùng, xếp theo thứ tự quan trọng; bỏ trống thì lấy những hình chụp gần đây nhất. */
   calls?: readonly Call[];
   /** Đặt các biến riêng của cảnh. */
@@ -84,12 +88,13 @@ const NEAR = 0.04, FAR = 90;
 const VERTEX = `#version 300 es
 layout(location = 0) in vec3 aAt;
 uniform mat4 uNode, uCamera, uMove;
-out vec3 vAt;
+out vec3 vAt, vHere;
 invariant gl_Position;
 void main() {
-  vec4 at = uNode * vec4(aAt, 1.0);
+  vec4 at = uNode * vec4(aAt, 1.0), here = uMove * at;
   vAt = at.xyz;
-  gl_Position = uCamera * (uMove * at);
+  vHere = here.xyz;
+  gl_Position = uCamera * here;
 }`;
 
 const BLANK = `#version 300 es
@@ -101,21 +106,21 @@ precision highp float;
 precision highp int;
 precision highp sampler2DArray;
 #define LAYERS ${layers}
-in vec3 vAt;
+in vec3 vAt, vHere;
 uniform sampler2DArray uPhoto, uDeep, uSpare, uSpareDeep;
 uniform mat4 uShot[${main}], uFill[${fill}];
 uniform float uShare[${main}], uGain[${main}], uPart[${main}], uHelp[${fill}];
 uniform vec2 uGrain, uFillGrain;
 uniform vec3 uEye, uFrom[${main}], uAside[${fill}];
-uniform int uKind;
+uniform int uKind, uRound;
 out vec4 color;
 
 float reach(float d) { return ${((2 * FAR * NEAR) / (FAR - NEAR)).toFixed(7)} / (${((FAR + NEAR) / (FAR - NEAR)).toFixed(7)} - (d * 2.0 - 1.0)); }
 
-// Hình có nhìn thấy điểm này không. x: có thấy; y: thấy sạch, tức quanh đó không có vật nào đứng trước nó.
+// Hình có nhìn thấy điểm này không. x: có thấy; y: thấy sạch, tức quanh đó không có vật nào đứng trước nó; z: vật đứng trước cách nó bao xa.
 // Mặt nằm xiên thì chính nó đã xa gần khác nhau giữa hai điểm ảnh liền kề; phải trừ phần đó đi, không thì mặt bàn nhìn chéo bị tưởng là có vật che.
 // Bản đồ chiều sâu do card vẽ nên gốc ở dưới, còn hình thì gốc ở trên.
-vec2 see(sampler2DArray deep, float layer, vec2 uv, float far1, vec2 dot1) {
+vec3 see(sampler2DArray deep, float layer, vec2 uv, float far1, vec2 dot1) {
   uv.y = 1.0 - uv.y;
   vec2 gx = dFdx(uv), gy = dFdy(uv);
   float wx = dFdx(far1), wy = dFdy(far1), det = gx.x * gy.y - gx.y * gy.x;
@@ -123,82 +128,111 @@ vec2 see(sampler2DArray deep, float layer, vec2 uv, float far1, vec2 dot1) {
   slope = clamp(slope, -0.12 * far1, 0.12 * far1);
   float most = 0.0, least = 1e9;
   for (int i = 0; i < 5; i++) {
-    vec2 off = i == 0 ? vec2(0.0) : vec2(i < 3 ? 1.0 : -1.0, (i & 1) == 0 ? 1.0 : -1.0);
+    vec2 off = i == 0 ? vec2(0.0) : vec2(i < 3 ? 1.6 : -1.6, (i & 1) == 0 ? 1.6 : -1.6);
     // Bản đồ ghi chiều sâu ở giữa ô, nên phần trừ tính từ giữa ô chứ không phải từ điểm đang xét.
     vec2 cell = floor(uv / dot1 + off) + 0.5;
     float q = reach(textureLod(deep, vec3(cell * dot1, layer), 0.0).r) - dot(slope, cell - uv / dot1);
     most = max(most, q);
     least = min(least, q);
   }
-  return vec2(step(far1, most + 0.004 + 0.0015 * far1), 1.0 - smoothstep(0.02, 0.045, far1 - least));
+  return vec3(step(far1, most + 0.004 + 0.0015 * far1), 1.0 - smoothstep(0.02, 0.045, far1 - least), max(0.0, far1 - least));
+}
+
+// Sát mép một vật đứng trước thì màu trong hình có thể lem màu vật đó. Nhìn từ gần chỗ chụp thì vết lem nằm khuất dưới chính vật ấy nên vẫn tin được;
+// nhìn từ chỗ khác thì vết lem trượt ra thành một đường viền lơ lửng: trượt quá nửa độ thì thôi không dùng.
+float hold(vec3 at, vec3 from, float far1, float gap) {
+  vec3 off = from - uEye, ray = normalize(at - uEye);
+  return 1.0 - smoothstep(0.004, 0.010, gap * length(off - ray * dot(off, ray)) / (far1 * max(far1 - gap, 0.05)));
 }
 
 // Chỗ chụp tấm hình và mắt người xem có ở cùng một phía của mặt này không. Khác phía thì tấm đó chụp mặt lưng (nắp máy tính, mặt ngoài chụp đèn),
 // chỉ dùng tới khi không còn tấm nào khác.
-float alike(vec3 normal, vec3 from) {
-  float mine = dot(normal, uEye - vAt), theirs = dot(normal, normalize(from - vAt));
+float alike(vec3 at, vec3 normal, vec3 from) {
+  float mine = dot(normal, uEye - at), theirs = dot(normal, normalize(from - at));
   return mix(0.00002, 1.0, smoothstep(-0.02, 0.01, mine < 0.0 ? -theirs : theirs));
 }
 
-// Điểm này không hình nào thấy, màu chỉ là mượn tạm; phần riêng của cảnh có thể dựa vào đây để bỏ bớt lớp đèn mạnh.
-bool lent = false;
+// Bao nhiêu phần màu ở điểm này là mượn tạm vì không hình nào thấy (0 tới 1); phần riêng của cảnh có thể dựa vào đây để bớt lớp đèn mạnh.
+float lent = 0.0;
 
 ${own}
 
 vec3 each(vec3 c) { return ${each}; }
 
 void main() {
-  vec3 normal = normalize(cross(dFdx(vAt), dFdy(vAt))), sum[LAYERS];
+  vec3 at = vAt, normal = normalize(cross(dFdx(vAt), dFdy(vAt))), turned = normalize(cross(dFdx(vHere), dFdy(vHere))), sum[LAYERS];
+  // Núm tròn đang xoay: mặt trên xoay theo núm, còn thành núm thì chỗ nào cũng như nhau nên giữ ánh sáng đứng yên; lấy theo núm thì lòi ra phía sau lưng nó.
+  if (uRound == 1 && abs(normal.z) < 0.7) { at = vHere; normal = turned; }
   for (int l = 0; l < LAYERS; l++) sum[l] = vec3(0.0);
-  float weight = 0.0;
+  // whole: sức nặng nếu khung hình nào cũng rộng vô tận; cover: điểm này nằm sâu trong khung của một hình chính tới đâu (0 ngay mép, 1 hẳn bên trong).
+  float weight = 0.0, whole = 0.0, cover = 0.0;
   for (int k = 0; k < ${main}; k++) {
-    vec4 c = uShot[k] * vec4(vAt, 1.0);
+    vec4 c = uShot[k] * vec4(at, 1.0);
     vec2 uv = c.xy / c.w * 0.5 + 0.5;
     uv.y = 1.0 - uv.y;
     vec2 dx = dFdx(uv), dy = dFdy(uv), side = min(uv, 1.0 - uv);
-    float inside = smoothstep(0.0, 0.035, min(side.x, side.y));
+    float inside = smoothstep(0.0, 0.045, min(side.x, side.y));
     if (uShare[k] > 0.0 && c.w > 0.05 && inside > 0.0) {
-      vec2 s = see(uDeep, float(k), uv, c.w, uGrain);
+      vec3 s = see(uDeep, float(k), uv, c.w, uGrain);
       // Thấy nhưng sát mép vật khác thì chỉ được nói nhỏ, để viền vật phía trước không in lên tường phía sau.
-      float w = uShare[k] * inside * s.x * (s.y + 0.0004) * alike(normal, uFrom[k]);
+      float seen = uShare[k] * s.x * (s.y + 0.0004 * hold(at, uFrom[k], c.w, s.z)) * alike(at, normal, uFrom[k]), w = seen * inside;
+      whole += seen;
+      cover = max(cover, inside * step(0.0001, seen));
       if (w > 0.0) {
         for (int l = 0; l < LAYERS; l++) sum[l] += each(textureGrad(uPhoto, vec3(uv, float(k * LAYERS + l)), dx, dy).rgb) * (w * uGain[k]);
         weight += w * uPart[k];
       }
     }
   }
-  if (weight < 0.03) {
+  // Gần mép khung thì hình bù vào dần dần, không thì mắt thấy ngay một đường kẻ chỗ hai tấm giáp nhau.
+  float edge = 0.3 * (1.0 - cover) * whole, helped = 0.0;
+  if (weight < 0.03 || cover < 0.999) {
     for (int k = 0; k < ${fill}; k++) {
-      vec4 c = uFill[k] * vec4(vAt, 1.0);
+      vec4 c = uFill[k] * vec4(at, 1.0);
       vec2 uv = c.xy / c.w * 0.5 + 0.5;
       uv.y = 1.0 - uv.y;
       vec2 side = min(uv, 1.0 - uv);
       float inside = smoothstep(0.0, 0.03, min(side.x, side.y));
       if (uHelp[k] > 0.0 && c.w > 0.05 && inside > 0.0) {
-        vec2 s = see(uSpareDeep, float(k), uv, c.w, uFillGrain);
-        float w = uHelp[k] * inside * s.x * (s.y + 0.02) * 0.002 * alike(normal, uAside[k]);
+        vec3 s = see(uSpareDeep, float(k), uv, c.w, uFillGrain);
+        float w = uHelp[k] * inside * s.x * (s.y + 0.02 * hold(at, uAside[k], c.w, s.z)) * (0.002 + edge) * alike(at, normal, uAside[k]);
         if (w > 0.0) {
           for (int l = 0; l < LAYERS; l++) sum[l] += each(textureLod(uSpare, vec3(uv, float(k * LAYERS + l)), 0.0).rgb) * w;
-          weight += w;
+          helped += w;
         }
       }
     }
   }
-  // Không hình nào thấy (khe sau lưng đồ vật, ngoài khung): mượn màu chung quanh đó, đã nhoè.
-  lent = weight < 0.00000001;
-  if (lent) {
+  weight += helped;
+  // Không hình nào thấy (khe sau lưng đồ vật, ngoài khung): mượn màu quanh đó, đã nhoè. Ở mép khung cũng vào dần như hình bù.
+  // Tìm theo vòng xoáy những chỗ cách máy xấp xỉ điểm này, tức là cùng bức tường hay cùng mặt bàn, để khỏi vơ nhầm màu của vật đang che.
+  // Màu mượn thì nhoè, nên chỉ được lấn vào sát mép khung: ở đúng chỗ dựng hình, mép khung chính là mép màn hình.
+  float need = weight < 0.00000001 ? 1.0 : helped < 0.0000001 ? 0.3 * whole * (1.0 - smoothstep(0.0, 0.03, cover)) : 0.0;
+  if (need > 0.0) {
+    vec3 loan[LAYERS];
+    for (int l = 0; l < LAYERS; l++) loan[l] = vec3(0.0);
+    float owed = 0.0;
     for (int k = 0; k < ${main}; k++) {
-      vec4 c = uShot[k] * vec4(vAt, 1.0);
+      vec4 c = uShot[k] * vec4(at, 1.0);
       if (uShare[k] > 0.0 && c.w > 0.05) {
         vec2 uv = c.xy / c.w * 0.5 + 0.5, held = clamp(uv, 0.03, 0.97);
-        float w = uShare[k] / (1.0 + 40.0 * dot(uv - held, uv - held));
-        for (int l = 0; l < LAYERS; l++) sum[l] += each(textureLod(uPhoto, vec3(held.x, 1.0 - held.y, float(k * LAYERS + l)), 5.0).rgb) * (w * uGain[k]);
-        weight += w * uPart[k];
+        float share = uShare[k] / (1.0 + 40.0 * dot(uv - held, uv - held));
+        for (int i = 0; i < 12; i++) {
+          float turn = float(i) * 2.4, out1 = 0.012 * float(i);
+          vec2 to = clamp(held + out1 * vec2(cos(turn), sin(turn)), 0.02, 0.98);
+          float there = reach(textureLod(uDeep, vec3(to, float(k)), 0.0).r), w = share * (exp(-abs(there - c.w) / (0.02 * c.w)) + 0.00004) / (1.0 + 0.3 * float(i * i));
+          for (int l = 0; l < LAYERS; l++) loan[l] += each(textureLod(uPhoto, vec3(to.x, 1.0 - to.y, float(k * LAYERS + l)), 2.8).rgb) * (w * uGain[k]);
+          owed += w * uPart[k];
+        }
       }
     }
+    need = need == 1.0 ? 1.0 : need / max(owed, 0.000001);
+    for (int l = 0; l < LAYERS; l++) sum[l] += loan[l] * need;
+    lent = owed * need / max(weight + owed * need, 0.000000001);
+    weight += owed * need;
   }
   for (int l = 0; l < LAYERS; l++) sum[l] /= max(weight, 0.000000001);
-  color = vec4(finish(sum, vAt, normal, uKind), 1.0);
+  color = vec4(finish(sum, at, normal, uKind), 1.0);
 }`;
 
 /** Máy ở `eye` nhìn vào `look`, ống kính của tấm hình đó. */
@@ -271,7 +305,7 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     }
     return out.every((count) => count < 8);
   };
-  const paint = (on: Program, view: Mat4, move?: Look["move"]) => {
+  const paint = (on: Program, view: Mat4, move?: Look["move"], round = -1) => {
     gl.uniformMatrix4fv(on.at("uCamera"), false, view);
     nodes.forEach(({ node, matrix, kind }, index) => {
       const to = move?.(node, index);
@@ -280,6 +314,7 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
       gl.uniformMatrix4fv(on.at("uNode"), false, matrix);
       gl.uniformMatrix4fv(on.at("uMove"), false, to ?? IDENTITY);
       gl.uniform1i(on.at("uKind"), kind);
+      gl.uniform1i(on.at("uRound"), Number(index === round));
       gl.bindVertexArray(shapes[node.mesh]);
       gl.drawElements(gl.TRIANGLES, info.triangles * 3, info.wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, info.index);
     });
@@ -308,7 +343,7 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
   const inSet = (name: string) => sheet.shots.map((shot, index) => ({ shot, index })).filter(({ shot }) => shot.set === name);
   const spare = borrow ? sheet.shots.map((shot, index) => ({ shot, index })).filter(({ shot }) => shot.set !== set) : inSet("fill"), named = new Map(sheet.shots.map((shot, index) => [shot.file[0], index]));
   let gone = false, chosen = inSet(set), rack = store2(main, size, chosen[0].shot.aspect);
-  const extra = store2(fill, spare.length ? fillSize : 4, spare[0]?.shot.aspect ?? 1);
+  const extra = store2(fill, spare.length || chosen.some(({ shot }) => shot.help) ? fillSize : 4, spare[0]?.shot.aspect ?? 1);
 
   /** Hình đã giải nén, chờ tới lượt đưa lên card: mỗi khung hình chỉ đưa một tấm để cuộn không khựng. */
   const waiting: (() => void)[] = [];
@@ -378,8 +413,17 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     const off = minus(shot.look, eye);
     return Math.hypot(...off) * 0.4 + Math.hypot(...minus(shot.eye, eye)) * 0.6;
   };
-  const arrange = (to: Rack, from: readonly { shot: Shot; index: number }[], eye: Vec3, far: (shot: Shot, eye: Vec3) => number, now = false) =>
-    seat(to, from.map(({ shot, index }) => ({ index, d: far(shot, eye) })).sort((a, b) => a.d - b.d).map(({ index }) => index), now);
+  const nearest = (from: readonly { shot: Shot; index: number }[], eye: Vec3, far: (shot: Shot, eye: Vec3) => number) =>
+    from.map(({ shot, index }) => ({ index, d: far(shot, eye) })).sort((a, b) => a.d - b.d).map(({ index }) => index);
+  /**
+   * Hình bù cho chỗ này. Xen kẽ danh sách của hai hình chính gần nhất nên đi từ hình này sang hình kia vẫn là chừng ấy tấm,
+   * không tấm nào phải nạp lại giữa đường. Cảnh chưa đo thì lấy hình lấp gần nhất.
+   */
+  const helpers = (eye: Vec3) => {
+    const [one = [], two = []] = nearest(chosen, eye, away).slice(0, 2).map((index) => sheet.shots[index].help ?? []);
+    const mixed = Array.from({ length: Math.max(one.length, two.length) }, (_, n) => [one[n], two[n]]).flat().filter((index) => index !== undefined);
+    return [...new Set([...mixed, ...nearest(spare, eye, aside)])].filter((index) => !rack.slots.some(({ shot }) => shot === index));
+  };
   /** Cho những tấm trong danh sách vào ô, tấm nào đang ngồi sẵn thì thôi; ô thừa giữ tấm cũ. */
   const seat = (to: Rack, list: readonly number[], now = false) => {
     const wanted = list.slice(0, to.slots.length), jobs: Promise<void>[] = [];
@@ -390,7 +434,8 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     }
     return Promise.all(jobs);
   };
-  await Promise.all([arrange(rack, chosen, start, away, true), arrange(extra, spare, start, aside, true)]);
+  const first = seat(rack, nearest(chosen, start, away), true);
+  await Promise.all([first, seat(extra, helpers(start), true)]);
 
   /** Đang ở đúng cỡ hình của bộ nào; đổi khung ngang sang dọc thì gọi `use`. */
   let current = set;
@@ -406,21 +451,23 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
       gl.deleteTexture(rack.photo);
       gl.deleteTexture(rack.deep);
       rack = store2(main, wide, chosen[0].shot.aspect);
-      void arrange(rack, chosen, eye, away, true);
+      void seat(rack, nearest(chosen, eye, away), true);
     },
     /** Tải sẵn mọi hình về máy, lần lượt, để cuộn nhanh không phải chờ. */
     async warm() {
-      for (const { shot } of [...chosen, ...spare.filter(({ shot: { set: from } }) => from === "fill")]) {
+      const measured = chosen.flatMap(({ shot }) => shot.help ?? []);
+      const rest = measured.length ? measured : spare.filter(({ shot: { set: from } }) => from === "fill").map(({ index }) => index);
+      for (const index of new Set([...chosen.map((one) => one.index), ...rest])) {
         if (gone) return;
-        await fetchShot(shot).catch(() => undefined);
+        await fetchShot(sheet.shots[index]).catch(() => undefined);
       }
     },
     /** Còn hình đang chờ đưa lên card không; còn thì cảnh phải vẽ tiếp. */
     get busy() { return waiting.length > 0 || rack.slots.some((slot) => slot.shot >= 0 && !slot.ready); },
-    draw({ matrix, eye, move, calls, set: more }: Look) {
+    draw({ matrix, eye, move, round, calls, set: more }: Look) {
       if (calls) void seat(rack, calls.flatMap(({ name }) => named.get(name) ?? []));
-      else void arrange(rack, chosen, eye, away);
-      void arrange(extra, spare, eye, aside);
+      else void seat(rack, nearest(chosen, eye, away));
+      void seat(extra, helpers(eye));
       waiting.shift()?.();
       let least = Infinity;
       const wanted = rack.slots.map(({ shot, ready }) => ready && (!calls || calls.some(({ name }) => named.get(name) === shot)));
@@ -466,7 +513,7 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
       gl.uniform2f(program.at("uFillGrain"), 1 / extra.deepWide, 1 / extra.deepTall);
       gl.uniform3f(program.at("uEye"), ...eye);
       more?.(program);
-      paint(program, matrix, move);
+      paint(program, matrix, move, round);
       gl.depthFunc(gl.LESS);
     },
     dispose() { gone = true; waiting.length = 0; },

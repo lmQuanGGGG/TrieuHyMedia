@@ -27,6 +27,8 @@
   .night:not([data-flat]) .night-ways { position: absolute; left: var(--gut); bottom: calc(100lvh - 100svh + clamp(40px, 9svh, 92px)); width: min(43vw, 640px); padding: 0; }
   .night:not([data-flat]) .night-ways ol { gap: 0; margin-top: 12px; }
   .night:not([data-flat]) .night-ways li { grid-area: 1 / 1; }
+  /* Lúc này mới sáng một dãy cửa sổ: chữ dừng trước dãy đó. */
+  @media (min-aspect-ratio: 4/5) { .night:not([data-flat]) .night-ways li:first-child p { max-width: min(27em, 33vw); } }
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (max-aspect-ratio: 4/5) {
   .night:not([data-flat]) .night-head { top: auto; bottom: calc(100lvh - 100svh + 24px); width: 100%; gap: 13px; padding-inline: var(--gut); transform: translate3d(0, calc((1 - var(--on, 0)) * var(--way, 1) * 26px), 0); }

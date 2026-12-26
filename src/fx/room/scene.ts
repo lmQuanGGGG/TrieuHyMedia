@@ -145,7 +145,7 @@ const RoomScene: Make<RoomData> = async (canvas, data) => {
         if (t > 0) [at, turn] = t >= 1 ? [i, 0] : [i - 1, t];
       }
       const now = p < 0.43 ? film : screens[at], next = screens[Math.min(count - 1, at + 1)];
-      const lamps = mix(1, 0.045, ease(p, DIM)), on = ease(p, [mix(DIM[0], DIM[1], 0.42), DIM[1]]) * (1 + 0.012 * Math.sin(time * 7) * Math.sin(time * 2.3));
+      const lamps = mix(1, 0.022, ease(p, DIM)), on = ease(p, [mix(DIM[0], DIM[1], 0.42), DIM[1]]) * (1 + 0.012 * Math.sin(time * 7) * Math.sin(time * 2.3));
       const bands = [0, 1, 2].map((band) => {
         const sum: [number, number, number] = [0, 0, 0], tier = ROWS / 3;
         for (let k = 0; k < tier; k += 1) {

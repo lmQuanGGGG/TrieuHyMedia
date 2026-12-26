@@ -1,4 +1,4 @@
-import { clamp01, mix, track } from "../ease";
+import { clamp01, ease, mix, track } from "../ease";
 import { bind, build, FILMIC, FULL, mesh, open, picture, plain, sheet, texture, type Program } from "../gl";
 import { LEAF, leafMesh } from "../leaf";
 import { branches } from "../leaves";
@@ -224,9 +224,12 @@ const LineScene: Make<LineData> = async (canvas, data) => {
       }
     },
     draw({ p, enter, tilt, time, dt }: Frame) {
-      const aspect = width / height, high = 0.42, all = tall ? 0.8 / aspect : Math.max(1.22, 1.72 / aspect), wide = all * aspect;
+      // Màn dọc lấy khung theo bề ngang; máy tính bảng thì lùi ra cho đủ cả hai hàng ảnh, miễn tờ giấy còn rộng từ 340 px để dễ đọc.
+      const aspect = width / height, high = 0.42, all = tall ? Math.max(0.8 / aspect, Math.min(1.62, (0.74 * height) / 340)) : Math.max(1.22, 1.72 / aspect), wide = all * aspect;
       const last = tall ? plan.last : plan.last + 0.31 + 0.12 - wide / 2, x = mix(0, last, go(p)), deep = all / 2 / Math.tan(high / 2);
-      const eye: Vec3 = [x + 0.10 + tilt.x * 0.12, 0.04 - (1 - enter) * 0.25 - tilt.y * 0.06, deep], view = sight(eye, [x, 0, 0], high, aspect, [0, tall ? -0.02 : 0]);
+      // Tới đoạn có hai hàng ảnh thì máy hạ xuống cho thấy chú thích hàng dưới, nhưng không để mất sợi dây trên.
+      const dip = tall ? Math.max(0, Math.min(0.97 - all / 2, all / 2 - 0.64)) * ease(x, [0.85, 1.45]) : 0;
+      const eye: Vec3 = [x + 0.10 + tilt.x * 0.12, 0.04 - dip - (1 - enter) * 0.25 - tilt.y * 0.06, deep], view = sight(eye, [x, -dip, 0], high, aspect, [0, tall ? -0.02 : 0]);
       // Máy lướt qua thì gió làm giấy đung đưa rồi lặng dần.
       const pace = seen < 0 ? 0 : (p - seen) / Math.max(dt, 0.008);
       seen = p;

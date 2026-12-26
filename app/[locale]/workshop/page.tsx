@@ -78,7 +78,7 @@ export default async function WorkshopPage({ params }: { params: Promise<{ local
             {t.instructors.map(({ name, title, image, bio }) => (
               <article key={name} className="teach-one">
                 <figure className="teach-shot">
-                  <Image src={image} alt={name} width={940} height={1176} sizes="(max-width: 860px) 92vw, 30vw" />
+                  <Image src={image} alt={name} width={940} height={1176} sizes="(max-width: 640px) 92vw, (max-width: 960px) 46vw, 30vw" />
                   <figcaption className="teach-name"><h3>{name}</h3><p>{title}</p></figcaption>
                 </figure>
                 <p>{bio}</p>
