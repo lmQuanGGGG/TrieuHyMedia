@@ -1,14 +1,14 @@
 {
- "exposure": [2.0, 2.0], "screen": 1.0,
+ "exposure": [1.5, 2.0], "screen": 1.0,
  "views": [
   {"name": "d-00", "set": "d", "ready": true, "fovX": 62.0, "size": [1600, 1000], "eye": [-1.9, -3.3, 1.62], "look": [0.25, 0.7, 1.05], "p": 0.0, "layers": ["views/d-00-a.webp", "views/d-00-b.webp"]},
   {"name": "d-01", "set": "d", "ready": false, "fovX": 62.0, "size": [2240, 1400], "eye": [-1.25, -2.1, 1.5], "look": [0.0, 0.6, 1.0], "p": 0.08, "layers": ["views/d-01-a.webp", "views/d-01-b.webp"]},
   {"name": "d-02", "set": "d", "ready": false, "fovX": 62.0, "size": [2240, 1400], "eye": [-0.95, -1.2, 1.44], "look": [-0.1, 0.6, 0.98], "p": 0.14, "layers": ["views/d-02-a.webp", "views/d-02-b.webp"]},
   {"name": "d-03", "set": "d", "ready": true, "fovX": 62.0, "size": [1600, 1000], "eye": [-0.72, -0.8, 1.42], "look": [-0.12, 0.62, 0.98], "p": 0.2, "layers": ["views/d-03-a.webp", "views/d-03-b.webp"]},
   {"name": "d-04", "set": "d", "ready": false, "fovX": 62.0, "size": [2240, 1400], "eye": [-0.62, -0.66, 1.36], "look": [-0.1, 0.62, 0.97], "p": 0.32, "layers": ["views/d-04-a.webp", "views/d-04-b.webp"]},
-  {"name": "d-05", "set": "d", "ready": false, "fovX": 62.0, "size": [2240, 1400], "eye": [-0.12, -0.88, 1.36], "look": [-0.1, 0.65, 1.02], "p": 0.42, "layers": ["views/d-05-a.webp", "views/d-05-b.webp"]},
+  {"name": "d-05", "set": "d", "ready": true, "fovX": 62.0, "size": [1600, 1000], "eye": [-0.12, -0.88, 1.36], "look": [-0.1, 0.65, 1.02], "p": 0.42, "layers": ["views/d-05-a.webp", "views/d-05-b.webp"]},
   {"name": "d-06", "set": "d", "ready": false, "fovX": 62.0, "size": [2240, 1400], "eye": [0.1, -0.8, 1.3], "look": [-0.08, 0.65, 1.02], "p": 0.52, "layers": ["views/d-06-a.webp", "views/d-06-b.webp"]},
-  {"name": "d-07", "set": "d", "ready": false, "fovX": 62.0, "size": [2240, 1400], "eye": [0.78, -0.72, 1.4], "look": [-0.06, 0.62, 0.98], "p": 0.62, "layers": ["views/d-07-a.webp", "views/d-07-b.webp"]},
+  {"name": "d-07", "set": "d", "ready": true, "fovX": 62.0, "size": [1600, 1000], "eye": [0.78, -0.72, 1.4], "look": [-0.06, 0.62, 0.98], "p": 0.62, "layers": ["views/d-07-a.webp", "views/d-07-b.webp"]},
   {"name": "d-08", "set": "d", "ready": false, "fovX": 62.0, "size": [2240, 1400], "eye": [0.85, -0.55, 1.28], "look": [0.0, 0.65, 1.0], "p": 0.72, "layers": ["views/d-08-a.webp", "views/d-08-b.webp"]},
   {"name": "d-09", "set": "d", "ready": false, "fovX": 62.0, "size": [2240, 1400], "eye": [0.1, -0.86, 1.32], "look": [-0.1, 0.66, 1.04], "p": 0.82, "layers": ["views/d-09-a.webp", "views/d-09-b.webp"]},
   {"name": "d-10", "set": "d", "ready": false, "fovX": 62.0, "size": [2240, 1400], "eye": [0.2, -0.35, 1.22], "look": [0.2, 0.72, 1.18], "p": 0.91, "layers": ["views/d-10-a.webp", "views/d-10-b.webp"]},
@@ -19,6 +19,18 @@
   {"name": "m-03", "set": "m", "ready": false, "fovX": 50.0, "size": [1080, 1920], "eye": [0.2, -0.47, 1.42], "look": [0.22, 0.55, 0.72], "p": 0.45, "layers": ["views/m-03-a.webp", "views/m-03-b.webp"]},
   {"name": "m-04", "set": "m", "ready": false, "fovX": 50.0, "size": [1080, 1920], "eye": [0.5, -0.45, 1.46], "look": [0.3, 0.55, 0.72], "p": 0.65, "layers": ["views/m-04-a.webp", "views/m-04-b.webp"]},
   {"name": "m-05", "set": "m", "ready": false, "fovX": 50.0, "size": [1080, 1920], "eye": [0.22, -0.42, 1.4], "look": [0.22, 0.6, 0.8], "p": 0.85, "layers": ["views/m-05-a.webp", "views/m-05-b.webp"]},
-  {"name": "m-06", "set": "m", "ready": false, "fovX": 50.0, "size": [1080, 1920], "eye": [0.22, -0.3, 1.3], "look": [0.22, 0.66, 0.95], "p": 1.0, "layers": ["views/m-06-a.webp", "views/m-06-b.webp"]}
+  {"name": "m-06", "set": "m", "ready": false, "fovX": 50.0, "size": [1080, 1920], "eye": [0.22, -0.3, 1.3], "look": [0.22, 0.66, 0.95], "p": 1.0, "layers": ["views/m-06-a.webp", "views/m-06-b.webp"]},
+  {"name": "fill-00", "set": "fill", "ready": false, "fovX": 88.0, "size": [1280, 960], "eye": [2.6, -0.2, 1.9], "look": [1.0, 1.2, 1.6], "layers": ["views/fill-00-a.webp", "views/fill-00-b.webp"]},
+  {"name": "fill-01", "set": "fill", "ready": false, "fovX": 88.0, "size": [1280, 960], "eye": [-2.7, -1.5, 0.9], "look": [-1.8, -0.5, 0.55], "layers": ["views/fill-01-a.webp", "views/fill-01-b.webp"]},
+  {"name": "fill-02", "set": "fill", "ready": false, "fovX": 88.0, "size": [1280, 960], "eye": [-1.35, 0.62, 0.92], "look": [-1.85, 0.85, 0.85], "layers": ["views/fill-02-a.webp", "views/fill-02-b.webp"]},
+  {"name": "fill-03", "set": "fill", "ready": false, "fovX": 88.0, "size": [1280, 960], "eye": [1.45, 0.62, 0.92], "look": [1.05, 1.3, 1.1], "layers": ["views/fill-03-a.webp", "views/fill-03-b.webp"]},
+  {"name": "fill-04", "set": "fill", "ready": false, "fovX": 88.0, "size": [1280, 960], "eye": [-0.8, -0.8, 0.42], "look": [-0.8, 0.5, 0.72], "layers": ["views/fill-04-a.webp", "views/fill-04-b.webp"]},
+  {"name": "fill-05", "set": "fill", "ready": false, "fovX": 88.0, "size": [1280, 960], "eye": [-0.3, 1.08, 1.2], "look": [-0.8, 0.85, 0.85], "layers": ["views/fill-05-a.webp", "views/fill-05-b.webp"]},
+  {"name": "fill-06", "set": "fill", "ready": false, "fovX": 88.0, "size": [1280, 960], "eye": [1.6, -1.2, 1.5], "look": [2.2, 0.4, 0.0], "layers": ["views/fill-06-a.webp", "views/fill-06-b.webp"]},
+  {"name": "fill-07", "set": "fill", "ready": false, "fovX": 88.0, "size": [1280, 960], "eye": [-1.35, 0.62, 1.65], "look": [-1.35, 0.3, 0.8], "layers": ["views/fill-07-a.webp", "views/fill-07-b.webp"]},
+  {"name": "fill-08", "set": "fill", "ready": false, "fovX": 88.0, "size": [1280, 960], "eye": [0.2, -1.6, 1.4], "look": [0.2, -0.2, 3.1], "layers": ["views/fill-08-a.webp", "views/fill-08-b.webp"]},
+  {"name": "fill-09", "set": "fill", "ready": false, "fovX": 88.0, "size": [1280, 960], "eye": [-1.1, 0.7, 1.62], "look": [-1.45, 1.25, 1.95], "layers": ["views/fill-09-a.webp", "views/fill-09-b.webp"]},
+  {"name": "fill-10", "set": "fill", "ready": false, "fovX": 88.0, "size": [1280, 960], "eye": [-1.6, 0.6, 1.9], "look": [-3.2, 0.3, 1.2], "layers": ["views/fill-10-a.webp", "views/fill-10-b.webp"]},
+  {"name": "fill-11", "set": "fill", "ready": false, "fovX": 88.0, "size": [1280, 960], "eye": [0.05, -0.1, 1.45], "look": [0.17, 0.45, 0.74], "layers": ["views/fill-11-a.webp", "views/fill-11-b.webp"]}
  ]
 }

@@ -6,8 +6,9 @@ import os, sys, argparse, glob
 import numpy as np
 
 # mức góp của từng nhóm đèn vào lớp a, chỉnh sau khi dựng không phải dựng lại
-GOP = dict(ban=1.0, ke=1.0, ray=1.0, vuon=1.0, phu=1.0)
-E_A, E_B = 2.0, 2.0          # mức phơi của hai lớp lúc ghi tệp (đặt 2 để chỗ tối đủ bậc xám); hình đúng ý là cong(a + phim * b), không nhân thêm
+PHONG = 4 / 3                # cả phòng sáng thêm so với đèn đặt trong cảnh
+GOP = dict(ban=1.0, ke=.80, ray=1.25, vuon=1.0, phu=1.0)
+E_A, E_B = 1.5, 2.0          # mức phơi của hai lớp lúc ghi tệp (để chỗ tối đủ bậc xám); hình đúng ý là cong(a + phim * b), không nhân thêm
 
 
 def _sang_man():
@@ -49,13 +50,31 @@ def lop(k, ten, duoi='RGB'):
 _oidn = None
 
 
-def khu(mau, alb, nor, sach=True, hdr=True):
-    """Khử hạt một lớp. alb, nor phải là bản đã lọc trước (sach=True)."""
+def may_khu():
     global _oidn
     import pyoidn
     if _oidn is None:
         _oidn = pyoidn.Device()
         _oidn.commit()
+    return pyoidn, _oidn
+
+
+def loc(anh, ten):
+    """Lọc riêng lớp màu nền ('albedo') hoặc pháp tuyến ('normal') trước, để khử hạt giữ được vân dệt, thớ gỗ."""
+    pyoidn, d = may_khu()
+    h, w = anh.shape[:2]
+    vao, ra = np.ascontiguousarray(anh, np.float32), np.zeros((h, w, 3), np.float32)
+    f = pyoidn.Filter(d, 'RT')
+    f.set_image(ten, vao, pyoidn.OIDN_FORMAT_FLOAT3, w, h)
+    f.set_image('output', ra, pyoidn.OIDN_FORMAT_FLOAT3, w, h)
+    f.commit()
+    f.execute()
+    return ra
+
+
+def khu(mau, alb, nor, sach=True, hdr=True):
+    """Khử hạt một lớp. alb, nor phải là bản đã lọc trước bằng loc() (sach=True)."""
+    pyoidn, _ = may_khu()
     h, w = mau.shape[:2]
     f = pyoidn.Filter(_oidn, 'RT')
     ra = np.zeros((h, w, 3), np.float32)
@@ -71,6 +90,27 @@ def khu(mau, alb, nor, sach=True, hdr=True):
     f.commit()
     f.execute()
     return ra
+
+
+def mep_man(B, day=2):
+    """Lớp b: mặt màn hình trắng đúng 1,0. Hạ dải hẹp quanh mép (2 điểm ảnh mỗi bên) về mức của khung đen, để lúc trang chiếu hình
+    lên khối, khung không ăn lẹm màu trắng của màn hình thành một viền sáng. Trang tự vẽ phim lên nút tv nên không mất gì."""
+    from scipy import ndimage as nd
+    m = B.mean(2) > .5
+    lb, n = nd.label(m)
+    if not n:
+        return B
+    c = np.bincount(lb.ravel())[1:]
+    m = np.isin(lb, np.nonzero(c > max(400, .1 * c.max()))[0] + 1)      # chỉ mặt màn hình, không phải bóng phản chiếu nhỏ
+    m &= np.abs(B.mean(2) - 1) < .5
+    if m.sum() < 400:
+        return B
+    m = nd.binary_fill_holes(m)
+    ngoai = nd.binary_dilation(m, iterations=day) if day else m
+    trong = nd.binary_erosion(m, iterations=day + 1, border_value=1)
+    thap = np.minimum(B, nd.minimum_filter(np.where(trong[..., None], 9., B), size=(2 * day + 5, 2 * day + 5, 1), mode='nearest'))
+    s = nd.gaussian_filter(trong.astype(np.float32), .8, mode='nearest')[..., None]          # mép trắng dốc mềm, nằm gọn bên trong màn hình
+    return np.where(ngoai[..., None], thap + (B - thap) * s, B)
 
 
 def ghi(y, dich, q=89, hat=1):
@@ -108,10 +148,12 @@ if __name__ == '__main__':
             continue
         ten = os.path.basename(p)[:-4]
         alb, nor = lop(k, 'Denoising Albedo'), lop(k, 'Denoising Normal', 'XYZ')
-        alb = np.clip(alb, 0, 1)
-        A = sum(lop(k, 'Combined_' + n) * v for n, v in g.items() if v)
+        alb, nor = loc(np.clip(alb, 0, 1), 'albedo'), loc(nor, 'normal')
+        A = sum(lop(k, 'Combined_' + n) * (v * PHONG) for n, v in g.items() if v)
         B = lop(k, 'Combined_man') / SANG_MAN
-        A, B = khu(A, alb, nor, False), khu(B, alb, nor, False)
+        A, B = khu(A, alb, nor), khu(B, alb, nor)
+        if a.xem is None:
+            B = mep_man(B)
         if a.xem is not None:
             ghi(cong(A + B * a.xem), f'{a.ra}/{ten}.{a.duoi}')
         else:

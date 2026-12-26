@@ -210,6 +210,11 @@ def views(ra):
     t = os.path.join(ra, 'views.json')
     open(t + '.tam', 'w', encoding='utf8').write(s)
     os.replace(t + '.tam', t)
+    os.makedirs(os.path.join(ra, 'check'), exist_ok=True)
+    t = os.path.join(ra, 'check', 'that.json')
+    L = [dict(zip(('eye', 'look', 'fovX'), DM.goc_may('that', i)), name=f'that-{i:02d}', giua='d-%02d và d-%02d' % DM.THAT[i][:2]) for i in range(len(DM.THAT))]
+    json.dump(L, open(t + '.tam', 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+    os.replace(t + '.tam', t)
     print('views.json', sum(v['ready'] for v in V), '/', len(V), 'góc đã có hình')
 
 

@@ -37,11 +37,21 @@ def nhin(may, P, Nn=None, iz=None):
     return q
 
 
+MAY = {}                                                             # bộ đệm sâu của mọi mốc, tính một lần rồi các tiến trình con dùng chung
+
+
+def sau_moc(viec):
+    bo, i = viec
+    e, l, f = DM.goc_may(bo, i)
+    m = check.May(e, l, f, *((720, 450) if bo == 'd' else (450, 800)))
+    return viec, m, check.to_sau(V, T, m)[0].astype(np.float32)
+
+
 def doc_duong(bo):
     """Các chỗ đứng giữa hai mốc liền nhau."""
     M = DM.MOC[bo]
     for (p0, e0, l0, _), (p1, e1, l1, _) in zip(M, M[1:]):
-        for t in (.17, .33, .5, .67, .83):
+        for t in (.2, .4, .6, .8):
             yield np.array(e0) * (1 - t) + np.array(e1) * t, np.array(l0) * (1 - t) + np.array(l1) * t
 
 
@@ -55,10 +65,9 @@ def ho(viec):
     ok = ~BO[K[t]]
     P, t = P[ok], t[ok]
     thay = np.zeros(len(P), bool)
-    for i in range(DM.so_goc(bo)):
-        e, l, f = DM.goc_may(bo, i)
-        mm = check.May(e, l, f, *((900, 562) if bo == 'd' else (540, 960)))
-        thay |= nhin(mm, P) > 0
+    for (b, i), (m, iz) in MAY.items():
+        if b == bo:
+            thay |= nhin(m, P, None, iz) > 0
     return P[~thay], NT[t[~thay]]
 
 
@@ -66,16 +75,16 @@ def ung_vien():
     U = []
     # chúc xuống mặt bàn
     for x in (-1.15, -.75, -.35, .05, .45, .85, 1.20):
-        U += [((x, y, z), (x + dx, .45, .74)) for y in (-.15, .10, .30) for z in (1.35, 1.60) for dx in (-.12, .12)]
+        U += [((x, y, 1.45), (x + dx, .45, .74)) for y in (-.10, .25) for dx in (-.12, .12)]
     # sau loa, sau màn hình, sát tường nhìn ra
-    for x in (-1.35, -.95, -.72, -.30, -.10, .22, .55, .74, 1.12, 1.42):
-        for y in (.60, .95, 1.12):
-            for z in (.90, 1.12, 1.45, 1.70):
-                for lx, ly, lz in ((x, .30, .80), (x - .5, .85, .85), (x + .5, .85, .85), (x - .4, 1.3, 1.1), (x + .4, 1.3, 1.1)):
+    for x in (-1.35, -.90, -.30, .22, .74, 1.20, 1.45):
+        for y in (.62, 1.08):
+            for z in (.92, 1.20, 1.65):
+                for lx, ly, lz in ((x, .30, .80), (x - .5, .85, .85), (x + .5, .85, .85), (x + (.4 if x < .2 else -.4), 1.3, 1.1)):
                     U.append(((x, y, z), (lx, ly, lz)))
     # gầm bàn, sàn
-    for x in (-1.5, -.9, -.2, .5, 1.1, 1.7):
-        for y in (-.9, -.3, .5):
+    for x in (-1.6, -.8, 0, .8, 1.6):
+        for y in (-.8, .4):
             for lx, ly, lz in ((x + .3, 1.2, .35), (x - .3, 1.2, .35), (x, .5, .72), (x + .4, .2, 0.)):
                 U.append(((x, y, .42), (lx, ly, lz)))
     # ghế, tường trái, tường phải, trần, sàn phía sau
@@ -83,8 +92,11 @@ def ung_vien():
           ((-1.6, .6, 1.9), (-3.2, .3, 1.2)), ((-1.2, -2.8, 1.6), (-3.2, -1.2, 1.4)), ((1.4, -1.2, 1.7), (3.2, .3, 1.3)), ((1.2, -2.6, 1.7), (3.2, -1.2, 1.2)),
           ((.2, -1.6, 1.4), (.2, -.2, 3.1)), ((0, -2.6, 1.3), (0, -1.6, 0)), ((1.6, -1.2, 1.5), (2.2, .4, 0)), ((-2.2, -2.2, 1.6), (-1.6, -.8, 0)), ((2.4, .2, 1.4), (1.6, 1.3, 1.6)), ((2.6, -.2, 1.9), (1.0, 1.2, 1.6))]
     # kệ
-    U += [((x, y, z), (x + dx, 1.25, 1.95)) for x in (-1.2, -.5, .2, .9, 1.45) for y in (.55, .85) for z in (1.62, 2.10, 2.35) for dx in (-.35, .35)]
+    U += [((x, y, z), (x + dx, 1.25, 1.95)) for x in (-1.1, -.3, .5, 1.3) for y in (.70,) for z in (1.62, 2.25) for dx in (-.35, .35)]
     return U
+
+
+EP = [((-.95, -.02, 1.42), (-1.02, .42, .74)), ((-.25, .02, 1.40), (-.32, .40, .74)), ((.95, .0, 1.42), (1.02, .46, .74))]       # ba tấm chúc xuống mặt bàn, luôn có
 
 
 def trong_troi(e):
@@ -104,11 +116,13 @@ TAM = V[T[_i, 0]] + _u[:, None] * (V[T[_i, 1]] - V[T[_i, 0]]) + _v[:, None] * (V
 
 def cham(viec):
     (e, l), P, Nn = viec
-    return nhin(check.May(e, l, 88, 400, 300), P, Nn)
+    return nhin(check.May(e, l, 88, 320, 240), P, Nn)
 
 
 if __name__ == '__main__':
     with mp.Pool(4) as p:
+        MAY.update({v: (m, iz) for v, m, iz in p.imap_unordered(sau_moc, [(bo, i) for bo in 'dm' for i in range(DM.so_goc(bo))])})
+    with mp.Pool(4) as p:                                           # tách tiến trình mới để có sẵn bộ đệm vừa tính
         viec = [(bo, e, l) for bo in 'dm' for e, l in doc_duong(bo)]
         kq = p.map(ho, viec, 2)
         P, Nn = np.vstack([k[0] for k in kq]), np.vstack([k[1] for k in kq])
@@ -116,14 +130,14 @@ if __name__ == '__main__':
         print(f'{len(viec)} chỗ giữa mốc, trung bình {100 * tl:.2f}% khung hình không mốc nào thấy', flush=True)
         c = np.unique(np.round(P / .012).astype(int), axis=0, return_index=True, return_counts=True)      # gom ô 12 mm, nhớ số lần thấy
         P, Nn, w = P[c[1]], Nn[c[1]], np.sqrt(c[2].astype(float))
-        U = [u for u in ung_vien() if trong_troi(u[0])]
+        U = EP + [u for u in ung_vien() if trong_troi(u[0])]
         print(len(P), 'điểm hở,', len(U), 'chỗ đặt máy thử', flush=True)
         R = np.array(p.map(cham, [(u, P, Nn) for u in U], 4), np.float32)
     da, chon = np.zeros(len(P), np.float32), []
     for i in range(SO):
         them = (np.maximum(R, da[None]) - da[None]) @ w
         them[chon] = -1
-        j = int(them.argmax())
+        j = i if i < len(EP) else int(them.argmax())
         chon.append(j)
         da = np.maximum(da, R[j])
         print(i, [round(x, 2) for x in U[j][0]], '->', [round(x, 2) for x in U[j][1]], f'thêm {100 * them[j] / w.sum():.1f}%, tổng thấy {100 * ((da > 0) * w).sum() / w.sum():.1f}%', flush=True)

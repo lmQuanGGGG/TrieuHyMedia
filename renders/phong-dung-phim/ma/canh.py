@@ -247,7 +247,7 @@ def vuon():
     w, h = 8.4, 6.3
     cx, cz = 6.05, 2.25
     me = luoi('vuon', [(cx - w / 2, y, cz - h / 2), (cx + w / 2, y, cz - h / 2), (cx + w / 2, y, cz + h / 2), (cx - w / 2, y, cz + h / 2)], [(0, 1, 2, 3)], uv=[(1, 0), (0, 0), (0, 1), (1, 1)])
-    dat('vuon', me, V.anh_vuon(1.25), den='vuon', tron=None)
+    dat('vuon', me, V.anh_vuon(.90), den='vuon', tron=None)
     rs = random.Random(6)
     bong = tien('bong', vat([(0, 0), (.0125, .002), (.0225, .020), (.0225, .032), (.012, .052), (.0095, .058)], [0, .006, .010, .008, .004, 0], 3), 14)
     dui = tien('dui', vat([(.0098, .056), (.0110, .058), (.0110, .080), (.0070, .088), (0, .088)], [0, .001, .002, .002, 0], 2), 12)
@@ -261,7 +261,7 @@ def vuon():
             p = a.lerp(b, t) - Vector((0, 0, vong * 4 * t * (1 - t)))
             M = Matrix.Translation(p - Vector((0, 0, .088))) @ Ry(rs.uniform(-6, 6)) @ Rx(rs.uniform(-6, 6))
             ds.append((bong, M, None)); dd.append((dui, M, None))
-    dat('bong-den', gop('bong-den', ds), V.phat((1, .64, .34), 4.2), den='vuon', tron=60)
+    dat('bong-den', gop('bong-den', ds), V.phat((1, .60, .25), 2.3), den='vuon', tron=60)
     dat('dui-den', gop('dui-den', dd), V.nhua('#121212', .5), tron=50)
     dat('day-den', gop('day-den', day), V.cao_su(), xuat=False, tron=60)
 

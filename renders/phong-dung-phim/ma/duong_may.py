@@ -34,8 +34,15 @@ def bu():
     return json.load(open(p)) if os.path.exists(p) else []
 
 
+THAT = [(2, 3, .5), (4, 5, .5), (6, 7, .5)]       # ba góc thử nằm giữa hai mốc d, cho out/check.py
+
+
 def goc_may(bo, i):
-    """(mắt, điểm nhìn, góc ngang) của hình thứ i trong bộ d, m hoặc fill."""
+    """(mắt, điểm nhìn, góc ngang) của hình thứ i trong bộ d, m, fill hoặc that."""
+    if bo == 'that':
+        a, b, t = THAT[i]
+        tron = lambda k: tuple(round(x + (y - x) * t, 5) for x, y in zip(D[a][k], D[b][k]))
+        return tron(1), tron(2), GOC['d']
     if bo == 'fill':
         c = bu()[i]
         return tuple(c['eye']), tuple(c['look']), GOC['fill']
@@ -43,4 +50,4 @@ def goc_may(bo, i):
 
 
 def so_goc(bo):
-    return len(bu()) if bo == 'fill' else len(MOC[bo])
+    return len(bu()) if bo == 'fill' else len(THAT) if bo == 'that' else len(MOC[bo])

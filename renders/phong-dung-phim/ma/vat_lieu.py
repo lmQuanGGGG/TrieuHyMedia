@@ -272,6 +272,9 @@ def tham(o=.48):
     n1, n2, n3 = s.nhieu(p, 1.6, 4, .6), s.nhieu(p, 420, 3, .7), s.nhieu(p, 24, 4, .6)
     c = s.tron(s.doi(n1, .35, .7, 0, .28), c, tt('#6A655C'))
     c = s.tron(s.doi(n3, .45, .75, 0, .22), c, tt('#8B857A'))
+    d1, d2 = s.nhieu(s.anhxa(p, (15, 105, 1)), 1, 3, .62), s.nhieu(s.anhxa(p, (105, 15, 1), (.3, .7, 0)), 1, 3, .62)      # sợi pha đậm nhạt, nhìn từ xa vẫn ra chất dệt
+    c = s.tron(s.doi(d1, .42, .68, 0, .42), c, tt('#99938A'))
+    c = s.tron(s.doi(d2, .42, .68, 0, .42), c, tt('#45413B'))
     ph = s.go(n2, .45, .0012, s.go(h, 1., .0042))
     return s.xong(s.bs(c, .96, 0, ph, Sheen_Weight=.30, Sheen_Roughness=.5, Specular_IOR_Level=.15), '#6E695F')
 
@@ -356,7 +359,7 @@ def thep_mai(mau='#B4B3AF', nham=.30, xuoc=(14, 14, 900)):
 
 
 @nho
-def dong_thau(nham=.27, cu=.45):
+def dong_thau(nham=.27, cu=.26):
     """Đồng thau xỉn đều, vết tiện đồng tâm mảnh, gờ được tay cầm làm sáng."""
     s = N('dong-thau')
     o = s.toa()
@@ -364,11 +367,11 @@ def dong_thau(nham=.27, cu=.45):
     d = s.nhieu(o, 6, 4, .6)
     v = s.nhieu(s.anhxa(o, (14, 14, 900)), 1, 2, .5)
     c = s.tron(s.doi(k, .40, .80, 0, cu), '#B39363', '#8A6E45')
-    c = s.tron(s.doi(d, .45, .75, 0, .30), c, '#94754A')
+    c = s.tron(s.doi(d, .45, .75, 0, .20), c, '#94754A')
     ge = s.n('NewGeometry').outputs['Pointiness']
     c = s.tron(s.doi(ge, .30, .42, .55, 0), c, '#4A3822')
     c = s.tron(s.doi(ge, .54, .62, 0, .4), c, '#CDB283')
-    nh = s.toan('ADD', nham, s.toan('ADD', s.doi(k, .35, .80, -.03, .13), s.doi(v, .4, .7, 0, .05)))
+    nh = s.toan('ADD', nham, s.toan('ADD', s.doi(k, .30, .85, -.02, .06), s.doi(v, .4, .7, 0, .04)))
     return s.xong(s.bs(c, nh, 1, s.go(v, .05, .0003)), '#7A6240')
 
 

@@ -449,13 +449,14 @@ def vuon():
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     m = bac(((xx - 660) / 170) ** 2 + ((yy - 560) / 90) ** 2, 1.5, .8)[..., None]
     mo = cv2.GaussianBlur(l, (0, 0), 60)
-    l = l * (1 - m) + mo * .55 * m
+    l = l * (1 - m) + mo * .20 * m
     y = l.mean(2)
     sang = bac(y, .55, .95)[..., None]                                        # chỉ giữ bóng đèn thật sáng
     toi = l ** 1.25 * .42
     l = toi * (1 - sang) + l * (1 + 5.0 * sang) * sang
     l = cv2.GaussianBlur(l, (0, 0), 2.6)
-    l = l * np.array([.92, 1.0, 1.02])
+    y = l.mean(2, keepdims=True)
+    l = (y + (l - y) * .85) * np.array([.77, 1.0, .82])                       # đêm vàng dịu, bớt cam để dây bóng đèn nổi lên
     np.save(os.path.join(RA, 'vuon.npy'), l.astype(np.float32))
     e = np.clip(l / 6., 0, 1) ** (1 / 2.2)
     luu(e, 'vuon.png', True)                                                  # 16 bit, giá trị = (sáng / 6) ^ (1/2,2)
