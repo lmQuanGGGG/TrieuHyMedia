@@ -27,7 +27,9 @@ Một phim trường nhỏ đang chuẩn bị quay, dựng hoàn toàn bằng m�
 - Mỗi mốc có thêm `files` (đường dẫn từng lớp), `lamps` (mỗi lớp gồm những nhóm đèn nào) và `stop` (mốc dừng). Không cần thì bỏ qua.
 - Đi giữa mốc i và i+1 thì đèn đang sáng là đúng lớp a của mốc i+1. Ở mốc i trạng thái đó là a, hoặc a + b nếu mốc i vừa bật đèn.
 - Hình bù chỉ có một trạng thái đủ đèn: chỉ dùng cho điểm không mốc nào thấy, và nhân nhỏ lại theo số đèn đang bật.
-- Lấy màu từ hai mốc gần nhất nhìn thấy điểm đó, trọng số tỉ lệ nghịch với khoảng cách tiến độ; so độ sâu nới 4 mm và lấy chỗ xa nhất trong ô 3×3 điểm để mép vật không bị coi là khuất. `out/check.py` làm đúng như vậy.
+- Lấy màu từ hai mốc gần nhất nhìn thấy điểm đó, trọng số tỉ lệ nghịch với khoảng cách tiến độ. So độ sâu hai lượt (hàm `lay_tu_hinh` trong `out/check.py`, chép sang mã tô bóng được):
+  1. nới 4 mm so với chỗ **xa** nhất trong ô 3×3 điểm quanh chỗ lấy màu, để mép vật không bị coi là khuất; đồng thời bỏ hình nào có vật **gần** hơn trong ô 5×5, vì màu của vật đó lem sang tường phía sau và để lại bóng ma viền ghế, viền chân máy;
+  2. điểm nào còn trống thì nhận lại những hình đã bỏ ở lượt một.
 
 ## Mốc máy thật
 
@@ -79,6 +81,12 @@ Dựng bộ thật; máy 4 nhân thì chạy hai tiến trình cùng lúc, mỗi
 
 ```bash
 ve/bin/python ma/dung.py --bo d --so 0 2 4 6 8 10 --co 2240 1400 --mau 48 --luong 2 --ra out/views
+```
+
+Đổi mức phơi sáng hay cường độ nhóm đèn thì không phải dựng lại: dựng với `--giu <thư-mục>` để giữ sáu nhóm đèn, sửa `E`, `KHUECH` rồi cộng lại:
+
+```bash
+ve/bin/python ma/gop_lai.py <thư-mục> out/views
 ```
 
 Xuất khối, ghi lại `views.json`, so khối với cảnh thật:

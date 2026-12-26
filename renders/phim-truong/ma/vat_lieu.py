@@ -482,8 +482,8 @@ def vai_boc(mau='#C6572B', soi=.0025, sang=1.0):
 
 
 @nho
-def vai_tho(mau='#8D8F86', co=.0016, tuong=.35, nham=.92, lan=.25):
-    """Vải canvas, vải dù: sợi ngang dọc đan nhau."""
+def vai_tho(mau='#8D8F86', co=.0016, tuong=.35, nham=.92, lan=.25, loang=.66):
+    """Vải canvas, vải dù: sợi ngang dọc đan nhau. loang: chỗ bẩn sẫm còn bao nhiêu phần màu gốc (1 là vải mới)."""
     s = N('vai-tho-' + str(mau).strip('#'))
     o = s.toa()
     x = s.n('SeparateXYZ', {'Vector': o})
@@ -492,7 +492,7 @@ def vai_tho(mau='#8D8F86', co=.0016, tuong=.35, nham=.92, lan=.25):
     k = s.nhieu(o, 9, 4, .6)
     n = s.nhieu(o, 420, 2, .7)
     t = s.toan('MULTIPLY', a, b)
-    c = s.tron(s.doi(k, .3, .75), mau, tt(mau, 1, .66))
+    c = s.tron(s.doi(k, .3, .75), mau, tt(mau, 1, loang))
     c = s.tron(s.toan('MULTIPLY', t, tuong), c, tt(mau, 1, .45))
     return s.xong(s.bs(c, nham, 0, s.go(s.toan('ADD', t, s.toan('MULTIPLY', n, .5)), .45, .0006), Sheen_Weight=lan, Specular_IOR_Level=.2), tt(mau, 1, .8) if isinstance(mau, str) else mau)
 

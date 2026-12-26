@@ -223,7 +223,7 @@ def tam_hat(ten, M, R=.40):
     v = ong('v', [Vector((R * math.cos(a), R * math.sin(a), vanh(a))) for a in np.linspace(0, 2 * math.pi, 96, endpoint=False)], 1.0, kin=True, tiet=[(.0095 * math.cos(q), .0050 * math.sin(q)) for q in np.linspace(0, 2 * math.pi, 9)[:-1]])
     l = m.copy()
     me = gop(ten, [(m, Matrix(), 0), (v, Matrix(), 1), (l, Tr(0, 0, -.0025), 2)])
-    dat(ten, me, [V.vai_tho('#E9E5DA', .0011, .12, .7, .1), V.vai_tho('#151517', .0014, .3), V.vai_tho('#B9A27A', .0011, .2, .45, .1)], M, tron=50)
+    dat(ten, me, [V.vai_tho('#E6E2D8', .0011, .12, .8, .1, .90), V.vai_tho('#151517', .0014, .3), V.vai_tho('#B9A27A', .0011, .2, .45, .1)], M, tron=50)
 
 
 def co_den(ten, M, w=.60, h=.90):
