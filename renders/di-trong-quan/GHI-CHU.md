@@ -2,13 +2,13 @@
 
 Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc bàn dài, qua cửa gỗ và hành lang vào văn phòng TRIEU HY MEDIA, rồi nâng thẳng lên xuyên sàn tầng trên. Toàn bộ là khối dựng bằng Python, ánh sáng tính bằng Cycles (Blender), không dùng công cụ AI tạo ảnh. Kích thước và màu lấy từ bốn ảnh thật `public/hy-garden/front-yard.jpg`, `coffee-workspace.jpg`, `trieu-hy-office.jpg`, `upstairs-workspace.jpg`.
 
-**Tình trạng:** khối đã chốt, không đổi nữa. Hình đang ra theo đợt, `views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`).
+**Tình trạng:** khối đã chốt (234.669 tam giác, `mesh.bin` 1,65 MB), không đổi nữa. Hình đang ra theo đợt, `views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`).
 
 - [x] Khối, vật liệu, ánh sáng, đường máy đã bắn tia kiểm tra
 - [x] Đợt 1: 16 hình ngang, đã lên thẳng 2240×1400
-- [ ] Đợt 2: 16 hình dọc 900×1600
+- [x] Đợt 2: 16 hình dọc, đã lên thẳng 1080×1920
 - [ ] Đợt 3: 20 hình bù 1280×960
-- [ ] Đợt 4: lượt dựng thứ hai cộng vào cho mịn, đè cùng tên, ngang 2240×1400, dọc 1080×1920
+- [ ] Đợt 4: lượt dựng thứ hai cộng vào cho mịn, đè cùng tên cùng cỡ
 
 ## Tệp giao
 
@@ -42,6 +42,10 @@ Hai hàm `nhin_thay` và `lay_tu_hinh` trong `out/check.py` là bản mẫu, ch�
 - **Mềm dần ở mép:** trọng số giảm về 0 trong 5% sát mép khung, và giảm theo số điểm bị che trong 16 điểm quanh đó (hai vòng, bán kính 0,7% và 1,5% bề rộng hình). Nhờ vậy chỗ chuyển từ hình này sang hình kia không thành đường ranh, nhất là trên mặt bóng như cánh cửa gỗ và sàn bê tông.
 
 Trọng số theo tiến độ: `((nhỏ nhất + 0,004) / (|Δp| + 0,004))³`, lấy 4 hình cùng bộ gần nhất. Đứng đúng mốc thì ra y như hình; lúc cuộn, màu đổi trơn, không giật ở giữa hai mốc như khi chỉ lấy hai hình. Hình bù góp với hệ số 0,03, nên chỉ lộ ra ở chỗ hình chính không thấy. Chỗ nào vẫn trống thì dùng hình xa hơn, cuối cùng mới chịu lấy màu của mặt bên kia (chỉ còn vài chiếc lá).
+
+### Chữ đè lên hình
+
+Ở các mốc dừng, góc dưới trái khung ngang (rộng 36%, cao 34%) và 40% dưới khung dọc là sàn, thảm hoặc mặt bàn. Tương phản trung bình với chữ trắng từ 4,4 tới 7,6; riêng mốc 06 ngang nằm trên sàn gạch bông có ô trắng nên chỉ 4,0 (ô sáng nhất 1,6). Nên lót dưới chữ một lớp chuyển tối nhẹ từ góc, nhất là ở mốc 06; hình không tối sẵn chỗ này, vì tối sẵn thì lộ vệt khi chiếu sang mốc bên cạnh.
 
 ## Đường máy
 
