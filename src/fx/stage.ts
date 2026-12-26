@@ -1,5 +1,5 @@
 import { clamp01, smooth } from "./ease";
-import { pacer, sharpness } from "./gl";
+import { pacer, ready, sharpness } from "./gl";
 
 // Bộ máy chung của mọi khu cuộn: đo khu đang ở đâu, vuốt mượt, dựng và nhả cảnh WebGL, bật tắt chữ theo mốc.
 // Không dính gì tới React, trang HTML trơn cũng dùng được.
@@ -45,6 +45,20 @@ type Options<T> = {
 /** Máy chịu chuyển động và đủ cao. Phải khớp với @media trong stage.css. */
 export const LIVE = "(prefers-reduced-motion: no-preference) and (min-height: 541px)";
 
+let moved = 0;
+if (typeof window !== "undefined") window.addEventListener("scroll", () => { moved = performance.now(); }, { passive: true });
+
+/** Việc nặng mà không gấp, như trả bộ nhớ của cảnh đã đi qua: để tới lúc người xem ngừng cuộn, lâu nhất là năm giây. */
+function later(work: () => void) {
+  const until = performance.now() + 5000;
+  const look = () => {
+    const now = performance.now();
+    if (now - moved > 400 || now > until) work();
+    else setTimeout(look, 120);
+  };
+  setTimeout(look, 300);
+}
+
 type Cue = { element: HTMLElement; from: number; to: number; fade: number };
 
 function readCues(section: HTMLElement): Cue[] {
@@ -65,11 +79,15 @@ export function runStage<T>(section: HTMLElement, { make, data, pixels = 3.4e6, 
     let p = -1, time = 0;
     const tilt: Tilt = { x: 0, y: 0 }, aim: Tilt = { x: 0, y: 0 };
 
+    /** Đặt số điểm ảnh cho canvas. Mỗi lần đổi là card phải cấp lại cả khung vẽ, nên chỉ đổi khi thật sự khác. */
+    const fit = (to: HTMLCanvasElement) => {
+      const ratio = sharpness(width, height, pixels) * share, w = Math.max(1, Math.round(width * ratio)), h = Math.max(1, Math.round(height * ratio));
+      if (to.width !== w) to.width = w;
+      if (to.height !== h) to.height = h;
+    };
     const spread = () => {
       if (!canvas || !scene) return;
-      const ratio = sharpness(width, height, pixels) * share;
-      canvas.width = Math.max(1, Math.round(width * ratio));
-      canvas.height = Math.max(1, Math.round(height * ratio));
+      fit(canvas);
       scene.resize(width, height, canvas);
       fresh = true;
     };
@@ -88,12 +106,13 @@ export function runStage<T>(section: HTMLElement, { make, data, pixels = 3.4e6, 
     };
 
     const drop = () => {
+      const old = canvas;
       scene?.dispose();
-      scene = undefined;
-      canvas?.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
-      canvas?.remove();
-      canvas = undefined;
+      scene = canvas = undefined;
       delete section.dataset.ready;
+      if (!old) return;
+      old.remove();
+      later(() => old.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext());
     };
     const raise = async () => {
       if (!view || !make || scene || building || failed || dead) return;
@@ -109,7 +128,12 @@ export function runStage<T>(section: HTMLElement, { make, data, pixels = 3.4e6, 
       try {
         const create = await make();
         if (dead) return;
-        const next = await create(made, data());
+        // Đúng cỡ ngay từ đầu, khỏi cấp khung vẽ hai lần.
+        width = view.clientWidth;
+        height = view.clientHeight;
+        fit(made);
+        const next = await create(made, data()), gl = made.getContext("webgl2");
+        if (gl) await ready(gl);
         if (dead) {
           next.dispose();
           return;

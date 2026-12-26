@@ -2,7 +2,13 @@
 
 export type Program = { use(): void; at(name: string): WebGLUniformLocation | null };
 
-/** Dịch và ghép một cặp shader; sai thì báo lỗi kèm lời nhắn của trình duyệt. */
+/** Những cặp shader card đang dịch dở của từng khung vẽ, kèm việc phải làm khi dịch xong. */
+const pending = new WeakMap<WebGL2RenderingContext, Map<WebGLProgram, () => void>>();
+
+/**
+ * Dịch và ghép một cặp shader; sai thì báo lỗi kèm lời nhắn của trình duyệt. Hỏi "xong chưa" ngay lúc này là bắt cả trang đứng chờ card dịch xong
+ * (shader dài có thể mất cả giây), nên chỉ hỏi khi dùng tới lần đầu; muốn chờ mà trang vẫn chạy thì gọi `ready`.
+ */
 export function build(gl: WebGL2RenderingContext, vertex: string, fragment: string): Program {
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
@@ -13,18 +19,38 @@ export function build(gl: WebGL2RenderingContext, vertex: string, fragment: stri
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+  let checked = false;
+  const check = () => {
+    if (checked) return;
+    checked = true;
+    if (gl.getProgramParameter(program, gl.LINK_STATUS) || gl.isContextLost()) return;
     const shaders = gl.getAttachedShaders(program) ?? [];
     throw new Error([gl.getProgramInfoLog(program), ...shaders.map((shader) => gl.getShaderInfoLog(shader))].join("\n"));
-  }
+  };
+  const own = pending.get(gl) ?? new Map<WebGLProgram, () => void>();
+  pending.set(gl, own.set(program, check));
   const known = new Map<string, WebGLUniformLocation | null>();
   return {
-    use: () => gl.useProgram(program),
+    use() {
+      check();
+      gl.useProgram(program);
+    },
     at(name) {
+      check();
       if (!known.has(name)) known.set(name, gl.getUniformLocation(program, name));
       return known.get(name) ?? null;
     },
   };
+}
+
+/** Chờ card dịch xong mọi shader của khung vẽ này; trong lúc chờ, trang vẫn cuộn và bấm như thường. */
+export async function ready(gl: WebGL2RenderingContext) {
+  const own = pending.get(gl);
+  if (!own) return;
+  const side = gl.getExtension("KHR_parallel_shader_compile") as { COMPLETION_STATUS_KHR: number } | null;
+  if (side) while (!gl.isContextLost() && [...own.keys()].some((program) => !gl.getProgramParameter(program, side.COMPLETION_STATUS_KHR))) await new Promise((done) => setTimeout(done, 16));
+  own.forEach((check) => check());
+  own.clear();
 }
 
 /** Mở WebGL2 trên canvas; máy không có thì ném lỗi để trang chuyển sang bản tĩnh. */

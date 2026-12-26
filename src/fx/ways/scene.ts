@@ -289,7 +289,6 @@ const WaysScene: Make<WaysData> = async (canvas, data) => {
       return true;
     },
     dispose() {
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };
 };

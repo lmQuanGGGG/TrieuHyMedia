@@ -1,6 +1,9 @@
-/** Vài cành lá thưa, vẽ một lần lên canvas rồi để card đồ hoạ làm nhoè. Lặp lại được theo cả hai chiều. */
+let drawn: HTMLCanvasElement | undefined;
+
+/** Vài cành lá thưa, vẽ một lần lên canvas (cả trang dùng chung) rồi để card đồ hoạ làm nhoè. Lặp lại được theo cả hai chiều. */
 export function branches(): HTMLCanvasElement {
-  const canvas = document.createElement("canvas"), size = 512;
+  if (drawn) return drawn;
+  const canvas = drawn = document.createElement("canvas"), size = 512;
   canvas.width = canvas.height = size;
   const paint = canvas.getContext("2d");
   if (!paint) return canvas;

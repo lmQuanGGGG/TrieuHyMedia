@@ -1,8 +1,13 @@
 import { mix } from "./ease";
 
-/** Nhiễu mịn lặp được, bốn kênh bốn mẫu khác nhau: vân bê tông, vết ố, thớ gạch. */
+const drawn = new Map<number, HTMLCanvasElement>();
+
+/** Nhiễu mịn lặp được, bốn kênh bốn mẫu khác nhau: vân bê tông, vết ố, thớ gạch. Tính một lần, cả trang dùng chung. */
 export function clouds(size = 256): HTMLCanvasElement {
+  const ready = drawn.get(size);
+  if (ready) return ready;
   const canvas = document.createElement("canvas"), pen = canvas.getContext("2d");
+  drawn.set(size, canvas);
   canvas.width = canvas.height = size;
   if (!pen) return canvas;
   const image = pen.createImageData(size, size);
