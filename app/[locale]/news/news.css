@@ -32,10 +32,6 @@
   .lightbox-stops .lead { margin: 10px 0 20px; }
 }
 
-/* ---- nút bật tiếng, dùng chung cho các đoạn phim trên trang */
-.sound { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 8px 16px 8px 13px; font-size: 15px; font-weight: 600; line-height: 1.2; color: inherit; background: none; border: 0; border-radius: 3px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 42%, transparent); cursor: pointer; }
-.sound[aria-pressed="true"] { color: var(--paper); background: var(--clay-ink); box-shadow: none; }
-@media (hover: hover) { .sound:not([aria-pressed="true"]):hover { background: color-mix(in srgb, currentColor 11%, transparent); } }
 
 /* ---- dòng ngày và nhãn trên đầu mỗi chuyện */
 .story-when { font-size: clamp(17px, 1.3vw, 20px); font-weight: 560; }

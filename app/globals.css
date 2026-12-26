@@ -100,6 +100,10 @@ main { display: block; overflow-x: clip; }
 .btn[disabled] { opacity: 0.55; cursor: default; }
 .go { display: inline-flex; align-items: center; gap: 12px; padding-block: 8px; font-weight: 600; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 5px) / 100% 1.5px no-repeat; }
 .arrow { flex: none; width: 20px; height: 12px; transition: transform 0.4s var(--out); }
+/* Nút bật tắt tiếng của các đoạn phim. */
+.sound { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 8px 16px 8px 13px; font-size: 15px; font-weight: 600; line-height: 1.2; color: inherit; background: none; border: 0; border-radius: 3px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 42%, transparent); cursor: pointer; }
+.sound[aria-pressed="true"] { color: var(--paper); background: var(--clay-ink); box-shadow: none; }
+@media (hover: hover) { .sound:not([aria-pressed="true"]):hover { background: color-mix(in srgb, currentColor 11%, transparent); } }
 @media (hover: hover) {
   .btn:hover::before { transform: scaleX(1); transform-origin: left; }
   .btn:hover .arrow, .go:hover .arrow { transform: translateX(5px); }
