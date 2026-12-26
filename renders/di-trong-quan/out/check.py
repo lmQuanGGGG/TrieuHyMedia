@@ -7,7 +7,7 @@
 
 Cách thử: đứng ở góc nằm GIỮA hai mốc máy, nơi không có hình nào dựng sẵn. Lấy khối trong mesh.bin làm hình học (bỏ kính),
 mỗi điểm ảnh lấy màu từ hai hình cùng bộ gần nhất (theo tiến độ p) nhìn thấy điểm đó, chỗ không hình nào thấy thì lấy từ hình bù
-gần nhất, rồi so với hình Cycles dựng thật ở đúng góc ấy (check/that-xx.webp). Khối lệch, ma trận sai, ảnh lật hay máy quay sai
+gần nhất (thứ tự đầy đủ ở hàm lay_tu_hinh, chép nguyên sang mã tô bóng của trang được), rồi so với hình Cycles dựng thật ở đúng góc ấy (check/that-xx.webp). Khối lệch, ma trận sai, ảnh lật hay máy quay sai
 đều hiện ra ở đây dưới dạng xê dịch; khác biệt còn lại là ánh phản chiếu trên sàn bóng, kính và mặt sơn, vốn đổi theo góc nhìn."""
 import sys, os, json, time
 import numpy as np
@@ -158,38 +158,65 @@ def diem_nhin(V, T, m):
     return j, i, m.e + z[:, None] * m.f + ((i + .5 - m.w / 2) / m.F * z)[:, None] * m.r - ((j + .5 - m.h / 2) / m.F * z)[:, None] * m.u, tri
 
 
-def lay_tu_hinh(P, p, D, F, nguon, xa=.30, e=None):
-    """Màu của các điểm P khi máy ở tiến độ p: hai hình gần nhất nhìn thấy điểm, rồi tới hình bù. Trả màu, cờ có màu, cờ lấy từ hình bù."""
-    gom, tong, dem = np.zeros((len(P), 3)), np.zeros(len(P)), np.zeros(len(P), int)
+def lay_tu_hinh(P, p, D, F, nguon, xa=.30, e=None, N=None):
+    """Màu của các điểm P (pháp tuyến N) khi mắt ở e, tiến độ p. Trả màu, cờ có màu, cờ lấy từ hình bù.
 
-    def them(v, g, tran):
+    Một hình dùng được cho điểm khi điểm nằm trong khung, không bị vật khác che, và:
+      cùng mặt:  mắt của hình ở cùng phía mặt phẳng với mắt người xem (nắp máy tính, chụp đèn, mặt bàn mỏng vài mm);
+      sạch:      quanh điểm ảnh đó (ô 3x3) không có vật nào gần hơn, nên màu không lẫn mép vật đứng trước.
+    Thứ tự: hai hình cùng bộ gần nhất theo p, cùng mặt và sạch; không có thì một hình cùng mặt nhưng sát mép;
+    rồi hình bù gần nhất cùng mặt; cuối cùng mới chịu lấy màu của mặt bên kia (lá cây)."""
+    gom, tong, dem = np.zeros((len(P), 3)), np.zeros(len(P)), np.zeros(len(P), int)
+    phia = np.sign(((e - P) * N).sum(1)) if N is not None else None
+
+    def them(v, g, tran, cung, sach):
         c0 = np.nonzero(dem < tran)[0]
         if not len(c0):
             return
         A, m, zs = nguon(v)
+        if cung and N is not None:
+            c0 = c0[((m.e - P[c0]) * N[c0]).sum(1) * phia[c0] > 0]
         sx, sy, sz = m.chieu(P[c0])
         tr = (sz > .05) & (sx > .5) & (sx < m.w - .5) & (sy > .5) & (sy < m.h - .5)
         c0, sx, sy, sz = c0[tr], sx[tr], sy[tr], sz[tr]
         i, j = sx.astype(int), sy.astype(int)
-        sau = np.zeros(len(c0))                             # so với chỗ xa nhất trong ô 3x3 để mép không bị coi là khuất
+        gan, sau = np.full(len(c0), 1e9), np.zeros(len(c0))
         for a in (-1, 0, 1):
             for b in (-1, 0, 1):
-                sau = np.maximum(sau, 1 / np.maximum(zs[np.clip(j + a, 0, m.h - 1), np.clip(i + b, 0, m.w - 1)], 1e-6))
-        c = sz < sau + .006 + .002 * sz
+                z = 1 / np.maximum(zs[np.clip(j + a, 0, m.h - 1), np.clip(i + b, 0, m.w - 1)], 1e-6)
+                gan, sau = np.minimum(gan, z), np.maximum(sau, z)
+        c = sz < sau + .006 + .002 * sz                     # so với chỗ xa nhất trong ô 3x3 để mép không bị coi là khuất
+        if sach:
+            nghieng = .01 * sz
+            if N is not None:                               # mặt càng xiên thì độ sâu hai điểm ảnh cạnh nhau càng khác
+                n = N[c0]
+                nghieng = sz ** 2 / m.F * (np.abs(n @ m.r) + np.abs(n @ m.u)) / np.maximum(np.abs(((P[c0] - m.e) * n).sum(1)), 1e-6)
+            c &= sz < gan + .012 + .002 * sz + 1.5 * nghieng
         c0, sx, sy = c0[c], sx[c], sy[c]
         gom[c0] += g * lay_mau(A, sx, sy)
         tong[c0] += g
         dem[c0] += 1
 
-    for v in sorted(D, key=lambda v: abs(v['p'] - p)):
-        if abs(v['p'] - p) > xa or not (dem < 2).any():
-            break
-        them(v, 1 / (abs(v['p'] - p) + .004), 2)
+    gan_p = [v for v in sorted(D, key=lambda v: abs(v['p'] - p)) if abs(v['p'] - p) <= xa]
+    gan_e = sorted(F, key=lambda v: np.linalg.norm(np.array(v['eye']) - e))[:8] if e is not None else []
+    for v in gan_p:
+        them(v, 1 / (abs(v['p'] - p) + .004), 2, True, True)
+    for v in gan_p:
+        them(v, 1., 1, True, False)
     chinh = tong > 0
-    for v in sorted(F, key=lambda v: np.linalg.norm(np.array(v['eye']) - e))[:8] if e is not None else []:
-        them(v, 1., 1)
+    for v in gan_e:
+        them(v, 1., 1, True, False)
+    bu = (tong > 0) & ~chinh
+    for v in gan_p + gan_e:
+        them(v, 1., 1, False, False)
     co = tong > 0
-    return gom / np.maximum(tong, 1e-9)[:, None], co, co & ~chinh
+    return gom / np.maximum(tong, 1e-9)[:, None], co, bu
+
+
+def phap_tuyen(V, T, t):
+    """Pháp tuyến mặt của các tam giác t."""
+    n = np.cross(V[T[t, 1]] - V[T[t, 0]], V[T[t, 2]] - V[T[t, 0]])
+    return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
 
 
 def noi(a, r):
@@ -262,7 +289,7 @@ def mot(q):
     h, w = that.shape[:2]
     e = np.array(g['eye'], float)
     yy, xx, P, tri = diem_nhin(V, T, May(e, g['look'], g['fovX'], w, h))
-    mau, co, bu = lay_tu_hinh(P, g['p'], D, F, nguon, e=e)
+    mau, co, bu = lay_tu_hinh(P, g['p'], D, F, nguon, e=e, N=phap_tuyen(V, T, tri[yy, xx]))
     chieu, mat, cb = np.zeros_like(that), np.zeros((h, w), bool), np.zeros((h, w), bool)
     chieu[yy[co], xx[co]], mat[yy[co], xx[co]], cb[yy[bu], xx[bu]] = mau[co], True, True
     lech = np.abs(chieu - that).mean(2)

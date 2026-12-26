@@ -7,7 +7,7 @@ Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc
 - [x] Khối, vật liệu, ánh sáng, đường máy đã bắn tia kiểm tra
 - [ ] Đợt 1: 16 hình ngang 1600×1000
 - [ ] Đợt 2: 16 hình dọc 900×1600
-- [ ] Đợt 3: 18 hình bù 1280×960
+- [ ] Đợt 3: 20 hình bù 1280×960
 - [ ] Đợt 4: bản nét đè cùng tên, ngang 2240×1400, dọc 1080×1920
 
 ## Tệp giao
@@ -16,7 +16,7 @@ Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc
 | --- | --- |
 | `out/views/d-00.webp` … `d-15.webp` | 16 mốc khung ngang, góc ngang 76 độ |
 | `out/views/m-00.webp` … `m-15.webp` | 16 mốc khung dọc, góc ngang 50 độ |
-| `out/views/fill-00.webp` … `fill-17.webp` | hình bù chỗ khuất, góc ngang 88 độ |
+| `out/views/fill-00.webp` … `fill-19.webp` | hình bù chỗ khuất, góc ngang 88 độ |
 | `out/mesh.bin`, `out/scene.json` | khối đã dựng hình |
 | `out/views.json` | mắt, điểm nhìn, góc, cỡ, tiến độ từng hình; mức phơi sáng; đường máy |
 | `out/check.py`, `out/check/` | phép thử khối khớp hình |
@@ -32,7 +32,15 @@ Một cú máy liền không cắt: sân vườn, xuyên kính vào quán, dọc
 - **Vẽ cả hai mặt** (`side: DoubleSide`). Lá cây, chụp đèn, vải là mặt một lớp, và những tam giác không góc nào nhìn thấy đã được bỏ khỏi khối.
 - Ảnh gốc ở góc trên trái, điểm ảnh (i, j) phủ từ i tới i+1. Máy là lỗ kim, không méo, không viền tối, không loé, không nhoè.
 - Mã hoá màu như đề bài: `y = clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14), 0, 1) ** (1/2.2)` trên từng kênh, `c` là màu tuyến tính nhân `exposure` ghi trong `views.json`.
-- Mỗi điểm lấy màu từ hai hình cùng bộ gần nhất (theo `p`) nhìn thấy nó, trọng số nghịch với khoảng cách `p`. So độ sâu thì lấy chỗ xa nhất trong ô 3×3 điểm rồi nới 6 mm cộng 2 phần nghìn khoảng cách. Hình bù chỉ dùng ở điểm không hình cùng bộ nào thấy. `check.py` làm đúng như vậy.
+
+### Lấy màu cho mỗi điểm
+
+Hàm `lay_tu_hinh` trong `out/check.py` là bản mẫu, chép sang mã tô bóng được. Một hình dùng được cho điểm P khi P nằm trong khung và không bị che, cộng thêm hai điều kiện:
+
+- **Cùng mặt:** mắt của hình và mắt người xem ở cùng phía mặt phẳng của P (so dấu của `dot(n, mắt − P)`, `n` lấy từ đạo hàm vị trí). Thiếu điều kiện này thì màn hình máy tính dính màu nắp lưng, trong chụp đèn dính màu ngoài, vì các món đó chỉ dày vài mm.
+- **Sạch mép:** trong ô 3×3 quanh điểm ảnh đó của hình không có vật nào gần máy hơn P. Thiếu điều kiện này thì viền ghế, viền lá để lại vệt mảnh trên mặt bàn và sàn.
+
+Thứ tự chọn: hai hình cùng bộ gần nhất theo `p` thoả cả hai điều kiện, trọng số `1 / (|Δp| + 0,004)`; không có thì một hình cùng bộ chỉ cần cùng mặt; rồi hình bù gần nhất cùng mặt; cuối cùng mới chịu lấy màu của mặt bên kia (chỉ còn vài chiếc lá). So độ sâu: P bị che khi xa hơn chỗ xa nhất trong ô 3×3 quá 6 mm cộng 2 phần nghìn khoảng cách.
 
 ## Đường máy
 
@@ -74,7 +82,7 @@ python kiem_duong.py d && python kiem_duong.py m
 ```
 
 ```bash
-python xuat.py /tmp/tho && python chon_bu.py /tmp/tho 18 && python tia_khuat.py /tmp/tho ../out
+python xuat.py /tmp/tho && python chon_bu.py /tmp/tho 18 && python chon_bu.py /tmp/tho 20 --them && python tia_khuat.py /tmp/tho ../out
 ```
 
 Dựng hình. `--kho` giữ kết quả từng lượt; chạy lại với `--hat` khác thì các lượt được cộng dồn, hình mịn dần:
