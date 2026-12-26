@@ -1,11 +1,13 @@
 import type { Locale } from "./site";
 
-export const workshopRecap: Record<Locale, {
+export type WorkshopRecapCopy = {
   label: string; title: [string, string]; lead: string; scroll: string;
   intro: string; story: string; quote: string; gallery: string; galleryHint: string;
   captions: string[]; agenda: string; schedule: string[]; video: string; videoCopy: string;
   poster: string; previous: string; next: string; archive: string;
-}> = {
+};
+
+export const workshopRecap: Record<Locale, WorkshopRecapCopy> = {
   vi: {
     label: "Tin tức / Workshop recap", title: ["AI Short Drama", "Một chiều sáng tạo"],
     lead: "Ngày 27/9/2026, Triệu Hỷ Media × Hỷ Garden – Vulee cùng gặp gỡ cộng đồng sáng tạo tại Đà Nẵng, chia sẻ về AI, storytelling và short drama.",

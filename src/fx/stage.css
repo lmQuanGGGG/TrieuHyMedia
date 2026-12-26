@@ -12,6 +12,8 @@
   .stage:not([data-flat]) .stage-view { position: absolute; inset: 0; }
   .stage:not([data-flat]) .stage-view > canvas { opacity: 0; transition: opacity 0.5s linear; }
   .stage[data-ready] .stage-view > canvas { opacity: 1; }
+  /* Neo tới cả khu thì dừng đúng mép khung dính, không chừa chỗ cho thanh đầu trang. */
+  .stage:not([data-flat]) { scroll-margin-top: calc(-1 * var(--anchor-room, 0px)); }
   /* Neo liên kết phải là con trực tiếp của .stage (nằm trong khung dính thì trình duyệt tính sai chỗ); lề âm bù cho scroll-padding của trang. */
   .stage:not([data-flat]) > .stage-mark { top: calc(var(--travel, 200) * var(--at, 1) * 1svh); scroll-margin-top: calc(-1 * var(--anchor-room, 0px)); }
 

@@ -48,16 +48,19 @@ export async function picture(src: string): Promise<HTMLImageElement> {
   return image;
 }
 
-type TextureOptions = { mips?: boolean; repeat?: boolean; flip?: boolean };
+/** `clear`: ảnh có chỗ trong suốt, nhân sẵn màu với độ đục để viền không bị thâm; shader chia lại cho độ đục. */
+type TextureOptions = { mips?: boolean; repeat?: boolean; flip?: boolean; clear?: boolean };
 
 /** Đưa ảnh hoặc canvas lên card đồ hoạ. */
-export function texture(gl: WebGL2RenderingContext, source: TexImageSource, { mips = true, repeat = false, flip = true }: TextureOptions = {}, into?: WebGLTexture): WebGLTexture {
+export function texture(gl: WebGL2RenderingContext, source: TexImageSource, { mips = true, repeat = false, flip = true, clear = false }: TextureOptions = {}, into?: WebGLTexture): WebGLTexture {
   const made = into ?? gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, made);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, flip);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, clear);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   const wrap = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
