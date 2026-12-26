@@ -1,8 +1,9 @@
 <!doctype html><html lang=vi><meta charset=utf-8><title>Kệ đồ nghề: trang thử</title><style>body{margin:0;background:#222}canvas{display:block}</style><canvas id=c></canvas>
 <script type=module>
 // Trang thử: chiếu các hình trong out/views lên khối trong out/mesh.bin, đúng cách lấy màu ghi trong GHI-CHU.md.
-// ?w= &h= cỡ khung, &fov= góc ngang, &hong=1 tô hồng chỗ không hình nào thấy, &bu=0 bỏ hình bù.
-const Q=new URLSearchParams(location.search), W=+Q.get('w')||720, H=+Q.get('h')||810, NGUON=Q.get('o')||'/out/', FOV=+Q.get('fov')||46;
+// Mở thẳng thì xem bằng tay: lăn chuột, kéo ngang hay phím mũi tên để lia máy. Muốn chụp từng khung như chay.cjs thì mở với ?w= &h= cỡ khung, &fov= góc ngang rồi gọi khung(x).
+// &hong=1 tô hồng chỗ không hình nào thấy, &bu=0 bỏ hình bù.
+const Q=new URLSearchParams(location.search), TAY=!Q.get('w'), NGUON=Q.get('o')||'/out/'; let W=+Q.get('w'), H=+Q.get('h'), FOV=+Q.get('fov')||46;
 const ND=4, NB=5, NT=2, N=ND+NB+NT;      // mười một chỗ hình: bốn mốc d (hai bên trái, hai bên phải), năm hình bù nhìn đồ vật, hai hình bù chụp từ dưới kệ
 const SW=1024, SH=1152, GAN=.05, XA=60;  // cỡ bản đồ sâu và hai mặt cắt gần, xa
 const c=document.getElementById('c'); c.width=W; c.height=H;
@@ -16,11 +17,13 @@ precision highp float; void main(){}`;
 // với chính mặt phẳng của bề mặt đang tô, dù nhìn xiên tới đâu. Điểm sát mép vật khác chỉ khớp một phần trong chín điểm: lấy màu lùi về phía khớp, và nhẹ cân đi.
 const XET=k=>`void xet${k}(){ vec3 h=es[${k}]-w; float c=dot(P,h),xa=length(h); if(c<goc*xa) return;                       // mặt này quay lưng về máy k, hay máy k nhìn nó quá xiên
   vec4 p=VPs[${k}]*vec4(w,1.); vec2 u=p.xy/p.w*.5+.5; if(p.w<.05||min(u.x,u.y)<0.||max(u.x,u.y)>1.) return;                    // ngoài khung hình
+  vec4 px=VPs[${k}]*vec4(wx,0.),py=VPs[${k}]*vec4(wy,0.); vec2 i=(px.xy-p.xy*px.w/p.w)/p.w*vec2(.5,-.5),j=(py.xy-p.xy*py.w/p.w)/p.w*vec2(.5,-.5);
+  float r=${k<ND?'clamp(floor(max(length(i*CO),length(j*CO))+.25),1.,3.)':'1.'};                                                              // khung nhỏ: một điểm khung phủ mấy điểm bản đồ sâu thì xét rộng ra bấy nhiêu
   vec2 q=u*CO,o=floor(q),g=-vec2(dot(P,rs[${k}]),dot(P,us[${k}]))/c,l=vec2(0.); float d=0.;
-  for(int a=-1;a<2;a++)for(int b=-1;b<2;b++){ vec2 s=vec2(a,b),e=clamp(o+s,vec2(0.),CO-1.); float z=1./p.w+dot(e+.5-q,g);
+  for(int a=-1;a<2;a++)for(int b=-1;b<2;b++){ vec2 s=r*vec2(a,b),e=clamp(o+s,vec2(0.),CO-1.); float z=1./p.w+dot(e+.5-q,g);
     if(abs(${(1/GAN).toFixed(6)}-texelFetch(sau,ivec3(e,${k}),0).r*${(1/GAN-1/XA).toFixed(6)}-z)<.0025*z*z+.0005*z){ d+=1.; l+=s; } }
   if(d<kh) return;                                                                                                        // bị vật khác che
-  vec4 px=VPs[${k}]*vec4(wx,0.),py=VPs[${k}]*vec4(wy,0.); vec2 i=(px.xy-p.xy*px.w/p.w)/p.w*vec2(.5,-.5),j=(py.xy-p.xy*py.w/p.w)/p.w*vec2(.5,-.5),v=u+LUI*l/d/CO;
+  vec2 v=u+LUI*l/d/CO;
   float m=he*gs[${k}]*(smoothstep(0.,.2,min(u.x,1.-u.x))+.001)*d*d/81.*clamp(c/xa*5.,.02,1.);                                  // gần thì nặng, nhạt dần sát hai mép hình
   t+=m*textureGrad(anh[${k}],vec2(v.x,1.-v.y),i,j).rgb; n+=m; }`;
 const FM=`#version 300 es
@@ -52,11 +55,12 @@ function ve(p,vat){ for(const n of S.nodes){ if(vat&&!('station' in n)) continue
 // bản đồ sâu của các hình đang dùng: một mảng, mỗi hình một lớp, vẽ lại lớp nào đổi hình
 const sau=gl.createTexture(),fb=gl.createFramebuffer(),A=gl.TEXTURE_2D_ARRAY,lop=Array(N).fill(null); gl.activeTexture(gl.TEXTURE0+N); gl.bindTexture(A,sau); gl.texStorage3D(A,1,gl.DEPTH_COMPONENT24,SW,SH,N);
 for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(A,k,v);
-const kho=new Map();
-async function nap(v){ let k=kho.get(v.file); if(k){ kho.delete(v.file); kho.set(v.file,k); return k }
+const kho=new Map(),cho=new Map();
+function nap(v){ const k=kho.get(v.file); if(k){ kho.delete(v.file); kho.set(v.file,k); return k } if(!cho.has(v.file)) cho.set(v.file,tai(v).finally(()=>cho.delete(v.file))); return cho.get(v.file) }
+async function tai(v){
   const im=await createImageBitmap(await fetch(NGUON+v.file).then(r=>r.blob())),t=gl.createTexture(),T=gl.TEXTURE_2D; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(T,t); gl.texImage2D(T,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,im); gl.generateMipmap(T);
   for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(T,a,b);
-  k={t,m:may(v.eye,v.look,v.fovX,im.width/im.height)}; im.close(); kho.set(v.file,k);
+  const k={t,m:may(v.eye,v.look,v.fovX,im.width/im.height)}; im.close(); kho.set(v.file,k);
   while(kho.size>16){ const [f,g]=kho.entries().next().value; gl.deleteTexture(g.t); kho.delete(f) } return k }                  // giữ 16 hình dùng gần đây
 const D=J.views.filter(v=>v.set==='d'&&v.ready), BU=Q.get('bu')==='0'?[]:J.views.filter(v=>v.set==='fill'&&v.ready);
 const gan=(L,x,n)=>[...L].sort((a,b)=>Math.abs(a.look[0]-x)-Math.abs(b.look[0]-x)).slice(0,n);
@@ -81,5 +85,22 @@ window.khung=async(x,dy=0,dz=0)=>{ const L=[haiBen(x),gan(BU.filter(v=>v.eye[2]>
     // chỗ trống (chưa có hình bù) đặt máy trùng máy đang nhìn ở tít xa phía sau: mọi điểm đều ngoài khung
     gl.uniform3fv(U(PM,`es[${s}]`),K[s]?k.m.eye:[0,0,-1e3]); gl.uniform3fv(U(PM,`rs[${s}]`),k.m.r); gl.uniform3fv(U(PM,`us[${s}]`),k.m.u); gl.uniform1f(U(PM,`gs[${s}]`),GS[s]) }
   ve(PM); gl.finish(); return gl.getError() };
+// Xem bằng tay. Khung ngang lấy góc 60 độ, khung đứng thu góc lại cho góc dọc không quá 51 độ. Hình sắp cần theo chiều đang đi được nạp trước để máy không khựng.
+if(TAY){
+  let x=0,den=0,truoc=0,keo=null,le=0,g=0,xong='';                                                                        // x: chỗ máy đứng, den: chỗ máy đang đi tới
+  const di=d=>{ den=Math.max(-2.58+2.3*g,Math.min(16.78-2.3*g,den+d)) };                                                   // hai đầu đường máy: quá nữa thì hụt hình
+  const co=()=>{ const t=Math.min(devicePixelRatio||1,2); W=c.width=Math.round(innerWidth*t); H=c.height=Math.round(innerHeight*t); c.style.cssText='width:100vw;height:100vh;touch-action:none';
+    g=Math.min(Math.tan(Math.PI/6),.4775*W/H); FOV=2*Math.atan(g)*180/Math.PI; le=W<H?.44:0; di(0) };                       // khung đứng thì trạm nằm ở 2k + 0,44 cho món đồ vào giữa
+  co(); x=den=le; addEventListener('resize',co);
+  addEventListener('wheel',e=>{ e.preventDefault(); di((Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*.0025) },{passive:false});
+  addEventListener('keydown',e=>{ const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key],n=(den-le)/2; if(k) di((k>0?Math.floor(n+1.01):Math.ceil(n-1.01))*2+le-den) });   // sang trạm kế
+  c.onpointerdown=e=>{ keo=e.clientX; c.setPointerCapture(e.pointerId) }; c.onpointerup=c.onpointercancel=()=>{ keo=null };
+  c.onpointermove=e=>{ if(keo!==null){ di((keo-e.clientX)/innerWidth*4.6*g); keo=e.clientX } };
+  const napTruoc=h=>{ let i=D.findIndex(v=>v.eye[0]>x+1e-6); if(i<0) i=D.length; const sap=[D[h>0?i+2:i-3]];
+    for(const [n,cao] of [[NB,true],[NT,false]]) sap.push(gan(BU.filter(v=>v.eye[2]>.9===cao),x+h*.6,n).find(v=>!kho.has(v.file)));
+    for(const v of sap) if(v&&!kho.has(v.file)) nap(v) };
+  const vong=async t=>{ const s=Math.min((t-truoc)/1000,.1); truoc=t; x=Math.abs(den-x)<1e-4?den:x+(den-x)*(1-Math.exp(-3.5*s)); window.xMay=x;
+    if(xong!==[x,W,H].join()){ await khung(x); xong=[x,W,H].join(); napTruoc(den>=x?1:-1) } requestAnimationFrame(vong) };
+  requestAnimationFrame(vong) }
 window.san=true;
 </script></html>

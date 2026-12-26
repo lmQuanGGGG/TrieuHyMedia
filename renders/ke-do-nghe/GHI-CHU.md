@@ -27,7 +27,7 @@ Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, m
   1. Xét bốn hình `d`: hai mốc bên trái và hai mốc bên phải chỗ máy đang đứng. Mỗi hình phủ góc ngang 46 độ, góc dọc 51 độ: khung nào cũng phải giữ góc dọc dưới 51 độ (điện thoại dựng đứng 390×844 thì góc ngang tối đa 24,8 độ), khung ngang thì góc ngang rộng tới 80 độ vẫn đủ hình.
   2. Một hình chỉ được góp màu khi bề mặt quay về phía nó (pháp tuyến tính từ `dFdx`, `dFdy`) và độ sâu của nó quanh đó trùng với chính bề mặt ấy. So ở chín điểm ảnh với mặt phẳng tiếp xúc, lệch dưới 2,5 mm + 0,05 %: 1/độ sâu của mặt phẳng là hàm bậc nhất trên ảnh nên nhìn xiên tới đâu cũng so được. Bỏ phép xét mặt thì lòng loa lấy nhầm màu mặt ngoài, vì tôn chỉ dày 1 mm.
      Bản đồ sâu của mỗi hình phải vẽ thêm các vật trên kệ (nút có `station`) bốn lần, lệch nửa điểm về bốn góc và lùi ra sau bằng `polygonOffset(1, 1800)`. Cuống lá, dây, mép giấy mảnh hơn một điểm nên hay lọt giữa hai tâm điểm; bỏ bước này thì tường phía sau dính vệt màu của chúng.
-  3. Điểm sát mép vật khác chỉ trùng một phần trong chín điểm: lấy màu lùi về phía trùng 1,5 lần độ lệch và nhân trọng số với (số điểm trùng / 9)². Bỏ bước này thì viền vật phía trước in thành nét mảnh lên tường phía sau.
+  3. Điểm sát mép vật khác chỉ trùng một phần trong chín điểm: lấy màu lùi về phía trùng 1,5 lần độ lệch và nhân trọng số với (số điểm trùng / 9)². Bỏ bước này thì viền vật phía trước in thành nét mảnh lên tường phía sau. Khung vẽ nhỏ (dưới chừng 800 điểm ngang ở góc 60 độ) thì một điểm khung phủ hơn một điểm bản đồ sâu: bước xét chín điểm phải nới ra bấy nhiêu, không thì màu của vật loang ra tường thành nét mờ.
   4. Trọng số của một hình là f/(d + 0,02), d là khoảng cách ngang từ máy tới mốc (mét). f nhạt dần về 0 trước khi hình rời bộ, bỏ f thì khung nháy khi máy đi ngang mốc: hình `d` lấy f = mượt(2 − 2d/R), R là khoảng cách từ hình đó tới mốc thứ hai kế nó về phía máy; hình bù lấy f = mượt((d' − d)/0,3), d' là khoảng cách của hình bù kế tiếp sắp vào thay. Trọng số còn giảm trong 20 % sát hai mép trái phải của hình, để không lộ đường nối trên mặt gỗ bóng, và giảm khi nhìn quá xiên.
   5. Tổng trọng số n của bốn hình `d` dưới 0,1 thì hình bù pha dần vào, cùng cách tính, hệ số 0,02·(1 − 10n). Điểm thấp hơn 0,92 m (dưới kệ, sàn) xét hai hình bù chụp từ dưới kệ (`eye` có z < 0,9) có `look` gần chỗ máy nhất; điểm cao hơn xét năm hình bù nhìn đồ vật (`eye` có z > 0,9) có `look` gần nhất.
   6. Các lượt trên chỉ nhận góc nhìn không quá xiên (cos từ 0,15) và trùng từ 3 điểm. Chỗ vẫn gần như trống (n dưới 0,001) thì làm lại cả hai với mức nới: cos từ 0,01, trùng 1 điểm, hệ số 0,0001.
@@ -90,6 +90,12 @@ python ma/dung.py --ra out/check --dau that- --mat 0.5 1.5 2.5 --co 512 576 --ma
 
 ```bash
 python out/check.py
+```
+
+Xem cú lia bằng tay trên trình duyệt: chạy lệnh dưới trong thư mục `renders/ke-do-nghe`, mở `http://localhost:8080/ma/xem/`, rồi lăn chuột, kéo ngang hoặc bấm phím mũi tên để sang trạm kế:
+
+```bash
+python3 -m http.server 8080
 ```
 
 Chụp vài khung ở giữa trạm bằng trang thử WebGL2 (cần Node và Playwright):

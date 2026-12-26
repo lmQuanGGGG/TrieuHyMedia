@@ -7,11 +7,12 @@
     python check.py --bu            # thử các hình bù fill-xx: so với hình d ở những chỗ cả hai cùng thấy
 
 Đứng ở chỗ nằm giữa hai mốc máy, nơi không có hình d nào dựng sẵn, rồi so với hình Cycles dựng thật ở đúng chỗ ấy
-(check/that-<x>.webp). Hai phép đo:
+(check/that-<x>.webp). Ba phép đo:
   1. Màu: lấy khối trong mesh.bin làm hình học, mỗi điểm ảnh lấy màu từ các hình d-xx hai bên nhìn thấy điểm đó.
      Bắt được máy quay sai, ảnh lật, hình dựng khác ánh sáng, chỗ không hình nào thấy.
-  2. Viền: đường bao của từng vật trong khối phải nằm đúng chỗ hình thật đổi màu mạnh nhất.
-     Bắt được vật đặt sai chỗ từ khoảng 3 mm, là thứ phép đo màu hầu như không thấy."""
+  2. Xê dịch: từng mảng của hình chiếu phải nằm đúng chỗ của nó trong hình thật. Bắt được góc máy, ma trận sai.
+  3. Viền: đường bao của từng vật trong khối phải nằm đúng chỗ hình thật đổi màu mạnh nhất.
+     Bắt được vật đặt sai chỗ từ 5 mm (3 mm thì phần lớn), là thứ phép đo màu hầu như không thấy."""
 import sys, os, json, time
 import multiprocessing as mp
 import numpy as np
