@@ -54,7 +54,7 @@ export function HouseStage({ eyebrow, title, description, note, cta, href, rooms
               <li key={label} data-cue={`${STOPS[i][0]} ${STOPS[i][1]} 0.025`}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- ảnh chỉ hiện ở bản không chuyển động, trình duyệt không tải khi đang ẩn */}
                 <img src={photo} alt="" width={1448} height={1086} loading="lazy" />
-                <span className="subtitle">{whole(label, "tầng trên")}</span>
+                <span className="subtitle">{whole(label, "tầng trên", "coffee workspace", "TRIEU HY MEDIA")}</span>
               </li>
             ))}
           </ul>

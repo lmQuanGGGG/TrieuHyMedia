@@ -92,7 +92,7 @@
   .house:not([data-flat]) :is(.house-hello, .house-rooms li, .house-note) { position: absolute; inset: calc(var(--bar) + clamp(16px, 8svh, 96px)) 0 auto; }
   .house:not([data-flat]) .house-rooms { display: contents; }
   .house:not([data-flat]) .house-rooms img { display: none; }
-  .house:not([data-flat]) .house-rooms .subtitle { font-size: clamp(24px, 2.7vw, 44px); }
+  .house:not([data-flat]) .house-rooms .subtitle { max-width: 9.6em; font-size: clamp(24px, 2.7vw, 44px); }
   /* Ở sân máy đứng ngang tầm mắt, phía trên là giàn gỗ nên tên nằm dưới, trên nút. */
   .house:not([data-flat]) .house-rooms li:last-child { inset: auto 0 calc(100lvh - 100svh + clamp(28px, 6svh, 64px) + 72px); }
   .house:not([data-flat]) .house-note { font-size: clamp(19px, 1.75vw, 29px); line-height: 1.42; }
@@ -102,6 +102,7 @@
   .house:not([data-flat]) .house-text { inset: 0 var(--gut) auto; width: auto; height: calc(100svh - clamp(20px, 4svh, 40px) - 72px); }
   .house:not([data-flat]) :is(.house-hello, .house-rooms li, .house-rooms li:last-child, .house-note) { inset: auto 0 0; }
   .house:not([data-flat]) .house-hello { gap: 10px; font-size: 15.5px; line-height: 1.5; }
+  .house:not([data-flat]) .house-rooms .subtitle { max-width: none; }
   .house:not([data-flat]) .btn { bottom: calc(100lvh - 100svh + clamp(20px, 4svh, 40px)); }
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (max-width: 560px) { .house:not([data-flat]) .btn { right: var(--gut); } }
