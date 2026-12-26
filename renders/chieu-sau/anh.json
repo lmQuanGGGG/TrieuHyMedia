@@ -1,0 +1,1241 @@
+[
+ {
+  "goc": "public/hy-garden/trieu-hy-office.jpg",
+  "tep": "anh/trieu-hy-office.webp",
+  "rong": 1024,
+  "cao": 768,
+  "coGoc": [
+   1448,
+   1086
+  ],
+  "mu": 0.792,
+  "diem": [
+   {
+    "ten": "ghế cam gần nhất",
+    "x": 0.4,
+    "y": 0.8,
+    "sau": 0.969
+   },
+   {
+    "ten": "cây giữa bàn họp",
+    "x": 0.475,
+    "y": 0.565,
+    "sau": 0.467
+   },
+   {
+    "ten": "bảng tên công ty",
+    "x": 0.17,
+    "y": 0.45,
+    "sau": 0.341
+   },
+   {
+    "ten": "ghế sofa cuối phòng",
+    "x": 0.7,
+    "y": 0.545,
+    "sau": 0.098
+   },
+   {
+    "ten": "tủ kính xanh cuối phòng",
+    "x": 0.49,
+    "y": 0.44,
+    "sau": 0.063
+   }
+  ]
+ },
+ {
+  "goc": "public/hy-garden/coffee-workspace.jpg",
+  "tep": "anh/coffee-workspace.webp",
+  "rong": 1024,
+  "cao": 768,
+  "coGoc": [
+   1448,
+   1086
+  ],
+  "mu": 0.699,
+  "diem": [
+   {
+    "ten": "ghế lưới bên phải bàn dài",
+    "x": 0.715,
+    "y": 0.6,
+    "sau": 0.753
+   },
+   {
+    "ten": "cây giữa bàn dài",
+    "x": 0.53,
+    "y": 0.535,
+    "sau": 0.588
+   },
+   {
+    "ten": "ghế xanh bên trái",
+    "x": 0.14,
+    "y": 0.64,
+    "sau": 0.514
+   },
+   {
+    "ten": "màn hình trên tường",
+    "x": 0.52,
+    "y": 0.4,
+    "sau": 0.059
+   }
+  ]
+ },
+ {
+  "goc": "public/hy-garden/front-yard.jpg",
+  "tep": "anh/front-yard.webp",
+  "rong": 1024,
+  "cao": 768,
+  "coGoc": [
+   1448,
+   1086
+  ],
+  "mu": 0.929,
+  "diem": [
+   {
+    "ten": "ghế bành cạnh bàn trà",
+    "x": 0.485,
+    "y": 0.78,
+    "sau": 0.69
+   },
+   {
+    "ten": "bàn trà",
+    "x": 0.28,
+    "y": 0.845,
+    "sau": 0.667
+   },
+   {
+    "ten": "ghế dài",
+    "x": 0.3,
+    "y": 0.7,
+    "sau": 0.376
+   },
+   {
+    "ten": "thân cây bên phải",
+    "x": 0.93,
+    "y": 0.45,
+    "sau": 0.196
+   },
+   {
+    "ten": "phòng kính phía trong",
+    "x": 0.45,
+    "y": 0.51,
+    "sau": 0.0
+   }
+  ]
+ },
+ {
+  "goc": "public/hy-garden/upstairs-workspace.jpg",
+  "tep": "anh/upstairs-workspace.webp",
+  "rong": 1024,
+  "cao": 768,
+  "coGoc": [
+   1448,
+   1086
+  ],
+  "mu": 0.836,
+  "diem": [
+   {
+    "ten": "ghế mây gần nhất",
+    "x": 0.525,
+    "y": 0.89,
+    "sau": 0.949
+   },
+   {
+    "ten": "ghế quầy bên phải",
+    "x": 0.89,
+    "y": 0.59,
+    "sau": 0.635
+   },
+   {
+    "ten": "máy tính trên bàn",
+    "x": 0.475,
+    "y": 0.655,
+    "sau": 0.604
+   },
+   {
+    "ten": "chậu cây trong góc",
+    "x": 0.62,
+    "y": 0.4,
+    "sau": 0.149
+   },
+   {
+    "ten": "áp phích trên tường",
+    "x": 0.525,
+    "y": 0.41,
+    "sau": 0.055
+   }
+  ]
+ },
+ {
+  "goc": "public/images/COMPANY LOGO.png",
+  "tep": "anh/company-logo.webp",
+  "rong": 1024,
+  "cao": 768,
+  "coGoc": [
+   1448,
+   1086
+  ],
+  "mu": 0.603,
+  "diem": [
+   {
+    "ten": "khung gỗ",
+    "x": 0.17,
+    "y": 0.8,
+    "sau": 0.898
+   },
+   {
+    "ten": "hộp máy quay",
+    "x": 0.765,
+    "y": 0.66,
+    "sau": 0.788
+   },
+   {
+    "ten": "chữ nổi",
+    "x": 0.4,
+    "y": 0.53,
+    "sau": 0.678
+   },
+   {
+    "ten": "tường vữa",
+    "x": 0.72,
+    "y": 0.14,
+    "sau": 0.192
+   }
+  ]
+ },
+ {
+  "goc": "public/images/MIDDLE YARD.jpeg",
+  "tep": "anh/middle-yard.webp",
+  "rong": 1024,
+  "cao": 768,
+  "coGoc": [
+   1448,
+   1086
+  ],
+  "mu": 0.674,
+  "diem": [
+   {
+    "ten": "ghế xanh bên phải",
+    "x": 0.745,
+    "y": 0.64,
+    "sau": 0.522
+   },
+   {
+    "ten": "bàn trắng",
+    "x": 0.8,
+    "y": 0.565,
+    "sau": 0.498
+   },
+   {
+    "ten": "cột gạch",
+    "x": 0.81,
+    "y": 0.32,
+    "sau": 0.424
+   },
+   {
+    "ten": "ghế vải sọc đỏ",
+    "x": 0.2,
+    "y": 0.6,
+    "sau": 0.416
+   },
+   {
+    "ten": "tường cuối sân",
+    "x": 0.5,
+    "y": 0.48,
+    "sau": 0.055
+   }
+  ]
+ },
+ {
+  "goc": "public/images/SMALL ROOM.png",
+  "tep": "anh/small-room.webp",
+  "rong": 1024,
+  "cao": 768,
+  "coGoc": [
+   1448,
+   1086
+  ],
+  "mu": 0.847,
+  "diem": [
+   {
+    "ten": "cánh cửa gỗ",
+    "x": 0.06,
+    "y": 0.4,
+    "sau": 0.953
+   },
+   {
+    "ten": "ghế cam",
+    "x": 0.68,
+    "y": 0.66,
+    "sau": 0.502
+   },
+   {
+    "ten": "màn hình treo tường",
+    "x": 0.78,
+    "y": 0.42,
+    "sau": 0.345
+   },
+   {
+    "ten": "chậu cây trên bàn",
+    "x": 0.485,
+    "y": 0.575,
+    "sau": 0.322
+   },
+   {
+    "ten": "góc tường trong cùng",
+    "x": 0.47,
+    "y": 0.4,
+    "sau": 0.11
+   }
+  ]
+ },
+ {
+  "goc": "public/images/COFFEE WORK SPACE 2.png",
+  "tep": "anh/coffee-work-space-2.webp",
+  "rong": 1024,
+  "cao": 768,
+  "coGoc": [
+   1448,
+   1086
+  ],
+  "mu": 0.934,
+  "diem": [
+   {
+    "ten": "ghế lưới bên trái bàn dài",
+    "x": 0.255,
+    "y": 0.7,
+    "sau": 0.808
+   },
+   {
+    "ten": "cây giữa bàn dài",
+    "x": 0.46,
+    "y": 0.58,
+    "sau": 0.608
+   },
+   {
+    "ten": "bàn tròn bên phải",
+    "x": 0.85,
+    "y": 0.62,
+    "sau": 0.588
+   },
+   {
+    "ten": "đèn thả giữa",
+    "x": 0.53,
+    "y": 0.21,
+    "sau": 0.518
+   },
+   {
+    "ten": "cửa kính ra vườn",
+    "x": 0.5,
+    "y": 0.46,
+    "sau": 0.012
+   }
+  ]
+ },
+ {
+  "goc": "public/home/team-briefing.jpg",
+  "tep": "anh/team-briefing.webp",
+  "rong": 1024,
+  "cao": 576,
+  "coGoc": [
+   1672,
+   941
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "chậu cây tiền cảnh",
+    "x": 0.89,
+    "y": 0.9,
+    "sau": 0.957
+   },
+   {
+    "ten": "anh áo hoa văn",
+    "x": 0.56,
+    "y": 0.52,
+    "sau": 0.471
+   },
+   {
+    "ten": "bạn nam áo đen",
+    "x": 0.275,
+    "y": 0.4,
+    "sau": 0.345
+   },
+   {
+    "ten": "bạn nữ áo len",
+    "x": 0.445,
+    "y": 0.42,
+    "sau": 0.318
+   },
+   {
+    "ten": "chị thuyết trình",
+    "x": 0.695,
+    "y": 0.235,
+    "sau": 0.31
+   },
+   {
+    "ten": "máy quay phía sau",
+    "x": 0.17,
+    "y": 0.36,
+    "sau": 0.18
+   }
+  ]
+ },
+ {
+  "goc": "public/home/careers-hero-creator.jpg",
+  "tep": "anh/careers-hero-creator.webp",
+  "rong": 819,
+  "cao": 1024,
+  "coGoc": [
+   1120,
+   1400
+  ],
+  "mu": 0.779,
+  "diem": [
+   {
+    "ten": "máy quay trên tay",
+    "x": 0.21,
+    "y": 0.4,
+    "sau": 1.0
+   },
+   {
+    "ten": "áo",
+    "x": 0.6,
+    "y": 0.6,
+    "sau": 0.584
+   },
+   {
+    "ten": "gương mặt",
+    "x": 0.52,
+    "y": 0.26,
+    "sau": 0.514
+   },
+   {
+    "ten": "tường gạch",
+    "x": 0.82,
+    "y": 0.22,
+    "sau": 0.043
+   },
+   {
+    "ten": "người ngồi phía sau",
+    "x": 0.86,
+    "y": 0.39,
+    "sau": 0.02
+   }
+  ],
+  "gocTrenMain": "public/careers-hero-creator.jpg"
+ },
+ {
+  "goc": "public/home/careers-shoot.webp",
+  "tep": "anh/careers-shoot.webp",
+  "rong": 1024,
+  "cao": 576,
+  "coGoc": [
+   1672,
+   941
+  ],
+  "mu": 0.593,
+  "diem": [
+   {
+    "ten": "máy ảnh",
+    "x": 0.735,
+    "y": 0.43,
+    "sau": 0.922
+   },
+   {
+    "ten": "anh quay phim",
+    "x": 0.72,
+    "y": 0.3,
+    "sau": 0.643
+   },
+   {
+    "ten": "cô gái",
+    "x": 0.9,
+    "y": 0.41,
+    "sau": 0.553
+   },
+   {
+    "ten": "ghế gỗ phía sau",
+    "x": 0.325,
+    "y": 0.6,
+    "sau": 0.369
+   },
+   {
+    "ten": "núi và biển",
+    "x": 0.2,
+    "y": 0.28,
+    "sau": 0.027
+   }
+  ],
+  "gocTrenMain": "public/careers-shoot.webp"
+ },
+ {
+  "goc": "public/home/careers-team-moment.webp",
+  "tep": "anh/careers-team-moment.webp",
+  "rong": 683,
+  "cao": 1024,
+  "coGoc": [
+   1024,
+   1536
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "cốc cà phê",
+    "x": 0.245,
+    "y": 0.745,
+    "sau": 0.737
+   },
+   {
+    "ten": "máy ảnh",
+    "x": 0.475,
+    "y": 0.61,
+    "sau": 0.518
+   },
+   {
+    "ten": "gương mặt",
+    "x": 0.665,
+    "y": 0.545,
+    "sau": 0.459
+   },
+   {
+    "ten": "tán lá phía sau",
+    "x": 0.16,
+    "y": 0.52,
+    "sau": 0.333
+   },
+   {
+    "ten": "đèn trong quán",
+    "x": 0.86,
+    "y": 0.275,
+    "sau": 0.118
+   }
+  ],
+  "gocTrenMain": "public/careers-team-moment.webp"
+ },
+ {
+  "goc": "public/workshop/hoa-nguyen.jpg",
+  "tep": "anh/hoa-nguyen.webp",
+  "rong": 819,
+  "cao": 1024,
+  "coGoc": [
+   940,
+   1176
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "người ngồi tiền cảnh",
+    "x": 0.9,
+    "y": 0.85,
+    "sau": 0.976
+   },
+   {
+    "ten": "đèn bàn trắng",
+    "x": 0.52,
+    "y": 0.65,
+    "sau": 0.678
+   },
+   {
+    "ten": "màn hình",
+    "x": 0.8,
+    "y": 0.38,
+    "sau": 0.361
+   },
+   {
+    "ten": "diễn giả",
+    "x": 0.37,
+    "y": 0.28,
+    "sau": 0.29
+   },
+   {
+    "ten": "tranh trên tường",
+    "x": 0.52,
+    "y": 0.14,
+    "sau": 0.176
+   }
+  ]
+ },
+ {
+  "goc": "public/workshop/vulee-class.jpg",
+  "tep": "anh/vulee-class.webp",
+  "rong": 819,
+  "cao": 1024,
+  "coGoc": [
+   940,
+   1176
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "bạn nữ tiền cảnh",
+    "x": 0.6,
+    "y": 0.66,
+    "sau": 0.867
+   },
+   {
+    "ten": "ly nước",
+    "x": 0.25,
+    "y": 0.8,
+    "sau": 0.776
+   },
+   {
+    "ten": "bạn nam áo xanh",
+    "x": 0.78,
+    "y": 0.55,
+    "sau": 0.663
+   },
+   {
+    "ten": "diễn giả",
+    "x": 0.54,
+    "y": 0.3,
+    "sau": 0.322
+   },
+   {
+    "ten": "màn hình",
+    "x": 0.3,
+    "y": 0.36,
+    "sau": 0.176
+   }
+  ]
+ },
+ {
+  "goc": "public/workshop/vulee-speaker.jpg",
+  "tep": "anh/vulee-speaker.webp",
+  "rong": 1024,
+  "cao": 682,
+  "coGoc": [
+   1024,
+   682
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "hàng ghế gần nhất",
+    "x": 0.52,
+    "y": 0.9,
+    "sau": 0.941
+   },
+   {
+    "ten": "khán giả hàng giữa",
+    "x": 0.5,
+    "y": 0.74,
+    "sau": 0.686
+   },
+   {
+    "ten": "diễn giả trên sân khấu",
+    "x": 0.268,
+    "y": 0.5,
+    "sau": 0.208
+   },
+   {
+    "ten": "màn hình sân khấu",
+    "x": 0.58,
+    "y": 0.42,
+    "sau": 0.188
+   }
+  ]
+ },
+ {
+  "goc": "public/workshop/workshop-ai-filmmaking.jpg",
+  "tep": "anh/workshop-ai-filmmaking.webp",
+  "rong": 1024,
+  "cao": 572,
+  "coGoc": [
+   1376,
+   768
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "sổ tay trên bàn",
+    "x": 0.4,
+    "y": 0.885,
+    "sau": 0.871
+   },
+   {
+    "ten": "máy quay",
+    "x": 0.755,
+    "y": 0.47,
+    "sau": 0.733
+   },
+   {
+    "ten": "bạn nam bên trái",
+    "x": 0.32,
+    "y": 0.55,
+    "sau": 0.592
+   },
+   {
+    "ten": "bảng tên công ty",
+    "x": 0.94,
+    "y": 0.38,
+    "sau": 0.431
+   },
+   {
+    "ten": "màn hình dựng phim",
+    "x": 0.47,
+    "y": 0.47,
+    "sau": 0.412
+   }
+  ]
+ },
+ {
+  "goc": "public/workshop/workshop-attendees.jpg",
+  "tep": "anh/workshop-attendees.webp",
+  "rong": 1024,
+  "cao": 682,
+  "coGoc": [
+   1024,
+   682
+  ],
+  "mu": 0.569,
+  "diem": [
+   {
+    "ten": "chai nước tiền cảnh",
+    "x": 0.35,
+    "y": 0.84,
+    "sau": 0.776
+   },
+   {
+    "ten": "bình hoa",
+    "x": 0.69,
+    "y": 0.76,
+    "sau": 0.741
+   },
+   {
+    "ten": "anh đeo kính áo vest",
+    "x": 0.315,
+    "y": 0.42,
+    "sau": 0.541
+   },
+   {
+    "ten": "anh sơ mi trắng",
+    "x": 0.48,
+    "y": 0.44,
+    "sau": 0.451
+   },
+   {
+    "ten": "hàng ghế phía sau",
+    "x": 0.62,
+    "y": 0.22,
+    "sau": 0.153
+   }
+  ]
+ },
+ {
+  "goc": "public/news/workshop-2709/community.webp",
+  "tep": "anh/community.webp",
+  "rong": 1024,
+  "cao": 700,
+  "coGoc": [
+   1920,
+   1312
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "mặt bàn đá",
+    "x": 0.68,
+    "y": 0.9,
+    "sau": 0.82
+   },
+   {
+    "ten": "chậu cây bên phải",
+    "x": 0.93,
+    "y": 0.72,
+    "sau": 0.314
+   },
+   {
+    "ten": "người giữa hàng",
+    "x": 0.455,
+    "y": 0.555,
+    "sau": 0.271
+   },
+   {
+    "ten": "anh sơ mi trắng",
+    "x": 0.375,
+    "y": 0.55,
+    "sau": 0.271
+   },
+   {
+    "ten": "màn hình",
+    "x": 0.55,
+    "y": 0.45,
+    "sau": 0.176
+   }
+  ]
+ },
+ {
+  "goc": "public/news/workshop-2709/conversation.webp",
+  "tep": "anh/conversation.webp",
+  "rong": 683,
+  "cao": 1024,
+  "coGoc": [
+   1280,
+   1920
+  ],
+  "mu": 0.514,
+  "diem": [
+   {
+    "ten": "mái tóc tiền cảnh",
+    "x": 0.15,
+    "y": 0.62,
+    "sau": 0.863
+   },
+   {
+    "ten": "ly nước tiền cảnh",
+    "x": 0.79,
+    "y": 0.8,
+    "sau": 0.745
+   },
+   {
+    "ten": "cô gái",
+    "x": 0.47,
+    "y": 0.4,
+    "sau": 0.447
+   },
+   {
+    "ten": "người ngồi phía sau",
+    "x": 0.79,
+    "y": 0.27,
+    "sau": 0.212
+   }
+  ]
+ },
+ {
+  "goc": "public/news/workshop-2709/ideas.webp",
+  "tep": "anh/ideas.webp",
+  "rong": 683,
+  "cao": 1024,
+  "coGoc": [
+   1280,
+   1920
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "mái tóc tiền cảnh",
+    "x": 0.84,
+    "y": 0.87,
+    "sau": 0.929
+   },
+   {
+    "ten": "ly trên bàn",
+    "x": 0.55,
+    "y": 0.655,
+    "sau": 0.412
+   },
+   {
+    "ten": "cô gái đeo kính",
+    "x": 0.42,
+    "y": 0.43,
+    "sau": 0.263
+   },
+   {
+    "ten": "vườn phía sau",
+    "x": 0.6,
+    "y": 0.22,
+    "sau": 0.071
+   }
+  ]
+ },
+ {
+  "goc": "public/news/workshop-2709/listener.webp",
+  "tep": "anh/listener.webp",
+  "rong": 683,
+  "cao": 1024,
+  "coGoc": [
+   1280,
+   1920
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "cốc nước",
+    "x": 0.32,
+    "y": 0.82,
+    "sau": 0.745
+   },
+   {
+    "ten": "đèn bàn đỏ",
+    "x": 0.88,
+    "y": 0.55,
+    "sau": 0.718
+   },
+   {
+    "ten": "chàng trai",
+    "x": 0.36,
+    "y": 0.5,
+    "sau": 0.486
+   },
+   {
+    "ten": "tường phía sau",
+    "x": 0.6,
+    "y": 0.22,
+    "sau": 0.122
+   }
+  ]
+ },
+ {
+  "goc": "public/news/workshop-2709/portrait.webp",
+  "tep": "anh/portrait.webp",
+  "rong": 683,
+  "cao": 1024,
+  "coGoc": [
+   1280,
+   1920
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "lưng ghế tiền cảnh",
+    "x": 0.8,
+    "y": 0.735,
+    "sau": 0.898
+   },
+   {
+    "ten": "đèn bàn vàng",
+    "x": 0.66,
+    "y": 0.1,
+    "sau": 0.463
+   },
+   {
+    "ten": "gương mặt",
+    "x": 0.5,
+    "y": 0.4,
+    "sau": 0.357
+   },
+   {
+    "ten": "tường gạch phía sau",
+    "x": 0.3,
+    "y": 0.25,
+    "sau": 0.071
+   }
+  ]
+ },
+ {
+  "goc": "public/news/workshop-2709/session.webp",
+  "tep": "anh/session.webp",
+  "rong": 1024,
+  "cao": 683,
+  "coGoc": [
+   1920,
+   1280
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "ghế cam tiền cảnh",
+    "x": 0.51,
+    "y": 0.87,
+    "sau": 0.769
+   },
+   {
+    "ten": "bạn nữ tóc dài",
+    "x": 0.77,
+    "y": 0.62,
+    "sau": 0.631
+   },
+   {
+    "ten": "bàn họp giữa phòng",
+    "x": 0.6,
+    "y": 0.7,
+    "sau": 0.522
+   },
+   {
+    "ten": "màn hình",
+    "x": 0.74,
+    "y": 0.42,
+    "sau": 0.29
+   },
+   {
+    "ten": "diễn giả",
+    "x": 0.485,
+    "y": 0.485,
+    "sau": 0.22
+   }
+  ]
+ },
+ {
+  "goc": "public/news/workshop-2709/speaker.webp",
+  "tep": "anh/speaker.webp",
+  "rong": 1024,
+  "cao": 695,
+  "coGoc": [
+   1920,
+   1304
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "hai bạn tiền cảnh",
+    "x": 0.72,
+    "y": 0.76,
+    "sau": 0.918
+   },
+   {
+    "ten": "người ngồi giữa",
+    "x": 0.37,
+    "y": 0.66,
+    "sau": 0.651
+   },
+   {
+    "ten": "diễn giả",
+    "x": 0.5,
+    "y": 0.26,
+    "sau": 0.412
+   },
+   {
+    "ten": "chậu cây",
+    "x": 0.17,
+    "y": 0.22,
+    "sau": 0.345
+   },
+   {
+    "ten": "tranh trên tường",
+    "x": 0.88,
+    "y": 0.15,
+    "sau": 0.286
+   }
+  ]
+ },
+ {
+  "goc": "public/news/2011-11/lop-ai/ban-tron.webp",
+  "tep": "anh/ban-tron.webp",
+  "rong": 1024,
+  "cao": 683,
+  "coGoc": [
+   1000,
+   667
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "chậu cây bên phải",
+    "x": 0.945,
+    "y": 0.8,
+    "sau": 0.831
+   },
+   {
+    "ten": "bạn áo trắng",
+    "x": 0.44,
+    "y": 0.7,
+    "sau": 0.804
+   },
+   {
+    "ten": "bạn đeo kính áo đen",
+    "x": 0.33,
+    "y": 0.56,
+    "sau": 0.608
+   },
+   {
+    "ten": "bạn áo tím",
+    "x": 0.71,
+    "y": 0.51,
+    "sau": 0.435
+   },
+   {
+    "ten": "tranh trên tường",
+    "x": 0.37,
+    "y": 0.33,
+    "sau": 0.271
+   }
+  ]
+ },
+ {
+  "goc": "public/news/2011-11/lop-ai/banh.webp",
+  "tep": "anh/banh.webp",
+  "rong": 1024,
+  "cao": 683,
+  "coGoc": [
+   1000,
+   667
+  ],
+  "mu": 0.87,
+  "diem": [
+   {
+    "ten": "bánh hàng trước",
+    "x": 0.645,
+    "y": 0.74,
+    "sau": 0.894
+   },
+   {
+    "ten": "bánh giữa",
+    "x": 0.515,
+    "y": 0.6,
+    "sau": 0.8
+   },
+   {
+    "ten": "bánh hàng sau",
+    "x": 0.57,
+    "y": 0.31,
+    "sau": 0.463
+   },
+   {
+    "ten": "bảng chữ",
+    "x": 0.28,
+    "y": 0.3,
+    "sau": 0.165
+   }
+  ]
+ },
+ {
+  "goc": "public/news/2011-11/lop-ai/goc-coco.webp",
+  "tep": "anh/goc-coco.webp",
+  "rong": 1024,
+  "cao": 768,
+  "coGoc": [
+   1000,
+   750
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "chồng lon nước",
+    "x": 0.6,
+    "y": 0.7,
+    "sau": 0.635
+   },
+   {
+    "ten": "bó hoa",
+    "x": 0.3,
+    "y": 0.8,
+    "sau": 0.616
+   },
+   {
+    "ten": "hộp bánh",
+    "x": 0.46,
+    "y": 0.72,
+    "sau": 0.514
+   },
+   {
+    "ten": "bảng hiệu",
+    "x": 0.68,
+    "y": 0.27,
+    "sau": 0.306
+   }
+  ]
+ },
+ {
+  "goc": "public/news/2011-11/lop-ai/nhom.webp",
+  "tep": "anh/nhom.webp",
+  "rong": 1024,
+  "cao": 701,
+  "coGoc": [
+   1800,
+   1232
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "chậu cây tiền cảnh",
+    "x": 0.9,
+    "y": 0.82,
+    "sau": 0.957
+   },
+   {
+    "ten": "bánh trên bàn",
+    "x": 0.43,
+    "y": 0.66,
+    "sau": 0.322
+   },
+   {
+    "ten": "cô áo tím",
+    "x": 0.2,
+    "y": 0.55,
+    "sau": 0.231
+   },
+   {
+    "ten": "người giữa hàng",
+    "x": 0.515,
+    "y": 0.52,
+    "sau": 0.153
+   },
+   {
+    "ten": "bảng hiệu",
+    "x": 0.5,
+    "y": 0.35,
+    "sau": 0.125
+   }
+  ]
+ },
+ {
+  "goc": "public/news/2011-11/lop-ai/thay.webp",
+  "tep": "anh/thay.webp",
+  "rong": 682,
+  "cao": 1024,
+  "coGoc": [
+   666,
+   1000
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "bó hoa trên bàn",
+    "x": 0.7,
+    "y": 0.85,
+    "sau": 0.796
+   },
+   {
+    "ten": "người đứng",
+    "x": 0.33,
+    "y": 0.46,
+    "sau": 0.584
+   },
+   {
+    "ten": "bàn tay và hộp quà",
+    "x": 0.53,
+    "y": 0.6,
+    "sau": 0.565
+   },
+   {
+    "ten": "màn hình",
+    "x": 0.77,
+    "y": 0.42,
+    "sau": 0.408
+   }
+  ]
+ },
+ {
+  "goc": "public/news/2011-11/lop-ai/vo-tay.webp",
+  "tep": "anh/vo-tay.webp",
+  "rong": 1024,
+  "cao": 683,
+  "coGoc": [
+   1000,
+   667
+  ],
+  "mu": 0.5,
+  "diem": [
+   {
+    "ten": "chậu cây tiền cảnh",
+    "x": 0.92,
+    "y": 0.85,
+    "sau": 0.957
+   },
+   {
+    "ten": "người đứng tiền cảnh",
+    "x": 0.285,
+    "y": 0.57,
+    "sau": 0.369
+   },
+   {
+    "ten": "anh áo trắng",
+    "x": 0.6,
+    "y": 0.52,
+    "sau": 0.118
+   },
+   {
+    "ten": "cô áo tím",
+    "x": 0.495,
+    "y": 0.51,
+    "sau": 0.102
+   },
+   {
+    "ten": "bảng hiệu",
+    "x": 0.52,
+    "y": 0.35,
+    "sau": 0.098
+   }
+  ]
+ }
+]
