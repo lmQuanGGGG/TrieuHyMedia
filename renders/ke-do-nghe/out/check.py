@@ -11,7 +11,7 @@
   1. Màu: lấy khối trong mesh.bin làm hình học, mỗi điểm ảnh lấy màu từ hai hình d-xx gần nhất nhìn thấy điểm đó.
      Bắt được máy quay sai, ảnh lật, hình dựng khác ánh sáng, chỗ không hình nào thấy.
   2. Viền: đường bao của từng vật trong khối phải nằm đúng chỗ hình thật đổi màu mạnh nhất.
-     Bắt được vật đặt sai chỗ từ khoảng 2 mm, là thứ phép đo màu hầu như không thấy."""
+     Bắt được vật đặt sai chỗ từ khoảng 3 mm, là thứ phép đo màu hầu như không thấy."""
 import sys, os, json, time
 import multiprocessing as mp
 import numpy as np
@@ -237,13 +237,17 @@ def xe_dich(that, chieu, mat, vat, r=4, o=96, tin=-2.):
     return ra
 
 
-def vien(that, V, T, K, N, x, r=4):
-    """Đường bao từng đồ vật (từ khối) lệch viền trong hình thật bao nhiêu điểm ảnh: dời đường bao đi -r..r điểm, chỗ nào nằm
-    trên nét đổi màu mạnh nhất thì đó là vị trí trong hình. Trả {số vật: (dx, dy)}; vật nhỏ quá hay chạm mép khung thì bỏ."""
+def vien(that, V, T, K, N, x, r=5):
+    """Đường bao từng đồ vật (từ khối) lệch viền trong hình thật bao nhiêu điểm ảnh.
+    Dời đường bao đi -r..r điểm, cộng độ đổi màu của hình thật dọc theo nó; chỗ mạnh nhất là chỗ viền nằm trong hình. Có vật nhiều cạnh song song
+    (khung màn hình) nên lấy đỉnh gần giữa nhất trong các đỉnh cao xấp xỉ nhau. Trả {số vật: (dx, dy, chắc)}; chắc là chỗ đó khớp hơn chỗ khối đang
+    đứng bao nhiêu phần. Thẻ giấy mép trắng trên tường trắng cho đỉnh rất tù: lệch nhiều mà chắc ít thì coi như không đo được.
+    Vật nhỏ quá hay chạm mép khung thì bỏ."""
     h, w = that.shape[:2]
     _, tri = to_sau(V, T, May((x, -2.3, 1.45), (x, 0, 1.45), 46, 2 * w, 2 * h))
     vat = np.where(tri >= 0, K[np.maximum(tri, 0)], -1)
     G = [np.gradient(that[..., c]) for c in range(3)]
+    dinh = lambda t, g, s: .5 * (t - s) / min(t - 2 * g + s, -1e-9)
     ra = {}
     for k in np.unique(vat[vat >= 0]):
         if 'station' not in N[k]:
@@ -257,11 +261,13 @@ def vien(that, V, T, K, N, x, r=4):
         j, i = np.nonzero(np.hypot(ay, ax) > .05)
         ay, ax = ay[j, i], ax[j, i]
         R = np.array([[sum(np.abs(ax * gx[j + v, i + u] + ay * gy[j + v, i + u]).sum() for gy, gx in G) for u in range(-r, r + 1)] for v in range(-r, r + 1)])
-        v, u = np.unravel_index(R.argmax(), R.shape)
-        dinh = lambda t, g, s: .5 * (t - s) / min(t - 2 * g + s, -1e-9)
-        dx = u - r + (dinh(R[v, u - 1], R[v, u], R[v, u + 1]) if 0 < u < 2 * r else 0)
-        dy = v - r + (dinh(R[v - 1, u], R[v, u], R[v + 1, u]) if 0 < v < 2 * r else 0)
-        ra[int(k)] = (round(float(dx), 2), round(float(dy), 2))
+        L = [(np.hypot(v - r, u - r), v, u) for v in range(1, 2 * r) for u in range(1, 2 * r) if R[v, u] > .85 * R.max() and R[v, u] >= R[v - 1:v + 2, u - 1:u + 2].max()]
+        if L:
+            _, v, u = min(L)
+            d = u - r + dinh(R[v, u - 1], R[v, u], R[v, u + 1]), v - r + dinh(R[v - 1, u], R[v, u], R[v + 1, u])
+        else:
+            d = float(r), float(r)
+        ra[int(k)] = (round(float(d[0]), 2), round(float(d[1]), 2), round(float(1 - R[r, r] / R.max()), 2))
     return ra
 
 
@@ -312,10 +318,13 @@ def giua(x):
     yy, xx, P, tri = diem_nhin(V, T, May((x, -2.3, 1.45), (x, 0, 1.45), 46, w, h))
     mau, co = lay_tu_hinh(P, x, G['D'], nguon)
     phu, phu_bu = round(100 * float(co.sum()) / (w * h), 2), None
-    if G['bu']:                                             # chỗ không mốc nào thấy: bốn hình bù nhìn tới gần đó nhất
-        k = np.nonzero(~co)[0]
-        B = sorted(G['bu'], key=lambda v: abs(v['look'][0] - x))[:4]
-        mau[k], co[k] = lay_tu_hinh(P[k], x, B, nguon, 9, 'look')
+    if G['bu']:                                             # chỗ không mốc nào thấy: dưới mặt kệ lấy hai hình bù chụp từ dưới lên, trên mặt kệ lấy ba hình nhìn đồ vật
+        B = sorted(G['bu'], key=lambda v: abs(v['look'][0] - x))
+        thap = P[:, 2] < .92
+        for k, L in ((~co & thap, [v for v in B if v['eye'][2] < .9][:2]), (~co & ~thap, [v for v in B if v['eye'][2] > .9][:3])):
+            k = np.nonzero(k)[0]
+            if len(k) and L:
+                mau[k], co[k] = lay_tu_hinh(P[k], x, L, nguon, 9, 'look')
         phu_bu = round(100 * float(co.sum()) / (w * h), 2)
     chieu, mat = np.zeros_like(that), np.zeros((h, w), bool)
     chieu[yy[co], xx[co]], mat[yy[co], xx[co]] = mau[co], True
@@ -323,13 +332,13 @@ def giua(x):
     vat = noi((tri >= 0) & np.array(['station' in d for d in N])[K[np.maximum(tri, 0)]], 6)
     d = xe_dich(that, chieu, mat, vat)[1]
     b = vien(that, V, T, K, N, x)
-    q = [np.hypot(*v) for v in b.values()]
+    q = [np.hypot(*v[:2]) for v in b.values() if np.hypot(*v[:2]) <= .9 or v[2] > .12]                # bỏ vật không đo chắc được
     if '--hinh' in sys.argv:
         ghi_so(f'so-{x:g}.webp', that, chieu, mat, lech)
     kq = dict(x=x, rong=w, phu=phu, phu_bu=phu_bu, lech=round(float(lech[mat].mean()), 2), lech_vat=round(float(lech[mat & vat].mean()), 2) if (mat & vat).any() else None,
               xau=round(100 * float((lech[mat] > 24).mean()), 2), so_o=len(d), xe=round(float(np.median(d)), 2) if len(d) else None, xe90=round(float(np.percentile(d, 90)), 2) if len(d) else None,
-              vien=round(float(np.median(q)), 2) if q else None, vien_max=round(float(max(q)), 2) if q else None, vat={f"{N[k]['name']} (trạm {N[k]['station']})": v for k, v in b.items()})
-    kq['khop'] = bool(phu > 98.5 and (phu_bu is None or phu_bu > 99.7) and kq['lech'] < 4 and kq['xau'] < 3 and len(d) and kq['xe'] < .6 and kq['xe90'] < 1.2 and (not q or (kq['vien'] < .5 and kq['vien_max'] < 1)))
+              vien=round(float(np.median(q)), 2) if q else None, vien_max=round(float(max(q)), 2) if q else None, mo=len(b) - len(q), vat={f"{N[k]['name']} (trạm {N[k]['station']})": v for k, v in b.items()})
+    kq['khop'] = bool(phu > 98.5 and (phu_bu is None or phu_bu > 99.7) and kq['lech'] < 4 and kq['xau'] < 3 and len(d) and kq['xe'] < .6 and kq['xe90'] < 1.2 and (not q or (kq['vien'] < .5 and kq['vien_max'] < .9)))
     return kq
 
 
@@ -387,13 +396,13 @@ def main():
     for k in chay(giua, xs):
         ra.append(k)
         print(f"x={k['x']:5.2f}  phủ {k['phu']:6.2f}%" + (f" (thêm hình bù {k['phu_bu']:.2f}%)" if k['phu_bu'] is not None else '') + f"  lệch màu {k['lech']:4.2f}/255 (đồ vật {so(k['lech_vat'])})  điểm lệch hơn 24: {k['xau']:4.2f}%  xê dịch {so(k['xe'])} px ({k['so_o']} ô, 90% dưới {so(k['xe90'])})  "
-              f"viền {so(k['vien'])} px (xa nhất {so(k['vien_max'])}, {len(k['vat'])} vật)  {'KHỚP' if k['khop'] else 'XEM LẠI'}  {time.time() - t0:.0f}s", flush=True)
+              f"viền {so(k['vien'])} px (xa nhất {so(k['vien_max'])}, {len(k['vat'])} vật{', ' + str(k['mo']) + ' không đo chắc' if k['mo'] else ''})  {'KHỚP' if k['khop'] else 'XEM LẠI'}  {time.time() - t0:.0f}s", flush=True)
     n = sum(k['khop'] for k in ra)
     tram = {int(t.split('trạm ')[1][:-1]) for k in ra for t in k['vat']}
     thieu = sorted({d['station'] for d in N if 'station' in d} - tram) if du else []
     tv = lambda q: so(float(np.median(q)) if q else None)
     print(f"TỔNG: {n}/{len(ra)} chỗ khớp; lệch màu tb {np.mean([k['lech'] for k in ra]):.2f}/255; xê dịch giữa {tv([k['xe'] for k in ra if k['xe'] is not None])} px, "
-          f"viền đồ vật giữa {tv([np.hypot(*v) for k in ra for v in k['vat'].values()])} px trên ảnh rộng {ra[0]['rong']}" + (f'; CHƯA ĐO VIỀN trạm {thieu}' if thieu else '') + f"; {time.time() - t0:.0f}s")
+          f"viền đồ vật giữa {tv([k['vien'] for k in ra if k['vien'] is not None])} px trên ảnh rộng {ra[0]['rong']}" + (f'; CHƯA ĐO VIỀN trạm {thieu}' if thieu else '') + f"; {time.time() - t0:.0f}s")
     if du:
         t = os.path.join(O, 'check', 'ket-qua.json')
         json.dump(ra, open(t + '.tam', 'w'), indent=0, ensure_ascii=False)

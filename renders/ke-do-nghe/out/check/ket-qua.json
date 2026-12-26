@@ -1,0 +1,408 @@
+[
+{
+"x": -1.15,
+"rong": 512,
+"phu": 100.0,
+"phu_bu": null,
+"lech": 2.26,
+"lech_vat": null,
+"xau": 0.19,
+"so_o": 39,
+"xe": 0.11,
+"xe90": 0.2,
+"vien": null,
+"vien_max": null,
+"mo": 0,
+"vat": {},
+"khop": true
+},
+{
+"x": -0.35,
+"rong": 512,
+"phu": 99.97,
+"phu_bu": null,
+"lech": 2.63,
+"lech_vat": 5.41,
+"xau": 0.38,
+"so_o": 38,
+"xe": 0.07,
+"xe90": 0.26,
+"vien": null,
+"vien_max": null,
+"mo": 0,
+"vat": {},
+"khop": true
+},
+{
+"x": 0.5,
+"rong": 512,
+"phu": 100.0,
+"phu_bu": null,
+"lech": 2.8,
+"lech_vat": 5.43,
+"xau": 0.73,
+"so_o": 42,
+"xe": 0.05,
+"xe90": 0.13,
+"vien": 0.01,
+"vien_max": 0.01,
+"mo": 0,
+"vat": {
+"tram-0 (trạm 0)": [
+0.01,
+-0.0,
+0.0
+]
+},
+"khop": true
+},
+{
+"x": 1.5,
+"rong": 512,
+"phu": 99.23,
+"phu_bu": null,
+"lech": 2.65,
+"lech_vat": 7.3,
+"xau": 0.7,
+"so_o": 28,
+"xe": 0.11,
+"xe90": 0.29,
+"vien": null,
+"vien_max": null,
+"mo": 0,
+"vat": {},
+"khop": true
+},
+{
+"x": 2.5,
+"rong": 512,
+"phu": 100.0,
+"phu_bu": null,
+"lech": 2.42,
+"lech_vat": 4.52,
+"xau": 0.37,
+"so_o": 26,
+"xe": 0.11,
+"xe90": 0.4,
+"vien": 0.13,
+"vien_max": 0.13,
+"mo": 0,
+"vat": {
+"tram-1 (trạm 1)": [
+0.1,
+-0.09,
+0.0
+]
+},
+"khop": true
+},
+{
+"x": 3.5,
+"rong": 512,
+"phu": 99.85,
+"phu_bu": null,
+"lech": 2.37,
+"lech_vat": 3.53,
+"xau": 0.32,
+"so_o": 25,
+"xe": 0.11,
+"xe90": 0.26,
+"vien": null,
+"vien_max": null,
+"mo": 0,
+"vat": {},
+"khop": true
+},
+{
+"x": 4.5,
+"rong": 512,
+"phu": 100.0,
+"phu_bu": null,
+"lech": 2.79,
+"lech_vat": 4.72,
+"xau": 0.5,
+"so_o": 30,
+"xe": 0.08,
+"xe90": 0.35,
+"vien": 0.25,
+"vien_max": 0.25,
+"mo": 0,
+"vat": {
+"tram-2 (trạm 2)": [
+-0.21,
+0.14,
+0.0
+]
+},
+"khop": true
+},
+{
+"x": 5.5,
+"rong": 512,
+"phu": 99.55,
+"phu_bu": null,
+"lech": 2.83,
+"lech_vat": 8.99,
+"xau": 0.52,
+"so_o": 27,
+"xe": 0.11,
+"xe90": 0.87,
+"vien": null,
+"vien_max": null,
+"mo": 0,
+"vat": {},
+"khop": true
+},
+{
+"x": 6.5,
+"rong": 512,
+"phu": 99.95,
+"phu_bu": null,
+"lech": 2.66,
+"lech_vat": 6.77,
+"xau": 0.66,
+"so_o": 33,
+"xe": 0.05,
+"xe90": 0.22,
+"vien": 0.11,
+"vien_max": 0.17,
+"mo": 0,
+"vat": {
+"man-hinh (trạm 3)": [
+0.14,
+-0.09,
+0.12
+],
+"tram-3 (trạm 3)": [
+-0.01,
+0.06,
+0.0
+]
+},
+"khop": true
+},
+{
+"x": 7.5,
+"rong": 512,
+"phu": 99.93,
+"phu_bu": null,
+"lech": 2.66,
+"lech_vat": 8.04,
+"xau": 0.77,
+"so_o": 24,
+"xe": 0.1,
+"xe90": 0.16,
+"vien": null,
+"vien_max": null,
+"mo": 0,
+"vat": {},
+"khop": true
+},
+{
+"x": 8.5,
+"rong": 512,
+"phu": 100.0,
+"phu_bu": null,
+"lech": 2.7,
+"lech_vat": 7.51,
+"xau": 0.95,
+"so_o": 27,
+"xe": 0.12,
+"xe90": 0.34,
+"vien": 0.17,
+"vien_max": 0.25,
+"mo": 1,
+"vat": {
+"phim-0 (trạm 4)": [
+0.14,
+-0.06,
+0.0
+],
+"phim-1 (trạm 4)": [
+0.08,
+0.15,
+0.0
+],
+"phim-2 (trạm 4)": [
+-0.11,
+0.23,
+0.0
+],
+"tram-4 (trạm 4)": [
+1.72,
+-0.67,
+0.1
+]
+},
+"khop": true
+},
+{
+"x": 9.5,
+"rong": 512,
+"phu": 99.62,
+"phu_bu": null,
+"lech": 3.07,
+"lech_vat": 10.36,
+"xau": 1.02,
+"so_o": 28,
+"xe": 0.09,
+"xe90": 0.26,
+"vien": 0.43,
+"vien_max": 0.53,
+"mo": 0,
+"vat": {
+"phim-1 (trạm 4)": [
+-0.1,
+0.32,
+0.0
+],
+"phim-2 (trạm 4)": [
+-0.06,
+0.53,
+0.0
+]
+},
+"khop": true
+},
+{
+"x": 10.5,
+"rong": 512,
+"phu": 100.0,
+"phu_bu": null,
+"lech": 3.01,
+"lech_vat": 6.81,
+"xau": 0.78,
+"so_o": 32,
+"xe": 0.05,
+"xe90": 0.34,
+"vien": 0.21,
+"vien_max": 0.21,
+"mo": 0,
+"vat": {
+"tram-5 (trạm 5)": [
+0.2,
+0.07,
+0.0
+]
+},
+"khop": true
+},
+{
+"x": 11.5,
+"rong": 512,
+"phu": 99.73,
+"phu_bu": null,
+"lech": 2.72,
+"lech_vat": 8.11,
+"xau": 0.71,
+"so_o": 25,
+"xe": 0.1,
+"xe90": 0.41,
+"vien": null,
+"vien_max": null,
+"mo": 0,
+"vat": {},
+"khop": true
+},
+{
+"x": 12.5,
+"rong": 512,
+"phu": 100.0,
+"phu_bu": null,
+"lech": 2.62,
+"lech_vat": 6.2,
+"xau": 0.51,
+"so_o": 26,
+"xe": 0.11,
+"xe90": 0.56,
+"vien": 0.37,
+"vien_max": 0.61,
+"mo": 0,
+"vat": {
+"dt-man (trạm 6)": [
+0.19,
+-0.58,
+0.01
+],
+"tram-6 (trạm 6)": [
+0.04,
+0.13,
+0.0
+]
+},
+"khop": true
+},
+{
+"x": 13.5,
+"rong": 512,
+"phu": 99.98,
+"phu_bu": null,
+"lech": 2.59,
+"lech_vat": 11.52,
+"xau": 0.51,
+"so_o": 19,
+"xe": 0.23,
+"xe90": 0.67,
+"vien": 0.29,
+"vien_max": 0.33,
+"mo": 0,
+"vat": {
+"ly (trạm 7)": [
+0.03,
+-0.33,
+0.0
+],
+"tram-7 (trạm 7)": [
+0.23,
+0.1,
+0.0
+]
+},
+"khop": true
+},
+{
+"x": 14.5,
+"rong": 512,
+"phu": 99.95,
+"phu_bu": null,
+"lech": 2.7,
+"lech_vat": 11.23,
+"xau": 0.78,
+"so_o": 24,
+"xe": 0.09,
+"xe90": 0.52,
+"vien": 0.22,
+"vien_max": 0.29,
+"mo": 0,
+"vat": {
+"ly (trạm 7)": [
+0.1,
+-0.27,
+0.0
+],
+"tram-7 (trạm 7)": [
+0.12,
+-0.08,
+0.0
+]
+},
+"khop": true
+},
+{
+"x": 15.4,
+"rong": 512,
+"phu": 99.85,
+"phu_bu": null,
+"lech": 2.62,
+"lech_vat": 16.29,
+"xau": 0.4,
+"so_o": 18,
+"xe": 0.06,
+"xe90": 0.14,
+"vien": null,
+"vien_max": null,
+"mo": 0,
+"vat": {},
+"khop": true
+}
+]
