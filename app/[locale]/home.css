@@ -72,31 +72,42 @@
   .board:not([data-flat]) .board-note p { font-size: clamp(16px, 4.1vw, 26px); }
 }
 
-/* ---- Hỷ Garden: kính mờ hơi nước */
-.glass { background: #1b2520; }
-.glass-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px 48px; padding: 40px var(--gut) 56px; }
-.glass-text { display: grid; gap: 14px; max-width: 640px; }
-.glass-intro { display: grid; gap: 10px; }
-.glass .btn { flex: none; }
-.glass-label { font-size: clamp(27px, 3vw, 46px); }
+/* ---- Hỷ Garden: cả nhà trên nền giấy, một ngày từ sáng tới tối */
+.house { background: var(--paper); }
+.house-text { display: grid; gap: 40px; padding: 40px var(--gut) 0; }
+.house-hello { display: grid; gap: 14px; max-width: 640px; }
+.house-hello .title { font-size: clamp(29px, 3.15vw, 56px); line-height: 1.1; }
+:lang(zh) .house-rest { display: inline-block; }
+.house-rooms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 32px 24px; margin: 0; padding: 0; list-style: none; }
+.house-rooms img { width: 100%; height: auto; margin-bottom: 12px; border-radius: 4px; }
+.house-rooms .subtitle { display: block; font-size: clamp(22px, 1.9vw, 30px); }
+.house-note { max-width: 34em; }
+.house .btn { margin: 24px var(--gut) 72px; }
 
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
-  .glass:not([data-flat]) .glass-foot { position: absolute; inset: auto 0 0; height: 100svh; padding-bottom: clamp(28px, 6svh, 64px); pointer-events: none; }
-  .glass:not([data-flat]) .glass-foot .btn { pointer-events: auto; }
-  .glass:not([data-flat]) .glass-text { width: min(46vw, 640px); }
-  .glass:not([data-flat]) .glass-text > * { grid-area: 1 / 1; align-self: end; }
-  /* Vế đầu của tiêu đề đã viết trên kính; trình đọc màn hình vẫn đọc đủ. */
-  .glass[data-ready] .glass-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .glass[data-ready] .glass-rest { display: inline-block; }
-  .glass[data-ready] .glass-rest::first-letter { text-transform: uppercase; }
-  .glass:not([data-flat]) .glass-note { font-size: clamp(19px, 1.6vw, 25px); line-height: 1.45; }
+  .house:not([data-flat]) { transition: color 0.4s linear; }
+  .house:not([data-flat]) .house-text { position: absolute; inset: 0 auto 0 var(--gut); display: block; width: min(28.5vw, 500px); padding: 0; }
+  .house:not([data-flat]) :is(.house-hello, .house-rooms li, .house-note) { position: absolute; inset: calc(var(--bar) + clamp(16px, 8svh, 96px)) 0 auto; }
+  .house:not([data-flat]) .house-rooms { display: contents; }
+  .house:not([data-flat]) .house-rooms img { display: none; }
+  .house:not([data-flat]) .house-rooms .subtitle { font-size: clamp(24px, 2.7vw, 44px); }
+  /* Ở sân máy đứng ngang tầm mắt, phía trên là giàn gỗ nên tên nằm dưới, trên nút. */
+  .house:not([data-flat]) .house-rooms li:last-child { inset: auto 0 calc(100lvh - 100svh + clamp(28px, 6svh, 64px) + 72px); }
+  .house:not([data-flat]) .house-note { font-size: clamp(19px, 1.75vw, 29px); line-height: 1.42; }
+  .house:not([data-flat]) .btn { position: absolute; left: var(--gut); bottom: calc(100lvh - 100svh + clamp(28px, 6svh, 64px)); margin: 0; }
 }
-@media (max-width: 760px) {
-  .glass-foot { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 22px; }
-  .glass:not([data-flat]) .glass-text { width: auto; }
-  .glass-intro { font-size: 15.5px; line-height: 1.5; }
-  .glass-foot .btn { width: 100%; }
+@media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (max-aspect-ratio: 4/5) {
+  .house:not([data-flat]) .house-text { inset: 0 var(--gut) auto; width: auto; height: calc(100svh - clamp(20px, 4svh, 40px) - 72px); }
+  .house:not([data-flat]) :is(.house-hello, .house-rooms li, .house-rooms li:last-child, .house-note) { inset: auto 0 0; }
+  .house:not([data-flat]) .house-hello { gap: 10px; font-size: 15.5px; line-height: 1.5; }
+  .house:not([data-flat]) .btn { bottom: calc(100lvh - 100svh + clamp(20px, 4svh, 40px)); }
 }
+@media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (max-width: 560px) { .house:not([data-flat]) .btn { right: var(--gut); } }
+/* Bản tĩnh: ngôi nhà ở trên, chữ và ảnh thật bốn góc ở dưới. */
+@media (prefers-reduced-motion: reduce), (max-height: 540px) { .house .stage-view { height: min(56vw, 100svh); min-height: 300px; } }
+.house[data-flat] .stage-view { height: min(56vw, 100svh); min-height: 300px; }
+@media (max-aspect-ratio: 4/5) { .house .stage-still { object-position: 50% 0; } .house[data-flat] .stage-view { height: 96vw; } }
+@media (max-aspect-ratio: 4/5) and (prefers-reduced-motion: reduce) { .house .stage-view { height: 96vw; } }
 
 /* ---- CocoDrama: phòng chiếu riêng */
 .room { background: #0b0705; }

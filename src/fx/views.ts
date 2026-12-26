@@ -1,4 +1,5 @@
 import { build, picture, type Program } from "./gl";
+import { bytes } from "./pack";
 import { dot, gaze, lens, minus, times, unit, type Mat4, type Vec3 } from "./space";
 
 // Không gian dựng bằng Blender, kiểu "khối thật, màu từ hình đã dựng": khối của cả căn phòng, bên ngoài phủ bằng những tấm hình Cycles
@@ -231,7 +232,7 @@ export type Views = Awaited<ReturnType<typeof views>>;
 export async function views(gl: WebGL2RenderingContext, { folder, pictures = "views", size, fillSize = size, set, layers = 1, main = 4, fill = 3, borrow = false, start, own, each = "c", kinds = ["static", "tv", "glass", "sky"] }: Options) {
   const [sheet, raw] = await Promise.all([
     fetch(`${folder}/canh.json`).then((answer) => answer.json() as Promise<Sheet>),
-    fetch(`${folder}/mesh.bin`).then((answer) => answer.arrayBuffer()),
+    bytes(`${folder}/mesh.bin`),
   ]);
   const program = build(gl, VERTEX, fragment(main, fill, layers, own, each)), depth = build(gl, VERTEX, BLANK);
 

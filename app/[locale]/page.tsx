@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Arrow } from "@/src/components/Arrow";
 import { CompanyDetails } from "@/src/components/CompanyDetails";
 import { FocusStage } from "@/src/components/home/FocusStage";
-import { GlassStage } from "@/src/components/home/GlassStage";
+import { HouseStage } from "@/src/components/home/HouseStage";
 import { LensStage } from "@/src/components/home/LensStage";
 import { RoomStage } from "@/src/components/home/RoomStage";
 import { SignStage } from "@/src/components/home/SignStage";
@@ -28,12 +28,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   );
 }
 
-/** Bốn góc Hỷ Garden nhìn qua kính, kèm vị trí tên góc trong nội dung và điểm phải giữ khi cắt ảnh. */
-const gardenViews = [
-  { name: 2, photo: "/fx/glass/front-yard.webp", hold: [0.5, 0.5] },
-  { name: 1, photo: "/fx/glass/coffee-workspace.webp", hold: [0.5, 0.5] },
-  { name: 3, photo: "/fx/glass/upstairs-workspace.webp", hold: [0.5, 0.5] },
-  { name: 0, photo: "/fx/glass/trieu-hy-office.webp", hold: [0.5, 0.5] },
+/** Bốn nơi trong nhà Hỷ Garden theo thứ tự máy đi qua: vị trí tên trong nội dung và ảnh thật. */
+const gardenRooms = [
+  { name: 1, photo: "/fx/glass/coffee-workspace.webp" },
+  { name: 0, photo: "/fx/glass/trieu-hy-office.webp" },
+  { name: 3, photo: "/fx/glass/upstairs-workspace.webp" },
+  { name: 2, photo: "/fx/glass/front-yard.webp" },
 ] as const;
 
 /** Phim và màn hình thật của CocoDrama: bản tiếng Việt cho trang tiếng Việt, bản quốc tế cho các tiếng còn lại. */
@@ -70,14 +70,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         photoAlt={t.home.overviewImage}
       />
       <StoryboardStage title={t.home.approachTitle} steps={t.home.approach} />
-      <GlassStage
+      <HouseStage
         eyebrow={t.home.hyGarden.eyebrow}
         title={t.home.hyGarden.title}
         description={t.home.hyGarden.description}
         note={t.home.hyGarden.note}
         cta={t.home.hyGarden.cta}
         href={`/${locale}/hy-garden`}
-        views={gardenViews.map(({ name, photo, hold }) => ({ label: t.home.hyGarden.labels[name], photo, hold }))}
+        rooms={gardenRooms.map(({ name, photo }) => ({ label: t.home.hyGarden.labels[name], photo }))}
       />
       <RoomStage {...t.home.cocodrama} {...(locale === "vi" ? cocoReel.vi : cocoReel.world)} href={`/${locale}/cocodrama`} />
       <SlateStage

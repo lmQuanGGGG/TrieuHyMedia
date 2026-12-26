@@ -1,4 +1,5 @@
 import { build, FILMIC, type Program } from "./gl";
+import { bytes } from "./pack";
 import type { Mat4, Vec3 } from "./space";
 
 // Phòng dựng bằng Blender, ánh sáng đã tính sẵn (Cycles) và cất theo từng nhóm đèn. Trang chỉ cộng các nhóm lại với cường độ tuỳ lúc,
@@ -13,13 +14,17 @@ type Matter = { ten: string; anh: number; mau: Vec3; bong: number; phat: Vec3; p
 /** Tệp `canh.json` do phần dựng Blender xuất ra. */
 type Sheet = {
   hop: { min: Vec3; max: Vec3 };
-  nhom: readonly { ten: string; dinh: number }[];
+  /** `nen`: ánh của nhóm đèn này trên nền trống quanh cảnh. */
+  nhom: readonly { ten: string; dinh: number; nen?: Vec3 }[];
   anh: readonly string[];
   vatlieu: readonly Matter[];
   bando: { co: number; tep: readonly string[] };
   mat: Shape;
   dinh: Shape;
   mon: readonly Item[];
+  /** Màu nền trống, và bảng giờ trong ngày → độ sáng từng nhóm đèn. Chỉ cảnh ngoài trời có. */
+  nenMau?: Vec3;
+  gio?: readonly { h: number; he: Readonly<Record<string, number>> }[];
 };
 
 export type Look = {
@@ -28,13 +33,19 @@ export type Look = {
   /** Độ sáng và màu của từng nhóm đèn, theo tên nhóm. Nhóm không nhắc tới thì tắt. */
   light: Readonly<Record<string, Vec3>>;
   exposure: number;
-  /** Dời một món (mét) hoặc co bề ngang của nó quanh trục giữa phòng. */
-  move?: (item: Item) => { shift?: Vec3; wide?: number } | undefined;
+  /** Dời một món (mét), co bề ngang của nó quanh trục giữa phòng, hoặc giấu hẳn. */
+  move?: (item: Item) => { shift?: Vec3; wide?: number; hide?: boolean } | undefined;
   /** Đặt các biến riêng của cảnh. */
   set?: (program: Program) => void;
 };
 
 const MOST = 8, KINDS = ["thuong", "man", "la", "kinh"] as const;
+type Options = {
+  /** Máy nhỏ: ảnh ánh sáng bớt một nửa mỗi chiều; cảnh có nhiều ảnh bề mặt thì ảnh bề mặt cũng vậy. */
+  small?: boolean;
+  /** Vẽ vào khung tuyến tính (frame.ts) để kính và tán lá pha màu đúng. Không bật thì vẽ thẳng lên canvas. */
+  soft?: boolean;
+};
 
 const VERTEX = `#version 300 es
 precision highp float;
@@ -80,7 +91,7 @@ void main() {
 }`;
 
 /** Cảnh tự viết hai hàm: `emit(uv)` là hình trên màn chiếu, `shine(...)` là phần bóng loáng đổi theo chỗ đứng (nướng sẵn không có). */
-const fragment = (own: string) => `#version 300 es
+const fragment = (own: string, soft: boolean, size: number) => `#version 300 es
 precision highp float;
 precision highp int;
 precision highp sampler2DArray;
@@ -92,7 +103,7 @@ uniform sampler2DArray uPaint, uLightMap;
 uniform sampler2D uMatter;
 uniform vec3 uTint[${MOST}], uEye;
 uniform float uPeak[${MOST}], uExposure;
-uniform int uCount, uKind;
+uniform int uCount, uKind, uTurnOf;
 uniform bool uFaces;
 out vec4 color;
 ${FILMIC}
@@ -105,7 +116,16 @@ void main() {
     return;
   }
   vec4 paint = matter.w < 0.0 ? vec4(1.0) : textureGrad(uPaint, vec3(vUv, matter.w), dx, dy);
-  if (uKind == 2 && paint.a < 0.5 - clamp((length(abs(dx) + abs(dy)) * 1024.0 - 1.0) * 0.05, 0.0, 0.2)) discard;
+  float cover = 1.0;
+${soft ? `
+  // Lá vẽ ba lượt: phần đặc có ghi chiều sâu, rồi pha phần mép và phần xa, sau cùng ghi chiều sâu chỗ lá dày để kính phía sau không đè lên.
+  if (uKind == 2) {
+    vec2 ex = dx * ${size.toFixed(1)}, ey = dy * ${size.toFixed(1)};
+    float far = 0.5 * log2(max(max(dot(ex, ex), dot(ey, ey)), 1e-6));
+    cover = mix(clamp((paint.a - 0.5) / max(fwidth(paint.a), 1e-3) + 0.5, 0.0, 1.0), paint.a, smoothstep(0.0, 1.5, far));
+    if (uTurnOf == 1 ? cover < 0.93 : uTurnOf == 2 ? cover >= 0.93 || cover < 0.02 : cover < 0.4) discard;
+  }` : `
+  if (uKind == 2 && paint.a < 0.5 - clamp((length(abs(dx) + abs(dy)) * ${size.toFixed(1)} - 1.0) * 0.05, 0.0, 0.2)) discard;`}
   vec3 light = vLight;
   if (uFaces) {
     light = vec3(0.0);
@@ -116,8 +136,14 @@ void main() {
   }
   vec3 base = paint.rgb * matter.rgb, own = glow.rgb * paint.rgb;
   if (glow.w >= 0.0) own *= uTint[int(glow.w + 0.5)];
-  vec3 c = (base * light + own + shine(vAt, normalize(vAt - uEye), normalize(vNormal), base, rest.y)) * uExposure;
-  color = vec4(develop(c) + grain(gl_FragCoord.xy) * 0.012, uKind == 3 ? rest.x : 1.0);
+  vec3 gleam = shine(vAt, normalize(vAt - uEye), normalize(vNormal), base, rest.y);
+${soft ? `
+  // Kính: phần trong pha theo độ đục, phần soi bóng thì cộng nguyên.
+  if (uKind == 3) cover = rest.x;
+  vec3 c = toLinear(develop((base * light + own + (uKind == 3 ? vec3(0.0) : gleam)) * uExposure)) * cover;
+  color = uKind == 3 ? vec4(c + toLinear(develop(gleam * uExposure)), cover) : vec4(c, cover);` : `
+  vec3 c = (base * light + own + gleam) * uExposure;
+  color = vec4(develop(c) + grain(gl_FragCoord.xy) * 0.012, uKind == 3 ? rest.x : cover);`}
 }`;
 
 const NUMBER = { i16: "SHORT", i8: "BYTE", u16: "UNSIGNED_SHORT", u8: "UNSIGNED_BYTE", f32: "FLOAT", u32: "UNSIGNED_INT" } as const;
@@ -128,30 +154,43 @@ async function fetched(path: string): Promise<Response> {
   return answer;
 }
 
-/** Nạp một phòng đã nướng sáng từ thư mục `folder`. `small`: máy nhỏ thì ảnh ánh sáng bớt một nửa mỗi chiều. */
-export async function baked(gl: WebGL2RenderingContext, folder: string, own: string, small = false) {
+/** Lượt vẽ: loại món, lượt của lá, có pha với thứ phía sau không, có ghi chiều sâu không. */
+type Turn = { kind: number; turn: number; blend: boolean; ink: boolean };
+const PLAIN: readonly Turn[] = [0, 1, 2, 3].map((kind) => ({ kind, turn: 0, blend: kind === 3, ink: true }));
+const SOFT: readonly Turn[] = [
+  { kind: 0, turn: 0, blend: false, ink: true }, { kind: 1, turn: 0, blend: false, ink: true },
+  { kind: 2, turn: 1, blend: false, ink: true }, { kind: 2, turn: 2, blend: true, ink: true }, { kind: 2, turn: 3, blend: false, ink: false },
+  { kind: 3, turn: 0, blend: true, ink: true },
+];
+
+/** Nạp một cảnh đã nướng sáng từ thư mục `folder`. */
+export async function baked(gl: WebGL2RenderingContext, folder: string, own: string, { small = false, soft = false }: Options = {}) {
   const sheet = (await (await fetched(`${folder}/canh.json`)).json()) as Sheet, groups = sheet.nhom, side = small ? sheet.bando.co / 2 : sheet.bando.co;
+  const size = small && sheet.anh.length > 8 ? 512 : 1024;
   const raw: ImageBitmapOptions = { colorSpaceConversion: "none", premultiplyAlpha: "none" };
+  const shrunk = (to: number): ImageBitmapOptions => ({ ...raw, resizeWidth: to, resizeHeight: to, resizeQuality: "high" });
   const image = async (name: string, options: ImageBitmapOptions = raw) => createImageBitmap(await (await fetched(`${folder}/${name}`)).blob(), options);
   const [faces, props, paints, lights] = await Promise.all([
-    fetched(`${folder}/${sheet.mat.tep}`).then((answer) => answer.arrayBuffer()),
-    fetched(`${folder}/${sheet.dinh.tep}`).then((answer) => answer.arrayBuffer()),
-    Promise.all(sheet.anh.map((name) => image(name))),
-    Promise.all(sheet.bando.tep.map((name) => image(name, small ? { ...raw, resizeWidth: side, resizeHeight: side, resizeQuality: "high" } : raw))),
+    bytes(`${folder}/${sheet.mat.tep}`),
+    bytes(`${folder}/${sheet.dinh.tep}`),
+    Promise.all(sheet.anh.map((name) => image(name, size < 1024 ? shrunk(size) : raw))),
+    Promise.all(sheet.bando.tep.map((name) => image(name, small ? shrunk(side) : raw))),
   ]);
-  const program = build(gl, VERTEX, fragment(own));
+  const program = build(gl, VERTEX, fragment(own, soft, size));
 
-  const stack = (images: readonly ImageBitmap[], size: number, format: number, painted: boolean) => {
+  const stack = async (images: readonly ImageBitmap[], wide: number, format: number, painted: boolean) => {
     const made = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, made);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, painted ? Math.log2(size) + 1 : 1, format, size, size, images.length);
-    images.forEach((picture, layer) => {
-      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, layer, size, size, 1, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, painted ? Math.log2(wide) + 1 : 1, format, wide, wide, images.length);
+    for (const [layer, picture] of images.entries()) {
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, layer, wide, wide, 1, gl.RGBA, gl.UNSIGNED_BYTE, picture);
       picture.close();
-    });
+      // Đưa từng tấm một, nhường lượt giữa hai tấm để trang đang cuộn không khựng.
+      await new Promise((done) => setTimeout(done));
+    }
     const wrap = painted ? gl.REPEAT : gl.CLAMP_TO_EDGE, sharp = painted && gl.getExtension("EXT_texture_filter_anisotropic");
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, wrap);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, wrap);
@@ -161,7 +200,7 @@ export async function baked(gl: WebGL2RenderingContext, folder: string, own: str
     if (sharp) gl.texParameterf(gl.TEXTURE_2D_ARRAY, sharp.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(sharp.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number));
     return made;
   };
-  const paint = stack(paints, 1024, gl.SRGB8_ALPHA8, true), light = stack(lights, side, gl.RGBA8, false);
+  const paint = await stack(paints, size, gl.SRGB8_ALPHA8, true), light = await stack(lights, side, gl.RGBA8, false);
 
   // Mỗi vật liệu một hàng ba ô: màu + số ảnh, màu tự phát + nhóm đèn, độ trong + độ bóng.
   const matter = gl.createTexture();
@@ -195,11 +234,12 @@ export async function baked(gl: WebGL2RenderingContext, folder: string, own: str
   };
   const shapes = { mat: shape(sheet.mat, faces), dinh: shape(sheet.dinh, props) };
   // Vẽ theo loại để ít đổi trạng thái; đồ kính vẽ sau cùng vì phải pha với thứ ở phía sau.
-  const order = KINDS.flatMap((kind, at) => sheet.mon.filter((item) => item.loai === kind).map((item) => ({ item, kind: at })));
+  const sorted = KINDS.map((kind) => sheet.mon.filter((item) => item.loai === kind));
   const peaks = new Float32Array(MOST), tints = new Float32Array(MOST * 3);
   groups.forEach(({ dinh }, k) => { peaks[k] = dinh; });
 
   return {
+    sheet,
     draw({ matrix, eye, light: lit, exposure, move, set }: Look) {
       program.use();
       groups.forEach(({ ten }, k) => tints.set(lit[ten] ?? [0, 0, 0], k * 3));
@@ -221,21 +261,26 @@ export async function baked(gl: WebGL2RenderingContext, folder: string, own: str
       gl.uniform1i(program.at("uCount"), groups.length);
       gl.uniform1f(program.at("uExposure"), exposure);
       gl.enable(gl.DEPTH_TEST);
-      for (const { item, kind } of order) {
-        const { shift = [0, 0, 0], wide = 1 } = move?.(item) ?? {};
-        gl.bindVertexArray(shapes[item.khoi]);
-        gl.uniform1i(program.at("uFaces"), item.khoi === "mat" ? 1 : 0);
+      gl.blendFunc(soft ? gl.ONE : gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      for (const { kind, turn, blend, ink } of soft ? SOFT : PLAIN) {
+        if (!sorted[kind].length) continue;
         gl.uniform1i(program.at("uKind"), kind);
-        gl.uniform3f(program.at("uShift"), shift[0], shift[1], shift[2]);
-        gl.uniform1f(program.at("uWide"), wide);
+        gl.uniform1i(program.at("uTurnOf"), turn);
         if (kind >= 2) gl.disable(gl.CULL_FACE);
         else gl.enable(gl.CULL_FACE);
-        if (kind === 3) {
-          gl.enable(gl.BLEND);
-          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-          gl.depthMask(false);
+        if (blend) gl.enable(gl.BLEND);
+        else gl.disable(gl.BLEND);
+        gl.depthMask(!blend);
+        gl.colorMask(ink, ink, ink, ink);
+        for (const item of sorted[kind]) {
+          const { shift = [0, 0, 0], wide = 1, hide = false } = move?.(item) ?? {};
+          if (hide) continue;
+          gl.bindVertexArray(shapes[item.khoi]);
+          gl.uniform1i(program.at("uFaces"), item.khoi === "mat" ? 1 : 0);
+          gl.uniform3f(program.at("uShift"), shift[0], shift[1], shift[2]);
+          gl.uniform1f(program.at("uWide"), wide);
+          gl.drawElements(gl.TRIANGLES, item.soChiSo, gl.UNSIGNED_INT, item.chiSoTu * 4);
         }
-        gl.drawElements(gl.TRIANGLES, item.soChiSo, gl.UNSIGNED_INT, item.chiSoTu * 4);
       }
       gl.depthMask(true);
       gl.disable(gl.BLEND);

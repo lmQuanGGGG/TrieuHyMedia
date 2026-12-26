@@ -1,0 +1,66 @@
+"use client";
+
+import Link from "next/link";
+import { Arrow } from "@/src/components/Arrow";
+import { DUSK, HELLO, NIGHT, STOPS } from "@/src/fx/house/beats";
+import type { Frame } from "@/src/fx/stage";
+import { useStage } from "@/src/fx/useStage";
+
+const make = () => import("@/src/fx/house/scene").then((module) => module.default);
+
+type Props = {
+  eyebrow: string;
+  title: string;
+  description: string;
+  note: string;
+  cta: string;
+  href: string;
+  /** Bốn nơi theo đúng thứ tự máy đi qua, kèm ảnh thật cho bản không chuyển động. */
+  rooms: readonly { label: string; photo: string }[];
+};
+
+/** Hỷ Garden: cả nhà thu lại trên nền giấy, mái nhấc lên để nhìn vào từng phòng, trời đi từ sáng tới tối. */
+export function HouseStage({ eyebrow, title, description, note, cta, href, rooms }: Props) {
+  const [name, rest] = title.split(" — ");
+  const root = useStage<undefined>({
+    make,
+    data: undefined,
+    onFrame: ({ p }: Frame) => {
+      const tone = p > DUSK ? "dark" : "light", section = root.current;
+      if (!section || section.dataset.tone === tone) return;
+      section.dataset.tone = tone;
+      section.classList.toggle("dark", tone === "dark");
+    },
+  });
+
+  return (
+    <section ref={root} className="stage house" data-tone="light" style={{ "--travel": 640 }}>
+      <div className="stage-pin">
+        <div className="stage-view" data-stage-view>
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/house/v1/mo-doc.webp" />
+            <img className="stage-still" src="/fx/house/v1/mo.webp" alt="" loading="lazy" />
+          </picture>
+        </div>
+        <div className="house-text">
+          <div className="house-hello" data-cue={`-1 ${HELLO} 0.04`} style={{ "--on": 1 }}>
+            <p className="small">{eyebrow}</p>
+            <h2 className="title">{name} — <span className="house-rest">{rest}</span></h2>
+            <p>{description}</p>
+          </div>
+          <ul className="house-rooms">
+            {rooms.map(({ label, photo }, i) => (
+              <li key={label} data-cue={`${STOPS[i][0]} ${STOPS[i][1]} 0.025`}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- ảnh chỉ hiện ở bản không chuyển động, trình duyệt không tải khi đang ẩn */}
+                <img src={photo} alt="" width={1448} height={1086} loading="lazy" />
+                <span className="subtitle">{label}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="house-note" data-cue={`${NIGHT} 2 0.03`}>{note}</p>
+        </div>
+        <Link href={href} className="btn">{cta}<Arrow /></Link>
+      </div>
+    </section>
+  );
+}

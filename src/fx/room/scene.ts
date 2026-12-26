@@ -114,7 +114,7 @@ const WALK_TALL = path([
 
 const RoomScene: Make<RoomData> = async (canvas, data) => {
   const gl = open(canvas), first = await picture(data.film);
-  const [room, halo] = [await baked(gl, "/fx/room/v1", OWN, Math.min(window.innerWidth, window.innerHeight) < 600), build(gl, FULL, HALO)], full = sheet(gl);
+  const [room, halo] = [await baked(gl, "/fx/room/v1", OWN, { small: Math.min(window.innerWidth, window.innerHeight) < 600 }), build(gl, FULL, HALO)], full = sheet(gl);
   const load = (image: HTMLImageElement): Reel => ({ made: texture(gl, image, { flip: false }), glow: glowOf(image) });
   const film = load(first), screens: Reel[] = data.screens.map(() => film);
   let width = 1, height = 1, dead = false;
