@@ -99,7 +99,7 @@ def viec(a):
 
 
 G = {}
-ich = lambda q: np.minimum(q, .7) / .7                                                   # tốt quá .7 thì khỏi cần hơn
+ich = lambda q: np.where(q > 0, np.minimum(q, .7) / .7, -2.)                               # tốt quá .7 thì khỏi cần hơn; khe trống lộ hơn vệt sáng lệch nhiều nên trừ nặng
 
 
 def main():
@@ -205,7 +205,7 @@ def main():
             while U2:
                 loi = {n: (w * np.maximum(ich(np.maximum(u, hien)) - ich(hien), 0)).sum() for n, u in U2.items()}
                 n = max(loi, key=loi.get)
-                if loi[n] < (.35 if n.startswith('fill') else .5):
+                if loi[n] < .5:
                     break
                 hien = np.maximum(hien, U2.pop(n))
                 lay.append(n)
@@ -222,7 +222,7 @@ def main():
                 while con:
                     loi = {n: (w * np.maximum(ich(np.maximum(day[n][ii], hien)) - ich(hien), 0)).sum() for n in con}
                     n = max(loi, key=loi.get)
-                    if loi[n] < .08:
+                    if loi[n] < .12:
                         break
                     hien = np.maximum(hien, day[n][ii])
                     dung.append(n)

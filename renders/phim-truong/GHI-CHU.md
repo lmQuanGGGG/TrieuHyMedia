@@ -36,7 +36,7 @@ Giữa hai mốc luôn có chỗ hai mốc hai bên không thấy (sau lưng gh�
 - `views/d-04-s3.webp` là góc `d-04` ở trạng thái ba đèn đầu đang sáng (`s0` chỉ có ánh nền, `s5` đủ cả năm). Trong `views.json` chúng nằm ở `files` và `extra` của góc đó; `layers` vẫn chỉ gồm a và b như đề.
 - `segments.d[i]` và `segments.m[i]` là công thức của đoạn từ mốc i sang mốc i+1: `use` liệt kê hình và lớp cần cộng, hai mốc hai bên đứng đầu, rồi tới hình vá theo thứ tự đáng dùng. Mọi hình trong một đoạn đều đúng một trạng thái đèn (`lamps`), nên khỏi phải tính chuyện đèn khi trộn.
 
-Phần này không bắt buộc. Chỉ dùng a, b của hai mốc thì trang vẫn chạy, nhưng đoạn tệ nhất (chấm trên 100, xét cả chỗ trống, độ nét và hướng nhìn) chỉ được 88 ở khung ngang và 61 ở khung dọc, đều là đoạn 10 lùi về 11; theo `segments` thì đoạn tệ nhất được 98 và 97.
+Phần này không bắt buộc. Chỉ dùng a, b của hai mốc thì trang vẫn chạy, nhưng đoạn tệ nhất (chấm trên 100, xét độ nét, hướng nhìn, và trừ nặng chỗ trống không hình nào thấy) chỉ được 44 ở khung ngang và 32 ở khung dọc, đều là đoạn 06 sang 07 vì máy lướt sát lưng máy quay phim; theo `segments` thì đoạn tệ nhất được 98 và 97.
 
 Cách trộn mà `out/check.py` đang dùng (hàm `lay_tu_hinh`, chép sang mã tô bóng được):
 
@@ -85,7 +85,7 @@ Khung dọc: máy lùi hơn khung ngang và chúi xuống, vật chính nằm qu
 - **Đèn 4** có lưới tổ ong nên sáng gom vào ghế, ít tràn ra sàn.
 - **Khối giao** rút gọn từ 590 nghìn tam giác xuống 122 nghìn với sai lệch cho phép 0,7 mm (đồ trên trần 1,1 mm). Đồ lặp lại (lá cây, ghế cong) dùng chung lưới.
 - **Chỉ có trong hình**: dấu chữ T, băng keo cũ, chữ và vạch trên máy quay, thẻ nhớ, tua thảm (cao 5 mm so với sàn, dày hơn 4 mm một chút nhưng nằm sát mặt).
-- **12 hình bù** chọn bằng máy (`ma/chon_bu.py`): ba tấm đặt sẵn ở sau phông, sau xe, gầm bàn như đề; chín tấm còn lại lần lượt lấy chỗ làm màn hình tốt lên nhiều nhất dọc cả hai đường máy. Bảy tấm chúc xuống sàn, vì khung dọc nhìn sàn sát chân rất nhiều; hai tấm chụp lưng máy quay phim, chỗ đường máy lướt qua gần nhất.
+- **12 hình bù** chọn bằng máy (`ma/chon_bu.py`): ba tấm đặt sẵn ở sau phông, sau xe, gầm bàn như đề; chín tấm còn lại lần lượt lấy chỗ làm màn hình tốt lên nhiều nhất dọc cả hai đường máy. Sáu tấm chúc xuống sàn, vì khung dọc nhìn sàn sát chân rất nhiều; hai tấm chụp lưng máy quay phim, chỗ đường máy lướt qua gần nhất; một tấm nhìn góc trò chuyện và tường trái.
 - Sàn mài và kim loại bóng đổi vệt sáng theo góc nhìn, hình chiếu không thể theo kịp hoàn toàn. Độ nhám sàn được giữ cao để vệt đổi chậm.
 
 ## Chạy lại
