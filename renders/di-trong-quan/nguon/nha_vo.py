@@ -69,7 +69,14 @@ def ma(x0,x1,y0,y1,z0,z1,m,uv=1.,bo='',do=1.):
 # ------------------------------------------------ dat va san truoc
 def san_ngoai(C):
     """San go keo ra Y=-16, loi da, bon cay, vien."""
-    C.them('san-go',[tz(0,-4.72,3.1,-16.5,-4.8,1,'san-go',1.96)])
+    C.them('san-go-khoi',[tz(0,-4.72,3.1,-16.5,-4.8,1,'san-go',1.96)],ve=False); r=np.random.default_rng(12); V=[]; b=.143; n=int(round(11.7/b)); b=11.7/n      # vẽ từng thanh ván hở khe 5 mm; khối giao là mặt phẳng ngang mặt ván
+    for i in range(n):
+        x=-4.72-r.uniform(0,2.4); y=-16.5+i*b
+        while x<3.1:
+            e=x+r.uniform(2.2,3.6); a0,a1=max(x,-4.72),min(e,3.1)
+            if a1-a0>.05: p=hop(a0+.0012,a1-.0012,y+.0025,y+b-.0025,-.024,-r.uniform(0,.0012),'van-san-go',r=.0028,go=0,uv=1.1,lech=(r.uniform(),r.uniform()),bo='-z'); p.sac=np.full(len(p.V),r.uniform()); V.append(p)
+            x=e
+    C.them('san-go',V,xuat=False); C.them('san-go-day',[tz(-.026,-4.72,3.1,-16.5,-4.8,1,'nhua-den',1.)],xuat=False)
     P=[tz(-.03,-4.1,4.75,-3.4,-1.5,1,'da-lat',1.8,lo=[(1.93,2.67,-2.07,-1.5)]),tz(-.03,-3.3,4.75,-4.8,-3.4,1,'da-lat',1.8),tz(-.03,3.1,4.75,-16.5,-4.8,1,'da-lat',1.8),tz(-.03,1.05,4.75,-1.5,-.62,1,'da-lat',1.8,lo=[(1.93,2.67,-1.5,-1.33)]),tz(-.03,5.75,9.,-16.5,-.62,1,'da-lat',1.8)]; C.them('loi-da',P)
     B=[tz(-.05,-9,-3.3,-4.8,-3.4,1,'dat-vuon',1.7),tz(-.05,-9,-4.1,-3.4,-1.6,1,'dat-vuon',1.7),tz(-.05,-6.3,-4.7,-16.5,-4.8,1,'dat-vuon',1.7),tz(-.05,4.85,5.75,-16.5,-.62,1,'dat-vuon',1.7),tz(-.06,1.93,2.67,-2.07,-1.33,1,'dat-vuon',1.7)]; C.them('dat-vuon',B)
     v=[hop(-4.78,-4.72,-16.5,-4.8,-.12,.004,'go-vien',r=.006,go=1,chia=.8,bo='-z'),hop(-4.78,3.1,-4.80,-4.74,-.12,.004,'go-vien',r=.006,go=0,chia=.8,bo='-z'),hop(3.1,3.16,-16.5,-4.74,-.12,.004,'go-vien',r=.006,go=1,chia=.8,bo='-z')]

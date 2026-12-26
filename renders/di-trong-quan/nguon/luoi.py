@@ -5,17 +5,19 @@ import numpy as np, math
 CHIA=0.25   # canh dai hon muc nay thi chia nho
 
 class Phan:
-    """sac: thuoc tinh tuy chon theo dinh (0..1), vd sac rieng cua tung la."""
-    def __init__(s,V,N,U,T,m,sac=None):
+    """sac: thuoc tinh tuy chon theo dinh (0..1), vd sac rieng cua tung la.
+    nhe: ban nhe de xuat khoi: None = tu giam luoi luc xuat, 'y' = xuat y nguyen, hoac (V,T)."""
+    def __init__(s,V,N,U,T,m,sac=None,nhe=None):
         s.V=np.asarray(V,float).reshape(-1,3); s.N=np.asarray(N,float).reshape(-1,3)
         s.U=np.asarray(U,float).reshape(-1,2) if U is not None and len(U) else np.zeros((len(s.V),2))
-        s.T=np.asarray(T,int).reshape(-1,3); s.m=m; s.sac=None if sac is None else np.broadcast_to(np.asarray(sac,float),(len(s.V),)).copy()
-    def chep(s): return Phan(s.V.copy(),s.N.copy(),s.U.copy(),s.T.copy(),s.m,s.sac)
+        s.T=np.asarray(T,int).reshape(-1,3); s.m=m; s.nhe=nhe; s.sac=None if sac is None else np.broadcast_to(np.asarray(sac,float),(len(s.V),)).copy()
+    def chep(s): return Phan(s.V.copy(),s.N.copy(),s.U.copy(),s.T.copy(),s.m,s.sac,s.nhe)
     def bien(s,M):
         M=np.asarray(M,float); A=M[:3,:3]
         V=s.V@A.T+M[:3,3]; N=s.N@np.linalg.inv(A); N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9)
         T=s.T if np.linalg.det(A)>0 else s.T[:,::-1]
-        return Phan(V,N,s.U.copy(),T.copy(),s.m,s.sac)
+        nh=s.nhe if s.nhe is None or isinstance(s.nhe,str) else (s.nhe[0]@A.T+M[:3,3],s.nhe[1] if np.linalg.det(A)>0 else s.nhe[1][:,::-1])
+        return Phan(V,N,s.U.copy(),T.copy(),s.m,s.sac,nh)
     def son(s,m): p=s.chep(); p.m=m; return p
 
 def gop(ds):
@@ -63,6 +65,28 @@ def luoi_o(nu,nv,o=0):
     b=a+1; c=a+nu+1; d=c+1
     return np.stack([np.stack([a,b,d],1),np.stack([a,d,c],1)],1).reshape(-1,3)
 
+# ---------- rut gon cho ban nhe
+def rut(P,sai,kin=False):
+    """Douglas-Peucker: chi so cac diem giu lai de duong gay lech duoi `sai`."""
+    P=np.asarray(P,float); n=len(P)
+    if kin:
+        a=int(np.argmax(np.linalg.norm(P-P[0],axis=1))); A=rut(P[:a+1],sai); B=rut(np.concatenate([P[a:],P[:1]]),sai); return list(A[:-1])+[a+i for i in B[:-1]]
+    giu={0,n-1}; ds=[(0,n-1)]
+    while ds:
+        a,b=ds.pop()
+        if b-a<2: continue
+        d=P[b]-P[a]; L=np.linalg.norm(d); Q=P[a+1:b]-P[a]; e=np.linalg.norm(Q-np.outer(np.clip(Q@d/max(L*L,1e-18),0,1),d),axis=1); k=int(np.argmax(e))
+        if e[k]>sai: k+=a+1; giu.add(k); ds+=[(a,k),(k,b)]
+    return sorted(giu)
+def canh_tron(r,sai,it,nhieu_):
+    """So canh da giac thay cho duong tron ban kinh r de lech duoi `sai`."""
+    return int(np.clip(math.ceil(math.pi/math.acos(max(-1.,1-min(sai/max(r,1e-6),1.9)))),it,nhieu_))
+def _hop_nhe(lo,hi,bo):
+    V=np.array([[(lo,hi)[i][0],(lo,hi)[j][1],(lo,hi)[k][2]] for i in(0,1) for j in(0,1) for k in(0,1)]); F={'-x':(0,1,3,2),'+x':(4,6,7,5),'-y':(0,4,5,1),'+y':(2,3,7,6),'-z':(0,2,6,4),'+z':(1,5,7,3)}; T=[]
+    for t,(a,b,c,d) in F.items():
+        if t not in bo: T+=[(a,b,c),(a,c,d)]
+    return V,np.array(T).reshape(-1,3)
+
 # ---------- hop co vat
 TEN={'-x':(0,0),'+x':(0,1),'-y':(1,0),'+y':(1,1),'-z':(2,0),'+z':(2,1)}
 def hop(x0,x1,y0,y1,z0,z1,m,r=.003,chia=CHIA,uv=1.,bo='',go=None,lech=None):
@@ -106,7 +130,7 @@ def hop(x0,x1,y0,y1,z0,z1,m,r=.003,chia=CHIA,uv=1.,bo='',go=None,lech=None):
                     a=vien[t[0]][(1,hy)][-1 if hz else 0]; b=vien[t[1]][(0,hx)][-1 if hz else 0]; c=vien[t[2]][(0,hx)][-1 if hy else 0]
                     T.append(np.array([[a,b,c]]))
     V=np.concatenate(V);N=np.concatenate(N);U=np.concatenate(U);T=np.concatenate(T)
-    return Phan(V,N,U,sua_chieu(V,N,T),m)
+    return Phan(V,N,U,sua_chieu(V,N,T),m,None,_hop_nhe(lo,hi,bo))
 def hopt(cx,cy,cz,w,d,h,m,**k): return hop(cx-w/2,cx+w/2,cy-d/2,cy+d/2,cz-h/2,cz+h/2,m,**k)
 
 # ---------- hop bo tron (nem, dem, vai boc)
@@ -167,8 +191,22 @@ def ho_so(pts,vat=.002,goc=30,dau=None,cuoi=None):
         else:
             n=n0+n1; n/=np.linalg.norm(n); ra.append((*P[i],*n))
     ra.append((*P[-1],*(seg[-1][1] if cuoi is None else cuoi))); return ra
-def xoay(pts,n,m,vat=.002,goc=30,uv=0.,tho=None,pha=0.,kin=True,cung=(0,360)):
-    """Vat tron xoay. pts di tu duoi len theo mat ngoai thi phap tuyen huong ra. uv=0: khong can uv."""
+def xoay(pts,n,m,vat=.002,goc=30,uv=0.,tho=None,pha=0.,kin=True,cung=(0,360),nhe=None):
+    """Vat tron xoay. pts di tu duoi len theo mat ngoai thi phap tuyen huong ra. uv=0: khong can uv.
+    n la so canh toi thieu; ban dung hinh tu tang canh theo ban kinh, ban xuat rut con vua du."""
+    if tho is None:
+        rm=max(p[0] for p in pts); tron=abs(cung[1]-cung[0])/360.; Q=np.array([(p[0],0.,p[1]) for p in pts],float); Q=Q[rut(Q,.0012)]; k=max(3,int(math.ceil(canh_tron(rm,.0022,5,40)*tron))); A=np.radians(np.linspace(cung[0],cung[1],k+1)); f=2/(1+math.cos(math.radians(abs(cung[1]-cung[0]))/k/2)) if tron>.99 else 1.; Vn=[];Tn=[];h_=[]
+        if tron>.99: A=A[:-1]
+        kk=len(A)
+        for r,_,z in Q:
+            if r<1e-6 and tron>.99: h_.append([len(Vn)]*kk); Vn.append((0,0,z))
+            else: h_.append(list(range(len(Vn),len(Vn)+kk))); Vn+=[(r*f*math.cos(a),r*f*math.sin(a),z) for a in A]
+        for i in range(len(Q)-1):
+            for j in range(kk if tron>.99 else kk-1):
+                j2=(j+1)%kk; a,b,c,d=h_[i][j],h_[i][j2],h_[i+1][j2],h_[i+1][j]
+                if a!=b: Tn.append((a,b,c))
+                if c!=d: Tn.append((a,c,d))
+        nhe=(np.array(Vn),np.array(Tn).reshape(-1,3)); n=max(n,int(math.ceil(canh_tron(rm,.00035,10,84)*tron)))
     H=tho if tho is not None else ho_so(pts,vat,goc); day=abs(cung[1]-cung[0])>=359.9
     nc=n if (day and not uv) else n+1
     A=np.radians(np.linspace(cung[0],cung[1],n+1)[:nc]+pha); V=[];N=[];U=[];T=[];hang=[];L=0
@@ -187,7 +225,7 @@ def xoay(pts,n,m,vat=.002,goc=30,uv=0.,tho=None,pha=0.,kin=True,cung=(0,360)):
             k2=(k+1)%nc if day and nc==n else k+1
             if a[k]!=a[k2]: T.append((a[k],a[k2],b[k2]))
             if b[k]!=b[k2]: T.append((a[k],b[k2],b[k]))
-    V=np.array(V);N=np.array(N); return Phan(V,N,U,sua_chieu(V,N,np.array(T)),m)
+    V=np.array(V);N=np.array(N); return Phan(V,N,U,sua_chieu(V,N,np.array(T)),m,None,nhe)
 def tru(x,y,z0,z1,r,m,n=16,r2=None,vat=.002,nap='tren duoi',uv=0.):
     r2=r if r2 is None else r2; p=[]
     if 'duoi' in nap: p.append((0,z0))
@@ -205,9 +243,13 @@ def muot(P,k=6,kin=False):
             ra.append(.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t**3))
     if not kin: ra.append(P[-1])
     return np.array(ra)
-def ong(P,r,m,n=6,nap=True,uv=0.,kin=False,len_=None,det=None,pha=0.):
+def ong(P,r,m,n=6,nap=True,uv=0.,kin=False,len_=None,det=None,pha=0.,_nhe=True):
     """Ong tron (hoac det: (rong,day)) quet theo duong P. r: so hoac mang theo diem."""
-    P=np.asarray(P,float); K=len(P); r=np.broadcast_to(np.asarray(r,float),(K,)) if det is None else np.ones(K)
+    P=np.asarray(P,float); K=len(P); r=np.broadcast_to(np.asarray(r,float),(K,)) if det is None else np.ones(K); rm=float(r.max()) if det is None else max(det)/2; nhe=None
+    if _nhe:
+        i=rut(np.concatenate([P,r[:,None]],1) if det is None else P,min(.0018,max(.0006,rm*.30)),kin); a=canh_tron(rm,.0022,3 if rm<.0035 else 4,24)
+        if len(i)>=(3 if kin else 2): g=2/(1+math.cos(math.pi/a)); q=ong(P[i],r[i]*g if det is None else r[i],m,a,nap and rm>.004,0.,kin,len_,None if det is None else (det[0]*g,det[1]*g),pha,_nhe=False); nhe=(q.V,q.T)
+        n=max(n,canh_tron(rm,.0004,6,48))
     tg=np.zeros_like(P)
     for i in range(K):
         a=P[(i+1)%K] if kin or i<K-1 else P[i]; b=P[(i-1)%K] if kin or i>0 else P[i]; tg[i]=chuan(a-b)
@@ -230,9 +272,18 @@ def ong(P,r,m,n=6,nap=True,uv=0.,kin=False,len_=None,det=None,pha=0.):
             k2=(k+1)%nc if nc==n else k+1; a=i*nc+k;b=i*nc+k2;c=((i+1)%K)*nc+k2;d=((i+1)%K)*nc+k; T+=[(a,b,c),(a,c,d)]
     if nap and not kin:
         for i,s in((0,-1),(K-1,1)):
-            o=len(V); V.append(P[i]+tg[i]*s*r[i]*.35);N.append(tg[i]*s);U.append(U[i*nc])
+            o=len(V); V.append(P[i]+tg[i]*s*(r[i]*.35 if det is None else min(det)*.12));N.append(tg[i]*s);U.append(U[i*nc])
             for k in range(n): T.append((o,i*nc+k,i*nc+((k+1)%nc if nc==n else k+1)))
-    V=np.array(V);N=np.array(N); return Phan(V,N,U,sua_chieu(V,N,np.array(T)),m)
+    V=np.array(V);N=np.array(N); return Phan(V,N,U,sua_chieu(V,N,np.array(T)),m,None,nhe)
+def quet(P,rong,day,m,n=20,mu=2.7,len_=(0,0,1),uv=0.,tu=1.,den=1.,_nhe=True):
+    """Quet tiet dien chu nhat bo tron (sieu elip bac mu) theo duong P: rong theo phuong ngang, day theo phuong len_. rong, day: so hoac mang.
+    tu, den: co thu o hai dau (de dau bo tron), 0 = nhon tron."""
+    P=np.asarray(P,float); K=len(P); W=np.broadcast_to(np.asarray(rong,float),(K,)).copy(); H=np.broadcast_to(np.asarray(day,float),(K,)).copy(); nhe=None
+    if _nhe:
+        i=rut(np.c_[P,W/2,H/2],.0016); q=quet(P[i],W[i],H[i],m,8 if W.max()>.02 else 6,mu,len_,0.,_nhe=False); nhe=(q.V,q.T)
+        e=min(H.min(),W.min())*.5; tg0,tg1=chuan(P[1]-P[0]),chuan(P[-1]-P[-2]); g=np.linspace(0,math.pi/2,5)[1:]; a=[(P[0]-tg0*e*math.sin(t)*.9,max(.02,math.cos(t))) for t in g[::-1]]; b=[(P[-1]+tg1*e*math.sin(t)*.9,max(.02,math.cos(t))) for t in g]; k=lambda q,W0:W0-2*e*(1-q)*.95; W=np.concatenate([[k(c,W[0]) for _,c in a],W,[k(c,W[-1]) for _,c in b]]); H=np.concatenate([[k(c,H[0]) for _,c in a],H,[k(c,H[-1]) for _,c in b]]); P=np.concatenate([[p for p,_ in a],P,[p for p,_ in b]]); K=len(P)
+    tg=np.gradient(P,axis=0); tg/=np.maximum(np.linalg.norm(tg,axis=1,keepdims=True),1e-12); u=np.cross(tg,np.asarray(len_,float)); u/=np.maximum(np.linalg.norm(u,axis=1,keepdims=True),1e-12); w=np.cross(u,tg); nc=n+1; A=np.linspace(0,2*math.pi,nc)+(math.pi/n if n<=8 else 0); c,s_=np.cos(A),np.sin(A); X=np.sign(c)*np.abs(c)**(2/mu); Y=np.sign(s_)*np.abs(s_)**(2/mu)
+    V=P[:,None]+u[:,None]*(X[None]*W[:,None]/2)[...,None]+w[:,None]*(Y[None]*H[:,None]/2)[...,None]; nx=np.sign(c)*np.abs(c)**(2-2/mu); ny=np.sign(s_)*np.abs(s_)**(2-2/mu); N=u[:,None]*(nx[None]/np.maximum(W,1e-6)[:,None])[...,None]+w[:,None]*(ny[None]/np.maximum(H,1e-6)[:,None])[...,None]; dW=np.gradient(W/2,np.arange(K)); L=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]); N/=np.maximum(np.linalg.norm(N,axis=2,keepdims=True),1e-12); ds=np.maximum(np.gradient(L),1e-9); N=N-tg[:,None]*np.clip(dW/ds,-3,3)[:,None,None]; N/=np.maximum(np.linalg.norm(N,axis=2,keepdims=True),1e-12); T=luoi_o(n,K-1); o=K*nc; V=np.concatenate([V.reshape(-1,3),P[:1],P[-1:]]); N=np.concatenate([N.reshape(-1,3),-tg[:1],tg[-1:]]); T=np.concatenate([T,[(o,i,i+1) for i in range(n)],[(o+1,(K-1)*nc+i,(K-1)*nc+i+1) for i in range(n)]]); cv=np.concatenate([[0],np.cumsum(np.hypot(np.diff(X)*W.max()/2,np.diff(Y)*H.max()/2))]); U=np.stack([np.tile(cv,K),np.repeat(L,nc)],1)/uv if uv else np.zeros((K*nc,2)); return Phan(V,N,np.concatenate([U,U[:1],U[-1:]]),sua_chieu(V,N,T),m,None,nhe)
 def thanh(a,b,r,m,n=6,chia=CHIA,r2=None,**k):
     a=np.array(a,float);b=np.array(b,float);q=max(1,int(math.ceil(np.linalg.norm(b-a)/chia-1e-6))); t=np.linspace(0,1,q+1)[:,None]
     return ong(a+(b-a)*t,r if r2 is None else r+(r2-r)*t[:,0],m,n=n,**k)
@@ -288,7 +339,7 @@ def bo_goc(w,d,r,seg=4):
     return np.array(P)
 def dun(poly,z0,z1,m,vat=.003,uv=1.,bo='',go=1,chia=None,m_canh=None):
     """Dun da giac loi theo Z, mep vat. Mat tren/duoi dung quat tu tam."""
-    P=np.asarray(poly,float); 
+    P=np.asarray(poly,float); G=P[rut(P,.0012,True)]; k_=len(G); Vn=np.concatenate([np.c_[G,np.full(k_,z1)],np.c_[G,np.full(k_,z0)]]); b_=bo.split(); Tn=[t for i in range(k_) for t in((k_+i,k_+(i+1)%k_,(i+1)%k_),(k_+i,(i+1)%k_,i))]+([(0,i,i+1) for i in range(1,k_-1)] if '+z' not in b_ else [])+([(k_,k_+i+1,k_+i) for i in range(1,k_-1)] if '-z' not in b_ else []); nhe=(Vn,np.array(Tn))
     if chia:
         Q=[]
         for i in range(len(P)):
@@ -318,7 +369,7 @@ def dun(poly,z0,z1,m,vat=.003,uv=1.,bo='',go=1,chia=None,m_canh=None):
             if i: L+=np.linalg.norm(P[i]-P[i-1])
             V.append((*p,z0));N.append((*nv[i],0));U.append((L/uv,z0/uv))
     for i in range(K): j=(i+1)%K; T+=[(tren+i,tren+j,duoi+j),(tren+i,duoi+j,duoi+i)]
-    V=np.array(V);N=np.array(N); return Phan(V,N,U,sua_chieu(V,N,np.array(T)),m)
+    V=np.array(V);N=np.array(N); return Phan(V,N,U,sua_chieu(V,N,np.array(T)),m,None,nhe)
 
 # ---------- the la (hai mat nhu nhau)
 def the_la(P,huong,len_,w,h,o,m,cong=0.):

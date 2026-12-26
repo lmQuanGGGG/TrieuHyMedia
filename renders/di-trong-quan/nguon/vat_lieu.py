@@ -77,7 +77,7 @@ class N:
 
 
 # ------------------------------------------------------------------ các họ vật liệu
-def tex(ten, anh, mau=None, k=1., uv=1., cao=1., nham=(1., 0.), bong=.4, may=.07, may_s=.9, lop=0., lop_n=.2, sheen=0., kim=0., xoay=0, anh2=None, bui=0.):
+def tex(ten, anh, mau=None, k=1., uv=1., cao=1., nham=(1., 0.), bong=.4, may=.07, may_s=.9, lop=0., lop_n=.2, sheen=0., kim=0., xoay=0, sac=0.):
     """Bề mặt theo ảnh: màu nhuộm về `mau`, độ cao thật (mét), độ nhám = ảnh*a+b, loang mây lớn chống lặp."""
     s = N(ten); u = s.uv(uv, xoay); q = so_tex(anh)
     if mau is None: nh = (k, k, k, 1)
@@ -85,6 +85,7 @@ def tex(ten, anh, mau=None, k=1., uv=1., cao=1., nham=(1., 0.), bong=.4, may=.07
     c = s.tron(1., s.anh(anh + '-mau.png', u).outputs[0], nh, 'MULTIPLY'); g = s.vt()
     n = s.nhieu(g, may_s, 3, .55)
     if may: c = s.tron(1., c, s.n('CombineColor', {0: s.doi(n, .25, .75, 1 - may, 1 + may), 1: s.doi(n, .25, .75, 1 - may, 1 + may), 2: s.doi(n, .25, .75, 1 - may, 1 + may)}).outputs[0], 'MULTIPLY')
+    if sac: a = s.doi(s.n('Attribute', attribute_name='sac').outputs['Fac'], 0, 1, 1 - sac, 1 + sac); c = s.tron(1., c, s.n('CombineColor', {0: a, 1: a, 2: a}).outputs[0], 'MULTIPLY')
     r = s.toan('MULTIPLY_ADD', s.anh(anh + '-nham.png', u, 'Non-Color').outputs[0], nham[0], nham[1])
     if may: r = s.toan('ADD', r, s.doi(n, .25, .75, -.05, .05), kep=True)
     ph = s.go(s.anh(anh + '-cao.png', u, 'Non-Color').outputs[0], min(1., cao), q['cao'] * max(1., cao)) if cao else None
@@ -139,10 +140,12 @@ def la_the(ten, mau=(1, 1, 1)):
 def in_(ten, tep, nham=.6, bong=.3, lop=0.):
     """Mặt có hình in, chữ, tranh theo UV 0..1."""
     s = N(ten); return s.xong(s.bs(s.anh(tep, s.uv(), lap='EXTEND', loc='Cubic').outputs[0], nham, 0, s.go(s.nhieu(s.toa(), 600, 2), .06, .0003), Specular_IOR_Level=bong, **(dict(Coat_Weight=lop, Coat_Roughness=.03) if lop else {})))
-def lop_mo(ten, trong=.55):
-    """Tấm lợp mờ ngoài hiên: cho ánh trời lọt qua, mặt dưới thấy rêu, lá đọng."""
-    s = N(ten); u = s.n('Mapping', {'Vector': s.vt(), 'Scale': (.45, .45, .45)}).outputs[0]; c = s.anh('tam-mo-mau.png', u).outputs[0]; b = s.go(s.anh('tam-mo-cao.png', u, 'Non-Color').outputs[0], .5, .01)
-    p = s.bs(c, .28, 0, b, Specular_IOR_Level=.5); tl = s.n('BsdfTranslucent', {'Color': c}).outputs[0]; return s.xong(s.n('MixShader', {0: trong, 1: p, 2: tl}).outputs[0])
+def lop_mo(ten):
+    """Tấm lợp mờ ngoài hiên: trời xanh lọt qua mờ mờ, mặt dưới bắt ánh bóng đèn, vết nước và lá đọng làm đục từng mảng."""
+    s = N(ten); u = s.n('Mapping', {'Vector': s.vt(), 'Scale': (.42, .42, .42)}).outputs[0]; k = s.nhieu(s.vt(), .9, 5, .62); c = s.tron(.55, s.anh('tam-mo-mau.png', u).outputs[0], (.36, .29, .19, 1)); b = s.go(s.nhieu(s.n('Mapping', {'Vector': s.vt(), 'Scale': (1, .18, 1)}).outputs[0], 5, 3, .5), .5, .012); duc = s.doi(k, .34, .70, .34, .86)
+    t = s.n('BsdfRefraction', {'Color': (.60, .68, .72, 1), 'Roughness': .30, 'IOR': 1.02}).outputs[0]; d = s.n('MixShader', {0: .5, 1: s.n('BsdfDiffuse', {'Color': c, 'Normal': b}).outputs[0], 2: s.n('BsdfTranslucent', {'Color': c, 'Normal': b}).outputs[0]}).outputs[0]; m = s.n('MixShader', {0: duc, 1: t, 2: d}).outputs[0]
+    f = s.toan('MULTIPLY', s.n('Fresnel', {'IOR': 1.5, 'Normal': b}).outputs[0], 1.25, kep=True); m = s.n('MixShader', {0: f, 1: m, 2: s.n('BsdfGlossy', {'Roughness': s.doi(k, .3, .7, .10, .34), 'Normal': b, 'Color': (.95, .93, .90, 1)}).outputs[0]}).outputs[0]; lp = s.n('LightPath')
+    return s.xong(s.n('MixShader', {0: lp.outputs['Is Shadow Ray'], 1: m, 2: s.n('BsdfTransparent', {'Color': (.30, .33, .36, 1)}).outputs[0]}).outputs[0])
 
 
 GO = dict(nham=(1., .0), bong=.42)
@@ -180,6 +183,31 @@ def troi_(ten):
     c=s.tron(s.doi(h,.0,.42,em=True),(.115,.150,.235,1),(.024,.052,.135,1)); c=s.tron(s.doi(q.outputs[0],-1.,.6,.55,0),c,(.20,.165,.175,1)) if False else c; c=s.tron(s.doi(may,.48,.74,0,.45),c,(.085,.105,.165,1))
     return s.xong(s.n('Emission',{'Color':c,'Strength':1.}).outputs[0])
 BANG.update({'troi':(troi_,{}),'nha-xa':(son,dict(mau='#23262b',nham=.8,hat=0)),'ngoi-xa':(son,dict(mau='#2a2320',nham=.7,hat=0)),'ton':(tex,dict(anh='ton',mau='#968a78',bong=.35)),'go-gian':(tex,dict(anh='go-teak',mau='#a5804f',bong=.35,nham=(1.,.08)))})
+BANG.update({'la-dam': (la, dict(mau='#1f3a1b', mau2='#35572a', nham=.34, trong=.30)), 'la-cay': (la, dict(mau='#2c4f1f', mau2='#4c7430', nham=.40, trong=.38)), 'la-non': (la, dict(mau='#3f6428', mau2='#6d8d3c', nham=.42, trong=.40)), 'la-cam': (la, dict(mau='#8a3b1c', mau2='#5d7a2f', nham=.40, trong=.38)),
+             'la-chuoi': (la, dict(mau='#3b6526', mau2='#5f8a38', nham=.38, trong=.45)), 'la-co': (la, dict(mau='#2f5222', mau2='#5b7f38', nham=.45, trong=.35)), 'la-tre': (la, dict(mau='#4a6a2a', mau2='#7d9543', nham=.48, trong=.42)), 'la-leo': (la, dict(mau='#2d5022', mau2='#5e7f35', nham=.36, trong=.36)), 'la-vuon': (la, dict(mau='#3a5524', mau2='#66803a', nham=.42, trong=.42)),
+             'than-tre': (son, dict(mau='#6f7a3c', nham=.42, hat=0, lem=.3)), 'day-thung': (tex, dict(anh='vai', mau='#a88c62', bong=.12, uv=.12, cao=1., may=.10)), 'soi-may': (son, dict(mau='#c79a5b', nham=.48, hat=0, lem=.35))})
+def su(ten, mau, nham=.16, lom=.10):
+    """Sứ tráng men: lớp men bóng, sần rất nhẹ, mép men mỏng ngả màu đất."""
+    s = N(ten); o = s.toa(); k = s.nhieu(o, 26, 3, .55); c = s.tron(s.doi(k, .4, .72, 0, .35), mau, tt(mau, .72)); g = s.go(s.nhieu(o, 90, 2), lom, .0006); return s.xong(s.bs(c, s.doi(k, .3, .7, nham, nham + .12), 0, g, Specular_IOR_Level=.55, Coat_Weight=.35, Coat_Roughness=.08), tt(mau, .95))
+def giay_sach(ten, mau='#d9cfb8'):
+    """Ruột sách: vạch từng tờ giấy theo chiều dày."""
+    s = N(ten); o = s.toa(); v = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (6, 6, 2600)}).outputs[0], 1, 2, .6); return s.xong(s.bs(s.tron(s.doi(v, .35, .65), tt(mau, .72), tt(mau, 1.05)), .85, 0, s.go(v, .35, .0004), Specular_IOR_Level=.2), tt(mau))
+def nuoc_(ten):
+    s = N(ten); lp = s.n('LightPath'); return s.xong(s.n('MixShader', {0: s.toan('MAXIMUM', lp.outputs['Is Shadow Ray'], lp.outputs['Is Diffuse Ray']), 1: s.n('BsdfGlass', {'Color': (.97, .985, .97, 1), 'Roughness': 0., 'IOR': 1.33}).outputs[0], 2: s.n('BsdfTransparent', {'Color': (.95, .97, .95, 1)}).outputs[0]}).outputs[0])
+def vanh_(ten):
+    """Vành logo chuyển màu theo UV -1..1."""
+    s = N(ten); u = s.n('Mapping', {'Vector': s.uv(), 'Location': (.5, .5, 0), 'Scale': (.5, .5, 1)}).outputs[0]; return s.xong(s.bs(s.anh('in-vanh.png', u, lap='EXTEND').outputs[0], .42, 0, s.go(s.nhieu(s.toa(), 500, 2), .08, .0004)))
+BANG.update({
+    'nhom-xam': (kim_loai, dict(mau='#8f9194', nham=.34, xuoc=(260, 260, 260))), 'nhom-toi': (kim_loai, dict(mau='#808286', nham=.30, xuoc=(260, 260, 260))), 'phim': (son, dict(mau='#17181a', nham=.52, hat=.05)), 'man-hinh-toi': (son, dict(mau='#040405', nham=.07, hat=0, lem=.0)),
+    'su-den': (su, dict(mau='#141416')), 'su-xanh': (su, dict(mau='#5f7156')), 'su-kem': (su, dict(mau='#cfc6b4')), 'ca-phe': (son, dict(mau='#1d0f07', nham=.06, hat=0, lem=0)), 'ca-phe-bot': (son, dict(mau='#4f2a11', nham=.22, hat=.25, hat_s=900, lem=.75)),
+    'giay-sach': (giay_sach, {}), 'bia-0': (son, dict(mau='#38423b', nham=.55)), 'bia-1': (son, dict(mau='#cbbd9b', nham=.6)), 'bia-2': (son, dict(mau='#8f4d2a', nham=.55)), 'bia-3': (son, dict(mau='#212a3a', nham=.5)), 'bia-den': (son, dict(mau='#1b1b1c', nham=.55, hat=.3, hat_s=700)), 'in-bia': (in_, dict(tep='in-bia.png', nham=.5)),
+    'nuoc': (nuoc_, {}), 'soi-chau': (tex, dict(anh='be-tong', mau='#6e675c', bong=.25)), 'dan-may-dac': (son, dict(mau='#b98a4c', nham=.6)), 'toc-den': (phat, dict(mau=(1., .52, .16), w=150.)), 'kinh-tru': (thuy_tinh, {}), 'kinh-bong': (bong_thuy_tinh, dict(mau=(1., .90, .74))), 'kinh-ong': (son, dict(mau='#0a0d14', nham=.03, hat=0, lem=0, lop=1.)),
+    'long-chao-san': (son, dict(mau='#3b3a37', nham=.4)), 'day-vai': (son, dict(mau='#1a1a1b', nham=.75, hat=.3, hat_s=1500)), 'chao-vai-trong': (phat, dict(mau=(1., .72, .42), w=1.8, nen='#c9ac7c')), 'vai-vien': (tex, dict(anh='vai', mau='#8b6d45', bong=.1)), 'chao-sang-duoi': (phat, dict(mau=(1., .80, .54), w=3.2, nen='#e9dcc2')),
+    'soi-than': (son, dict(mau='#1b1c1f', nham=.30, lop=.5, hat=.05)), 'than-may': (son, dict(mau='#2c2d2f', nham=.45, hat=.2, hat_s=900)), 'man-ngam': (phat, dict(mau=(1., 1., 1.), w=1.1, anh='in-dung-phim.png', nen='#050505', mat=.12)),
+    'logo-cam': (son, dict(mau='#d9652c', nham=.42, hat=.06)), 'logo-xanh': (son, dict(mau='#4f6d2b', nham=.42, hat=.06)), 'logo-chu': (son, dict(mau='#33302a', nham=.45, hat=.06)), 'logo-la': (son, dict(mau='#67753f', nham=.45, hat=.1)), 'logo-gan': (son, dict(mau='#20260f', nham=.6, hat=0)), 'logo-vanh': (vanh_, {}),
+    'in-nui': (in_, dict(tep='in-nui.png', nham=.7, bong=.2)), 'dong-la': (kim_loai, dict(mau='#b5762f', nham=.36)),
+    'in-ap-phich': (in_, dict(tep='in-ap-phich.png', nham=.62, bong=.25)), 'in-tranh': (in_, dict(tep='in-tranh.png', nham=.75, bong=.2)), 'in-bang': (in_, dict(tep='in-bang.png', nham=.14, bong=.5)), 'ti-vi': (phat, dict(mau=(1., 1., 1.), w=1.45, anh='in-tivi.png', nen='#050505', mat=.10)), 'man-hinh-dung': (phat, dict(mau=(1., 1., 1.), w=1.2, anh='in-dung-phim.png', nen='#050505', mat=.12))})
+BANG.update({'van-san-go': (tex, dict(anh='go-teak', mau='#6e4c30', bong=.42, may=.10, may_s=.5, nham=(1., -.06), sac=.20)), 'go-gian': (tex, dict(anh='go-teak', mau='#8a5a30', bong=.32, nham=(1., .06), sac=.12)), 'la-kho': (la, dict(mau='#6b4a24', mau2='#8f7038', nham=.6, trong=.15))})
 def lay(ten):
     """Vật liệu Blender theo tên; tạo khi cần."""
     if ten not in _kho:

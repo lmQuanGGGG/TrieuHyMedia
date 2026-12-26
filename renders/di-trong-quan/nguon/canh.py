@@ -14,18 +14,25 @@ def ra_phan(ds):
     if isinstance(ds, Mieng):
         mv = np.array(ds.mv, object); tm = mv[ds.T[:, 0]] if len(ds.T) else np.array([]); L = []
         for m in dict.fromkeys(tm):
-            T = ds.T[tm == m]; u, i = np.unique(T, return_inverse=True); L.append(Phan(ds.V[u], ds.N[u], ds.U[u], i.reshape(-1, 3), m))
+            T = ds.T[tm == m]; u, i = np.unique(T, return_inverse=True); L.append(Phan(ds.V[u], ds.N[u], ds.U[u], i.reshape(-1, 3), m, None, 'y'))
         return L
     r = []
     for d in ds: r += ra_phan(d)
     return r
 
 
+def _noi(L):
+    """Nối nhiều (V, T) thành một."""
+    if not L: return None
+    o = np.cumsum([0] + [len(v) for v, _ in L]); return np.concatenate([v for v, _ in L]), np.concatenate([np.asarray(t) + o[i] for i, (_, t) in enumerate(L)])
+
+
 class Canh:
+    """Mỗi món giữ hai bản: `phan` (mịn, để dựng hình) và `giu` + `giam` (để xuất khối; `giam` còn được giảm lưới trong xuat.py)."""
     def __init__(s): s.mon = []; s.den = []
     def them(s, ten, ds, khoi='dinh', loai='thuong', roi='', ch='A', khongbong=False, ve=True, xuat=True, M=None, **k):
-        P = gop(ra_phan(ds))
-        if P: s.mon.append(dict(ten=ten, phan=P, loai=loai, ve=ve, xuat=xuat, M=M if M is not None else [np.eye(4)], khongbong=khongbong, them=k))
+        L = ra_phan(ds); P = gop(L); giu = [(p.V, p.T) if isinstance(p.nhe, str) else p.nhe for p in L if p.nhe is not None and len(p.T)]; giam = [(p.V, p.T) for p in L if p.nhe is None and len(p.T)]
+        if P: s.mon.append(dict(ten=ten, phan=P, loai=loai, ve=ve, xuat=xuat, M=M if M is not None else [np.eye(4)], khongbong=khongbong, them=k, giu=_noi(giu), giam=_noi(giam)))
     def ban(s, ten, ds, Ms, **k):
         """Nhiều bản dùng chung một lưới. Ms: ma trận 4x4 hoặc (x, y, z, góc)."""
         s.them(ten, ds, M=[np.asarray(m, float) if np.ndim(m) == 2 else dat(*m) for m in Ms], **k)

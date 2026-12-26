@@ -45,11 +45,11 @@ def goi_vai(w, h, m, seed=0, day=4., n=26, dep=.0, vien=True, uv=.5, lun=0.):
     i, j = np.meshgrid(np.arange(n), np.arange(n)); q = (j * (n + 1) + i).ravel(); le = ((i + j) % 2).ravel().astype(bool); b_, c_, d_ = q + 1, q + n + 1, q + n + 2; T1 = np.concatenate([np.stack([np.where(le, q, q), np.where(le, b_, b_), np.where(le, d_, c_)], 1), np.stack([np.where(le, q, b_), np.where(le, d_, d_), np.where(le, c_, c_)], 1)]); T2 = sau[T1][:, ::-1]; TT = np.concatenate([T1, T2])
     if os.path.exists(ten): V = np.load(ten)['V']
     else:
-        r = np.random.default_rng(seed + 77); k = 1.09; X, Z = A.ravel() * w / 2 * k, B.ravel() * h / 2 * k; f = ((1 - A ** 2) * (1 - B ** 2)).ravel() ** .5 * .02 + .002 * r.normal(0, 1, K); V = np.stack([X, -f, Z], 1); V2 = np.stack([X, f, Z], 1)[trong]; V = _vai(np.concatenate([V, V2]), TT, 46, ap=day, cung=14, uon=.25, tl=(0, 0, -9.8 * lun) if lun else (0, 0, 0), ghim=(np.concatenate([(np.abs(Z) > h / 2 * k * .97) * (Z < 0) * .6, np.zeros(len(trong))]) if lun else None))
+        r = np.random.default_rng(seed + 77); k = 1.09; X, Z = A.ravel() * w / 2 * k, B.ravel() * h / 2 * k; f = np.maximum(0, (1 - A ** 2) * (1 - B ** 2)).ravel() ** .5 * .022 * (1 + .25 * r.normal(0, 1, K)); V = np.stack([X, -f, Z], 1); V2 = np.stack([X, f, Z], 1)[trong]; V = _vai(np.concatenate([V, V2]), TT, 46, ap=day, cung=14, uon=.25, tl=(0, 0, -9.8 * lun) if lun else (0, 0, 0), ghim=(np.concatenate([(np.abs(Z) > h / 2 * k * .97) * (Z < 0) * .6, np.zeros(len(trong))]) if lun else None))
         V -= (V.max(0) + V.min(0)) / 2; V *= np.array([w / np.ptp(V[:, 0]), 1, h / np.ptp(V[:, 2])]); np.savez_compressed(ten, V=V.astype(np.float32))
     V = V.astype(float); N = _phap(V, sua_ngoai(V, TT)); TT = sua_ngoai(V, TT); U = np.concatenate([np.stack([A.ravel() * w / 2, B.ravel() * h / 2], 1), np.stack([A.ravel() * w / 2 + .37, B.ravel() * h / 2 + .21], 1)[trong]]) / uv; L = [Phan(V, N, U, TT, m)]
     if vien:                                    # sợi viền chạy quanh mép
-        vong = np.concatenate([ax.reshape(n + 1, n + 1)[0, :-1], ax.reshape(n + 1, n + 1)[:-1, -1], ax.reshape(n + 1, n + 1)[-1, :0:-1], ax.reshape(n + 1, n + 1)[:0:-1, 0]]); P = V[vong] * np.array([1.004, 1, 1.004]); L.append(ong(P, .0028, m, n=5, kin=True, uv=.5))
+        vong = np.concatenate([ax.reshape(n + 1, n + 1)[0, :-1], ax.reshape(n + 1, n + 1)[:-1, -1], ax.reshape(n + 1, n + 1)[-1, :0:-1], ax.reshape(n + 1, n + 1)[:0:-1, 0]]); P = V[vong] * np.array([1.004, 1, 1.004]); P = .5 * P + .25 * (np.roll(P, 1, 0) + np.roll(P, -1, 0)); L.append(ong(P, .0028, m, n=5, kin=True, uv=.5))
     return L
 def sua_ngoai(V, T):
     """Mọi tam giác quay mặt ra ngoài so với tâm khối."""
@@ -79,10 +79,24 @@ def _phap_han(V, T, N0):
     N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12); N = N[i]; s = (N * N0).sum(1); N[s < 0] *= -1; return N
 
 
+def mat_hang(truc, W, R0, R1, g, nu=26, n=30):
+    """Mặt vỏ có góc bo thật. truc: đường giữa (y, z), W: nửa bề ngang tại từng điểm, R0 R1: bán kính góc ở đầu và cuối.
+    g(s, y, z, t) -> (y, z): cong thêm theo s = x / W (-1..1), t là phần đường đã đi (0..1). Trả lưới điểm và pháp tuyến."""
+    P = muot(np.c_[np.asarray(truc, float), np.asarray(W, float)], 12); d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]); D = d[-1]; a = np.linspace(0, math.pi / 2, 10); s = np.concatenate([R0 * (1 - np.cos(a)), np.linspace(R0, D - R1, n)[1:-1], D - R1 + R1 * np.sin(a)]); c = np.concatenate([R0 * (1 - np.sin(a)), np.zeros(n - 2), R1 * (1 - np.cos(a))]); s[0] += 1e-6; s[-1] -= 1e-6
+    def h(x, q): y, z, w = [np.interp(q, d, P[:, i]) for i in range(3)]; yy, zz = g(x / w, y, z, q / D); return np.array([x, yy, zz])
+    A = np.zeros((len(s), nu + 1, 3)); N = np.zeros_like(A); e = 2e-3
+    for i, q in enumerate(s):
+        w = np.interp(q, d, P[:, 2]) - c[i]
+        for j, k in enumerate(np.linspace(-1, 1, nu + 1)): x = w * k; A[i, j] = h(x, q); N[i, j] = np.cross(h(x + e, q) - h(x - e, q), h(x, min(q + e, D)) - h(x, max(q - e, 0)))
+    return A, N / np.maximum(np.linalg.norm(N, axis=2, keepdims=True), 1e-12)
+
+
 # ------------------------------------------------------------------ vỏ ghế bọc: mặt tham số dày, viền tròn, đường may
 def vo_boc(f, nu, nv, day, m, uv=.5, m2=None, nep=.0014, seed=0, may=(), may2=(), vien=None, lat=False, vm=None):
     """Như vo_day nhưng mịn, mép tròn 5 điểm, có nếp vải và đường may lõm. may: các u (0..1) có đường may dọc; may2: các v."""
-    u = np.linspace(0, 1, nu + 1); v = np.linspace(0, 1, nv + 1); P = np.array([[f(a, b) for a in u] for b in v], float); du = np.gradient(P, axis=1); dv = np.gradient(P, axis=0); N = np.cross(du, dv); N /= np.maximum(np.linalg.norm(N, axis=2, keepdims=True), 1e-12)
+    if isinstance(f, tuple): P, N = f; nu, nv = P.shape[1] - 1, P.shape[0] - 1
+    u = np.linspace(0, 1, nu + 1); v = np.linspace(0, 1, nv + 1)
+    if not isinstance(f, tuple): P = np.array([[f(a, b) for a in u] for b in v], float); du = np.gradient(P, axis=1); dv = np.gradient(P, axis=0); N = np.cross(du, dv); N /= np.maximum(np.linalg.norm(N, axis=2, keepdims=True), 1e-12)
     if lat: N = -N
     D = np.array([[(day(a, b) if callable(day) else day) for a in u] for b in v]); lu = np.concatenate([np.zeros((nv + 1, 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), 1)], 1); lv = np.concatenate([np.zeros((1, nu + 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2), 0)], 0); lu = lu - lu[:, -1:] / 2; U = np.stack([lu, lv], 2) / uv; k = (nu + 1) * (nv + 1); A_, B_ = np.meshgrid(u, v)
     e = np.minimum(np.minimum(A_, 1 - A_) * lu.max() * 2, np.minimum(B_, 1 - B_) * lv.max()); ra = []; q = nhieu3(P.reshape(-1, 3), seed, 5., 3).reshape(nv + 1, nu + 1) * nep * (.5 + np.exp(-e / .05))

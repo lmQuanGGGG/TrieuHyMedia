@@ -1,8 +1,10 @@
-"""Dat do dac tung phong cua nha Hy Garden theo so do lay tu bon anh that."""
+# -*- coding: utf-8 -*-
+"""Chi tiết dùng khi bày đồ: khung dán tường, viền vòm, cửa gỗ, thảm quán, biển TRIEU HY MEDIA, bàn họp, cầu thang. Phần bày đồ nằm ở bay.py."""
 import numpy as np, math
 from luoi import *
 from do_dac import *
-from be_mat_nha import o_uv,b_uv
+from do_nho import chi_hinh
+import chu
 from nha_vo import T3,tx,ty,tz,YK
 def D(ds,x,y,z=0,goc=0): return bien(ds,dat(x,y,z,goc))
 def khung_he(huong,vt):
@@ -26,14 +28,6 @@ def vom(x0,x1,z0,z1,r,seg=6,q=0):
     P+=[(x1-r+r*math.sin(a),z1-r+r*math.cos(a)) for a in np.linspace(0,math.pi/2,seg+1)]+[(x1,z0+(z1-r-z0)*t) for t in np.linspace(1,0,q+2)[1:-1]]+[(x1,z0)]; return np.array(P)
 def mieng_atlas(goc,u,v,w,h,U4,m='bien',do=1.):
     q=tam(goc,u,v,w,h,m,do=do); q.U=np.stack([U4[0]+(U4[2]-U4[0])*q.st[:,0]/w,U4[1]+(U4[3]-U4[1])*q.st[:,1]/h],1); return q
-def may_lanh(w=1.0,h=.31,d=.22):
-    """Dan lanh treo tuong; he (a ngang, b dung, c nho ra), goc giua mep duoi."""
-    P=[(0,0),(.10,-.005),(.17,.03),(.205,.10),(.215,.20),(.205,.29),(.17,h),(0,h)]; V=[];N=[];T=[]; K=len(P); Pn=np.array(P); t=np.gradient(Pn,axis=0); n=np.stack([t[:,1],-t[:,0]],1); n/=np.linalg.norm(n,axis=1,keepdims=True)
-    for a in np.linspace(-w/2,w/2,5): 
-        for (c,b),q in zip(P,n): V.append((a,b,c));N.append((0,q[1],q[0]))
-    T=luoi_o(K-1,4); V=np.array(V);N=np.array(N); L=[Phan(V,N,None,sua_chieu(V,N,T),'nhua-trang')]
-    for s in(-1,1): Q=np.array([(s*w/2,b,c) for c,b in P]); c0=Q.mean(0); VV=np.concatenate([c0[None],Q]); NN=np.tile((s,0.,0),(K+1,1)); L.append(Phan(VV,NN,None,sua_chieu(VV,NN,np.array([(0,1+i,1+(i+1)%K) for i in range(K)])),'nhua-trang'))
-    L.append(hop(-w/2+.05,w/2-.05,.012,.045,.150,.192,'nhua-den',r=.004,chia=.5)); L.append(hop(-w/2+.04,w/2-.04,.049,.056,.186,.201,'nhua-xam',r=.001,chia=.6)); return L
 def cua_go(w,h,m='go-cua',tay=1,k_=.05):
     """Canh cua go co khung; he (a,b,c); goc giua duoi."""
     L=[hop(-w/2+k_,w/2-k_,.008,h-k_,-.05,-.012,m,r=.003,go=1,uv=1.1,chia=.5)]
@@ -49,9 +43,6 @@ def canh_cua(w,h,m='go-cua',d=.042):
     L=[hop(0,w,-d,0,.008,h,m,r=.004,go=2,uv=1.1,chia=.5)]; x=w-.075
     for s,y in((1,.0),(-1,-d)): L+=[hop(x-.022,x+.022,y,y+s*.009,.93,1.15,'inox',r=.003),ong([(x,y+s*.006,1.06),(x,y+s*.048,1.06),(x-.03,y+s*.054,1.06),(x-.125,y+s*.054,1.06)],.0085,'inox',n=8)]
     return L+[tru(0.,.004,z,z+.10,.008,'inox',n=8) for z in(.25,1.25,2.2)]
-def den_lon(z=0,r=.040,h=.12,m='thep-den'):
-    """Den ong treo tran: goc o mep tren."""
-    return [xoay([(0,-h+.006),(r-.007,-h+.006)],14,'bong-sang').bien(np.eye(4)),xoay([(r-.007,-h+.012),(r-.005,-h),(r,-h+.002),(r,0),(0,0)],14,m,vat=.0015)]
 def lat_nguoc(p): p.N=-p.N; p.T=p.T[:,::-1]; return p
 # =================================================== QUAN
 def tham_quan():
@@ -77,53 +68,7 @@ def tham_quan():
         for k in range(1,len(f)-1): T.append((len(vs),len(vs)+1,len(vs)+2)); vs+=[V[f[0]],V[f[k]],V[f[k+1]]]; mm+=[m]*3
     vs=np.array(vs); lo=vs.min(0); w,h=vs.max(0)-lo; Z=np.concatenate([vs,np.full((len(vs),1),.013)],1); q=Mieng(Z,np.tile((0,0,1.),(len(Z),1)),vs/1.1,vs-lo,T,mm,w,h)
     vien=ong(np.array([(*p,.007) for p in P]),.0075,'tham-vien',n=5,kin=True); return q,vien
-def quan(C):
-    q,vien=tham_quan(); C.them('tham-quan',[q],'mat',ch='B'); L=[vien]
-    # ---- vom cam tren tuong trai (mat -Y tai 4.72)
-    M=khung_he('-y',(0,4.72,0)); A=vom(-1.86,-.21,1.18,2.87,.825,seg=12,q=2); B=vom(-1.49,-.42,1.18,2.55,.535,seg=12,q=2); L+=bien(dai_khung(A,B,0,.032,'son-cam',vat=.003),M)
-    # ---- bang ghe dai: be go, nem ngoi va nem lung boc vai xanh dem
-    k=dict(r=.004,chia=.55,uv=1.1); L.append(hop(-8.9,-.17,4.35,4.72,0,.36,'go-soi',go=0,**k)); n=7; w=(8.9-.17)/n
-    for i in range(n):
-        x=-8.9+w*(i+.5); L.append(hop_tron(w-.012,.50,.14,.035,'vai-dem',seg=1,phong=.012,chia=.42,bo='+y').bien(dich(x,4.45,.405))); L.append(hop_tron(w-.012,.135,.735,.035,'vai-dem',seg=1,phong=.012,chia=.42,bo='+y -z').bien(dich(x,4.665,.835)))
-    L.append(hop(-.17,-.13,4.18,4.72,0,1.22,'go-soi',go=2,**k)); L.append(hop(-8.94,-.13,4.655,4.72,1.203,1.222,'go-soi',r=.003,go=0,chia=1.,uv=1.1)); L.append(hop(-8.85,-.20,4.695,4.712,1.223,1.231,'day-led',r=.001,chia=1.5,bo='-z'))
-    for x,y,z,m,g,h in((-3.86,4.50,.73,'vai-reu',-6,.42),(-3.34,4.46,.74,'vai-cam',7,.42),(-2.50,4.48,.76,'vai-o-liu',-8,.42),(-1.60,4.50,.75,'vai-xo',6,.40),(-.92,4.50,.75,'vai-o-liu',-5,.40),(-.36,4.49,.75,'vai-cam',8,.38)): L.append(goi_tua(.44,h,.15,m,k=5).bien(dich(x,y,z)@quay('x',-13)@quay('y',g)))
-    C.them('quan-bang-ghe',L,ch='B')
-    # ---- nam ban tron, bay ghe vo
-    L=[]
-    for x,y in((-3.3,4.10),(-1.68,4.16),(-.10,4.20),(-1.2,-1.05),(-3.3,-1.10)): L+=D(ban_tron(.42 if x!=-.1 else .40),x,y)
-    for x,y,g,m,m2 in((-3.55,3.52,6,'vai-reu',None),(-2.05,3.56,-6,'vai-kem',None),(-.48,3.66,-4,'vai-kem',None),(-.72,-.84,104,'vai-reu','vai-cam'),(-1.95,-1.12,-82,'vai-cam',None),(-2.78,-1.17,96,'vai-reu','vai-cam'),(-3.92,-.95,-78,'vai-cam',None)): L+=D(ghe_vo(m,m2=m2),x,y,0,g)
-    C.them('quan-ban-ghe',L,ch='B')
-    # ---- ban soi dai, sau ghe xoay
-    L=ban_dai_soi(-4.62,-.46,.72,2.03); G=ghe_xoay(); G2=ghe_xoay('luoi-dem','nhua-xam','vai-dem')
-    for x,y,g in((-3.98,2.27,190),(-2.92,2.34,182),(-1.86,2.34,176),(-2.92,.42,-3),(-1.86,.42,4)): L+=D(G,x,y,0,g)
-    L+=D(G2,-3.93,.52,0,-8); C.them('quan-ban-dai',L,ch='B')
-    # ---- do tren ban
-    L=D(may_tinh(110),-3.98,1.80,.75,-14)+D(may_tinh(108),-3.62,1.00,.75,170)+D(coc_su('su-den'),-4.27,1.53,.75,-40)+[hop_tron(.15,.21,.012,.004,'giay',chia=.4).bien(dat(-4.13,.92,.757,-14)),thanh((-4.19,.88,.768),(-4.09,.99,.768),.004,'su-den',n=5)]
-    L+=D(cay_agave(.105,.14,'chau-xam',n=30,dai=.27,seed=5,ml='la-non'),-3.24,1.40,.75)+D(cay_agave(.055,.10,'chau-xam',n=14,dai=.17,seed=1),-3.02,4.30,.745)+D(cay_agave(.055,.10,'chau-toi',n=14,dai=.16,seed=2,ml='la-cam'),-1.50,4.32,.745)+D(cay_agave(.050,.10,'chau-toi',n=14,dai=.16,seed=3),.04,4.33,.745)+D(cay_agave(.055,.10,'chau-trang',n=14,dai=.17,seed=4),-1.02,-1.20,.745)+D(cay_agave(.055,.10,'chau-toi',n=14,dai=.17,seed=6),-3.08,-1.27,.745)+D(cay_agave(.055,.10,'chau-xam',n=14,dai=.18,seed=7),.86,.05,.862)
-    L.append(hop_tron(.17,.12,.008,.003,'giay',chia=.4).bien(dat(-3.35,-1.22,.75,20))); C.them('quan-do-ban',L,ch='B')
-    C.them('quan-cay',D(cay_co_canh(1.86,seed=2,n=18,chau_=(.18,.34,'chau-toi'),dai=.88),.44,4.28)+D(cay_thien_dieu(2.0,seed=3,n=11,chau_=(.17,.36,'chau-toi')),.60,-.76),ch='B',loai='la')
-    # ---- hoc tuong: khung vien xanh dem, ria cam, long trang, ke, bien, ti vi
-    M=khung_he('-x',(1.,0,0)); v=lambda a0,a1,z0,z1,r,**k:vom(-a1,-a0,z0,z1,r,**k); A=v(-.52,3.05,.86,3.03,.46,seg=8,q=3); B=v(-.32,2.88,.86,2.85,.30,seg=8,q=3); L=bien(dai_khung(A,B,0,.125,'son-dem','son-cam'),M)
-    L.append(hop(.715,1.0,-.59,3.09,.68,.862,'son-dem',r=.008,chia=.45,bo='+x')); L.append(hop(.74,.76,-.54,3.04,.668,.679,'day-led',r=.001,chia=1.,bo='+z'))
-    e=bo_goc(.60,.01,.004,1)
-    for k_,(P,Q) in enumerate(((B[:-1],B[1:]),)):       # day den hat quanh mep trong
-        I=v(-.305,2.865,.87,2.835,.285,seg=8,q=3); L.append(ong(np.concatenate([I,np.full((len(I),1),.030)],1),.006,'day-led',n=4,nap=False).bien(M))
-    L+=[hop(.925,.985,.38,2.42,1.08,2.24,'nhua-den',r=.006,chia=.6,bo='+x')]; C.them('quan-hoc-tuong',L,ch='B')
-    p=np.array([(-a,b) for a,b in v(-2.88,.32,.862,2.85,.30,seg=6)]); lo=p.min(0); g=tam_dagiac((.985,0,0),(0,-1,0),(0,0,1),np.stack([-p[:,0],p[:,1]],1) if False else v(-.32,2.88,.862,2.85,.30,seg=6),'vua-trang',2.2); C.them('quan-long-hoc',[g,mieng_atlas((.980,2.10,2.335),(0,-1,0),(0,0,1),1.47,1.47*144/512,b_uv('hy'),'bien-tuong')],'mat',ch='B')
-    C.them('quan-ti-vi',[tam_anh([(.924,2.40,1.10),(.924,.40,1.10),(.924,.40,2.225),(.924,2.40,2.225)],b_uv('tv'),'ti-vi',nu=4,nv=3)],ch='B')
-    # ---- cua go, may lanh, chan tuong, xa treo den, den chao, den ray
-    L=bien(khuon_cua(.88,2.56),khung_he('-x',(1.,3.56,0)))+bien(canh_cua(.80,2.505),dat(1.25,3.955,0,2))+bien(may_lanh(1.10,.33),khung_he('-y',(-2.80,4.72,2.74)))
-    L+=[hop(.985,1.0,2.0+1.09,3.12,0,.09,'chan-tuong',r=.003,chia=.7,bo='+x'),hop(.985,1.0,4.0,4.72,0,.09,'chan-tuong',r=.003,chia=.7,bo='+x'),hop(.985,1.0,-.55,3.09,0,.09,'chan-tuong',r=.003,chia=.7,bo='+x'),hop(-.13,1.0,4.705,4.72,0,.09,'chan-tuong',r=.003,chia=.7,bo='+y'),hop(-8.92,-4.05,-1.45,-1.435,0,.09,'chan-tuong',r=.003,chia=.7,bo='-y')]
-    for x in(-3.5,-1.1): L.append(hop(x-.04,x+.04,-1.45,4.72,3.12,3.2,'thep-den',r=.004,chia=1.))
-    for y in(3.87,2.93,1.97,1.04,.08): L+=D(den_chao(2.72,.205,3.12),-3.5,y)
-    L+=D(den_ray(2.35,3,cui=48),-1.35,4.02,3.12,0)+D(den_ray(1.85,4,cui=42),-1.1,1.95,3.12,-90)+D(den_ray(2.35,3,cui=48),-1.30,.02,3.12,180); C.them('quan-den-cua',L,ch='B')
 # =================================================== VAN PHONG
-def chu_noi(chu,cao,day,m,font='/usr/share/fonts/opentype/inter/Inter-Black.otf',nen=.75,vat=.004,res=3):
-    """Chu noi 3D tu phong chu; he (a ngang, b dung, c nho ra), goc giua mep duoi."""
-    import bpy; f=bpy.data.fonts.load(font); c=bpy.data.curves.new('chu','FONT'); c.font=f; c.body=chu; c.size=1; c.extrude=.5; c.bevel_depth=0; c.resolution_u=res; c.space_character=.96; o=bpy.data.objects.new('chu',c); bpy.context.scene.collection.objects.link(o); dg=bpy.context.evaluated_depsgraph_get(); me=bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.calc_loop_triangles(); V=np.array([v.co for v in me.vertices]); T=np.array([t.vertices for t in me.loop_triangles]); bpy.data.objects.remove(o)
-    lo,hi=V[:,:2].min(0),V[:,:2].max(0); s=cao/(hi[1]-lo[1]); X=np.stack([(V[:,0]-(lo[0]+hi[0])/2)*s*nen,(V[:,1]-lo[1])*s,(V[:,2]+.5)*day],1); A,B,Cc=X[T[:,0]],X[T[:,1]],X[T[:,2]]; g=np.cross(B-A,Cc-A); g/=np.maximum(np.linalg.norm(g,axis=1,keepdims=True),1e-12); tr=g[:,2]>.5; sn=np.abs(g[:,2])<.5; W=[];N=[]
-    for k in np.where(tr|sn)[0]: W+=[A[k],B[k],Cc[k]];N+=[g[k]]*3
-    W=np.array(W);N=np.array(N); ky=np.round(np.concatenate([W*1e5,N*50],1)).astype(np.int64); _,i,j=np.unique(ky,axis=0,return_index=True,return_inverse=True); return Phan(W[i],N[i],None,j.ravel().reshape(-1,3),m),float((hi[0]-lo[0])*s*nen)
 def bien_hop(C):
     """Bien hop den TRIEU HY MEDIA tren tuong gach X=9; ngan go hat sang nhu anh."""
     W,H=2.53,1.23; M=khung_he('-x',(9.,4.35,.92)); g='go-bien'; d=.135; L=[]; X=lambda s:s*W; Z=lambda t:(1-t)*H   # khung_he(-x): a = -Y, goc a=0 tai Y=4.35
@@ -142,53 +87,21 @@ def bien_hop(C):
     s=.135; cx=(a0+a1)/2+.008; L.append(dun(np.array([(cx-s*.62,cz-s),(cx+s*.95,cz),(cx-s*.62,cz+s)]),dd-.03,dd,g,vat=.003,uv=.9))
     # tam may quay o duoi phai
     a0,a1,z0,z1=X(.787)+b+.012,W-f-.012,f+.012,Z(.462)-b-.012; e=.022; L+=[hop(a0,a1,z1-e,z1,.05,.085,g,go=0,**k),hop(a0,a1,z0,z0+e,.05,.085,g,go=0,**k),hop(a0,a0+e,z0+e,z1-e,.05,.085,g,go=1,**k),hop(a1-e,a1,z0+e,z1-e,.05,.085,g,go=1,**k)]
-    L.append(tam_anh([(a0+e*.6,z0+e*.6,.062),(a1-e*.6,z0+e*.6,.062),(a1-e*.6,z1-e*.6,.062),(a0+e*.6,z1-e*.6,.062)],b_uv('mayquay'),'bien-quay',nu=2,nv=3))
-    t,rong=chu_noi('TRIEU HY',.335,.040,'chu-nau',nen=.80); cx=(X(.231)+X(.775))/2; L.append(t.bien(dich(cx+.01,Z(.60),.045)@np.diag([min(1.,(X(.544)-.10)/rong),1,1,1.]))); C.them('bien-hop',bien(L,M),ch='B')
-    q=mieng_atlas((9.-.006,4.35-f*.5,.92+f*.5),(0,-1,0),(0,0,1),W-f,H-f,b_uv('giua'),'nen-bien'); V=q
-    # nen vua phang o hau: lay o giua khong chu cho phan ngoai, dong MEDIA nam trong o giua
-    u0,v0,u1,v1=b_uv('giua'); cu=[(f*.5,W-f*.5,f*.5,H-f*.5)]; q=tam((9.-.006,4.35-f*.5,.92+f*.5),(0,-1,0),(0,0,1),W-f,H-f,'vua-vang',1.3); C.them('bien-nen',[q,mieng_atlas((9.-.010,4.35-X(.235),.92+Z(.795)),(0,-1,0),(0,0,1),X(.783)-X(.235),Z(.27)-Z(.795),(u0,v0,u1,v1),'nen-bien')],'mat',ch='B')
+    # máy quay chạm nổi trên tấm gỗ sẫm sau ô kính nhỏ, hình theo public/images/COMPANY LOGO.png
+    L.append(hop(a0+e*.6,a1-e*.6,z0+e*.6,z1-e*.6,.050,.060,'go-dam',r=.001,go=1)); cx,cz=(a0+a1)/2,(z0+z1)/2; q=(a1-a0)/.30; X_=[]; o=lambda x,y,r:[(cx+(x+r*math.cos(t))*q,cz+(y+r*math.sin(t))*q) for t in np.linspace(0,2*math.pi,48,endpoint=False)]; c_=lambda P:[(cx+x*q,cz+y*q) for x,y in P]
+    for x,y,r in((-.036,.092,.036),(.034,.096,.029)): X_.append(chu.mieng(o(x,y,r),.0036,'dong-la',trong=o(x,y,r*.60),c=.060)); X_.append(chu.mieng(o(x,y,r*.30),.0036,'dong-la',c=.060))
+    X_+=[chu.mieng(np.array(c_(chu.bo(-.066,.044,.000,.058,.008))),.0036,'dong-la',c=.060),chu.mieng(np.array(c_([(.048,.020),(.086,-.002),(.086,.060),(.048,.038)])),.0036,'dong-la',c=.060),chu.mieng(np.array(c_([(-.010,-.004),(.000,-.004),(-.052,-.118),(-.062,-.118)])),.0036,'dong-la',c=.060),chu.mieng(np.array(c_([(-.014,-.004),(-.002,-.004),(.046,-.118),(.036,-.118)])),.0036,'dong-la',c=.060),chu.mieng(np.array(c_([(-.012,-.004),(-.004,-.004),(-.004,-.122),(-.012,-.122)])),.0036,'dong-la',c=.060)]
+    # chữ dày 14 mm đặt sát tấm sáng, đủ mỏng để chỉ nằm trong hình; dòng MEDIA và hai gạch chạm nổi 3 mm
+    cx=(X(.231)+X(.775))/2+.012; rg=X(.775)-X(.231)-.115; t,w=chu.chu3d('TRIEU HY',.300,'chu-nau',day=.014,gian=1.0,vat=.0012); k_=min(1.,rg/w); X_+=bien(t,dich(cx,Z(.625),.0115)@np.diag([k_,1,1,1.])); t,w=chu.chu3d('MEDIA',.066,'chu-nau',day=.004,font='Inter-Bold.otf',gian=1.5,vat=.0005,a=cx,b=Z(.752),c=.0112); X_+=t; ln=(rg*.98-w)/2-.035
+    X_+=[chu.mieng(np.array(chu.bo(cx+s_*(w/2+.035)+min(0,s_)*ln,cx+s_*(w/2+.035)+max(0,s_)*ln,Z(.752)+.0295,Z(.752)+.0365,.002,3)),.004,'chu-nau',c=.0112) for s_ in(-1,1)]
+    C.them('bien-hop',bien(L,M)); C.them('bien-chu',chi_hinh(bien(X_,M)))
+    C.them('bien-nen',[hop(f*.5,W-f*.5,f*.5,H-f*.5,.0,.0105,'vua-vang',r=.001,uv=1.3,bo='-z').bien(M)])
 def ban_hop_vp():
     P=bo_goc_tg([(7.20,5.42),(5.93,5.42),(5.75,2.80),(7.38,2.80)],.10,4); L=[dun(P,.712,.75,'go-oc-cho',vat=.006,uv=1.15,go=1,chia=.3)]
     for y in(4.95,3.28):
         for s in(-1,1): L.append(thanh_vuong((6.565+s*.40,y,.712),(6.565+s*.56,y,0),.075,.014,'thep-den',r=.002,len_=(0,1,0),chia=.4))
         L+=[hop(6.565-.42,6.565+.42,y-.037,y+.037,.696,.712,'thep-den',r=.002,chia=.6),hop(6.565-.57,6.565+.57,y-.037,y+.037,0,.014,'thep-den',r=.002,chia=.6)]
     L.append(hop(6.40,6.73,3.32,4.91,.06,.696,'go-dam',r=.004,go=1,uv=1.1,chia=.5)); return L
-def tripod_may():
-    """Chan may va may quay phim nho: goc phim o cuoi phong."""
-    L=[]
-    for k in range(3): a=math.radians(90+120*k); c,s=math.cos(a),math.sin(a); L+=[ong([(c*.04,s*.04,1.18),(c*.26,s*.26,.60)],[.016,.014],'thep-den',n=5),ong([(c*.25,s*.25,.62),(c*.44,s*.44,0)],[.010,.008],'xam-dam',n=5),ong([(c*.24,s*.24,.62),(0,0,.52)],.005,'xam-dam',n=4,nap=False)]
-    L+=[xoay([(0,.50),(.018,.50),(.018,1.16),(.055,1.17),(.055,1.20),(.03,1.215),(.03,1.27),(0,1.27)],10,'thep-den'),hop(-.055,.055,-.13,.12,1.27,1.41,'nhua-den',r=.008),hop(-.04,.04,-.20,-.13,1.29,1.38,'nhua-den',r=.006),xoay([(0,0),(.043,0),(.043,.03),(.038,.035),(.038,.12),(.046,.125),(.046,.165),(.040,.165),(.036,.150),(0,.150)],14,'nhua-den').bien(dich(0,.12,1.345)@quay('x',-90)),hop(.056,.062,-.10,.05,1.40,1.50,'nhua-den',r=.002),ong(muot([(0,.08,1.41),(0,.06,1.47),(0,-.07,1.47),(0,-.09,1.41)],3),.009,'nhua-den',n=5),ong([(0,-.02,1.25),(.10,-.34,1.12)],.007,'thep-den',n=5)]; return L
-def van_phong(C):
-    # tham
-    q=tz(.012,4.95,8.37,2.20,5.48,1,'tham-nau',1.25); a=[(4.45+1.10*math.cos(t),1.30+1.10*math.sin(t)) for t in np.linspace(0,2*math.pi,36,endpoint=False)]; r=tam_dagiac((0,0,.012),(1,0,0),(0,1,0),a,'tham-be',1.1); C.them('vp-tham',[q,r],'mat',ch='B')
-    L=[hop(4.95,8.37,2.2,2.215,0,.013,'tham-vien2',r=.004,chia=.8),hop(4.95,8.37,5.465,5.48,0,.013,'tham-vien2',r=.004,chia=.8),hop(4.95,4.965,2.2,5.48,0,.013,'tham-vien2',r=.004,chia=.8),hop(8.355,8.37,2.2,5.48,0,.013,'tham-vien2',r=.004,chia=.8),ong([(*p,.006) for p in a],.007,'tham-vien2',n=5,kin=True)]
-    L+=ban_hop_vp(); L.append(tam_anh([(6.66,4.75,.7508),(6.48,4.75,.7508),(6.48,4.86,.7508),(6.66,4.86,.7508)],b_uv('odien'),'bien')); C.them('vp-ban',L,ch='B')
-    L=[]
-    for x,y,g,m in((7.62,4.72,84,'vai-xanh'),(6.60,5.80,176,'vai-gach'),(5.56,4.68,-84,'vai-reu2'),(5.50,3.66,-92,'vai-ghi'),(5.42,2.46,-62,'vai-gach'),(6.62,2.36,4,'vai-gach')): L+=D(ghe_bau(m),x,y,.012,g)
-    C.them('vp-ghe',L,ch='B')
-    L=D(sofa_cong('vai-o-liu-sang'),4.52,.74)
-    # ban tra tron, ban phu
-    L+=D([mat_tron(.38,.395,.42,'go-dam',n=24,uv=.8)]+[ong([(.30*math.cos(a),.30*math.sin(a),.395),(.33*math.cos(a),.33*math.sin(a),0)],.009,'thep-den',n=5) for a in(.5,2.6,4.7)]+[ong([(.31*math.cos(t),.31*math.sin(t),.10) for t in np.linspace(0,2*math.pi,18,endpoint=False)],.006,'thep-den',n=4,kin=True)],4.35,1.52)
-    L+=D([mat_tron(.21,.50,.52,'thep-den',n=18),xoay([(0,0),(.15,0),(.15,.012),(.02,.02),(.015,.50)],14,'thep-den',vat=.002)],5.55,.22); C.them('vp-sofa',L,ch='B')
-    L=D(cay_agave(.052,.09,'chau-xam',n=14,dai=.15,seed=11),4.35,1.52,.42)+D(cay_agave(.055,.09,'chau-toi',n=14,dai=.16,seed=12),5.55,.22,.52)
-    L+=D(chau(.125,.12,'chau-toi',r2=.075,n=18)+la_xoe(34,.24,.085,'canh2','la-cay',z=.09,r0=.03,nghieng=(5,82),seed=8,cong=.1),6.50,4.26,.75)
-    L+=D([xoay([(0,0),(.105,0),(.11,.012),(.105,.014),(.098,.008),(0,.008)],20,'thep-den',vat=.001)]+D([xoay([(0,0),(.028,0),(.030,.075),(.012,.095),(.012,.13),(0,.13)],12,'dong')],.03,.02,.008)+D(coc_su('inox',.030,.07,False),-.04,-.02,.008),6.27,4.36,.75)+D(nen_coc(),6.80,3.40,.75); C.them('vp-do-ban',L,ch='B')
-    C.them('vp-cay',D(cay_bui(1.92,.42,(.20,.52,'chau-toi'),seed=4,than=5,n=40,o='canh1',tam_=.40,z0=.95),8.52,1.52)+D(chau(.19,.55,'chau-toi')+la_xoe(20,.62,.62*.42,'co','la-cay',z=.50,r0=.02,nghieng=(6,72),seed=9,cong=.18,cuong=.10),3.76,1.52),ch='B',loai='la')
-    bien_hop(C)
-    # tranh treo, bang trang, may lanh, tu thap, goc may quay
-    L=[]; x0,x1,z0,z1=3.84,4.83,1.15,2.33; M=khung_he('+y',(0,-.5,0)); f=lambda a:-a
-    L+=bien([hop(-x1,-x0,z0,z0+.022,0,.032,'thep-den',r=.003,chia=.7),hop(-x1,-x0,z1-.022,z1,0,.032,'thep-den',r=.003,chia=.7),hop(-x1,-x1+.022,z0+.022,z1-.022,0,.032,'thep-den',r=.003,chia=.7),hop(-x0-.022,-x0,z0+.022,z1-.022,0,.032,'thep-den',r=.003,chia=.7),tam_anh([(-x1+.02,z0+.02,.014),(-x0-.02,z0+.02,.014),(-x0-.02,z1-.02,.014),(-x1+.02,z1-.02,.014)],b_uv('tranh'),'bien',nu=3,nv=3)],M)
-    M=khung_he('-y',(0,7.3,0)); L+=bien([tam_anh([(4.45,.98,.026),(6.65,.98,.026),(6.65,2.08,.026),(4.45,2.08,.026)],b_uv('bang'),'bien',nu=5,nv=3),hop(4.42,6.68,.95,.98,0,.034,'nhom',r=.003,chia=.8),hop(4.42,6.68,2.08,2.11,0,.034,'nhom',r=.003,chia=.8),hop(4.42,4.45,.98,2.08,0,.034,'nhom',r=.003,chia=.8),hop(6.65,6.68,.98,2.08,0,.034,'nhom',r=.003,chia=.8),hop(5.1,6.0,.935,.95,0,.085,'nhom',r=.003,chia=.8)],M)+bien(may_lanh(1.0,.31),khung_he('-y',(7.75,7.3,2.70)))
-    L+=[hop(3.72,5.32,6.88,7.27,.10,.70,'go-dam',r=.005,go=0,uv=1.1,chia=.55)]+[hop(3.74+i*.525,4.235+i*.525,6.868,6.88,.13,.67,'go-oc-cho',r=.004,go=2,uv=1.1,chia=.55) for i in range(3)]+[hop(x-.02,x+.02,y-.02,y+.02,0,.10,'thep-den',r=.002) for x in(3.80,5.24) for y in(6.93,7.22)]
-    L+=D(sach('sach1'),4.0,7.06,.70,8)+D(sach('sach2'),4.02,7.07,.722,-6)+D(chau(.085,.14,'chau-trang')+la_xoe(16,.26,.11,'canh2','la-cay',z=.11,r0=.02,nghieng=(5,70),seed=21),5.05,7.06,.70)+D(den_ban(),4.55,7.08,.70)+D(tripod_may(),8.15,6.45,0,150); C.them('vp-tuong',L,ch='B')
-    # xa den treo den, den chao, den may, den hanh lang
-    L=[hop(6.14,6.22,-.5,7.3,3.12,3.2,'thep-den',r=.004,chia=1.),hop(3.4,9.,1.07,1.15,3.125,3.2,'thep-den',r=.004,chia=1.),hop(1.88,1.95,-.5,7.3,3.14,3.2,'thep-den',r=.004,chia=1.)]
-    for y in(5.14,4.31,3.49): L+=D(den_chao(2.25,.22,3.12),6.18,y)
-    for y in(.25,1.45,2.65,3.85,5.05,6.25): L+=D(den_lon(r=.045,h=.11),1.915,y,3.14)
-    L+=D(den_long_may(2.20,3.125),4.23,1.11); C.them('vp-den',L,ch='B')
-    # hanh lang: cua go, chan tuong, cong tac, cay
-    L=bien(cua_go(.78,2.10,tay=1),khung_he('+x',(1.25,-.03,0)))+[hop(1.25,1.265,.36,2.0,0,.09,'chan-tuong',r=.003,chia=.8,bo='-x'),hop(1.75,2.50,-.5,-.485,0,.09,'chan-tuong',r=.003,chia=.8,bo='-y'),hop(1.25,1.258,1.02,1.10,1.18,1.30,'nhua-trang',r=.002,bo='-x'),hop(1.25,1.268,4.55,5.75,1.05,1.95,'khung-tranh',r=.004,bo='-x'),tam_anh([(1.269,4.58,1.08),(1.269,5.72,1.08),(1.269,5.72,1.92),(1.269,4.58,1.92)],b_uv('poster')[:1]+(b_uv('poster')[1]+.17,)+b_uv('poster')[2:],'bien',nu=3,nv=2)]
-    L+=D(cay_bui(1.55,.34,(.17,.42,'chau-xam'),seed=14,than=3,n=20,o='canh2',tam_=.36,z0=.75),1.62,6.85); C.them('hanh-lang',L,ch='B',loai='la')
 # =================================================== TANG TREN (z tinh tu san 3,3)
 def cau_thang():
     """Cau thang thep den hai ve: ve mot doc tuong gach len chieu nghi, ve hai chay ve phia vach kinh."""
@@ -208,42 +121,3 @@ def cau_thang():
     for x in np.arange(X0+.09,xl-.02,.111): L.append(thanh((x,Ya,ax(x)-.02),(x,Ya,1.10+(x-X0+.04)*(ax(xl)+.90-1.10)/(xl+.03-X0+.04)-.01),.0065,T,n=4,chia=1.2,nap=False))
     for y in np.arange(Yc-.10,y1-.09,-.118): L.append(thanh((X2+.025,y,a(y)-.02),(X2+.025,y,a(y)+.90),.0065,T,n=4,chia=1.2,nap=False))
     return L
-def tang_tren(C):
-    R='tang-tren'; Z=T3; up=lambda L:bien(L,dich(0,0,Z)); th=lambda t,L,**k:C.them(t,up(L),roi=R,ch='C',**k)
-    a=[(7.18+1.0*math.cos(t),5.66+.92*math.sin(t)) for t in np.linspace(0,2*math.pi,36,endpoint=False)]; r=tam_dagiac((0,0,Z+.010),(1,0,0),(0,1,0),a,'tham-day',.9); r2=tz(Z+.010,4.35,7.45,.25,2.05,1,'tham-ghi',1.2); C.them('tren-tham',[r,r2],'mat',roi=R,ch='C')
-    th('tren-cau-thang',cau_thang()+[ong([(*p,.005) for p in a],.006,'tham-day',n=5,kin=True)])
-    # ban go giua, ghe may, ghe boc
-    L=[hop(4.58,5.195,3.79,4.65,.700,.742,'go-nau-sang',r=.004,go=0,uv=1.15,chia=.3),hop(5.199,5.82,3.79,4.65,.700,.742,'go-nau-sang',r=.004,go=0,uv=1.15,chia=.3)]
-    for x in(4.68,5.72):
-        for y in(3.89,4.55): L.append(hop(x-.042,x+.042,y-.042,y+.042,0,.70,'go-nau-sang',r=.004,go=2,uv=1.1,chia=.4))
-    L+=[hop(4.72,5.68,y-.012,y+.012,.615,.70,'go-nau-sang',r=.003,go=0,uv=1.1,chia=.5) for y in(3.87,4.57)]+[hop(x-.012,x+.012,3.93,4.51,.615,.70,'go-nau-sang',r=.003,go=1,uv=1.1,chia=.5) for x in(4.66,5.74)]
-    L+=D(may_tinh(108),4.92,4.42,.742,72)+D(dia_coc('su-xanh'),4.83,4.13,.742,120)+D([hop_tron(.075,.24,.045,.008,'nhua-den',chia=.4)],5.36,4.12,.765,-8)
-    G=ghe_may('go-nau','vai-be'); 
-    for x,y,g in((4.30,4.20,-88),(5.02,4.92,164),(5.60,4.94,186),(6.20,4.24,92)): L+=D(G,x,y,0,g)
-    for x,y,g in((5.02,3.46,8),(5.74,3.44,-6)): L+=D(ghe_bau('vai-nau',w=.30,cao=.43,tay=.25,chan='sao5'),x,y,0,g)
-    th('tren-ban-ghe',L)
-    # quay sat vach kinh, ghe cao
-    L=[hop(3.0,5.72,2.725,3.19,1.005,1.05,'go-nau-sang',r=.005,go=0,uv=1.15,chia=.3),hop(3.0,5.72,2.72,2.742,1.05,1.20,'da-bac',r=.004,uv=1.,chia=.6),hop(3.02,5.70,2.76,2.79,.90,1.005,'thep-den',r=.003,chia=.8)]
-    for x in(3.10,5.60): L+=[hop(x-.02,x+.02,2.76,3.14,0,.03,'thep-den',r=.003,chia=.6),hop(x-.02,x+.02,2.76,2.80,.03,1.005,'thep-den',r=.003,chia=.6),hop(x-.02,x+.02,3.10,3.14,.03,1.005,'thep-den',r=.003,chia=.6)]
-    for x,y,g in((5.66,3.03,184),(5.22,3.03,176),(4.60,3.08,182)): L+=D(ghe_dau(),x,y,0,g)
-    L+=D(den_ban(),5.34,2.86,1.05)+D(may_tinh(112),4.92,2.96,1.05,12)+D(dia_coc('su-xanh'),4.56,3.02,1.05,60)+[hop(4.42,4.54,2.742,2.748,1.09,1.16,'nhua-den',r=.002)]; th('tren-quay',L)
-    # goc doc sach
-    L=D(ghe_banh('vai-reu2'),7.72,6.02,0,128)+D(ghe_banh('vai-reu2'),7.92,4.82,0,62)+D([mat_tron(.27,.475,.50,'go-nau',n=22,uv=.8)]+[ong([(.17*math.cos(q),.17*math.sin(q),.475),(.22*math.cos(q),.22*math.sin(q),0)],[.013,.009],'go-nau',n=6) for q in(.8,2.37,3.94,5.5)],7.60,5.42)+D(den_dung(1.20),8.10,5.82,0,-120)+D(sach('sach2',.15,.21,.02),7.52,5.34,.50,30)
-    M=khung_he('-x',(9.,0,0)); L+=bien([hop(-4.59,-3.93,.88,1.95,0,.028,'thep-den',r=.004,chia=.6),tam_anh([(-4.578,.892,.0285),(-3.942,.892,.0285),(-3.942,1.938,.0285),(-4.578,1.938,.0285)],b_uv('poster'),'bien',nu=2,nv=3)],M)+bien(may_lanh(1.19,.32),khung_he('-x',(9.,.73,2.58))); th('tren-goc-doc',L)
-    L=D(chau(.21,.36,'chau-toi',n=18),8.52,3.36)+D(cay_bui(2.05,.40,(.20,.36,'chau-toi'),seed=6,than=4,n=38,o='canh1',tam_=.38,z0=.95),8.52,3.36)+D(cay_bui(1.72,.34,(.17,.34,'chau-dong'),seed=9,than=4,n=26,o='canh1',tam_=.36,z0=.70),5.80,6.98,.318)
-    L+=D(cay_agave(.055,.10,'chau-toi',n=16,dai=.17,seed=31),7.66,5.50,.50)+D(cay_agave(.075,.13,'chau-dong',n=18,dai=.18,seed=32),5.34,4.38,.742)+D(cay_agave(.085,.15,'chau-toi',n=20,dai=.20,seed=33),5.58,2.86,1.05)+D(cay_bui(1.7,.36,(.18,.42,'chau-xam'),seed=17,than=4,n=26,o='canh2',tam_=.38,z0=.80),1.62,6.75); th('tren-cay',L,loai='la')
-    # phong dung phim sau vach kinh: ban dai, hai man hinh, ke thap
-    L=[hop(4.55,7.25,.12,.80,.705,.74,'go-soi',r=.004,go=0,uv=1.15,chia=.4)]+[hop(x-.02,x+.02,y-.02,y+.02,0,.705,'thep-den',r=.003,chia=.5) for x in(4.64,7.16) for y in(.18,.74)]+[hop(4.64,7.16,.17,.19,.62,.705,'thep-den',r=.003,chia=.9)]
-    for x in(5.22,6.52): L+=D([hop(-.31,.31,-.018,.012,.12,.48,'nhua-den',r=.004,chia=.5),tam_anh([(.30,.0125,.13),(-.30,.0125,.13),(-.30,.0125,.47),(.30,.0125,.47)],b_uv('bang'),'man-hinh-dung',nu=3,nv=2),xoay([(0,0),(.10,0),(.10,.008),(.016,.014),(.014,.30)],12,'nhom').bien(dich(0,-.04,0)),hop(-.20,.20,.20,.32,0,.014,'nhua-xam',r=.004,chia=.5)],x,.36,.74); L+=D(ghe_xoay('luoi-xam','nhua-den','vai-xam'),x+.05,1.22,0,176)
-    L+=[hop(8.58,8.98,.25,2.35,.08,.62,'go-nau-sang',r=.005,go=1,uv=1.1,chia=.55)]+[hop(8.568,8.58,.27+i*.69,.93+i*.69,.10,.60,'go-soi',r=.003,go=2,uv=1.1,chia=.55) for i in range(3)]+[hop(x-.02,x+.02,y-.02,y+.02,0,.08,'thep-den',r=.002) for x in(8.64,8.92) for y in(.32,2.28)]+D(sach('sach1',.17,.23,.03),8.78,1.9,.62,85)+D(sach('sach2',.17,.23,.025),8.78,1.9,.65,96)+D(chau(.08,.13,'chau-trang')+la_xoe(14,.24,.10,'canh2','la-cay',z=.10,r0=.02,nghieng=(5,70),seed=23),8.78,.55,.62)+D(tripod_may(),3.82,1.55,0,-38); th('tren-phong-dung',L,loai='la')
-    # xa den, den ong
-    L=[hop(5.78,5.90,YK,7.3,2.75,3.10,'thep-den',r=.004,chia=1.)]
-    for x,y in((5.84,5.43),(5.84,4.71)): L+=D(den_lon(r=.045,h=.14),x,y,2.75)
-    for x,y in((7.62,2.80),(4.6,2.80)): L+=D(den_lon(r=.04,h=.13),x,y,2.86)
-    for x,y in((6.04,2.52),(7.45,2.52),(4.5,2.52)): L+=D(den_lon(r=.04,h=.12),x,y,2.86)
-    th('tren-den',L)
-    # ke go tren tuong gach phia sau
-    L=[hop(1.55,3.35,7.03,7.29,z,z+.034,'go-nau-sang',r=.003,go=0,uv=1.1,chia=.6) for z in(1.10,1.55)]+[hop(x-.012,x+.012,7.05,7.29,z-.14,z,'thep-den',r=.002,chia=.6) for x in(1.75,3.15) for z in(1.10,1.55)]
-    for i,(x,z,t) in enumerate(((1.72,1.134,'sach1'),(2.72,1.134,'sach2'),(2.05,1.584,'sach2'))): L+=D(sach(t,.15,.21,.03),x,7.16,z,90)+D(sach('sach1' if t=='sach2' else 'sach2',.15,.21,.025),x,7.16,z+.03,84)
-    L+=[hop(2.10+i*.034,2.13+i*.034,7.08,7.24,1.134,1.134+.20+.02*((i*7)%3),['vai-dem','vai-gach','giay','vai-reu2','son-cam'][i%5],r=.002,chia=.5) for i in range(9)]+D(cay_agave(.06,.11,'chau-xam',n=14,dai=.17,seed=41),3.12,7.15,1.134)+D(cay_agave(.06,.11,'chau-dong',n=14,dai=.17,seed=42),2.80,7.15,1.584)
-    L+=[hop(1.45,3.40,6.86,7.28,.08,.72,'go-nau-sang',r=.005,go=0,uv=1.1,chia=.6)]+[hop(1.47+i*.645,2.09+i*.645,6.848,6.86,.10,.70,'go-soi',r=.003,go=2,uv=1.1,chia=.6) for i in range(3)]; th('tren-ke',L,loai='la')
