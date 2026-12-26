@@ -2,7 +2,7 @@
 """Phép thử khối và hình có khớp nhau không. Chỉ cần numpy và Pillow:
 
     python check.py                 # mọi hình thật trong check/that.json
-    python check.py d-0.500         # riêng vài chỗ
+    python check.py d-0.500         # riêng vài chỗ (với --goc thì ghi tên mốc: python check.py --goc d-04 m-02)
     python check.py --hinh          # ghi thêm ảnh so sánh vào check/so-*.webp (hình thật | hình chiếu lên khối | sai khác x4)
     python check.py --goc           # đứng đúng từng mốc: khối trong mesh.bin có nằm đúng chỗ trong hình của mốc đó không
 
@@ -405,10 +405,11 @@ def chay(ham, viec, k=1):
 
 def main():
     t0 = time.time()
+    ten = [a for a in sys.argv[1:] if not a.startswith('--')]
     if '--goc' in sys.argv:
         J = json.load(open(os.path.join(O, 'views.json')))
         xau = 0
-        for n, a, m, b in chay(goc, [v for v in J['views'] if v['ready']]):
+        for n, a, m, b in chay(goc, [v for v in J['views'] if v['ready'] and (not ten or v['name'] in ten)]):
             bo = b.pop('_bo')[2]
             xa = max(b.items(), key=lambda t: np.hypot(*t[1][:2])) if b else ('', (0, 0, 0))
             ok = a is not None and a < .6 and m < 1.6
@@ -417,7 +418,6 @@ def main():
         print(f'{time.time() - t0:.0f}s')
         return int(xau > 0)
     C = json.load(open(os.path.join(O, 'check', 'that.json')))
-    ten = [a for a in sys.argv[1:] if not a.startswith('--')]
     C = [c for c in C if not ten or c['name'] in ten]
     ra = []
     for k in chay(giua, C):

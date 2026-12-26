@@ -307,6 +307,10 @@
      [
       "m-04",
       ["a", "b"]
+     ],
+     [
+      "m-05",
+      ["a"]
      ]
     ]
    },
@@ -314,6 +318,14 @@
     "p": [0.46, 0.54],
     "lamps": ["nen", "den1", "den2"],
     "use": [
+     [
+      "m-05",
+      ["a"]
+     ],
+     [
+      "m-06",
+      ["a"]
+     ],
      [
       "m-04",
       ["a", "b"]
@@ -325,6 +337,14 @@
     "lamps": ["nen", "den1", "den2", "den3"],
     "use": [
      [
+      "m-06",
+      ["a", "b"]
+     ],
+     [
+      "m-05",
+      ["s3"]
+     ],
+     [
       "m-04",
       ["s3"]
      ]
@@ -334,6 +354,10 @@
     "p": [0.63, 0.7],
     "lamps": ["nen", "den1", "den2", "den3"],
     "use": [
+     [
+      "m-05",
+      ["s3"]
+     ],
      [
       "m-04",
       ["s3"]
@@ -369,7 +393,15 @@
       ["a"]
      ],
      [
+      "m-05",
+      ["s5"]
+     ],
+     [
       "m-04",
+      ["s5"]
+     ],
+     [
+      "m-06",
       ["s5"]
      ],
      [
@@ -744,39 +776,47 @@
   {
    "name": "m-05",
    "set": "m",
-   "ready": false,
+   "ready": true,
    "fovX": 48.0,
-   "size": [900, 1600],
+   "size": [1080, 1920],
    "eye": [1.15, -3.2, 1.56],
    "look": [2.391, 0.201, -0.106],
    "p": 0.46,
    "layers": ["a"],
    "files": {
-    "a": "views/m-05-a.webp"
+    "a": "views/m-05-a.webp",
+    "s3": "views/m-05-s3.webp",
+    "s5": "views/m-05-s5.webp"
    },
    "lamps": {
-    "a": ["nen", "den1", "den2"]
-   }
+    "a": ["nen", "den1", "den2"],
+    "s3": ["nen", "den1", "den2", "den3"],
+    "s5": ["nen", "den1", "den2", "den3", "den4", "den5"]
+   },
+   "extra": ["s3", "s5"]
   },
   {
    "name": "m-06",
    "set": "m",
-   "ready": false,
+   "ready": true,
    "fovX": 48.0,
-   "size": [900, 1600],
+   "size": [1080, 1920],
    "eye": [1.75, -2.55, 1.52],
    "look": [3.218, -0.073, -0.083],
    "p": 0.54,
    "layers": ["a", "b"],
    "files": {
     "a": "views/m-06-a.webp",
-    "b": "views/m-06-b.webp"
+    "b": "views/m-06-b.webp",
+    "s5": "views/m-06-s5.webp"
    },
    "lamps": {
     "a": ["nen", "den1", "den2"],
-    "b": ["den3"]
+    "b": ["den3"],
+    "s5": ["nen", "den1", "den2", "den3", "den4", "den5"]
    },
-   "stop": true
+   "stop": true,
+   "extra": ["s5"]
   },
   {
    "name": "m-07",

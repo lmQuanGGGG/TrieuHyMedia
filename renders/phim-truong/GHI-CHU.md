@@ -75,7 +75,7 @@ Mốc khác với đề:
 | 06 | (1,6; −1,5; 1,5) nhìn (3,2; 0,4; 0,85) | (1,7; −1,75; 1,5) nhìn (3,0; 0,6; 0,85) | đứng trong bán kính máy quay |
 | 07 | (0,6; −1,7; 1,5) | (0,3; −2,35; 1,5) | đường 06 sang 07 trong đề đi xuyên máy quay |
 
-Khung dọc: máy lùi hơn khung ngang và chúi xuống, vật chính nằm quanh 31% chiều cao tính từ trên, phần dưới là sàn.
+Khung dọc: máy lùi hơn khung ngang và chúi xuống, vật chính nằm quanh 31% chiều cao tính từ trên, phần dưới là sàn. Dựng thẳng cỡ cuối 1080×1920, bỏ bước 900×1600 cho khỏi dựng hai lần.
 
 ## Tự quyết
 
@@ -91,15 +91,21 @@ Khung dọc: máy lùi hơn khung ngang và chúi xuống, vật chính nằm qu
 ## Chạy lại
 
 ```bash
-python3 -m venv ve && ve/bin/pip install bpy numpy pillow scipy opencv-python-headless pyoidn OpenEXR
+python3 -m venv ve && ve/bin/pip install bpy numpy pillow scipy opencv-python-headless pyoidn OpenEXR fonttools brotli
 ```
 
 ```bash
 export TEX=/tmp/tex EXR=/tmp
 ```
 
+Chữ khắc trên máy quay phim dùng phông Barlow (giấy phép OFL), lấy từ gói npm `@fontsource/barlow`; `MQ_CHU` trỏ tới chỗ giải nén:
+
 ```bash
-ve/bin/python ma/hoa_tiet.py && ve/bin/python ma/mq_hoa_tiet.py
+npm pack @fontsource/barlow && mkdir -p /tmp/barlow && tar xzf fontsource-barlow-*.tgz -C /tmp/barlow
+```
+
+```bash
+ve/bin/python ma/hoa_tiet.py && MQ_CHU=/tmp/barlow ve/bin/python ma/mq_hoa_tiet.py
 ```
 
 Dựng một góc nhỏ để xem:
