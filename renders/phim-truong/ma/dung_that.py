@@ -11,7 +11,7 @@ from kiem_duong import pchip_catmull
 
 O = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'out', 'check')
 os.makedirs(O, exist_ok=True)
-CO, MAU = (960, 600), 64
+CO, MAU = tuple(int(x) for x in os.environ.get('CO', '960x600').split('x')), int(os.environ.get('MAU', 64))
 
 
 def cho(p, bo='d'):

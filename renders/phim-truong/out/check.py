@@ -164,29 +164,26 @@ def dung_den(v, den):
 
 
 def lay_tu_hinh(P, p, den, D, nguon):
-    """Màu tuyến tính của các điểm P: mỗi điểm lấy từ hai mốc gần tiến độ p nhất nhìn thấy nó và có đúng trạng thái đèn."""
+    """Màu tuyến tính của các điểm P: mỗi điểm lấy từ hai mốc gần tiến độ p nhất nhìn thấy nó và có đúng trạng thái đèn.
+    Lượt đầu bỏ những chỗ sát mép vật khác nằm gần máy hơn (màu của vật đó lem sang), lượt sau mới nhận cho điểm còn trống."""
     gom, tong, dem = np.zeros((len(P), 3)), np.zeros(len(P)), np.zeros(len(P), int)
-    for v in sorted(D, key=lambda v: abs(v['p'] - p) if v['p'] is not None else 9):
-        lop = dung_den(v, den)
-        if lop is None or not (dem < 2).any():
-            continue
-        if v['p'] is None:                                  # hình bù chỉ dùng cho chỗ chưa mốc nào thấy
-            con = dem == 0
-        else:
-            con = dem < 2
-        A, m, zs = nguon(v, tuple(lop))
-        sx, sy, sz = m.chieu(P)
-        tr = (sz > .05) & (sx > .5) & (sx < m.w - .5) & (sy > .5) & (sy < m.h - .5) & con
-        i, j = np.clip(sx.astype(int), 0, m.w - 1), np.clip(sy.astype(int), 0, m.h - 1)
-        sau = np.zeros(len(P))                              # so với chỗ xa nhất trong ô 3x3 để mép không bị coi là khuất
-        for a in (-1, 0, 1):
-            for b in (-1, 0, 1):
-                sau = np.maximum(sau, 1 / np.maximum(zs[np.clip(j + a, 0, m.h - 1), np.clip(i + b, 0, m.w - 1)], 1e-6))
-        c = tr & (sz < sau + .004 + .0015 * sz)
-        g = 1 / (abs((v['p'] if v['p'] is not None else p) - p) + .01)
-        gom[c] += g * lay_mau(A, sx[c], sy[c])
-        tong[c] += g
-        dem[c] += 1
+    ds = [(v, lop) for v in sorted(D, key=lambda v: abs(v['p'] - p) if v['p'] is not None else 9) for lop in [dung_den(v, den)] if lop]
+    for luot in (0, 1):
+        for v, lop in ds:
+            con = dem < 2 if luot == 0 and v['p'] is not None else dem == 0      # hình bù chỉ dùng cho chỗ chưa mốc nào thấy
+            if not con.any():
+                break
+            A, m, xa, gan = nguon(v, tuple(lop))
+            sx, sy, sz = m.chieu(P)
+            c = (sz > .05) & (sx > .5) & (sx < m.w - .5) & (sy > .5) & (sy < m.h - .5) & con
+            i, j = np.clip(sx.astype(int), 0, m.w - 1), np.clip(sy.astype(int), 0, m.h - 1)
+            c &= sz < xa[j, i] + .004 + .0015 * sz                  # chỗ xa nhất trong ô 3x3: mép vật không bị coi là khuất
+            if luot == 0:
+                c &= sz < gan[j, i] + .02 + .012 * sz               # chỗ gần nhất trong ô 5x5: không đứng sát mép vật che phía trước
+            g = 1 / (abs((v['p'] if v['p'] is not None else p) - p) + .01)
+            gom[c] += g * lay_mau(A, sx[c], sy[c])
+            tong[c] += g
+            dem[c] += 1
     co = tong > 0
     return gom / np.maximum(tong, 1e-9)[:, None], co
 
@@ -243,7 +240,8 @@ def xe_dich(that, chieu, mat, r=4, o=96, tin=.5):
 
 
 def vien(that, V, T, K, N, c, r=4):
-    """Đường bao từng vật (từ khối) lệch nét đổi màu trong hình bao nhiêu điểm ảnh. c: (eye, look, fovX). Trả {tên vật: (dx, dy, số điểm)}."""
+    """Đường bao từng vật (từ khối) lệch nét đổi màu trong hình bao nhiêu điểm ảnh. c: (eye, look, fovX). Trả {tên vật: (dx, dy, số điểm)}.
+    Vật tối trên nền tối không có nét rõ, hoặc chỗ khớp nhất rơi vào biên vùng dò, thì bỏ vì không kết luận được (check --goc in số vật bỏ)."""
     h, w = that.shape[:2]
     iz, tri = to_sau(V, T, May(*c, 2 * w, 2 * h))
     vat = np.where(tri >= 0, K[np.maximum(tri, 0)], -1)
@@ -261,15 +259,25 @@ def vien(that, V, T, K, N, c, r=4):
             continue
         ay, ax = ay[j, i], ax[j, i]
         R = np.array([[sum(np.abs(ax * gx[j + v, i + u] + ay * gy[j + v, i + u]).sum() for gy, gx in G) for u in range(-r, r + 1)] for v in range(-r, r + 1)])
-        if R.max() < 1.35 * np.median(R) or R.max() < 3. * len(j):       # không có nét nào nổi rõ (vật tối trên nền tối): không kết luận được
+        if R.max() < 1.35 * np.median(R) or R.max() < 3. * len(j):       # không có nét nào nổi rõ
+            BO.append(N[k]['name'])
             continue
         v, u = np.unravel_index(R.argmax(), R.shape)
+        if not (0 < u < 2 * r and 0 < v < 2 * r):
+            BO.append(N[k]['name'])
+            continue
         dinh = lambda t, g, s: .5 * (t - s) / min(t - 2 * g + s, -1e-9)
-        dx = u - r + (dinh(R[v, u - 1], R[v, u], R[v, u + 1]) if 0 < u < 2 * r else 0)
-        dy = v - r + (dinh(R[v - 1, u], R[v, u], R[v + 1, u]) if 0 < v < 2 * r else 0)
+        dx = u - r + dinh(R[v, u - 1], R[v, u], R[v, u + 1])
+        dy = v - r + dinh(R[v - 1, u], R[v, u], R[v + 1, u])
+        if np.hypot(dx, dy) > 1 and R[r - 1:r + 2, r - 1:r + 2].max() > .8 * R.max():      # đứng yên cũng gần khớp bằng: nét hai bên na ná nhau, không kết luận được
+            BO.append(N[k]['name'])
+            continue
         ten = N[k]['name']
         ra[ten if ten not in ra else f'{ten}#{k}'] = (round(float(dx), 2), round(float(dy), 2), len(j))
     return ra
+
+
+BO = []                                                     # vật không đo được viền, để in ra cho biết
 
 
 def so(v):
@@ -297,7 +305,10 @@ def nguon(v, lop):
     h = round(w * v['size'][1] / v['size'][0])
     if n not in G['zs']:
         m = May(v['eye'], v['look'], v['fovX'], w, h)
-        G['zs'][n] = (m, to_sau(*G['khoi'][:2], m)[0])
+        z = 1 / np.maximum(to_sau(*G['khoi'][:2], m)[0], 1e-6)
+        q = np.pad(z, 2, mode='edge')
+        o = lambda a, b: q[2 + a:2 + a + h, 2 + b:2 + b + w]
+        G['zs'][n] = (m, np.max([o(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)], 0), np.min([o(a, b) for a in range(-2, 3) for b in range(-2, 3)], 0))
     if (n, lop) not in G['kho']:
         while len(G['kho']) > 7:
             del G['kho'][next(iter(G['kho']))]
@@ -343,6 +354,8 @@ def goc(v):
     A = ma_hoa(sum(giai_ma(mo(v, k, w, h)) for k in v['layers']))
     b = vien(A, V, T, K, N, (v['eye'], v['look'], v['fovX']))
     q = [np.hypot(*t[:2]) for t in b.values()]
+    b['_bo'] = (0, 0, sorted(set(BO)))
+    BO.clear()
     return v['name'], (float(np.median(q)) if q else None), (float(max(q)) if q else None), b
 
 
@@ -358,9 +371,11 @@ def main():
         J = json.load(open(os.path.join(O, 'views.json')))
         xau = 0
         for n, a, m, b in chay(goc, [v for v in J['views'] if v['ready']]):
+            bo = b.pop('_bo')[2]
             xa = max(b.items(), key=lambda t: np.hypot(*t[1][:2])) if b else ('', (0, 0, 0))
-            xau += not (a is not None and a < .6)
-            print(f"{n}: viền {len(b)} vật, giữa {so(a)} px, xa nhất {so(m)} px ({xa[0]}) {'KHỚP' if a is not None and a < .6 else 'XEM LẠI'}", flush=True)
+            ok = a is not None and a < .6 and m < 1.6
+            xau += not ok
+            print(f"{n}: viền {len(b)} vật, giữa {so(a)} px, xa nhất {so(m)} px ({xa[0]}) {'KHỚP' if ok else 'XEM LẠI'}" + (f"; tối quá không đo được: {', '.join(bo)}" if bo else ''), flush=True)
         print(f'{time.time() - t0:.0f}s')
         return int(xau > 0)
     C = json.load(open(os.path.join(O, 'check', 'that.json')))
