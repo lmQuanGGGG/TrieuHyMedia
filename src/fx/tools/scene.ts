@@ -14,14 +14,14 @@ export type ToolsData = {
   top: (i: number) => number;
 };
 
-/** Chỗ máy nhìn vào (x); màn ngang: bề cao khung hình ở mặt đồ vật; màn dọc: bề ngang; món đồ cao chừng nào. Đều là mét. */
-type Stop = readonly [x: number, tall: number, wide: number, high: number];
+/** Chỗ máy nhìn vào (x); màn ngang: bề cao khung hình ở mặt đồ vật; màn dọc: bề ngang; món đồ cao chừng nào; phần thòng xuống dưới mặt kệ. Đều là mét. */
+type Stop = readonly [x: number, tall: number, wide: number, high: number, hang?: number];
 const STOPS: readonly Stop[] = [
   [-0.18, 1.9, 1.5, 0.5],
   [0.435, 1.24, 1.0, 0.43],
   [2.435, 1.02, 0.8, 0.3],
   [4.45, 1.06, 0.84, 0.32],
-  [6.53, 1.14, 0.86, 0.44],
+  [6.53, 1.14, 0.86, 0.44, 0.06],
   [8.43, 1.08, 1.0, 0.32],
   [10.39, 1.14, 0.92, 0.46],
   [12.4, 0.98, 0.72, 0.34],
@@ -67,9 +67,9 @@ const ToolsScene: Make<ToolsData> = async (canvas, { top }) => {
       gl.viewport(0, 0, target.width, target.height);
       aspect = width / height;
       high = height;
-      upright = STOPS.map(([, , wide, item], i) => {
+      upright = STOPS.map(([, , wide, item, hang = 0], i) => {
         const line = Math.min(0.62, top(i) - 12 / high), tall = Math.max(wide / aspect, (item + THICK) / Math.max(0.12, line - 70 / high));
-        return [tall, Math.min(0.5, line - THICK / tall)] as const;
+        return [tall, Math.min(0.5, line - (THICK + hang) / tall)] as const;
       });
     },
     draw({ p, time, tilt }: Frame) {

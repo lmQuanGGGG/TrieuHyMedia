@@ -54,7 +54,7 @@
   .tools:not([data-flat]) .tools-text,
   .tools:not([data-flat]) article.tools-text,
   .tools:not([data-flat]) .tools-text--open,
-  .tools:not([data-flat]) .tools-text--end { bottom: calc(100lvh - 100svh + 22px); width: 100%; padding: 0 var(--gut); }
+  .tools:not([data-flat]) .tools-text--end { --drift: 9px; bottom: calc(100lvh - 100svh + 22px); width: 100%; padding: 0 var(--gut); }
   .tools:not([data-flat]) .tools-group { display: none; }
   .tools:not([data-flat]) .tools-lead { margin-top: 8px; font-size: clamp(16px, 2.2vw, 21px); line-height: 1.4; }
   .tools:not([data-flat]) .tools-facts { grid-template-columns: 1fr; gap: 8px; max-width: 640px; margin-top: 12px; }

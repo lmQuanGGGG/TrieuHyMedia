@@ -28,7 +28,7 @@ type Props = {
   closing: { title: string; cta: string; href: string };
 };
 
-const cue = (i: number) => `${spoken(i).map((at) => at.toFixed(4)).join(" ")} 0.02`;
+const cue = (i: number) => `${spoken(i).map((at) => at.toFixed(4)).join(" ")} 0.012`;
 
 /** Một kệ gỗ dài, mỗi món đồ nghề là một dịch vụ. Máy quay trượt dọc kệ, chữ đứng ngay trên mặt kệ; tới cuối kệ còn một chỗ trống. */
 export function ToolsStage({ title, intro, services, labels, closing }: Props) {
