@@ -128,7 +128,10 @@ def views(ra):
     for i, p in enumerate(duong.P_): mot('m', 'm', i, (900, 1600), p)
     if os.path.exists(duong.BU):
         for i in range(len(json.load(open(duong.BU)))): mot('fill', 'fill', i, (1280, 960))
-    s = json.dumps(dict(exposure=E, encoding='y = clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14), 0, 1) ** (1/2.2), c = tuyen_tinh * exposure', stops=[duong.P_[i] for i in duong.DUNG], path=dict(kind='pchip', note='đường cong đi qua mọi mốc theo p, từng trục, đơn điệu giữa hai mốc'), views=V), ensure_ascii=False, indent=1); t = os.path.join(ra, 'views.json'); open(t + '.tam', 'w').write(s); os.replace(t + '.tam', t); print('views.json', sum(v['ready'] for v in V), '/', len(V), 'hình đã có')
+    def duong_(bo): q = [duong.tai(bo, s) for s in np.linspace(0, 1, 201)]; return [[round(float(s), 4)] + [round(float(v), 4) for v in (*e, *l)] for s, (e, l) in zip(np.linspace(0, 1, 201), q)]
+    moc = lambda B: [dict(p=p, eye=[round(float(v), 4) for v in e], look=[round(float(v), 4) for v in l]) for p, (e, l) in zip(duong.P_, B)]
+    path = dict(kind='pchip', note='đường cong đơn điệu từng trục (PCHIP) qua mọi mốc theo p; samples: [p, mắt x y z, nhìn x y z]', stops=[duong.P_[i] for i in duong.DUNG], keys=moc(duong.D), keys_m=moc(duong.M), samples=dict(d=duong_('d'), m=duong_('m')))
+    s = json.dumps(dict(exposure=E, encoding='y = clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14), 0, 1) ** (1/2.2), c = tuyen_tinh * exposure', views=V, path=path), ensure_ascii=False, separators=(',', ':')).replace('{"file"', '\n{"file"').replace('"path"', '\n"path"'); t = os.path.join(ra, 'views.json'); open(t + '.tam', 'w').write(s); os.replace(t + '.tam', t); print('views.json', sum(v['ready'] for v in V), '/', len(V), 'hình đã có')
 
 
 if __name__ == '__main__':

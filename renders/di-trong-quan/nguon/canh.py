@@ -48,7 +48,14 @@ class Canh:
                 o = bpy.data.objects.new(ten if len(m['M']) == 1 else '%s-%02d' % (ten, i), me); o.matrix_world = Matrix(M.tolist()); sc.collection.objects.link(o); o['loai'] = m['loai']; o['xuat'] = m['xuat']; o['ve'] = m['ve']; s.ob.append(o); o.hide_render = not m['ve']
                 if m['khongbong']: o.visible_shadow = False
                 if m['loai'] == 'troi': o.visible_diffuse = o.visible_shadow = o.visible_volume_scatter = False
-        for i, d in enumerate(s.den): s._den(i, d)
+        # kính không soi chấm đèn: chấm sáng nằm trong hình sẽ dính lên trần, tường phía sau khi trang chiếu hình lên khối
+        kg = bpy.data.collections.new('khong-soi-den')
+        for o in s.ob:
+            if o['loai'] in ('kinh', 'tv'): kg.objects.link(o)
+        for x in kg.collection_objects: x.light_linking.link_state = 'EXCLUDE'
+        for i, d in enumerate(s.den):
+            o = s._den(i, d)
+            if d.get('bong') and len(kg.objects): o.light_linking.receiver_collection = kg
         bpy.context.view_layer.update(); return s
     def _luoi(s, ten, P, sac=None):
         me = bpy.data.meshes.new(ten); o = np.cumsum([0] + [len(p.V) for p in P]); V = np.concatenate([p.V for p in P]); N_ = np.concatenate([p.N for p in P]); U = np.concatenate([p.U for p in P]); T = np.concatenate([p.T + o[i] for i, p in enumerate(P)]); mi = np.concatenate([np.full(len(p.T), i) for i, p in enumerate(P)]); nt = len(T)
@@ -69,6 +76,7 @@ class Canh:
             h = Vector(d['huong'])
             if 'ngang' in d: z = -h.normalized(); x = Vector(d['ngang']); x = (x - z * x.dot(z)).normalized(); o.rotation_euler = Matrix((x, z.cross(x), z)).transposed().to_euler()
             else: o.rotation_euler = h.to_track_quat('-Z', 'Y').to_euler()
+        return o
 
     # -------------------------------------------------- trời: ánh sáng chung; vòm trời nhìn thấy là khối riêng (nha_ngoai.py)
     def troi(s, tren=(.050, .085, .165), chan=(.12, .14, .19), k=1.):
@@ -80,7 +88,7 @@ class Canh:
 def cai_dat(w, h, mau, nguong=.02, luong=0, it=16, khu=True):
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = mau; c.use_adaptive_sampling = True; c.adaptive_threshold = nguong; c.adaptive_min_samples = min(it, mau); c.use_denoising = khu
     if khu: c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'; c.denoising_quality = 'HIGH'
-    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = 10, 4, 3, 8, 24; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 3.; c.sample_clamp_direct = 0; c.blur_glossy = .5; c.use_light_tree = True; c.seed = 3; c.pixel_filter_type = 'BLACKMAN_HARRIS'; c.filter_width = 1.35
+    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = [int(x) for x in os.environ.get('DOI', '10,4,3,8,24').split(',')]; c.light_sampling_threshold = float(os.environ.get('NGD', '.01')); c.use_auto_tile = False; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 3.; c.sample_clamp_direct = 0; c.blur_glossy = .5; c.use_light_tree = True; c.seed = 3; c.pixel_filter_type = 'BLACKMAN_HARRIS'; c.filter_width = 1.35
     r = sc.render; r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100; r.use_persistent_data = True; r.use_motion_blur = False; r.film_transparent = False; r.dither_intensity = 0
     if luong: r.threads_mode, r.threads = 'FIXED', luong
     sc.view_settings.view_transform = 'Raw' if 'Raw' in [i.identifier for i in sc.view_settings.bl_rna.properties['view_transform'].enum_items] else 'Standard'
