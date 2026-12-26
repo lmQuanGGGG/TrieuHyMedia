@@ -105,6 +105,9 @@ def son(ten, mau, nham=.45, kim=0., hat=.10, hat_s=420, lop=0., lem=.12, bong=.5
 def kim_loai(ten, mau='#b9b9b6', nham=.22, xuoc=(14, 14, 700)):
     s = N(ten); o = s.toa(); k = s.nhieu(o, 22, 3, .6); v = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': xuoc}).outputs[0], 1, 2, .55)
     return s.xong(s.bs(s.tron(s.doi(k, .45, .8, 0, .35), mau, tt(mau, .6)), s.toan('ADD', nham, s.toan('ADD', s.doi(k, .35, .75, -.03, .12), s.doi(v, .4, .7, 0, .06))), 1, s.go(v, .05, .0003)), tt(mau, .6))
+def inox(ten, mau='#cbc9c4', nham=.31):
+    """Inox mờ của tay nắm, chân đèn: thanh mảnh nên không vẽ vết xước (vẽ thì thành lốm đốm như vỏ cây)."""
+    s = N(ten); return s.xong(s.bs(tt(mau), nham, 1), tt(mau, .6))
 def kinh(ten, mau=(.955, .972, .962), nhan=1.6, ban=.012, tran=.34):
     """Kính tấm mỏng: xuyên thẳng, phản chiếu theo Fresnel của hai mặt, chút bụi tay."""
     s = N(ten); f = s.n('Fresnel', {'IOR': 1.5}).outputs[0]; f = s.toan('MINIMUM', s.toan('MULTIPLY', f, nhan), tran); lp = s.n('LightPath')      # như chụp qua kính lọc phân cực: phản chiếu xiên không quá `tran`
@@ -201,7 +204,7 @@ BANG = {
     'ton-xanh': (son, dict(mau='#204a3a', nham=.42, kim=.0, lem=.35)), 'diem-xanh': (son, dict(mau='#153a2f', nham=.42, lem=.3)), 'diem-vien': (son, dict(mau='#1b4437', nham=.4, lem=.3)),
     # ---- sơn, kim loại, nhựa
     'thep-den': (son, dict(mau='#17181a', nham=.42, lem=.4)), 'nhua-den': (son, dict(mau='#141416', nham=.40)), 'man-hinh-den': (son, dict(mau='#050506', nham=.12, hat=0, lem=.02)), 'su-den': (son, dict(mau='#17171a', nham=.30, lop=.3)), 'long-coc': (son, dict(mau='#0c0c0c', nham=.4)), 'xam-dam': (son, dict(mau='#46474a', nham=.4)),
-    'thep-xanh': (son, dict(mau='#14493d', nham=.40, lem=.3)), 'thep-cam': (tex, dict(anh='go-teak', mau='#9a6534', bong=.35, nham=(1., .1))), 'nhom': (kim_loai, dict(mau='#a9abae', nham=.30)), 'inox': (kim_loai, dict(mau='#cfcfcc', nham=.30, xuoc=(9, 9, 160))), 'dong': (kim_loai, dict(mau='#a07a45', nham=.28)), 'nep-kinh': (son, dict(mau='#33423e', nham=.12, hat=0)),
+    'thep-xanh': (son, dict(mau='#14493d', nham=.40, lem=.3)), 'thep-cam': (tex, dict(anh='go-teak', mau='#9a6534', bong=.35, nham=(1., .1))), 'nhom': (kim_loai, dict(mau='#a9abae', nham=.30)), 'inox': (inox, {}), 'dong': (kim_loai, dict(mau='#a07a45', nham=.28)), 'nep-kinh': (son, dict(mau='#33423e', nham=.12, hat=0)),
     'xam-nhat': (son, dict(mau='#b9b7b1', nham=.42)), 'nhua-xam': (son, dict(mau='#8d8c89', nham=.45)), 'nhua-trang': (son, dict(mau='#d5d2ca', nham=.38, lem=.05)), 'luoi-xam': (tex, dict(anh='luoi-det', mau='#8a8885', bong=.3, uv=1.)), 'luoi-dem': (tex, dict(anh='luoi-det', mau='#1b2536', bong=.3)), 'kinh-mo': (son, dict(mau='#a9b2b0', nham=.2)),
     'giay': (son, dict(mau='#e3dccb', nham=.8, bong=.2)), 'nen': (son, dict(mau='#e9dcc0', nham=.5)), 'ca-phe': (son, dict(mau='#2a160b', nham=.12, hat=0)), 'su-xanh': (son, dict(mau='#66765a', nham=.28, lop=.4)), 'khung-tranh': (tex, dict(anh='go-toi', mau='#4c3322', **GO)), 'cuong-la': (son, dict(mau='#4f5c2c', nham=.55)), 'thuy-tinh-ho': (thuy_tinh, {}), 'lua': (phat, dict(mau=(1, .62, .22), w=9.)),
     'chau-xam': (tex, dict(anh='be-tong', mau='#8c8a85', bong=.3, cao=.5)), 'chau-toi': (son, dict(mau='#1f2123', nham=.52, hat=.25, hat_s=160)), 'chau-trang': (son, dict(mau='#d3cdc1', nham=.35, lop=.2)), 'chau-dong': (tex, dict(anh='be-tong', mau='#6b4c38', bong=.35, cao=.6)), 'chu-nau': (tex, dict(anh='go-toi', mau='#23130b', bong=.35)),

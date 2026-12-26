@@ -1,9 +1,9 @@
 {"exposure":1.0,"encoding":"y = clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14), 0, 1) ** (1/2.2), c = tuyen_tinh * exposure","views":[
 {"file":"views/d-00.webp","set":"d","ready":true,"fovX":76.0,"size":[1600,1000],"eye":[-0.3,-12.2,1.75],"look":[-0.35,-1.5,1.55],"p":0},
-{"file":"views/d-01.webp","set":"d","ready":false,"fovX":76.0,"size":[1600,1000],"eye":[-0.1,-9.2,1.68],"look":[-0.7,-1.5,1.55],"p":0.09},
-{"file":"views/d-02.webp","set":"d","ready":false,"fovX":76.0,"size":[1600,1000],"eye":[0.0,-6.05,1.62],"look":[-1.5,-0.5,1.5],"p":0.17},
-{"file":"views/d-03.webp","set":"d","ready":false,"fovX":76.0,"size":[1600,1000],"eye":[-0.9,-3.7,1.6],"look":[-2.4,1.2,1.45],"p":0.23},
-{"file":"views/d-04.webp","set":"d","ready":false,"fovX":76.0,"size":[1600,1000],"eye":[-1.75,-1.75,1.6],"look":[-3.0,2.4,1.4],"p":0.28},
+{"file":"views/d-01.webp","set":"d","ready":true,"fovX":76.0,"size":[1600,1000],"eye":[-0.1,-9.2,1.68],"look":[-0.7,-1.5,1.55],"p":0.09},
+{"file":"views/d-02.webp","set":"d","ready":true,"fovX":76.0,"size":[1600,1000],"eye":[0.0,-6.05,1.62],"look":[-1.5,-0.5,1.5],"p":0.17},
+{"file":"views/d-03.webp","set":"d","ready":true,"fovX":76.0,"size":[1600,1000],"eye":[-0.9,-3.7,1.6],"look":[-2.4,1.2,1.45],"p":0.23},
+{"file":"views/d-04.webp","set":"d","ready":true,"fovX":76.0,"size":[1600,1000],"eye":[-1.75,-1.75,1.6],"look":[-3.0,2.4,1.4],"p":0.28},
 {"file":"views/d-05.webp","set":"d","ready":false,"fovX":76.0,"size":[1600,1000],"eye":[-3.6,-0.3,1.62],"look":[-1.9,3.4,1.25],"p":0.33},
 {"file":"views/d-06.webp","set":"d","ready":true,"fovX":76.0,"size":[1600,1000],"eye":[-6.5,0.35,1.62],"look":[0.9,1.5,1.25],"p":0.39},
 {"file":"views/d-07.webp","set":"d","ready":false,"fovX":76.0,"size":[1600,1000],"eye":[-4.7,2.95,1.6],"look":[1.0,2.7,1.4],"p":0.46},
