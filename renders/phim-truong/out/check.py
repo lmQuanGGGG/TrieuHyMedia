@@ -176,15 +176,13 @@ def cong_thuc(J, c):
 GOP = .02                                                                                  # hình nhẹ hơn chừng này lần hình nặng nhất thì không góp
 
 
-def lay_tu_hinh(P, NP, may, ds, nguon):
-    """Màu tuyến tính của các điểm P (pháp tuyến NP) khi máy đứng ở may, lấy từ các hình ds = [(góc, lớp), ...].
+def cham(P, NP, may, ds, nguon, ghi=None):
+    """Độ nặng và màu tuyến tính mà từng hình trong ds = [(góc, lớp), ...] cho các điểm P (pháp tuyến NP) khi máy đứng ở may; tron() gộp lại.
     Mỗi điểm trộn những hình tốt nhất nhìn thấy nó, thường là một tới ba hình. Hình tốt là hình đủ nét ở điểm đó (một điểm màn hình ứng với ít nhất .7 điểm hình),
     nhìn từ hướng gần với hướng đang nhìn, và đáng tin ở chỗ đó (bản đồ <góc>-w.webp, t = 0 ở mép khung và mép vật che):
-        nặng = tin * (net * (1 - .45 * goc/60))^2 / (goc + .3), goc tính bằng độ, tin = max(exp(-9 * (1 - t)) * min(1, 8 * t), 1e-6).
-    Đứng đúng mốc thì goc = 0 và tin = 1 nên hình của mốc đó thắng hẳn. Gọi w0 là độ nặng lớn nhất ở điểm đó: mỗi hình góp phần vượt quá
-    GOP * w0. Hình nào nhẹ dần tới ngưỡng thì cũng góp dần về 0, nên màu không nhảy bậc dù mấy hình nặng ngang nhau.
-    Sát mép một vật che phía trước thì màu vật đó lem sang, nên chỗ lấy màu lùi ra xa mép ấy tới 3 điểm hình (tính trên hình rộng 1200).
-    Trả màu, chỗ có màu, số thứ tự hình góp nhiều nhất."""
+        nặng = tin * (net * (1 - .45 * goc/60))^2 / (goc + .3), goc tính bằng độ, tin = max(exp(-9 * (1 - t)) * min(1, 8 * t), 1e-6, 1 - goc/.7).
+    Đứng đúng mốc thì goc = 0 và tin = 1 nên hình của mốc đó thắng hẳn.
+    Sát mép một vật che phía trước thì màu vật đó lem sang, nên chỗ lấy màu lùi ra xa mép ấy tới 3 điểm hình (tính trên hình rộng 1200)."""
     n = len(P)
     w, mau = np.zeros((len(ds), n), np.float32), np.zeros((len(ds), n, 3), np.float32)
     h0 = P - may.e
@@ -205,8 +203,10 @@ def lay_tu_hinh(P, NP, may, ds, nguon):
         con, x, y, z = con[c], x[c], y[c], z[c]
         d = P[con] - m.e
         r = np.linalg.norm(d, axis=1)
-        net = m.F * (v['extraSize'] if lop[0][0] == 's' else v['size'])[0] / m.w / may.F * r0[con] / r * np.sqrt(np.abs((d * NP[con]).sum(1)) / r / c0[con])
+        net = m.F * (v['extraSize'] if lop[0][0] == 's' else v['size'])[0] / m.w / may.F * r0[con] / r * np.minimum(1, np.abs((d * NP[con]).sum(1)) / r / c0[con])      # theo chiều bị kéo giãn nhất
         goc = np.degrees(np.arccos(np.clip((d * h0[con]).sum(1) / r, -1, 1)))
+        if ghi is not None:
+            ghi[k] = con, net, goc                                                        # cho bộ chọn công thức (ma/chon_doan.py)
         s = np.clip((net - .2) / .5, 0, 1)
         t = lay_mau(W, x * W.shape[1] / m.w, y * W.shape[0] / m.h)[:, 0]
         tin = np.maximum(np.exp(-9 * (1 - t)) * np.minimum(1, 8 * t), 1e-6)               # sát mép thì về gần 0 hẳn, chỉ góp khi không còn hình nào khác
@@ -219,10 +219,20 @@ def lay_tu_hinh(P, NP, may, ds, nguon):
             lui += a[:, None] * thoang
             dem += thoang
         lui *= 1.5 / np.maximum(dem, 1)
-        w[k, con], mau[k, con] = g, lay_mau(A, x + lui[0], y + lui[1])
+        w[k, con], mau[k, con] = np.where(net < .05, 0, g), lay_mau(A, (x + lui[0]) * A.shape[1] / m.w, (y + lui[1]) * A.shape[0] / m.h)       # kéo giãn quá 20 lần thì coi như không thấy
+    return w, mau
+
+
+def tron(w, mau):
+    """Gộp các hình: w0 là độ nặng lớn nhất ở điểm đó, mỗi hình góp phần vượt quá GOP * w0. Hình nào nhẹ dần tới ngưỡng thì cũng góp dần về 0,
+    nên màu không nhảy bậc dù mấy hình nặng ngang nhau. Trả màu, chỗ có màu, số thứ tự hình góp nhiều nhất."""
     w0 = w.max(0)
     a = np.maximum(w - GOP * w0, 0)
-    return (mau * a[..., None]).sum(0) / np.maximum(a.sum(0), 1e-12)[:, None], w0 > 0, np.where(w0 > 0, w.argmax(0), -1)
+    return np.einsum('ij,ijk->jk', a, mau) / np.maximum(a.sum(0), 1e-12)[:, None], w0 > 0, np.where(w0 > 0, w.argmax(0), -1)
+
+
+def lay_tu_hinh(P, NP, may, ds, nguon):
+    return tron(*cham(P, NP, may, ds, nguon))
 
 
 def mau_lot(den):
