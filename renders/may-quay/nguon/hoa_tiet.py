@@ -126,7 +126,7 @@ def go(ten="go", rong=1240, dai=2300, mm=0.32, hat=7, van_dai=9):
 
 
 # ------------------------------------------------------------------ thang số khắc
-def vach(d, x, y0, y1, day, mau):
+def ke_vach(d, x, y0, y1, day, mau):
     d.rectangle([x - day / 2, y0, x + day / 2, y1], fill=mau)
 
 
@@ -164,24 +164,24 @@ def thang_net():
         for m, s in [(0.45, "0.45"), (0.5, "0.5"), (0.55, ".55"), (0.6, "0.6"), (0.7, "0.7"), (0.8, "0.8"), (0.9, "0.9"), (1, "1"), (1.2, "1.2"),
                      (1.5, "1.5"), (2, "2"), (3, "3"), (5, "5"), (10, "10"), (1e9, "∞")]:
             x = goc(m) * W
-            vach(d, x, 0, 4.2 * P, 0.30 * P, TRANG)
+            ke_vach(d, x, 0, 4.2 * P, 0.30 * P, TRANG)
             if s == "∞":
                 vo_cuc(d, x, 5.4 * P, P, TRANG)
             else:
                 so(im, d, x, 5.0 * P, s, int(4.5 * P), TRANG)
         ms = [0.45 + 0.01 * i for i in range(15)] + [0.6 + 0.02 * i for i in range(20)] + [1 + 0.1 * i for i in range(10)] + [2 + 0.25 * i for i in range(4)] + [3, 3.5, 4, 5, 6, 8, 10, 15, 25]
         for m in ms:
-            vach(d, goc(m) * W, 0, 2.0 * P, 0.18 * P, TRANG)
+            ke_vach(d, goc(m) * W, 0, 2.0 * P, 0.18 * P, TRANG)
         for ft, s in [(1.5, "1.6"), (1.75, "1.9"), (2, "2"), (2.25, "2.3"), (2.5, "2.6"), (3, "3"), (3.5, "3.6"), (4, "4"), (5, "5"), (7, "7"), (10, "10"), (15, "15"), (30, "30"), (1e9, "∞")]:
             x = goc(ft * 0.3048) * W + 0.0 * P
-            vach(d, x, H - 4.2 * P, H, 0.30 * P, CAM)
+            ke_vach(d, x, H - 4.2 * P, H, 0.30 * P, CAM)
             if s == "∞":
                 vo_cuc(d, x, H - 10.0 * P, P, CAM)
             else:
                 so(im, d, x, H - 5.0 * P, s, int(4.3 * P), CAM, neo="r")
         for i in range(60):
             ft = 1.5 + i * 0.0833 * (1 + i / 25)
-            vach(d, goc(ft * 0.3048) * W, H - 2.0 * P, H, 0.18 * P, CAM)
+            ke_vach(d, goc(ft * 0.3048) * W, H - 2.0 * P, H, 0.18 * P, CAM)
     thang("thang_net.png", W, H, ve)
 
 
@@ -193,11 +193,11 @@ def thang_khau():
         for dau, mau in ((0.06, TRANG), (0.56, CAM)):
             for i, s in enumerate(["1.5", "2", "2.8", "4", "5.6", "8", "11", "16", "22"]):
                 x = (dau + 0.040 * i + (0.0 if i else 0.006)) * W
-                vach(d, x, H - 4.0 * P, H, 0.30 * P, mau)
+                ke_vach(d, x, H - 4.0 * P, H, 0.30 * P, mau)
                 so(im, d, x, H - 4.9 * P, s, int(5.0 * P), mau, neo="r")
                 if i < 8:
                     for k in (1, 2):
-                        vach(d, x + k / 3 * 0.040 * W, H - 2.2 * P, H, 0.18 * P, mau)
+                        ke_vach(d, x + k / 3 * 0.040 * W, H - 2.2 * P, H, 0.18 * P, mau)
     thang("thang_khau.png", W, H, ve)
 
 
@@ -208,11 +208,11 @@ def vach_chuan():
     def ve(im, d):
         for g, mau in ((0.22, TRANG), (0.72, CAM)):
             x = g * W
-            vach(d, x, 0, H, 0.45 * P, TRANG)
+            ke_vach(d, x, 0, H, 0.45 * P, TRANG)
             for i, s in enumerate(["4", "8", "16", "22"]):
                 dx = (4.2 + 5.2 * i) * P
                 for sg in (-1, 1):
-                    vach(d, x + sg * dx, 0, 2.4 * P, 0.2 * P, mau)
+                    ke_vach(d, x + sg * dx, 0, 2.4 * P, 0.2 * P, mau)
                     so(im, d, x + sg * dx, 3.1 * P, s, int(3.1 * P), mau)
     thang("vach_chuan.png", W, H, ve)
 
