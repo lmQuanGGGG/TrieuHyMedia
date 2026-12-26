@@ -191,7 +191,7 @@ def nhin_thay(P, N, m, zs, xa=1.):
     và mép khuất vào trong tới 1. Trả thêm toạ độ điểm ảnh. zs là bản đồ 1/độ sâu của máy m.
 
     xa = |p của hình - p đang xem|. Đứng đúng mốc thì mép khung chỉ mềm 3% bề ngang và không xuống dưới 0,02, để hình của mốc phủ trọn
-    khung; rời mốc từ 0,02 trở đi thì mềm 15% và xuống tới 0,002, để chỗ hết khung chuyển êm sang hình khác, không lộ đường ranh."""
+    khung; rời mốc từ 0,01 trở đi thì mềm 15% và xuống gần 0, để chỗ hết khung chuyển êm sang hình khác, không lộ đường ranh."""
     sx, sy, sz = m.chieu(P)
     w = np.zeros(len(P))
     k = np.nonzero((sz > .05) & (sx > .5) & (sx < m.w - .5) & (sy > .5) & (sy < m.h - .5))[0]
@@ -216,9 +216,9 @@ def nhin_thay(P, N, m, zs, xa=1.):
             u, v = np.clip((x + dx).astype(int), 0, m.w - 1), np.clip((y + dy).astype(int), 0, m.h - 1)
             ho += zs[v, u] < (1 / z + gx * (u + .5 - x) + gy * (v + .5 - y)) * 1.012 + .004 / z ** 2
     khuat = np.maximum(muot(np.clip(ho / 16 * 2 - 1, 0, 1)), .02)
-    r = min(xa / .02, 1.)
+    r = min(xa / .01, 1.)
     khung = muot(np.clip(np.minimum(np.minimum(x, m.w - x), np.minimum(y, m.h - y)) / ((.03 + .12 * r) * m.w), 0, 1))
-    khung = np.maximum(khung ** (1 + r), .02 * .1 ** r)
+    khung = np.maximum(khung ** (1 + r), .02 * .001 ** r)
     w[k] = thay * np.where(sach, khuat * khung, MEP)
     return w, sx, sy
 
