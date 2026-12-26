@@ -12,7 +12,8 @@
      Bắt được máy quay sai, ảnh lật, hình dựng khác ánh sáng, chỗ không hình nào thấy.
   2. Xê dịch: từng mảng của hình chiếu phải nằm đúng chỗ của nó trong hình thật. Bắt được góc máy, ma trận sai.
   3. Viền: đường bao của từng vật trong khối phải nằm đúng chỗ hình thật đổi màu mạnh nhất.
-     Bắt được vật đặt sai chỗ từ 5 mm (3 mm thì phần lớn), là thứ phép đo màu hầu như không thấy."""
+     Bắt được vật đặt sai chỗ, thứ phép đo màu hầu như không thấy: cố tình dời mọi món đồ thì lệch 3 mm báo 16/20 lần,
+     4 tới 5 mm báo 39/40 lần, khối đúng không báo nhầm lần nào."""
 import sys, os, json, time
 import multiprocessing as mp
 import numpy as np
@@ -287,12 +288,24 @@ def xe_dich(that, chieu, mat, vat, r=4, o=96, tin=-2.):
     return ra
 
 
+def dinh(G, j, i, ay, ax, dj, di, r):
+    """Dời các điểm viền (j, i) đi -r..r điểm theo hướng (dj, di): (chỗ khớp nhất, khớp hơn chỗ đang đứng bao nhiêu phần)."""
+    if np.hypot(ay, ax).sum() < 25:
+        return None, 0.
+    R = np.array([sum(np.abs(ax * gx[j + u * dj, i + u * di] + ay * gy[j + u * dj, i + u * di]).sum() for gy, gx in G) for u in range(-r, r + 1)])
+    L = [(abs(u - r), u) for u in range(1, 2 * r) if R[u] > .85 * R.max() and R[u] >= max(R[u - 1], R[u + 1])]
+    t, g, s = R[min(L)[1] - 1:min(L)[1] + 2] if L else (0, 1, 0)
+    return round(float(min(L)[1] - r + .5 * (t - s) / min(t - 2 * g + s, -1e-9) if L else r), 2), round(float(1 - R[r] / R.max()), 2)
+
+
 def vien(that, V, T, K, N, x, r=5):
     """Đường bao từng đồ vật (từ khối) lệch viền trong hình thật bao nhiêu điểm ảnh.
     Dời đường bao đi -r..r điểm, cộng độ đổi màu của hình thật dọc theo nó; chỗ mạnh nhất là chỗ viền nằm trong hình. Viền đứng cho biết lệch ngang,
     viền ngang cho biết lệch dọc: đo riêng từng loại, trộn chung thì những cạnh ngang dài che mất chỗ lệch ngang. Có vật nhiều cạnh song song nên lấy
     đỉnh gần giữa nhất trong các đỉnh cao xấp xỉ nhau. Trả {số vật: ((lệch ngang, chắc), (lệch dọc, chắc))}; chắc là chỗ đó khớp hơn chỗ khối đang
     đứng bao nhiêu phần, None là không đủ viền để đo. Thẻ giấy mép trắng trên tường trắng cho đỉnh rất tù: lệch nhiều mà chắc ít thì coi như không đo được.
+    Vật dời thật thì hai bên mép cùng dời một phía. Chỉ một bên lệch, bên kia đứng yên hay lệch ngược, mà lại không chắc lắm, là bắt nhầm mép phần in màu
+    nằm lùi vào trong viền trắng của thẻ: chắc về 0.
     Bỏ vật nhỏ quá hay chạm mép khung, và mặt hình của hai thiết bị: nó nằm lọt trong khung đen, viền đổi theo ảnh đang chiếu; thân máy đã đo rồi."""
     h, w = that.shape[:2]
     _, tri = to_sau(V, T, May((x, -2.3, 1.45), (x, 0, 1.45), 46, 2 * w, 2 * h))
@@ -311,14 +324,13 @@ def vien(that, V, T, K, N, x, r=5):
         j, i = np.nonzero(np.hypot(ay, ax) > .05)
         ay, ax = ay[j, i], ax[j, i]
         dung, d = np.abs(ax) > np.abs(ay), []
-        for q, dj, di in ((dung, 0, 1), (~dung, 1, 0)):
-            if np.hypot(ay, ax)[q].sum() < 25:
-                d.append((None, 0.))
-                continue
-            R = np.array([sum(np.abs(ax[q] * gx[j[q] + u * dj, i[q] + u * di] + ay[q] * gy[j[q] + u * dj, i[q] + u * di]).sum() for gy, gx in G) for u in range(-r, r + 1)])
-            L = [(abs(u - r), u) for u in range(1, 2 * r) if R[u] > .85 * R.max() and R[u] >= max(R[u - 1], R[u + 1])]
-            t, g, s = R[min(L)[1] - 1:min(L)[1] + 2] if L else (0, 1, 0)
-            d.append((round(float(min(L)[1] - r + .5 * (t - s) / min(t - 2 * g + s, -1e-9) if L else r), 2), round(float(1 - R[r] / R.max()), 2)))
+        for q, dj, di, huong in ((dung, 0, 1, ax), (~dung, 1, 0, ay)):
+            v, c = dinh(G, j[q], i[q], ay[q], ax[q], dj, di, r)
+            if v is not None and abs(v) > .75 and c < .3:
+                ben = [dinh(G, j[p], i[p], ay[p], ax[p], dj, di, r)[0] for p in (q & (huong > 0), q & (huong < 0))]
+                if None not in ben and min(np.sign(v) * np.array(ben)) < .3 and abs(ben[0] - ben[1]) > 1:
+                    c = 0.
+            d.append((v, c))
         ra[int(k)] = tuple(d)
     return ra
 
@@ -408,7 +420,7 @@ def giua(x):
     d = xe_dich(that, chieu, mat, vat)[1]
     b = vien(that, V, T, K, N, x)
     do = [(abs(v), c) for o in b.values() for v, c in o if v is not None]
-    q = [v for v, c in do if v <= .75 or c > .19]           # lệch nhiều mà không chắc thì coi như không đo được
+    q = [v for v, c in do if v <= .75 or c > .12]           # lệch nhiều mà không chắc thì coi như không đo được
     if '--hinh' in sys.argv:
         ghi_so(f'so-{x:g}.webp', that, chieu, mat, lech)
     kq = dict(x=x, rong=w, phu=phu, phu_bu=phu_bu, lech=round(float(lech[mat].mean()), 2), lech_vat=round(float(lech[mat & vat].mean()), 2) if (mat & vat).any() else None,
