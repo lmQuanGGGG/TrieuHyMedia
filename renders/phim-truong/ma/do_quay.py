@@ -225,4 +225,4 @@ def may_quay():
     chan_ba(M)
     # dây nguồn từ hông máy thả xuống sàn, chạy về nẹp
     Q = [M @ Vector((-.190, -.060, -.030)), M @ Vector((-.255, -.090, -.090)), Vector((1.10, -1.86, .62)), Vector((1.12, -1.92, .16)), Vector((1.20, -1.90, .0062)), Vector((1.36, -1.66, .0062)), Vector((1.60, -1.36, .0062)), Vector((1.92, -1.16, .0062))]
-    dat('may-day', ong('may-day', duong_cong(Q, 9), .0042, 8), V.cao_su('#131314', .5), tron=60)
+    dat('may-day', ong('may-day', nam_san(duong_cong(Q, 9), .0042), .0042, 8), V.cao_su('#131314', .5), tron=60)

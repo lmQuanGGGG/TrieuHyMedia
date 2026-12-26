@@ -295,7 +295,7 @@ def xe_do_nghe():
     ds = [(hop('m', .046, .052, .034, .005, 2), Matrix.Translation(tr + Vector((0, 0, -.030))) @ Rz(-37), 0), (num_van(1.2), Matrix.Translation(tr + Vector((0, 0, -.012))) @ Rz(-37) @ Rx(-90) @ Tr(0, 0, .018), 0)]
     dat('den-kep-ma', gop('den-kep-ma', ds), V.sat_son('#1D1E20', .4), tron=35)
     d2 = [tr + Vector((0, 0, .02)) + (XE.to_3x3() @ Vector((0, .02, 0))), XE @ Vector((-XW / 2 + .02, XD / 2 + .015, .60)), XE @ Vector((-XW / 2 + .03, XD / 2 + .020, .14)), XE @ Vector((-XW / 2 + .06, XD / 2 + .09, .0054)), Vector((3.62, .98, .0054)), Vector((4.35, 1.12, .0054)), Vector((4.86, 1.06, .0054)), Vector((4.955, 1.04, .10)), Vector((4.955, .99, .52))]
-    dat('den-kep-day', ong('d', duong_cong(d2, 8), .0036, 8), V.cao_su('#141415', .5), tron=60)
+    dat('den-kep-day', ong('d', nam_san(duong_cong(d2, 8), .0036), .0036, 8), V.cao_su('#141415', .5), tron=60)
     # tấm hắt sáng tròn và cờ đen dựa đầu xe bên phải
     R = .395
     # tấm hắt sáng đứng sau xe, nghiêng tựa vào trụ sau bên phải; cờ đen tựa tay đẩy

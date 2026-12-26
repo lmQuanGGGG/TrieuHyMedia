@@ -189,6 +189,11 @@ def duong_cong(P, n=12, kin=False):
     return ra
 
 
+def nam_san(D, r, san=0.):
+    """Đường cong của dây chạm sàn: chỗ nào lượn xuống dưới mặt sàn thì cho nằm trên sàn."""
+    return [Vector((p[0], p[1], max(p[2], san + r + .0004))) for p in D]
+
+
 def ong(ten, P, r, n=12, kin=False, nap=True, tiet=None):
     """Ống quét dọc đường P. r: số hoặc hàm(t 0..1). tiet: đa giác tiết diện [(a,b)] (đơn vị tương đối theo r)."""
     P = [Vector(p) for p in P]
