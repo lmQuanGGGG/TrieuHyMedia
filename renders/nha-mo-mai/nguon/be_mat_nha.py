@@ -11,10 +11,10 @@ def gach(seed=101,nx=8,ny=24,W=1.76):
     r=np.random.default_rng(seed); a,b=W/nx,W/ny; wx=nhieu(seed+1,1.3,1,1,8,160)*.0011; wy=nhieu(seed+2,1.3,1,1,8,160)*.0010
     v=Y*ny; j=np.floor(v).astype(int)%ny; u=X*nx+.5*(j%2); i=np.floor(u).astype(int)%nx; lx=(u-np.floor(u)-.5)*a+wx; ly=(v-np.floor(v)-.5)*b+wy
     hx=a/2-.0050-r.uniform(0,.0014,(ny,nx))[j,i]; hy=b/2-.0048-r.uniform(0,.0012,(ny,nx))[j,i]; d=hop_bo(lx,ly,hx,hy,.006)
-    P=mang(['#a05a42','#93503b','#b06a4c','#87493a','#a8634a','#9b5e4b','#bb7a58','#7d4437']); p=r.choice(len(P),(ny,nx),p=[.2,.17,.15,.12,.14,.1,.06,.06])[j,i]; c=P[p]*(1+.07*r.normal(0,1,(ny,nx)))[j,i][...,None]
+    P=mang(['#a05a42','#93503b','#b06a4c','#87493a','#a8634a','#9b5e4b','#bb7a58','#7d4437']); P=P.mean(0)+(P-P.mean(0))*.52; p=r.choice(len(P),(ny,nx),p=[.2,.17,.15,.12,.14,.1,.06,.06])[j,i]; c=P[p]*(1+.07*r.normal(0,1,(ny,nx)))[j,i][...,None]
     n1=nhieu(seed+3,.9,1,1.5,6,300);n2=nhieu(seed+4,.2,1,1,120,500);dom=buoc(1.5,2.6,nhieu(seed+5,.8,1,1,20,300)); dm2=buoc(1.7,2.6,nhieu(seed+8,.8,1,1,20,260))
     c=c*(1+.10*n1+.055*n2)[...,None]; c=pha(c,np.broadcast_to(lin('#d8b79a'),c.shape),.45*dom); c=pha(c,np.broadcast_to(lin('#5a3630'),c.shape),.35*dm2)
-    m=lin('#8d8479')*(1+.09*nhieu(seed+6,.5,1,1,40,500)+.07*nhieu(seed+7,1.5,1,1,0,50))[...,None]; return pha(m,c,buoc(.0008,-.0012,d))
+    m=lin('#786d61')*(1+.09*nhieu(seed+6,.5,1,1,40,500)+.07*nhieu(seed+7,1.5,1,1,0,50))[...,None]; return pha(m,c,buoc(.0008,-.0012,d))
 # gach khoi ba mau theo anh quan: e1=(.084,.112) e2=(-.084,.112) e3=(.184,0); lap .536 x .224 -> 1 anh = 2 x 5 o = 1,072 x 1,12 m
 def qua_tram(seed=201,kx=2,ky=5):
     r=np.random.default_rng(seed); x=X*kx*.536; y=(1-Y)*ky*.224; e1=np.array([.084,.112]);e2=np.array([-.084,.112]);e3=np.array([.184,0.]); a1=np.array([.268,.112]);a2=np.array([0,.224]); TR,XA,NA=mang(['#e4dfd4','#a5a892','#6f655c']); c=np.zeros((S,S,3)); done=np.zeros((S,S),bool); dm=np.full((S,S),9.)
@@ -55,7 +55,7 @@ def dat(seed=901):
     for k,(m,ng) in enumerate((('#7d6b52',1.5),('#3f4a2c',1.35),('#94856b',2.1),('#30261c',1.6))): t=buoc(ng,ng+.35,nhieu(seed+3+k,.9,1,1,18,150)); c=pha(c,lin(m)*(1+.12*n2)[...,None],t*.85)
     return np.clip(c,.004,1)
 def vo_cay(seed=951):
-    v=nhieu(seed,1.1,1,3.2,5,160); r_=np.abs(v); nut=buoc(.32,.05,r_); w=nhieu(seed+1,.6,1,1.4,40,480); t=np.clip(.5+.22*nhieu(seed+2,1.5,1,2,2,50)+.12*w,0,1); c=pha(lin('#b49a7c'),lin('#7a6450'),t); return c*(1-.5*nut)[...,None]*(1+.06*nhieu(seed+3,.2,1,1,150,500))[...,None]
+    v=nhieu(seed,1.0,1,3.6,8,200); r_=np.abs(v); nut=buoc(.42,.06,r_); vong=buoc(.5,1.5,nhieu(seed+7,1.1,3.4,1,4,90)); w=nhieu(seed+1,.6,1,1.4,40,480); t=np.clip(.48+.30*nhieu(seed+2,1.5,1,2,2,50)+.14*w+.28*vong,0,1); c=pha(lin('#bfa27e'),lin('#6b5542'),t); return c*(1-.62*nut)[...,None]*(1-.22*vong)[...,None]*(1+.06*nhieu(seed+3,.2,1,1,150,500))[...,None]
 
 # ------------------------------------------------ bang la (RGBA), toa do o theo diem anh 1024
 O={'canh1':(0,0,512,512),'canh2':(512,0,1024,512),'co':(0,512,256,1024),'chuoi':(256,512,448,1024),'agave':(448,512,576,1024),'tre':(576,512,768,768),'may':(768,512,1024,768),'day':(576,768,832,1024),'dan':(832,768,1024,960),'nho':(832,960,1024,1024)}
@@ -83,12 +83,28 @@ def bang_la(seed=77):
             (px,py),g,s=V[k%len(V)]; ss=1 if (k//len(V)+k)%2 else -1; gg=g+ss*r.uniform(18,62); L=dai*r.uniform(.8,1.15); co_=math.cos(math.radians(gg));si=math.sin(math.radians(gg)); hx=(x1-px-5) if co_>0 else (px-x0-5); hy=(py-y0-5) if si>0 else (y1-py-5); L=min(L,hx/max(.12,abs(co_)),hy/max(.12,abs(si)))
             if L>dai*.45: la(px,py,gg,L,rong*L/dai,X1[r.integers(len(X1))],cong=r.uniform(-.3,.3),nhon=.8)
         la(cx,y0+78,90,72,rong*.8,X1[2])
-    nhanh('canh1',62,112,50,9); nhanh('canh2',330,47,18.5,15)
+    def canh_thua(o,NH,dai,rong,buoc,sm):
+        """Canh thua: moi nhanh phu mang la so le, giua cac nhanh co khe ho de tan cay trong thay tung la chu khong thanh khoi."""
+        x0,y0,x1,y1=O[o]; cx=(x0+x1)/2; rr=np.random.default_rng(sm); than=[(cx,y1-3),(cx-10,y1-150),(cx+12,y1-300),(cx+2,y0+dai*.8)]; cuong(than,6,(88,72,50)); G_=[]
+        def tren(t): 
+            q=t*3; i=min(2,int(q)); f=q-i; a,b=than[i],than[i+1]; return a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f
+        for t,g,L in NH+[(.93,90,46)]:
+            P=[tren(t)]; s=1 if g<90 else -1; n=max(3,int(L/12)); gg=g
+            for q in range(n): gg+=s*(-26/n if q>n*.35 else 8/n); a_=math.radians(gg); P.append((P[-1][0]+math.cos(a_)*L/n,P[-1][1]-math.sin(a_)*L/n))
+            cuong(P,2.6,(96,84,52)); D_=np.concatenate([[0],np.cumsum([math.dist(P[i],P[i+1]) for i in range(n)])]); k=0; d=dai*.32
+            while d<D_[-1]:
+                i=min(n-1,int(np.searchsorted(D_,d))-1); f=(d-D_[i])/max(1e-6,D_[i+1]-D_[i]); p=(P[i][0]+(P[i+1][0]-P[i][0])*f,P[i][1]+(P[i+1][1]-P[i][1])*f); h=math.degrees(math.atan2(P[i][1]-P[i+1][1],P[i+1][0]-P[i][0])); G_.append((p,h+(1 if k%2 else -1)*rr.uniform(36,62),dai*rr.uniform(.78,1.08))); d+=buoc*rr.uniform(.85,1.15); k+=1
+            G_.append((P[-1],math.degrees(math.atan2(P[-2][1]-P[-1][1],P[-1][0]-P[-2][0]))+rr.uniform(-8,8),dai))
+        for i in rr.permutation(len(G_)):
+            (px,py),g,L=G_[i]; co_,si=math.cos(math.radians(g)),math.sin(math.radians(g)); hx=(x1-px-5) if co_>0 else (px-x0-5); hy=(py-y0-5) if si>0 else (y1-py-5); L=min(L,hx/max(.12,abs(co_)),hy/max(.12,abs(si)))
+            if L>dai*.4: la(px,py,g,L,rong*L/dai,X1[rr.integers(len(X1))],cong=rr.uniform(-.3,.3),nhon=.8)
+    canh_thua('canh1',[(.20,24,170),(.27,152,205),(.40,30,215),(.50,146,150),(.60,38,165),(.70,138,190),(.80,48,120),(.86,128,95)],104,40,40,21)
+    canh_thua('canh2',[(.16,18,150),(.21,160,205),(.29,26,232),(.36,150,160),(.44,32,175),(.50,146,228),(.58,36,220),(.65,142,150),(.71,44,140),(.78,134,170),(.84,50,125),(.89,124,88)],52,20.5,21,23)
     # la co: song la va la chet hai ben
     x0,y0,x1,y1=O['co']; cx=(x0+x1)/2; cuong([(cx,y1-3),(cx,y0+30)],4.5,(120,134,70))
-    for k in range(17):
-        t=k/16; py=y1-64-(y1-y0-128)*t; L=112*math.sin(math.pi*(.24+.68*t))**.55+8
-        for s in(-1,1): la(cx,py,90-s*(66-34*t),L,10.5,[(42,72,36),(56,90,42),(68,104,50)][r.integers(3)],cong=-s*.5,nhon=.5,gan=False)
+    for k in range(15):
+        t=k/14; py=y1-60-(y1-y0-150)*t; L=min(150*math.sin(math.pi*(.20+.66*t))**.6+14,(x1-cx-6)/max(.2,math.sin(math.radians(58-34*t))+.13))
+        for s in(-1,1): la(cx,py,90-s*(58-34*t),L,12.,[(42,72,36),(56,90,42),(68,104,50)][r.integers(3)],cong=-s*.5,nhon=.5,gan=False)
     la(cx,y0+66,90,60,10,(68,104,50),gan=False)
     # la chuoi canh (thien dieu)
     x0,y0,x1,y1=O['chuoi']; cx=(x0+x1)/2; cuong([(cx,y1-3),(cx,y1-120)],7,(112,130,70)); la(cx,y1-112,90,390,166,(70,104,50),nhon=.82)
@@ -204,8 +220,8 @@ def bang_bien():
     I,d,w,h=o('odien',(30,30,31)); [d.rounded_rectangle([(8+q*30)*K,20*K,(30+q*30)*K,64*K],radius=4*K,fill=(16,16,17),outline=(70,70,72),width=K) for q in range(3)]; dan('odien',I)
     return lin(np.asarray(im.resize((S,S),Image.LANCZOS)).astype(float)/255)
 if __name__=='__main__':
-    import sys; ra=sys.argv[1]; T={'gach':(gach,72),'qua-tram':(qua_tram,70),'go':(go_sang,72),'van-san':(van_san,72),'xuong-ca':(xuong_ca,72),'be-tong':(be_tong,66),'da-lat':(da_lat,70),'tham':(tham_soi,46),'dat':(dat,46),'vo-cay':(vo_cay,44),'vua':(vua,60),'vai':(lambda:__import__('be_mat').vai(n=150),32)}
+    import sys; ra=sys.argv[1]; T={'gach':(gach,62),'qua-tram':(qua_tram,70),'go':(go_sang,72),'van-san':(van_san,72),'xuong-ca':(xuong_ca,72),'be-tong':(be_tong,66),'da-lat':(da_lat,70),'tham':(tham_soi,38),'dat':(dat,38),'vo-cay':(vo_cay,26),'vua':(vua,60),'vai':(lambda:__import__('be_mat').vai(n=150),26)}
     for t in(sys.argv[2:] or list(T)+['la','bien']):
-        if t=='la': B,Q=bang_la(); luu(ra,'la',B,q=78,alpha=Q)
-        elif t=='bien': luu(ra,'bien',bang_bien(),q=88)
+        if t=='la': B,Q=bang_la(); luu(ra,'la',B,q=72,alpha=Q)
+        elif t=='bien': luu(ra,'bien',bang_bien(),q=82)
         else: luu(ra,t,T[t][0](),q=T[t][1])

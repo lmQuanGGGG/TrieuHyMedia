@@ -3,6 +3,7 @@ Cau hinh nuong: A = dong mai (ngoai that, san, mai), B = bo mai va tang tren (qu
 import numpy as np, math
 from luoi import *
 T3=3.3            # san tang tren
+G3=1.6            # tuong gach tang tren: hang 6,7 cm
 G1=2.0            # mot lan lap gach the (hang gach 8,3 cm nhu do tren anh van phong)
 # ------------------------------------------------ mat phang theo huong, uv bam theo toa do that de hang gach lien nhau
 def _t(goc,u,v,w,h,m,uv,o,lo,do,xo): return tam(goc,u,v,w,h,m,uv=uv,lo=lo,do=do,lech=o,xoay_uv=xo)
@@ -53,7 +54,7 @@ def dat_song(q,truc,vt):
     """Dat tam song len tuong. truc: '-y','+y','-x','+x' la huong mat; vt: toa do mat tuong."""
     M={'-y':np.eye(4),'+y':quay('z',180),'-x':quay('z',-90),'+x':quay('z',90)}[truc]; q=quay_mieng(q,M)
     k=1 if 'y' in truc else 0; q.V[:,k]+=vt; return q
-def mu(x0,x1,y0,y1,z,m='mu-tuong',day=.03,lo=.004,chia=1.2):
+def mu(x0,x1,y0,y1,z,m='mu-tuong',day=.012,lo=.002,chia=1.2):
     """Mu dau tuong: tam mong phu len dinh tuong, vat canh."""
     return hop(x0-lo,x1+lo,y0-lo,y1+lo,z-day,z+.002,m,r=.006,chia=chia,uv=1.)
 def ma(x0,x1,y0,y1,z0,z1,m,uv=1.,bo='',do=1.):
@@ -197,9 +198,9 @@ CSO=(7.55,8.72,6.86,7.42)
 def vo_tang_tren(C):
     R='tang-tren'; Z=T3; H=H3
     C.them('san-tren',[tz(Z,1.2,9.,YV0,YV1,1,'san-xuong-ca',1.85,goc45=True)],'mat',roi=R,ch='C')
-    L=[ty(YV1,1.2,9.,Z,H,-1,'gach',G1,le=(.13,.2)),tx(9.,YV0,YV1,Z,H,-1,'be-tong',2.6)]
+    L=[ty(YV1,1.2,9.,Z,H,-1,'gach',G3,le=(.13,.2)),tx(9.,-.62,YV1,Z,H,-1,'be-tong',2.6)]
     C.them('tuong-tren',L,'mat',roi=R,ch='C')
-    N=[ty(7.45,X0T,X1T,3.2,H,1,'gach',G1,do=.4),tx(X1T,-.62,7.45,3.2,H,1,'be-tong',2.6,do=.4),ty(-.62,X0T,X1T,3.2,Z+.10,-1,'thep-den',do=.4),tx(X0T,-.62,7.45,3.2,Z+.10,-1,'thep-den',do=.4),tz(3.2,X0T,X1T,-.62,7.45,-1,'tran-den',1.4,do=.45)]
+    N=[ty(7.45,X0T,X1T,3.2,H,1,'gach',G1,do=.4),tx(X1T,-.62,7.45,3.2,H,1,'be-tong',2.6,do=.4),ty(-.62,X0T,X1T,3.2,Z+.10,-1,'thep-den',do=.4),tx(X0T,-.62,7.45,3.2,Z+.10,-1,'thep-den',do=.4),tz(3.2,X0T,X1T,-.62,7.45,-1,'tran-den',1.4,do=.45),ty(-.62,9.,X1T,Z+.10,H,-1,'be-tong',2.6,do=.4)]
     C.them('ngoai-tren',N,'mat',roi=R)
     C.them('mu-tren',[mu(X0T,X1T,7.3,7.45,H),mu(9.,X1T,-.62,7.3,H)],roi=R,ch='C')
 def kinh_tang_tren(C):
@@ -207,7 +208,7 @@ def kinh_tang_tren(C):
     R='tang-tren'; T='thep-den'; Z=T3; k=dict(r=.004,chia=1.); L=[];K=[]
     xs=[1.16,2.72,4.28,5.84,7.40,8.96]
     for x in xs: L.append(hop(x-.032,x+.032,-.595,-.525,Z+.02,H3-.08,T,**k))
-    L+=[hop(X0T,9.,-.61,-.51,H3-.12,H3+.002,T,**k),hop(X0T,9.,-.61,-.51,Z,Z+.10,T,**k),hop(1.16,8.96,-.585,-.535,Z+.98,Z+1.02,T,**k)]
+    L+=[hop(X0T,9.,-.61,-.51,H3-.12,H3+.002,T,**k),hop(X0T,9.,-.619,-.51,Z,Z+.10,T,**k),hop(1.16,8.96,-.585,-.535,Z+.98,Z+1.02,T,**k)]
     for a,b in zip(xs,xs[1:]): K.append(kinh_o(a+.03,b-.03,Z+.10,H3-.12,-.56))
     ys=[-.56,1.02,2.60,4.18,5.76,7.26]
     for y in ys: L.append(hop(1.13,1.20,y-.032,y+.032,Z+.02,H3-.08,T,**k))
@@ -218,7 +219,7 @@ def kinh_tang_tren(C):
     L=[hop(3.1,9.,YK-.045,YK+.045,Z,Z+.045,T,**k),hop(3.1,9.,YK-.07,YK+.07,Z+2.86,Z+3.10,T,**k)]; K=[]; xs=[3.12,4.30,5.92,7.50,8.98]
     for x in xs: L.append(hop(x-.012,x+.012,YK-.014,YK+.014,Z+.045,Z+2.86,'nep-kinh',r=.002,chia=1.4,bo='-z +z'))
     L.append(hop(3.08,3.14,YK-.05,YK+.05,Z,Z+3.10,T,**k))
-    for a,b in zip(xs,xs[1:]): K.append(kinh_o(a+.012,b-.012,Z+.045,Z+2.86,YK))
+    for a,b in zip(xs,xs[1:]): K.append(kinh_o(a+.012,b-.012,Z+.045,Z+2.86,YK).son('kinh-khoi'))
     for x in(8.66,6.78):
         for y in(YK-.055,YK+.055): L.append(thanh((x,y,Z+.74),(x,y,Z+1.38),.0125,'inox',n=8,chia=.4))
         L+=[thanh((x,YK-.055,Z+z),(x,YK+.055,Z+z),.008,'inox',n=6,nap=False) for z in(.86,1.26)]

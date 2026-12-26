@@ -60,7 +60,9 @@ def vua(seed=41,hat=.035,may=.04):
 def luu(ra,ten,A,q=78,alpha=None):
     """A tuyen tinh. Ghi tex/<ten>.webp, tra ve trung binh tuyen tinh (de nhuom)."""
     os.makedirs(os.path.join(ra,'tex'),exist_ok=True); a8=np.round(srgb(A)*255).astype(np.uint8); p=os.path.join(ra,'tex',ten+'.webp')
-    if alpha is not None: im=Image.fromarray(np.concatenate([a8,np.round(np.clip(alpha,0,1)*255).astype(np.uint8)[...,None]],2),'RGBA'); im.save(p+'.tam','WEBP',quality=q,method=6,exact=True)
+    if alpha is not None:       # to muot mau vao phan trong suot: het vien sang quanh la, anh nhe hon mot nua
+        from nuong import lap_muot
+        a8=np.clip(np.round(lap_muot(a8.astype(np.float32),np.asarray(alpha)>.4)),0,255).astype(np.uint8); im=Image.fromarray(np.concatenate([a8,np.round(np.clip(alpha,0,1)*255).astype(np.uint8)[...,None]],2),'RGBA'); im.save(p+'.tam','WEBP',quality=q,method=6,exact=True,alpha_quality=60)
     else: Image.fromarray(a8).save(p+'.tam','WEBP',quality=q,method=6)
     os.replace(p+'.tam',p); B=np.asarray(Image.open(p).convert('RGB')).astype(float)/255; tb=lin(B).reshape(-1,3).mean(0)
     f=os.path.join(ra,'tex','.tb.json'); d=json.load(open(f)) if os.path.exists(f) else {}; d[ten]=[float(x) for x in tb]; json.dump(d,open(f,'w')); print('  tex %-10s %4d KB  tb %s'%(ten,os.path.getsize(p)//1024,np.round(srgb(tb)*255).astype(int))); return tb
