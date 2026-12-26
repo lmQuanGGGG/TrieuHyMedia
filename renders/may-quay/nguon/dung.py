@@ -14,7 +14,7 @@ import numpy as np
 
 import canh
 from chung import MM, ap_dung, lam_sach
-from duong_may import CAM, Duong
+from duong_may import CAM, Duong, buoc
 
 
 def cai_dat(sc, a, D):
@@ -30,7 +30,7 @@ def cai_dat(sc, a, D):
     c.denoising_input_passes = "RGB_ALBEDO_NORMAL"
     c.denoising_prefilter = "ACCURATE"
     c.denoising_quality = "HIGH"
-    c.seed = 7
+    c.seed = a.hat
     c.use_animated_seed = False
     c.max_bounces = 10; c.diffuse_bounces = 3; c.glossy_bounces = 4; c.transmission_bounces = 10; c.transparent_max_bounces = 12
     c.caustics_reflective = False; c.caustics_refractive = False
@@ -98,7 +98,7 @@ def main():
     p.add_argument("--kieu", default="ngang"); p.add_argument("--khung", default="0")
     p.add_argument("--ty", type=int, default=100); p.add_argument("--mau", type=int, default=96); p.add_argument("--nguong", type=float, default=0.02)
     p.add_argument("--ra", required=True); p.add_argument("--rong", type=int, default=0); p.add_argument("--cao", type=int, default=0)
-    p.add_argument("--tho", action="store_true"); p.add_argument("--blend", default=""); p.add_argument("--toan-canh", default="")
+    p.add_argument("--tho", action="store_true"); p.add_argument("--blend", default=""); p.add_argument("--soi", default="", help="x,y,z;tx,ty,tz;f;N (mm, hệ máy quay): đặt máy soi chi tiết"); p.add_argument("--toan-canh", default=""); p.add_argument("--hat", type=int, default=7); p.add_argument("--an", default="", help="ẩn vật theo tên, để dò lỗi"); p.add_argument("--vung", default="", help="x0,y0,x1,y1 theo phần trăm khung (gốc trên trái): chỉ dựng vùng này để soi")
     a = p.parse_args(sys.argv[1:])
     os.makedirs(a.ra, exist_ok=True)
     t0 = time.time()
@@ -113,14 +113,21 @@ def main():
     # tấm lót sau lá khẩu: che lỗ ở các khung trước mốc dừng
     from chung import luoi
     import vat_lieu as vl
-    r = 45
-    lot = luoi("lot", [(96, -r, -r), (96, r, -r), (96, r, r), (96, -r, r)], [(0, 1, 2, 3)], vl.den_nham(), goc, goc=None)
-    lot2 = luoi("lot2", [(96.5, -r, -r), (96.5, r, -r), (96.5, r, r), (96.5, -r, r)], [(0, 1, 2, 3)], vl.thung(), goc, goc=None)
+    vong = [(44.0 * math.cos(i * math.pi / 48), 44.0 * math.sin(i * math.pi / 48)) for i in range(96)]          # đĩa tròn nằm gọn trong vỏ ống
+    lot = luoi("lot", [(96, y, z) for y, z in vong], [tuple(range(96))], vl.lot_sang(), goc, goc=None)
+    lot2 = luoi("lot2", [(96.5, y, z) for y, z in vong], [tuple(range(96))], vl.thung(), goc, goc=None)
+    for t in filter(None, a.an.split(",")):
+        for o in sc.objects:
+            if o.name.split(".")[0] == t:
+                o.hide_render = True
     if a.toan_canh:
         toan_canh(sc, a, goc); return
     print(f"dựng cảnh {time.time() - t0:.1f}s; f_cuoi={D.f_cuoi:.1f} x_ao={D.x_ao:.1f} r_goc={D.r_goc:.2f}", flush=True)
     if a.blend:
         bpy.ops.wm.save_as_mainfile(filepath=a.blend)
+    if a.vung:
+        x0, y0, x1, y1 = [float(x) / 100 for x in a.vung.split(",")]; r = sc.render
+        r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0, x1, 1 - y1, 1 - y0
     ks = []
     for s in a.khung.split(","):
         if "-" in s:
@@ -133,8 +140,15 @@ def main():
             continue
         t1 = time.time()
         q = dat_may(sc, D, k, a.rong or D.W)
-        la.dat(la.goc(q["r"]))
+        if a.soi:
+            from mathutils import Vector
+            v, m, f, N = a.soi.split(";"); v, m = [Vector([float(x) for x in s.split(",")]) for s in (v, m)]
+            sc.camera.matrix_world = canh.ma_tran_may() @ D._ngam(v, m, 0.5, 0.5, float(f))
+            sc.camera.data.lens = float(f); sc.camera.data.dof.focus_distance = (m - v).length * MM; sc.camera.data.dof.aperture_fstop = float(N)
+        la.dat(la.goc(q["r"]), buoc((12.0 - q["goc"]) / 9.0))
+        vl.la_khau().node_tree.nodes["hien"].inputs[0].default_value = buoc((25.0 - q["goc"]) / 14.0)
         lot.hide_render = k >= D.moc[1]; lot2.hide_render = not lot.hide_render
+        vl.lot_sang().node_tree.nodes["e"].inputs["Strength"].default_value = buoc((k - D.moc[1] + 9) / 9.0) / 1.25     # chia PHOI của ghep.py
         tam = os.path.join(a.ra, f"_tam_{k:03d}.exr")
         sc.render.filepath = tam
         bpy.ops.render.render(write_still=True)

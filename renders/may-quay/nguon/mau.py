@@ -11,9 +11,10 @@ def doc(duong):
     return np.dstack(a)
 
 
-def cong(x, vai=0.30):
-    """Giữ nguyên vùng tối và giữa, vai phim mềm ở vùng sáng để không cháy cụt."""
-    return np.where(x <= vai, x, vai + (1 - vai) * np.tanh(np.maximum(x - vai, 0) / (1 - vai) * 0.82))
+def cong(x, vai=0.26, p=1.25, tran=0.975):
+    """Giữ nguyên vùng tối và giữa; vai phim dài, vùng sáng gấp 4 lần trắng vẫn còn sắc độ, không cháy cụt."""
+    u = np.maximum(x - vai, 0) / (1 - vai)
+    return np.where(x <= vai, x, vai + (tran - vai) * u / (1 + u ** p) ** (1 / p))
 
 
 def srgb(x):

@@ -80,7 +80,7 @@ def cao_su():
 def den_nham():
     """Lòng ống kính: sơn đen hút sáng."""
     n = Nut("den_nham")
-    p = n("ShaderNodeBsdfPrincipled", {"Base Color": [0.0075, 0.0075, 0.0085], "Roughness": 0.58, "Specular IOR Level": 0.35})
+    p = n("ShaderNodeBsdfPrincipled", {"Base Color": [0.0060, 0.0060, 0.0068], "Roughness": 0.62, "Specular IOR Level": 0.22})
     return n.xong(p)
 
 
@@ -141,7 +141,11 @@ def la_khau():
     mau = n.pha(n.khoang(c, 0.35, 0.7), mau, n.pha(0.30, mau, [0.10, 0.10, 0.105]))
     r = n.toan("ADD", 0.23, n.toan("MULTIPLY", c, 0.17))
     p = n("ShaderNodeBsdfPrincipled", {"Base Color": mau, "Metallic": 1.0, "Roughness": r, "Anisotropic": 0.5, "Tangent": tg.outputs[0], "Normal": b.outputs[0]})
-    return n.xong(p)
+    # `hien`: 0 = lá chìm trong lòng ống tối (khi nhìn chéo), 1 = hiện rõ. dung.py đặt theo góc nhìn.
+    t = n("ShaderNodeBsdfDiffuse", {"Color": [0.0045, 0.0045, 0.0050]})
+    m = n("ShaderNodeMixShader"); m.name = "hien"; m.inputs[0].default_value = 1.0
+    n.dat(m.inputs[1], t.outputs[0]); n.dat(m.inputs[2], p.outputs[0])
+    return n.xong(m)
 
 
 @nho
@@ -160,7 +164,7 @@ def go_ban():
     ph = n.anh(os.path.join(TAM, "go_phu.png"), tc.outputs["UV"], mau=False, ngoai="MIRROR", noi="Cubic")
     s = n("ShaderNodeSeparateColor", {"Color": ph.outputs[0]})
     b = n("ShaderNodeBump", {"Height": s.outputs[1], "Strength": 0.55, "Distance": 0.00010})
-    p = n("ShaderNodeBsdfPrincipled", {"Base Color": im.outputs[0], "Roughness": n.toan("ADD", s.outputs[0], 0.03), "Specular IOR Level": 0.30, "Normal": b.outputs[0]})
+    p = n("ShaderNodeBsdfPrincipled", {"Base Color": im.outputs[0], "Roughness": n.toan("ADD", s.outputs[0], 0.07), "Specular IOR Level": 0.24, "Normal": b.outputs[0]})
     return n.xong(p)
 
 
@@ -169,7 +173,7 @@ def giay(tep):
     n = Nut("giay_" + tep)
     tc = n("ShaderNodeTexCoord")
     im = n.anh(os.path.join(TAM, tep), tc.outputs["UV"], noi="Cubic")
-    d = n("ShaderNodeBsdfPrincipled", {"Base Color": n.pha(1.0, im.outputs[0], [0.86, 0.86, 0.86], "MULTIPLY"), "Roughness": 0.78, "Specular IOR Level": 0.25})
+    d = n("ShaderNodeBsdfPrincipled", {"Base Color": n.pha(1.0, im.outputs[0], [0.66, 0.66, 0.66], "MULTIPLY"), "Roughness": 0.80, "Specular IOR Level": 0.25})
     return n.xong(d)
 
 
@@ -187,6 +191,15 @@ def gom():
     v = n("ShaderNodeTexNoise", {"Vector": tc.outputs["Object"], "Scale": 90.0, "Detail": 5.0})
     mau = n.pha(n.khoang(v.outputs[0], 0.55, 0.75), [x * 0.62 for x in c], [x * 0.46 for x in c])
     return n.xong(n("ShaderNodeBsdfPrincipled", {"Base Color": mau, "Roughness": 0.30, "Coat Weight": 0.25, "Coat Roughness": 0.12}))
+
+
+@nho
+def lot_sang():
+    """Tấm lót sau lá khẩu trước mốc dừng: từ đen sáng dần thành màu giữa ảnh đội, để lúc lỗ hoá trong suốt không bị nhảy sáng."""
+    n = Nut("lot_sang")
+    e = n("ShaderNodeEmission", {"Color": [0.462, 0.392, 0.341], "Strength": 0.0}); e.name = "e"
+    m = n.xong(e); m.cycles.emission_sampling = "NONE"
+    return m
 
 
 @nho

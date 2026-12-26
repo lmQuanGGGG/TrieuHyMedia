@@ -18,11 +18,11 @@ from duong_may import CAM, Duong
 from may_quay import KINH, VONG_TRUOC_R, VONG_TRUOC_X
 
 
-def tia_la(o, d):
-    """Tia 3D trong hệ máy quay (mm) khúc xạ qua 4 mặt -> (y, z) tại mặt lá khẩu, hoặc None."""
+def tia_la(o, d, lot=False):
+    """Tia 3D trong hệ máy quay (mm) khúc xạ qua 4 mặt -> (y, z) tại mặt lá khẩu, hoặc None. lot=True: chỉ trả lời tia có lọt hết các mép kính không."""
     p, d = np.array(o, float), np.array(d, float); d /= np.linalg.norm(d); n1 = 1.0
     for t_, n2 in (("S1", KINH["n1"]), ("S2", 1.0), ("S3", KINH["n2"]), ("S4", 1.0)):
-        xd, R, _ = KINH[t_]; c = np.array([xd - R, 0, 0]); oc = p - c
+        xd, R, khau = KINH[t_]; c = np.array([xd - R, 0, 0]); oc = p - c
         b = oc @ d; q = b * b - (oc @ oc - R * R)
         if q < 0:
             return None
@@ -30,6 +30,8 @@ def tia_la(o, d):
         if not ts:
             return None
         t = min(ts, key=lambda t: abs((p + d * t)[0] - xd)); p = p + d * t
+        if lot and math.hypot(p[1], p[2]) > khau:
+            return None
         n = (p - c) / R; n = n if n @ d < 0 else -n
         e = n1 / n2; ci = -(n @ d); s2 = e * e * (1 - ci * ci)
         if s2 > 1:
@@ -72,6 +74,10 @@ def tinh(kieu):
         r = {"khung": k}
         # lỗ khẩu độ
         c = tim(Ml, f, D.ti, np.zeros(2), ch((D.x_ao, 0, 0)))
+        if c is not None:                                    # nghiệm chỉ có nghĩa khi tia thật sự lọt qua cả bốn mặt kính và chạm đúng tâm lỗ
+            tia = np.array(Ml.to_3x3()) @ np.array([(c[0] - 0.5) * CAM / f, (0.5 - c[1]) * D.ti * CAM / f, -1.0])
+            v = tia_la(np.array(Ml.translation) * 1000, tia, lot=True)
+            c = c if v is not None and np.hypot(*v) < 0.05 else None
         if c is not None:
             v = [tim(Ml, f, D.ti, q["r"] * np.array([math.cos(a), math.sin(a)]), c) for a in np.arange(8) * math.pi / 4]
             v = [x for x in v if x is not None]
@@ -79,7 +85,7 @@ def tinh(kieu):
                 v = np.array(v) - c; rn = float(np.sqrt((v[:, 0] ** 2 + (v[:, 1] * D.ti) ** 2).max()))
                 r["lo"] = dict(x=round(float(c[0]) * 100, 3), y=round(float(c[1]) * 100, 3), r_ngang=round(rn * 100, 3), r_doc=round(rn / D.ti * 100, 3))
         if "lo" not in r:                                    # nhìn quá nghiêng, mép ống che mất lỗ: ghi chỗ ước lượng theo ảnh ảo
-            c = ch((D.x_ao, 0, 0)); rn = q["r"] * 1.6 * 0.001 * f / CAM / float(-(I @ Vector((D.x_ao * 0.001, 0, 0))).z)
+            c = ch((D.x_ao, 0, 0)); rn = D.anh_lo(q["r"], VONG_TRUOC_X + q["kc"], f)
             r["lo"] = dict(x=round(float(c[0]) * 100, 3), y=round(float(c[1]) * 100, 3), r_ngang=round(rn * 100, 3), r_doc=round(rn / D.ti * 100, 3), bi_che=True)
         # vòng trước 114 mm
         if xc > VONG_TRUOC_X + 3:

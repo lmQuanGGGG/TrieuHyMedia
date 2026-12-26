@@ -60,7 +60,7 @@ def mat_phang(ten, goc4, mat, chia=1):
     return luoi(ten, v, [(0, 1, 2, 3)], mat, None, goc=None, uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
 
 
-def phong(do_mo=3.0, sang=0.62):
+def phong(do_mo=4.6, sang=0.62):
     from scipy import ndimage as ndi
     L = np.load(os.path.join(TAM, "phong.npy")).copy(); le = (L.shape[1] - WA) // 2
     # hạ đèn trần trong vùng ống kính nhìn thấy, ấm lại hành lang trắng bên phải cho hợp nắng chiều
@@ -68,7 +68,7 @@ def phong(do_mo=3.0, sang=0.62):
     phai = np.clip((xx - 1010) / 60, 0, 1)[..., None]
     L = L * (1 - phai * (1 - np.array([0.66, 0.55, 0.43], np.float32)))
     trai = np.clip((470 - xx) / 60, 0, 1)[..., None]
-    L = L * (1 - trai * 0.52)
+    L = L * (1 - trai * 0.64)
     L = np.dstack([ndi.gaussian_filter(L[..., c], do_mo) for c in range(3)])
     im = anh_npy("phong", L)
     m = mat_phong(im, le, sang, "phong")
@@ -168,14 +168,25 @@ def tach(x, y, xoay):
     return g
 
 
-def den(nang=5.2):
+def den(nang=5.0):
     """Nắng chiều qua cửa lưới (đèn mặt trời + khung song chắn), cửa sổ phía người xem, sáng hắt từ vách kính."""
     # hướng nắng: từ cửa lưới tường sau xuống mặt bàn
-    cao, lech = math.radians(19), math.radians(-9)
+    cao, lech = math.radians(float(os.environ.get('MQ_CAO', 19))), math.radians(float(os.environ.get('MQ_LECH', 3)))
     d = Vector((math.sin(lech) * math.cos(cao), -math.cos(lech) * math.cos(cao), -math.sin(cao)))
-    s = bpy.data.lights.new("nang", "SUN"); s.energy = nang; s.angle = math.radians(0.42); s.color = (1.0, 0.70, 0.41)
-    o = bpy.data.objects.new("nang", s); bpy.context.scene.collection.objects.link(o)
-    o.rotation_mode = "QUATERNION"; o.rotation_quaternion = d.to_track_quat("-Z", "Y")
+    def mat_troi(ten, cs, goc_, nhan=None, bo=None, khuech=True, loang=True):
+        s = bpy.data.lights.new(ten, "SUN"); s.energy = cs; s.angle = math.radians(goc_); s.color = (1.0, 0.70, 0.41)
+        o = bpy.data.objects.new(ten, s); bpy.context.scene.collection.objects.link(o)
+        o.rotation_mode = "QUATERNION"; o.rotation_quaternion = d.to_track_quat("-Z", "Y")
+        o.visible_diffuse, o.visible_glossy = khuech, loang
+        nhom = bpy.data.collections.new("nhan_" + ten); bpy.context.scene.collection.children.link(nhom)
+        for v in (nhan or [q for q in bpy.context.scene.objects if q.type == "MESH" and q not in bo]):
+            nhom.objects.link(v)
+        o.light_linking.receiver_collection = nhom
+    # Mặt bàn nhìn ngược nắng ở góc rà sát sẽ loá trắng: tách phần khuếch tán và phần loáng để hạ riêng phần loáng.
+    ban_ = [bpy.data.objects["mat_ban"]]
+    mat_troi("nang", nang, 0.42, bo=ban_)
+    mat_troi("nang_ban", nang * 1.45, 0.42, nhan=ban_, loang=False)
+    mat_troi("nang_loang", nang * float(os.environ.get("MQ_LOANG", 0.20)), 0.7, nhan=ban_, khuech=False)
     # khung song: đặt cách máy 1,7 m ngược hướng nắng, chỉ dùng để đổ bóng
     tam = TAM_MAY + Vector((0.02, 0.02, -0.03)) - d * 1.7
     phai = d.cross(Vector((0, 0, 1))).normalized(); len_ = phai.cross(d).normalized()
@@ -222,15 +233,32 @@ def den_ong(goc):
     """Hai đèn viền nhỏ chỉ rọi ống kính và lá khẩu (light linking): ấm từ phía biển hộp đèn, mát từ phía cửa sổ."""
     nhom = bpy.data.collections.new("nhan_den_ong")
     bpy.context.scene.collection.children.link(nhom)
-    ten = ("la_khau", "vong_truoc", "vat_truoc", "mat_so", "long_truoc", "long_ong", "vanh_la", "ong_truoc", "vong_cam", "rang_net")
+    ten = ("la_khau", "vong_truoc", "vat_truoc", "mat_so", "ong_truoc", "vong_cam", "rang_net")
     for o in goc.children:
         if o.name.split(".")[0] in ten:
             nhom.objects.link(o)
     M = ma_tran_may()
-    for t, vt, kt, cs, mau in (("vien_am", (420, -300, 170), (0.16, 0.34), 1.5, (1.0, 0.66, 0.36)), ("vien_mat", (460, 250, 260), (0.30, 0.16), 1.5, (0.80, 0.91, 1.0))):
+    for t, vt, kt, cs, mau in (("vien_am", (420, -300, 170), (0.16, 0.34), 2.0, (1.0, 0.66, 0.36)), ("vien_mat", (460, 250, 260), (0.30, 0.16), 2.0, (0.80, 0.91, 1.0))):
         l = bpy.data.lights.new(t, "AREA"); l.shape = "RECTANGLE"; l.size, l.size_y = kt; l.energy = cs; l.color = mau
         o = bpy.data.objects.new(t, l); bpy.context.scene.collection.objects.link(o)
         p = M @ (Vector(vt) * MM); d = (M @ Vector((0.12, 0, 0)) - p)
+        o.location = p; o.rotation_mode = "QUATERNION"; o.rotation_quaternion = d.to_track_quat("-Z", "Y")
+        o.light_linking.receiver_collection = nhom
+        o.visible_camera = False
+
+
+def den_than(goc):
+    """Sáng hắt từ vách kính bên phải, chỉ rọi thân máy: hông máy lên một dải sáng dốc, rõ khe tản nhiệt, phím, cổng."""
+    nhom = bpy.data.collections.new("nhan_den_than"); bpy.context.scene.collection.children.link(nhom)
+    bo = ("la_khau", "vong_truoc", "vat_truoc", "mat_so", "long_truoc", "long_ong", "vanh_la", "vanh_kinh_1", "vanh_kinh_2", "kinh_1", "kinh_2")
+    for o in goc.children:
+        if o.type == "MESH" and o.name.split(".")[0] not in bo:
+            nhom.objects.link(o)
+    M = ma_tran_may(); m = float(os.environ.get("MQ_THAN", 1.4))
+    for t, vt, kt, cs, mau in (("hat_than", (-1.75, 1.45, 0.62), (0.55, 0.85), 26.0 * m, (1.0, 0.91, 0.80)),):
+        l = bpy.data.lights.new(t, "AREA"); l.shape = "RECTANGLE"; l.size, l.size_y = kt; l.energy = cs; l.color = mau
+        o = bpy.data.objects.new(t, l); bpy.context.scene.collection.objects.link(o)
+        p = M @ Vector(vt); d = (M @ Vector((-0.08, 0.05, 0.0)) - p)
         o.location = p; o.rotation_mode = "QUATERNION"; o.rotation_quaternion = d.to_track_quat("-Z", "Y")
         o.light_linking.receiver_collection = nhom
         o.visible_camera = False
@@ -250,13 +278,14 @@ def dung_canh():
     x, y = tren_ban(-40, 235); to_giay("giay_0.png", x, y, g + 96, 0.35, 0)
     x, y = tren_ban(-72, 262); to_giay("giay_1.png", x, y, g + 83, 0.8, 1)
     x, y = tren_ban(-8, 205); but_chi(x, y, g + 62)
-    x, y = tren_ban(-150, 300); nap_kinh(x, y, 20)
+    x, y = tren_ban(-215, 175); nap_kinh(x, y, 20)
     x, y = tren_ban(-330, -190); tach(x, y, g + 215)
     den()
-    tam_sang("cua_so_truoc", (0.55, -1.9, 1.75), (-0.3, 2.6, 0.9), 3.1, 2.1, 5.5, (0.90, 0.96, 1.0), "cua_so.png")
-    tam_sang("vach_phai", (2.5, 3.6, 1.45), (-0.2, 2.8, 0.85), 2.6, 1.7, 2.6, (1.0, 0.90, 0.78))
+    tam_sang("cua_so_truoc", (0.55, -1.9, 1.75), (-0.3, 2.6, 0.9), 3.0, 2.2, 6.0, (0.90, 0.96, 1.0), "cua_so.png")
+    tam_sang("vach_phai", (2.05, 3.75, 1.35), (-0.2, 2.8, 0.85), 2.3, 1.7, 3.6, (1.0, 0.90, 0.78), "vach.png")
     bpy.context.view_layer.update()
     den_ong(goc)
+    den_than(goc)
     w = bpy.data.worlds.new("w"); bpy.context.scene.world = w; w.use_nodes = True
     w.node_tree.nodes["Background"].inputs[0].default_value = (0, 0, 0, 1)
     return goc, la

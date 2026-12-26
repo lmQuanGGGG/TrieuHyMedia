@@ -75,8 +75,8 @@ def go(ten="go", rong=1240, dai=2300, mm=0.32, hat=7, van_dai=9):
         w = b - a
         x = (np.arange(w) * mm)[None, :].astype(np.float32)
         y = (np.arange(H) * mm)[:, None].astype(np.float32)
-        tam_x = rng.uniform(-0.25, 1.25) * w * mm
-        sau0 = rng.uniform(22, 70); thon = rng.uniform(-0.028, 0.028)
+        tam_x = rng.uniform(0.05, 0.95) * w * mm
+        sau0 = rng.uniform(14, 52); thon = rng.uniform(0.012, 0.034) * rng.choice([-1, 1])
         cong = on(rng, H, w, 900 / mm, 400 / mm, 2) * 9
         song = on(rng, H, w, 260 / mm, 60 / mm, 3) * 3.0
         nho = on(rng, H, w, 60 / mm, 7 / mm, 2) * 0.35
@@ -91,15 +91,15 @@ def go(ten="go", rong=1240, dai=2300, mm=0.32, hat=7, van_dai=9):
         muon = np.exp(-((1 - fr) / 0.13) ** 1.2) + 0.55 * fr ** 3 + 0.5 * np.exp(-(fr / 0.05) ** 1.3)
         soc = on(rng, H, w, 1400 / mm, 22 / mm, 3)                          # vệt màu rộng dọc thớ
         soi = on(rng, H, w, 55 / mm, 0.9 / mm, 2)                           # sợi gỗ mảnh
-        k = 0.42 + 0.20 * soc + 0.050 * soi + 0.42 * muon * dam
+        k = 0.42 + 0.15 * soc + 0.050 * soi + 0.60 * muon * dam
         sang = buoc(-soc - 0.35 * muon + 0.3 * on(rng, H, w, 500 / mm, 30 / mm, 2), 0.7, 2.2)
         c = A + (B - A) * np.clip(k, 0, 1.25)[..., None]
         c = c + (C - c) * (0.45 * sang)[..., None]
         # lỗ mạch: gạch ngắn sẫm dọc thớ, dày hơn ở gỗ sớm
-        lo = on(rng, H, w, 5.2 / mm, 0.42 / mm, 1)
-        ng = 1.55 - 0.55 * np.exp(-((fr - 0.12) / 0.22) ** 2) + 0.25 * on(rng, H, w, 40 / mm, 12 / mm, 1)
+        lo = on(rng, H, w, 4.4 / mm, 0.33 / mm, 1)
+        ng = 1.72 - 0.55 * np.exp(-((fr - 0.12) / 0.22) ** 2) + 0.25 * on(rng, H, w, 40 / mm, 12 / mm, 1)
         lo = buoc(lo, ng, ng + 0.55)
-        c = c * (1 - 0.46 * lo)[..., None]
+        c = c * (1 - 0.36 * lo)[..., None]
         tia = on(rng, H, w, 1.6 / mm, 0.6 / mm, 1)
         c = c * (1 + 0.018 * tia)[..., None]
         c = c * rng.uniform(0.90, 1.08) * (1 + 0.03 * on(rng, H, w, 900 / mm, 300 / mm, 1))[..., None]
@@ -137,8 +137,19 @@ def thang(ten, W, H, ve):
 TRANG, CAM = (255, 0, 0), (0, 255, 0)          # kênh R = khắc sơn trắng, G = khắc sơn cam
 
 
-def so(im, d, x, y, s, co, mau, dam=500, neo="mm", hep=True):
-    d.text((x, y), s, font=chu(co, dam, hep), fill=mau, anchor=neo)
+def so(im, d, x, y, s, co, mau, dam=500, neo="l", hep=True):
+    """Số đứng khi nhìn từ hông trái máy (ống kính chĩa sang trái), như ống kính phim. neo l: chữ bắt đầu ở y; r: kết thúc ở y."""
+    f = chu(co, dam, hep); w = int(f.getlength(s)) + 8; h = int(co * 1.5)
+    o = Image.new("L", (w, h), 0); ImageDraw.Draw(o).text((4, h / 2), s, font=f, fill=255, anchor="lm")
+    o = o.rotate(-90, expand=True)
+    dy = {"l": 0, "r": -o.height, "m": -o.height / 2}[neo]
+    im.paste(Image.new("RGB", o.size, mau), (int(x - o.width / 2 + co * 0.02), int(y + dy)), o)
+
+
+def vo_cuc(d, x, y, P, mau):
+    q = np.linspace(0, 2 * math.pi, 90)
+    a = 2.3 * P; m = 1 + np.sin(q) ** 2
+    d.line([(x + 1.5 * a * np.sin(t) * np.cos(t) / k, y + a + a * np.cos(t) / k) for t, k in zip(q, m)], fill=mau, width=int(0.42 * P), joint="curve")
 
 
 def thang_net():
@@ -155,9 +166,9 @@ def thang_net():
             x = goc(m) * W
             vach(d, x, 0, 4.2 * P, 0.30 * P, TRANG)
             if s == "∞":
-                d.ellipse([x - 2.6 * P, 5.4 * P, x - 0.1 * P, 8.2 * P], outline=TRANG, width=int(0.42 * P)); d.ellipse([x - 0.3 * P, 5.4 * P, x + 2.2 * P, 8.2 * P], outline=TRANG, width=int(0.42 * P))
+                vo_cuc(d, x, 5.4 * P, P, TRANG)
             else:
-                so(im, d, x, 7.0 * P, s, int(4.9 * P), TRANG)
+                so(im, d, x, 5.0 * P, s, int(4.5 * P), TRANG)
         ms = [0.45 + 0.01 * i for i in range(15)] + [0.6 + 0.02 * i for i in range(20)] + [1 + 0.1 * i for i in range(10)] + [2 + 0.25 * i for i in range(4)] + [3, 3.5, 4, 5, 6, 8, 10, 15, 25]
         for m in ms:
             vach(d, goc(m) * W, 0, 2.0 * P, 0.18 * P, TRANG)
@@ -165,9 +176,9 @@ def thang_net():
             x = goc(ft * 0.3048) * W + 0.0 * P
             vach(d, x, H - 4.2 * P, H, 0.30 * P, CAM)
             if s == "∞":
-                d.ellipse([x - 2.4 * P, 15.6 * P, x - 0.1 * P, 18.2 * P], outline=CAM, width=int(0.42 * P)); d.ellipse([x - 0.3 * P, 15.6 * P, x + 2.0 * P, 18.2 * P], outline=CAM, width=int(0.42 * P))
+                vo_cuc(d, x, H - 10.0 * P, P, CAM)
             else:
-                so(im, d, x, 16.9 * P, s, int(4.6 * P), CAM)
+                so(im, d, x, H - 5.0 * P, s, int(4.3 * P), CAM, neo="r")
         for i in range(60):
             ft = 1.5 + i * 0.0833 * (1 + i / 25)
             vach(d, goc(ft * 0.3048) * W, H - 2.0 * P, H, 0.18 * P, CAM)
@@ -183,7 +194,7 @@ def thang_khau():
             for i, s in enumerate(["1.5", "2", "2.8", "4", "5.6", "8", "11", "16", "22"]):
                 x = (dau + 0.040 * i + (0.0 if i else 0.006)) * W
                 vach(d, x, H - 4.0 * P, H, 0.30 * P, mau)
-                so(im, d, x, 5.6 * P, s, int(5.0 * P), mau)
+                so(im, d, x, H - 4.9 * P, s, int(5.0 * P), mau, neo="r")
                 if i < 8:
                     for k in (1, 2):
                         vach(d, x + k / 3 * 0.040 * W, H - 2.2 * P, H, 0.18 * P, mau)
@@ -202,7 +213,7 @@ def vach_chuan():
                 dx = (4.2 + 5.2 * i) * P
                 for sg in (-1, 1):
                     vach(d, x + sg * dx, 0, 2.4 * P, 0.2 * P, mau)
-                    so(im, d, x + sg * dx, 5.6 * P, s, int(3.4 * P), mau)
+                    so(im, d, x + sg * dx, 3.1 * P, s, int(3.1 * P), mau)
     thang("vach_chuan.png", W, H, ve)
 
 
@@ -223,8 +234,8 @@ def mat_truoc():
                 x, y = S / 2 + r * mmp * math.sin(gg), S / 2 - r * mmp * math.cos(gg)
                 im.paste(Image.new("RGB", o.size, mau), (int(x - o.width / 2), int(y - o.height / 2)), o)
         cung("1:1.5 / 50", 53.6, 0.0, 2.7, TRANG)
-        cung("⌀114", 53.6, math.radians(118), 2.4, TRANG)
-        cung("0.45 – ∞", 53.6, math.radians(-118), 2.4, CAM)
+        cung("114", 53.6, math.radians(118), 2.4, TRANG)
+        cung("0.45", 53.6, math.radians(-118), 2.4, CAM)
     thang("mat_truoc.png", S, S, ve)
 
 
@@ -236,7 +247,7 @@ def chi(anh, w, h, rng):
     if W / H > t:
         cw = int(H * t); x = int((W - cw) * rng.uniform(0.25, 0.75)); im = im.crop((x, 0, x + cw, H))
     else:
-        ch = int(W / t); y = int((H - ch) * 0.5); im = im.crop((0, y, W, y + ch))
+        ch = int(W / t); y = int((H - ch) * (0.10 if H > W else 0.5)); im = im.crop((0, y, W, y + ch))
     g = np.asarray(im.resize((w, h), Image.LANCZOS), np.float32) / 255
     g = ndi.gaussian_filter(g, 1.1)
     mo = ndi.gaussian_filter(1 - g, 7)
@@ -252,15 +263,17 @@ def chi(anh, w, h, rng):
 def giay():
     rng = np.random.default_rng(3)
     P = 8; W, H = 297 * P, 210 * P
-    hinh = ["public/hy-garden/front-yard.jpg", "public/hero-editorial.jpg", "public/hy-garden/upstairs-workspace.jpg", "public/home/team-briefing.jpg",
-            "public/process-editorial.jpg", "public/hy-garden/coffee-workspace.jpg", "public/careers-shoot.webp", "public/careers-team-moment.webp", "public/hero-coffee-workspace.png"]
-    for t in range(3):
+    # mười hai khuôn hình lấy từ mười hai ảnh khác nhau của công ty, không lặp
+    hinh = ["public/hy-garden/front-yard.jpg", "public/careers-shoot.webp", "public/hy-garden/upstairs-workspace.jpg", "public/hy-garden/coffee-workspace.jpg",
+            "public/careers-team-moment.webp", "public/hy-garden/trieu-hy-office.jpg", "public/careers-hero-creator.jpg", "public/hero-office-ambient.png",
+            "public/images/MIDDLE YARD.jpeg", "public/news/lion-performance.jpg", "public/news/lion-procession.jpg", "public/home/team-briefing.jpg"]
+    for t in range(2):
         nen = np.ones((H, W), np.float32) * 0.955
         nen += 0.006 * on(rng, H, W, 14, 14, 3) + 0.005 * on(rng, H, W, 700, 700, 2)
         bw, bh = int(82 * P), int(48 * P)
         for i in range(6):
             cx, cy = int((14 + (i % 3) * 92) * P), int((15 + (i // 3) * 92) * P)
-            o = chi(os.path.join(KHO, hinh[(i * 2 + t * 5) % len(hinh)]), bw, bh, rng)
+            o = chi(os.path.join(KHO, hinh[t * 6 + i]), bw, bh, rng)
             vung = nen[cy:cy + bh, cx:cx + bw]
             nen[cy:cy + bh, cx:cx + bw] = vung * (0.20 + 0.80 * o)
         im = Image.fromarray((np.clip(nen, 0, 1) * 255).astype(np.uint8)); d = ImageDraw.Draw(im)
@@ -304,14 +317,24 @@ def phong():
 
 
 def cua_so():
-    """Cửa sổ thật (từ ảnh đội) để phản chiếu trong mặt kính."""
-    im = Image.open(os.path.join(KHO, "public/home/team-briefing.jpg")).convert("RGB").crop((120, 0, 768, 440))
+    """Cửa sổ thật (từ ảnh đội) để phản chiếu trong mặt kính: phần khung và lá cây phía trên đầu người, nối gương xuống dưới."""
+    im = Image.open(os.path.join(KHO, "public/home/team-briefing.jpg")).convert("RGB").crop((122, 0, 762, 234))
     a = np.asarray(im, np.float32) / 255
-    # chỗ máy quay và đầu người che cửa: lấy lá cây bên cạnh lấp vào
+    a = np.vstack([a, a[::-1]])
     luu("cua_so.png", a)
 
 
-VIEC = dict(go=go, thang_net=thang_net, thang_khau=thang_khau, vach_chuan=vach_chuan, mat_truoc=mat_truoc, giay=giay, phong=phong, cua_so=cua_so)
+def vach():
+    """Vách kính bên phải có hành lang sáng phía sau: dải dọc mềm, sáng về phía trong phòng, tắt dần về phía người xem."""
+    h, w = 256, 512
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32); x /= w; y /= h
+    v = (0.10 + 0.90 * buoc(1 - x, 0.05, 0.85)) * (0.35 + 0.65 * buoc(1 - np.abs(y - 0.45) * 1.7, 0.0, 0.8))
+    for c in (0.27, 0.62):                                   # nẹp đứng của vách
+        v *= 1 - 0.85 * np.exp(-((x - c) / 0.010) ** 2)
+    luu("vach.png", np.dstack([v, v, v]) ** (1 / 2.2))
+
+
+VIEC = dict(go=go, thang_net=thang_net, thang_khau=thang_khau, vach_chuan=vach_chuan, mat_truoc=mat_truoc, giay=giay, phong=phong, cua_so=cua_so, vach=vach)
 if __name__ == "__main__":
     for t in (sys.argv[1:] or VIEC):
         VIEC[t]()

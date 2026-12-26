@@ -99,6 +99,9 @@ def than_may(cha):
         x = -82 + 0 * i
     for (x, z, r) in ((-80, -12, 4.2), (-66, -12, 4.2), (-52, -12, 4.2), (-36, -12, 5.6), (-80, -27, 4.2), (-66, -27, 4.2), (-52, -27, 4.2)):
         nut_tron(cha, x, 69.7, z, r)
+    for s_, x, z, co in (("1", -80, -18.6, 2.3), ("2", -66, -18.6, 2.3), ("3", -52, -18.6, 2.3), ("4", -80, -33.6, 2.3), ("5", -66, -33.6, 2.3), ("6", -52, -33.6, 2.3),
+                        ("12", -150, -52.6, 2.0), ("24", -132, -52.6, 2.0), ("3.5", -114, -52.6, 2.0)):
+        chu_so(cha, s_, x, z, 69.78, co)
     num = khia("num_xoay", 69.7, 78.5, 8.6, 0.55, 44, hai[0], cha)
     xoay_y(num, -38, -38)
     d = tien("num_xoay_mat", [(78.0, 8.0, 0), (79.2, 7.6, 0.5), (79.2, 5.6, 0.3), (78.7, 5.2, 0.2), (78.7, 0.01, 0)], den, cha, doan=64, n=3)
@@ -155,10 +158,8 @@ def than_may(cha):
     nk = tien("num_kep_mat", [(61.6, 7.4, 0), (62.6, 6.8, 0.5), (62.6, 0.01, 0)], den, cha, doan=48, n=3); xoay_y(nk, 2.5, -85)
     # giá đỡ bụng ống kính
     dun("gia_ong", [(-44, -76), (44, -76), (46, -78), (46, -92), (44, -94), (-44, -94), (-46, -92), (-46, -78)], 116, 130, "x", hai, cha, bo=0.7, mat_canh=1)
-    dun("yen_ong", [(-13, -77), (13, -77), (13, -62), (20, -52.6), (13, -54.6), (6, -55.7), (0, -56), (-6, -55.7), (-13, -54.6), (-20, -52.6), (-13, -62)], 118, 128, "x", hai, cha, bo=0.5, mat_canh=1)
-    for y in (-60, 60):
-        for x in (-150, -30):
-            pass
+    long_ = [(12.0 - 24.0 * i / 16, -math.sqrt(54.9 ** 2 - (12.0 - 24.0 * i / 16) ** 2)) for i in range(17)]
+    dun("yen_ong", [(-12, -77), (12, -77), *long_], 118.6, 127.4, "x", hai, cha, bo=0.45, mat_canh=1)
     for x in (-155, -22):
         for y in (-38, 38):
             tien("chan", [(BAN, 6.5, 0.4), (BAN + 4.4, 6.5, 0.2)], vl.cao_su(), cha, doan=40, n=2) if False else chan(cha, x, y)
@@ -167,6 +168,25 @@ def than_may(cha):
 def chan(cha, x, y):
     o = tien("chan", [(-104, 0.01, 0), (-104, 7.0, 0.8), (-99.5, 7.4, 0)][::-1], vl.cao_su(), cha, doan=40, n=3)
     dung_z(o, x, y)
+
+
+def chu_so(cha, s, x, z, y, co):
+    """Số in sơn trắng xám trên hông trái (đọc xuôi khi nhìn từ hông trái)."""
+    import glob
+    import os
+    import bpy
+    from chung import TAM
+    p = os.path.join(TAM, "barlow-latin-500-normal.ttf")
+    c = bpy.data.curves.new("so", "FONT"); c.body = s; c.size = co * 1.4 * 0.001; c.align_x = "CENTER"; c.align_y = "CENTER"; c.resolution_u = 3
+    if os.path.exists(p):
+        c.font = bpy.data.fonts.get("Barlow Medium") or bpy.data.fonts.load(p)
+    t = bpy.data.objects.new("so_tam", c); bpy.context.scene.collection.objects.link(t)
+    me = bpy.data.meshes.new_from_object(t.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(t)
+    me.materials.clear(); me.materials.append(vl.don("muc_in", 0.36, 0.355, 0.34, 0.55, 0.0))
+    o = bpy.data.objects.new("so", me); bpy.context.scene.collection.objects.link(o); o.parent = cha
+    # hông trái nhìn vào: phải của người xem = lùi về sau máy (-x), lên = +z
+    o.matrix_local = __import__("mathutils").Matrix(((-1, 0, 0, x * 0.001), (0, 0, 1, y * 0.001), (0, 1, 0, z * 0.001), (0, 0, 0, 1)))
 
 
 def nut_tron(cha, x, y, z, r):
@@ -275,9 +295,11 @@ def ong_kinh(cha):
         x = 127.0 - i * 2.05; r0 = 39.8 - i * 1.02
         go += [(x, r0, 0.08), (x - 0.35, r0 - 1.5, 0.12), (x - 0.75, r0 - 1.5, 0.12), (x - 1.0, r0 - 0.5, 0.08)]
     tien("long_ong", [(148.4, 48.2, 0), (143.5, 47.6, 0.3), (141.8, 43.0, 0.5), (138, 42.0, 0.3), (128.6, 41.0, 0.3), *go, (108.6, 30.8, 0.3), (107.2, 29.6, 0.25), (105.6, 29.4, 0)], den_t, cha, doan=320, n=3)
-    tien("vanh_la", [(107.4, 33, 0), (107.4, 29.2, 0.25), (105.9, 28.9, 0.2), (105.7, 34.0, 0)], vl.nhom_den(0.8, 0.42), cha, doan=256)
+    tien("vanh_la", [(107.4, 33, 0), (107.4, 29.2, 0.25), (105.9, 28.9, 0.2), (105.7, 34.0, 0)], den_t, cha, doan=256)
     thau_kinh("kinh_1", KINH["S1"], KINH["S2"], 48.0, vl.thuy_tinh(KINH["n1"], 0.985, 0.990, 0.985), cha)
     thau_kinh("kinh_2", KINH["S3"], KINH["S4"], 41.0, vl.thuy_tinh(KINH["n2"], 0.985, 0.985, 0.975), cha)
+    for t, r, x0, x1 in (("vanh_kinh_1", 47.98, cau(*KINH["S2"][:2], 46.0) - 1.0, cau(*KINH["S1"][:2], 48.0) + 0.02), ("vanh_kinh_2", 40.98, cau(*KINH["S4"][:2], 39.5) - 1.0, cau(*KINH["S3"][:2], 41.0) + 0.02)):
+        tien(t, [(x1, r, 0), (x0, r, 0)], den_t, cha, doan=256)
     import bpy
     for t in ("kinh_1", "kinh_2"):                       # chỉ tia nhìn mới khúc xạ; tia phụ bỏ qua kính cho nhanh và sạch
         o = bpy.data.objects[t]
@@ -303,7 +325,7 @@ class LaKhau:
     """11 lá hình cung quay quanh chốt. Mở hết: lỗ bán kính R_LA. Lưới được tính lại từng khung,
     độ cao mỗi điểm là hàm của góc cực nên lá xếp vòng đè nhau mà không cắt nhau."""
 
-    RONG, DAI, DAY, BUOC, VAT = 21.5, math.radians(172), 0.16, 0.34, 0.11
+    RONG, DAI, DAY, BUOC, VAT = 31.0, math.radians(172), 0.16, 0.34, 0.11      # rộng 31: khi khép mép ngoài vẫn nấp sau vành giữ
 
     def __init__(self, cha, mat):
         self.x0 = KINH["la"]
@@ -337,9 +359,12 @@ class LaKhau:
         x, y = X - P[0], Y - P[1]
         return np.stack([P[0] + c * x - s * y, P[1] + s * x + c * y], -1), U, V
 
-    def dat(self, phi):
-        p, U, V = self.luoi(phi)
+    def dat(self, phi, noi=1.0):
+        """Đặt góc lá. noi = 0..1: độ sâu mép vát. Nhìn chéo qua kính, mép vát sáng bị phóng to thành một vòng lạ nên các khung đó để phẳng."""
+        p, U, V = self.luoi(phi); vat_ = self.VAT * noi
         nu, nv = self.nu, self.nv
+        rr = np.hypot(p[..., 0], p[..., 1])                         # phần lá khuất sau vành giữ: ép vào trong vỏ ống
+        p = p * np.minimum(1.0, 45.5 / rr)[..., None]
         goc = np.arctan2(p[..., 1], p[..., 0])
         goc = np.unwrap(np.unwrap(goc, axis=0), axis=1)
         goc -= goc[0, 0]
@@ -349,10 +374,10 @@ class LaKhau:
             a = 2 * math.pi * i / SO_LA; c, s = math.cos(a), math.sin(a)
             y, z = c * p[..., 0] - s * p[..., 1], s * p[..., 0] + c * p[..., 1]
             x = self.x0 - h * goc
-            x[:, 0] -= self.VAT * 0.75; x[:, -1] -= self.VAT * 0.75      # mép vát 37 độ bắt sáng
+            x[:, 0] -= vat_ * 0.75; x[:, -1] -= vat_ * 0.75                # mép vát 37 độ bắt sáng
             b = len(Vt)
             for k, dx in ((0, 0.0), (1, -self.DAY)):
-                x2 = x + dx if k == 0 else np.minimum(x + dx, x0lung(x, self.VAT) + dx)
+                x2 = x + dx if k == 0 else np.minimum(x + dx, x0lung(x, vat_) + dx)
                 Vt += np.stack([x2, y, z], -1).reshape(-1, 3).tolist()
             m = nu * nv
             iu, iv = np.meshgrid(np.arange(nu - 1), np.arange(nv - 1), indexing="ij")

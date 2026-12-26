@@ -16,6 +16,18 @@ def buoc(x):
     return x * x * x * (x * (6 * x - 15) + 10)
 
 
+def em(x, a, b):
+    """Quãng đường 0..1 với vận tốc hình thang mềm: vào ga trong đoạn a, ra ga trong đoạn b, giữa đi đều. Bước lớn nhất giữa hai khung nhỏ hơn hẳn so với đường cong chữ S."""
+    k = (a, b)
+    if k not in em.kho:
+        t = np.linspace(0, 1, 2001); v = np.array([buoc(u / a) * buoc((1 - u) / b) for u in t])
+        q = np.r_[0, np.cumsum((v[1:] + v[:-1]) / 2)]; em.kho[k] = (t, q / q[-1])
+    return float(np.interp(x, *em.kho[k]))
+
+
+em.kho = {}
+
+
 class Duong:
     def __init__(self, kieu="ngang"):
         self.kieu = kieu
@@ -32,7 +44,8 @@ class Duong:
         a, b, c, d, e = self.moc
         t = np.linspace(0, b, 4001)
         troi = 0.0021 * (1 - np.vectorize(buoc)((t - a) / (b - a)))
-        chinh = np.where(t > a - 3, np.sin(np.pi * np.clip((t - (a - 3)) / (b - a + 3), 0, 1)) ** 2, 0)
+        x = np.clip((t - (a - 2)) / (b - a + 2), 0, 1)
+        chinh = np.array([buoc(u / 0.30) * buoc((1 - u) / 0.38) for u in x])
         k = (1 - np.trapezoid(troi, t)) / np.trapezoid(chinh, t)
         v = troi + k * chinh
         self._t, self._s = t, np.r_[0, np.cumsum((v[1:] + v[:-1]) / 2 * np.diff(t))]
@@ -48,8 +61,8 @@ class Duong:
         return float(np.interp(t, self._t, self._s))
 
     # --- tham số khung đầu, chỉnh bằng canh_khung.py cho máy quay nằm đúng 44%..97% bề ngang
-    DAU = {"ngang": dict(goc=47.0, nang=8.6, kc=935.0, px=0.69, py=0.585, tam=(20.0, 0.0, 6.0)),
-           "doc": dict(goc=47.0, nang=8.5, kc=1040.0, px=0.52, py=0.70, tam=(20.0, 0.0, 6.0))}
+    DAU = {"ngang": dict(goc=47.0, nang=8.6, kc=929.0, px=0.6715, py=0.585, tam=(20.0, 0.0, 6.0)),
+           "doc": dict(goc=47.0, nang=8.5, kc=937.0, px=0.477, py=0.70, tam=(20.0, 0.0, 6.0))}
 
     def tai(self, t):
         """-> dict: ma trận máy (thế giới), tiêu cự, khẩu độ, khoảng nét (m), lỗ khẩu r (mm), hệ số phản chiếu."""
@@ -57,7 +70,7 @@ class Duong:
         D = self.DAU[self.kieu]
         M = ma_tran_may()
         la = KINH["la"]
-        r_lo, pc = self.r_kin, 1.0
+        r_lo, pc, goc = self.r_kin, 1.0, 0.0
         if t <= b:
             s = self.s(t)
             q = math.radians(D["goc"] * (1 - s)); n = math.radians(D["nang"] * (1 - s) ** 1.0)
@@ -69,7 +82,8 @@ class Duong:
             f = self.f0
             px, py = D["px"] * (1 - s) + 0.5 * s, D["py"] * (1 - s) + 0.5 * s
             net = kc * (1 - s) + (kc + 8) * s
-            N = 3.6 * (1 - s) + 7.0 * s
+            N = 4.6 * (1 - s) + 7.0 * s
+            goc = math.degrees(q)
         else:
             huong = Vector((1, 0, 0)); tam = Vector((VONG_TRUOC_X, 0, 0)); px = py = 0.5
             if t <= c:
@@ -91,7 +105,7 @@ class Duong:
                     r_lo = self.lo((t - d) / (e - d))
             vt = tam + huong * kc
         cam = self._ngam(vt, tam, px, py, f)
-        return dict(M=M @ cam, f=f, N=N, net=net * 0.001, r=r_lo, pc=pc, kc=kc)
+        return dict(M=M @ cam, f=f, N=N, net=net * 0.001, r=r_lo, pc=pc, kc=kc, goc=goc)
 
     r_kin = 1.5
     x_ao, x_cuoi, f_cuoi = 112.0, 178.0, 60.0                          # tính lại ở chuan_day()
@@ -105,7 +119,7 @@ class Duong:
     @staticmethod
     def _day(g, v0):
         """Quãng đẩy 0..1 trên thang log, vận tốc đầu v0 rất nhỏ, vận tốc cuối 0."""
-        return buoc(g) if abs(v0) < 1e-9 else buoc(g)
+        return em(g, 0.30, 0.38)
 
     def _ngam(self, vt, muc, px, py, f):
         """Ma trận máy (không nghiêng) sao cho điểm `muc` rơi vào (px, py) khung hình."""
