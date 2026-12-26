@@ -85,6 +85,8 @@ def nhom_den():
     P(8.40,5.77,T3+.925,21,.03,(1.0,.66,.34)); P(5.35,2.83,T3+1.05+.145,2.0,.02,am); A((6.02,5.0,T3+3.78),(1,0,-.16),(0,1,0),(4.2,1.0),58,(.93,.97,1.0),110); S(6.45,5.2,T3+3.95,(.05,.95,-1),105,94,.9,.22,(.96,.97,1.0));      # den gieng thang: anh sang trung tinh roi xuong mang tuong be tong cao
     S(2.3,5.6,T3+2.95,(0,.55,-1),140,84,.8,.05,am2); S(7.9,4.3,T3+2.95,(.15,.35,-1),38,90,.8,.06,am2)
     for x in(5.22,6.52): A((x,.40,T3+1.04),(0,1,-.1),(1,0,0),(.58,.33),3.2,(.86,.95,1.0))
+    for d in D:
+        if d['kieu']!='TROI' and d['vt'][2]>T3-.02: d['roi']='tang-tren'      # den tang tren di theo tang tren: nhac len roi thi khong con roi xuong van phong
     N('den-nha',*D)
     for q in('den-vuon','den-nha'): NEN[q]=(0,0,0)
     h,cao,s,m=TRANG; N('dem',dict(kieu='TROI',mau=DEM,w=1.),dict(kieu='SUN',huong=huong(*h,cao),w=math.pi/math.sin(math.radians(cao)),goc=22,mau=m)); NEN['dem']=tuple(a+b for a,b in zip(DEM,m))

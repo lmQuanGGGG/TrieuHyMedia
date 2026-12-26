@@ -105,13 +105,15 @@ async function chay(){
  const CAO={"mai-cafe":5.2,"mai-tren":9.5,"tang-tren":6.4};let may,goc0,dang=0;const loaiSo={thuong:0,man:1,la:2,kinh:3};
  // vùng nhìn thấy: phần khung hình không bị bảng điều khiển che
  const vung=()=>{const W=innerWidth,H=innerHeight,b=$("bang");if(!b||b.classList.contains("gon"))return[0,0,W,H];const r=b.getBoundingClientRect();return r.width>W*.7?[0,0,W,Math.max(120,r.top)]:[0,0,Math.max(120,r.left),H]};
+ // mặt gần lùi theo khoảng cách từ máy tới hộp bao (kể cả cụm đang nhấc): đứng xa mà để 5 cm thì chiều sâu thô, tường trong lấm chấm qua mép tường ngoài
+ const matGan=()=>{const[a,b]=[J.hop.min,J.hop.max],cao=Math.max(0,...cum.map(t=>(CAO[t]||0)*nhac[t]));let d=0;for(let i=0;i<3;i++){const q=may.mat[i],t=Math.max(a[i]-q,0,q-b[i]-(i===2?cao:0));d+=t*t}return Math.min(4,Math.max(.05,Math.sqrt(d)*.4))};
  function veHinh(){dang=0;const w=c.width,h=c.height;khung(w,h);gl.viewport(0,0,w,h);
   let bg=[.006,.008,.010];if(laNha){bg=[0,1,2].map(i=>J.nhom.reduce((s,n,k)=>s+n.nen[i]*he[k][i],0)*(J.nenMau?.[i]??1))}
   gl.clearColor(...bg.map(x=>Math.min(1,x)),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
   const[vx,vy,vw,vh]=vung(),W=innerWidth,H=innerHeight,tl=vw/vh;let g=may.goc;
   if(!ts.has("chup")){if(may.vua)g=2*Math.atan(Math.max(Math.tan(may.vua[0]*Math.PI/360),Math.tan(may.vua[1]*Math.PI/360)*tl))*180/Math.PI;
    else if(tl<1.2){const gd=2*Math.atan(Math.tan(g*Math.PI/360)/1.6);g=Math.max(g*.62,2*Math.atan(Math.tan(gd/2)*tl)*180/Math.PI)}}
-  gl.uniformMatrix4fv(U.uPV,false,M4.nhan(M4.phoi(g,w/h,.05,120,vw/W,(vx+vw/2)/W*2-1,1-(vy+vh/2)/H*2),M4.nhin(may.mat,may.nhin)));gl.uniform3fv(U.uMat,may.mat);gl.uniform3fv(U["uHe[0]"],he.flat());gl.uniform1i(U.uXem,xem.kieu|0);
+  gl.uniformMatrix4fv(U.uPV,false,M4.nhan(M4.phoi(g,w/h,matGan(),120,vw/W,(vx+vw/2)/W*2-1,1-(vy+vh/2)/H*2),M4.nhin(may.mat,may.nhin)));gl.uniform3fv(U.uMat,may.mat);gl.uniform3fv(U["uHe[0]"],he.flat());gl.uniform1i(U.uXem,xem.kieu|0);
   // lượt vẽ: [loại, lượt lá, có trộn]
   for(const[l,lu,tron]of[[0,0,0],[1,0,0],[2,1,0],[2,2,1],[2,3,0],[3,0,1]]){const mauMan=lu!==3;gl.colorMask(mauMan,mauMan,mauMan,mauMan);tron?gl.enable(gl.BLEND):gl.disable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(!tron);l>=2?gl.disable(gl.CULL_FACE):gl.enable(gl.CULL_FACE);gl.uniform1i(U.uLoai,l);gl.uniform1i(U.uLuot,lu);
    for(const kh of["mat","dinh"]){let mo=false;for(const m of J.mon){if(m.khoi!==kh||loaiSo[m.loai]!==l||m.an)continue;if(!mo){mo=true;gl.bindVertexArray(VA[kh]);gl.uniform1i(U.uLaMat,kh==="mat"?1:0)}

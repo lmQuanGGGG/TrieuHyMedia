@@ -220,6 +220,7 @@ def vo_tang_tren(C):
     C.them('tuong-tren',L,'mat',roi=R,ch='C')
     e=.035; k2=dict(r=.004,chia=1.); C.them('cua-so-tren',[hop(cs[0],cs[1],y1-.08,y1-.04,cs[2],cs[2]+e,'thep-xanh',**k2),hop(cs[0],cs[1],y1-.08,y1-.04,cs[3]-e,cs[3],'thep-xanh',**k2)]+[hop(x-e/2,x+e/2,y1-.08,y1-.04,cs[2],cs[3],'thep-xanh',**k2) for x in(cs[0]+e/2,(cs[0]+cs[1])/2,cs[1]-e/2)],roi=R,ch='C')
     N=[ty(7.45,X0T,X1T,3.2,H,1,'gach',G1,do=.4),tx(X1T,-.62,7.45,3.2,H,1,'be-tong',2.6,do=.4),ty(-.62,X0T,X1T,3.2,Z+.10,-1,'thep-den',do=.4),tx(X0T,-.62,7.45,3.2,Z+.10,-1,'thep-den',do=.4),tz(3.2,X0T,X1T,-.62,7.45,-1,'tran-den',1.4,do=.45),ty(-.62,9.,X1T,Z+.10,H,-1,'be-tong',2.6,do=.4)]+[bt(ty,y1,x0,x1,H,zz,1,do=.4,lo=[cs]),bt(tx,x1,y0,y1,H,zz,1,do=.4),bt(tx,x0,YV1,y1,H,zz,-1,do=.4),bt(ty,y0,9.,x1,H,zz,-1,do=.4),bt(tz,H,x0,x1,7.45,y1,-1,do=.4),bt(tz,H,X1T,x1,y0,7.45,-1,do=.4)]
+    for q in N: q.day=((1,7.45,.002),(0,9.15,.002),(1,-.62,-.002),(2,3.2,-.003))      # luc xuat noi vo tang tren ra 2 mm va xuong 3 mm: trum len dau tuong tang duoi, khong trung mat voi no
     C.them('ngoai-tren',N,'mat',roi=R)
     a=1.36; C.them('tran-hanh-lang',[tz(THAP,a,3.355,-.41,7.29,-1,'tran-den',1.4,do=.45),tx(3.355,-.41,7.29,THAP,3.2,1,'tran-den',1.4,do=.45),tx(a,-.41,7.29,THAP,3.2,-1,'tran-den',1.4,do=.3),ty(-.41,a,3.355,THAP,3.2,-1,'tran-den',1.4,do=.3),ty(7.29,a,3.355,THAP,3.2,1,'tran-den',1.4,do=.3)],'mat',roi=R)
     C.them('mu-tren',[mu(X0T,x0,7.3,7.45,H),mu(9.,X1T,-.62,y0,H),mu(x0,x1,7.3,y1,zz),mu(9.,x1,y0,7.3,zz)],roi=R,ch='C')

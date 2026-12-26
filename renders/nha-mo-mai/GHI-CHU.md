@@ -30,6 +30,7 @@ mau = beMat * tong_k( heSo_k * S_k ) + phat * anh * heSo[phatNhom]
 - `kinh`: độ phủ là `vatlieu[].mo`, màu là `mau` nhân ánh sáng như mọi vật. Tấm lợp giàn thép (`tam-mo`) đã nhân sẵn 1,25 trong `mau` để sáng như ảnh, trang không phải bù thêm.
 - `la` vẽ ba lượt: lượt 1 phần đặc, có ghi chiều sâu; lượt 2 trộn phần mép và phần xa; lượt 3 chỉ ghi chiều sâu chỗ lá dày, để kính vẽ sau không đè lên tán cây. Bỏ hẳn điểm có alpha dưới 0,5 cũng chạy, nhưng tán cây ở xa sẽ lấm tấm.
 - `kinh` vẽ sau cùng, không ghi chiều sâu. Tam giác của `la` và `kinh` đã xếp từ xa tới gần theo hướng nhìn của mốc `tong`.
+- Mặt gần của máy quay nên lùi theo khoảng cách: `kẹp(0,4 × khoảng cách từ mắt tới hộp bao, 0,05 m, 4 m)`, tính cả độ cao cụm đang nhấc. Để cố định 5 cm thì nhìn từ mốc `tong` chiều sâu thô đi nhiều.
 - Biến truyền sang fragment shader (`S`, `uv`, `uvDen`) nên khai báo `centroid`. Thiếu nó thì mép vật nhỏ hiện chấm đen hoặc chấm sáng khi bật khử răng cưa.
 
 Trường thêm ngoài khung đề bài, trang có thể bỏ qua:
@@ -60,13 +61,14 @@ Thêm bớt so với đề bài: hai xà gỗ ngang trần, cửa hai lớp bọ
 
 ## Ngôi nhà Hỷ Garden (`out-nha/`)
 
-- 65.846 đỉnh ở lưới `dinh`, 6.093 đỉnh ở lưới `mat`, 97.082 tam giác, 5,96 MB cả `xem.html` (chưa tính `so-sanh/`). Phần nặng nhất là `dinh.bin` (4,29 MB); nén gzip còn 1,95 MB, nên máy chủ nên bật nén cho tệp `.bin`.
+- 65.846 đỉnh ở lưới `dinh`, 6.093 đỉnh ở lưới `mat`, 97.080 tam giác, 5,94 MB cả `xem.html` (chưa tính `so-sanh/`). Phần nặng nhất là `dinh.bin` (4,29 MB); nén gzip còn 1,95 MB, nên máy chủ nên bật nén cho tệp `.bin`.
 - 109 món, bảy nhóm đèn, mười mốc, 14 ảnh bề mặt.
 - So sánh ở mười mốc: lệch vị trí 0 điểm ảnh, sai trung bình 1,7 tới 4,0 trên 255, tỉ lệ sáng 0,98 tới 1,01. Chỗ còn lệch là bóng nắng trên bàn dựng phim, bậc thang và tán lá, vì ánh sáng ở đó nằm theo đỉnh lưới.
 
 ### Cụm rời và cách nhấc
 
 - `mai-cafe`: mái và diềm xanh của quán. `mai-tren`: mái tầng trên, kể cả mái kính và hai mảng tường che đầu cầu thang. `tang-tren`: cả tầng trên cùng đồ đạc. `tang-tren` luôn đi cùng `mai-tren`: đừng nhấc tầng trên mà để mái lại.
+- Đèn của tầng trên đi theo `tang-tren`: lúc nướng văn phòng với tầng trên đã nhấc, các đèn đó tắt, nên bóng đổ trong văn phòng chỉ do đèn của chính nó.
 - Hai mảng tường bê tông cao phía sau và bên phải cầu thang đi cùng `tang-tren`, nên khi mái trên nhấc thì cầu thang vẫn có tường dựa như trong ảnh. Trần hành lang hạ thấp cũng đi cùng `tang-tren`.
 - Trong nhà nướng lúc các cụm che nó **đã nhấc hẳn đi**; mái, vỏ ngoài và sân nướng lúc nhà đóng kín. Vì vậy trong lúc mái đang bay lên, bóng dưới đất không đổi theo; nên cho mái mờ dần hoặc bay ra khỏi khung hình trong khoảng nửa giây đầu.
 - `moc[].nhac` ghi cụm nào phải nhấc ở mốc đó. `moc[].nuongKhi` ghi cụm nào vắng mặt lúc nướng, chỉ dùng cho hình so sánh.
@@ -146,7 +148,7 @@ python so_sanh.py ../out-phong <thư mục tạm>/phong
 - Sau đó chia thêm tối đa 1.200 đỉnh ở những chỗ còn sai nhiều nhất khi nhìn từ mười mốc.
 - Mặt nào bị mái đóng áp sát thì tối đen lúc nướng (mặt trên khung kính, đầu xà chạm mép mái). Các mặt đó, và mặt quay vào trong nhà của khung kính, lấy ánh sáng lúc mái đã nhấc.
 - Khe hở: `va_lung.py` bắn tia từ 91 góc nhìn (các mốc, dọc đường bay, quanh nhà lúc đóng, mở, nhấc nửa chừng) để tìm mặt nào lộ lưng, ví dụ lòng cốc, chụp đèn hở đầu, vành ghế. Danh sách nằm ở `mat-lung.json`; lúc dựng, các tam giác đó được thêm một lớp quay lưng. Phòng chiếu cũng vậy: `va_lung.py phong`, 33 góc nhìn, ghi `mat-lung-phong.json`.
-- `khe_ho.py ../out-nha <thư mục tạm>` dò tiếp ngay trên hình trình duyệt vẽ ra: nền tô hồng tím, mọi vật tô đen, chỗ nào lộ nền thành vệt mảnh là có khe. Dòng `SAT` là khe thật, dòng `xuyen` thường là khoảng trống giữa các thanh khung. Lúc xuất, mỗi miếng `mat` được nới mép 1,2 mm để hai miếng giáp nhau gối lên nhau, hết vết nứt một điểm ảnh ở góc tường.
+- `khe_ho.py ../out-nha <thư mục tạm>` dò tiếp ngay trên hình trình duyệt vẽ ra: nền tô hồng tím, mọi vật tô đen, chỗ nào lộ nền thành vệt mảnh là có khe. Dòng `SAT` là khe thật, dòng `xuyen` thường là khoảng trống giữa các thanh khung. Lúc xuất, mỗi miếng `mat` được nới mép tối đa 3 mm để hai miếng giáp nhau gối lên nhau; mép nào nới ra sẽ thò khỏi mặt ngoài của miếng bên cạnh thì giữ nguyên. Phần còn lại trong danh sách là khoảng trống thật giữa xà, song, cành cây.
 
 ### Hình so sánh ở các mốc nhấc mái
 
@@ -157,12 +159,12 @@ Ngôi nhà, cũng trong `nguon/`:
 ```
 export TAM=<thư mục tạm>
 python -W ignore be_mat_nha.py ../out-nha                    # 14 ảnh bề mặt
-SM=64 SD=160 THEM=1500 python -W ignore nha.py nuong xuat    # nướng 7 nhóm đèn, xuất out-nha/
+SM=64 SD=160 THEM=1200 python -W ignore nha.py nuong xuat    # nướng 7 nhóm đèn, xuất out-nha/
 cp ../xem.mau.html ../out-nha/xem.html
 python khop_anh.py ../out-nha $TAM/khop giai                 # dò mức đèn theo ảnh, ghi khop-anh.json
-THEM=1500 python -W ignore nha.py xuat ve                    # đưa mức đèn vào canh.json, dựng hình Cycles
+THEM=1200 python -W ignore nha.py xuat ve                    # đưa mức đèn vào canh.json, dựng hình Cycles
 python so_sanh.py ../out-nha $TAM/nha
 python khop_anh.py ../out-nha $TAM/khop doi
 ```
 
-`nuong` lưu kết quả thô từng nhóm đèn vào thư mục tạm (biến `TAM`), nên `xuat` chạy lại được mà không phải nướng lại. Đổi hình vài món thì chạy `nha.py bu xuat`: chỉ món nào đổi trong lưới `dinh` mới nướng lại, hết 3 tới 15 phút tuỳ số món. Thêm hay bớt đồ thì chạy `va_lung.py` trước để dò lại khe hở. Món trong lưới `mat` đổi chỗ nhưng không đổi cỡ thì thêm `MAT="tên-món"`; đổi cỡ thì bản đồ xếp lại nên phải nướng lại từ đầu. Máy 4 nhân không card đồ hoạ nướng phòng chiếu hết khoảng 14 phút, ngôi nhà khoảng 50 phút.
+`nuong` lưu kết quả thô từng nhóm đèn vào thư mục tạm (biến `TAM`), nên `xuat` chạy lại được mà không phải nướng lại. Đổi hình vài món thì chạy `nha.py bu xuat`: chỉ món nào đổi trong lưới `dinh` mới nướng lại, hết 3 tới 15 phút tuỳ số món. Chỉ đổi đèn của một nhóm thì `NHOM=den-nha CH=B nha.py nuong` nướng lại riêng nhóm đó ở một cấu hình. Thêm hay bớt đồ thì chạy `va_lung.py` trước để dò lại khe hở. Món trong lưới `mat` đổi chỗ nhưng không đổi cỡ thì thêm `MAT="tên-món"`; đổi cỡ thì bản đồ xếp lại nên phải nướng lại từ đầu. Máy 4 nhân không card đồ hoạ nướng phòng chiếu hết khoảng 14 phút, ngôi nhà khoảng 50 phút.
