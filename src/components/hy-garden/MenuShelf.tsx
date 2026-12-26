@@ -14,7 +14,7 @@ export function MenuShelf({ groups, note }: { groups: readonly ShelfGroup[]; not
         <section className="shelf-group" key={group.id} aria-labelledby={`menu-${group.id}`}>
           <div className="shelf-cell shelf-cell--sign" style={{ "--i": starts[g] }}>
             <span className="shelf-plank" aria-hidden="true" />
-            <h3 className="shelf-sign" id={`menu-${group.id}`}>{whole(group.title)}</h3>
+            <h3 className="shelf-sign" id={`menu-${group.id}`}><span>{whole(group.title)}</span></h3>
           </div>
           <ul className="shelf-items">
             {group.items.map((item, i) => {

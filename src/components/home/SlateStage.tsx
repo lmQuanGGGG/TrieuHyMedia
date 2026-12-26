@@ -6,7 +6,7 @@ import { Arrow } from "@/src/components/Arrow";
 import { CLAP } from "@/src/fx/slate/beats";
 import type { SlateData } from "@/src/fx/slate/scene";
 import { useStage } from "@/src/fx/useStage";
-import { keep } from "@/src/lib/keep";
+import { whole } from "@/src/lib/keep";
 
 const make = () => import("@/src/fx/slate/scene").then((module) => module.default);
 
@@ -47,12 +47,12 @@ export function SlateStage({ collaboration, title, subtitle, headline, descripti
             <h2 className="slate-name">{title}</h2>
           </div>
           <ul className="slate-stats">
-            {stats.map(({ value, label }) => <li key={label}><strong>{value}</strong><span>{label}</span></li>)}
+            {stats.map(({ value, label }) => <li key={label}><strong>{value}</strong><span>{whole(label)}</span></li>)}
           </ul>
-          <p className="slate-sub">{subtitle}</p>
+          <p className="slate-sub"><span>{whole(subtitle)}</span></p>
         </div>
         <div className="slate-text" data-cue={`${CLAP + 0.09} 2 0.07`}>
-          <p className="subtitle">{keep(headline)}</p>
+          <p className="subtitle">{whole(headline)}</p>
           <p className="slate-more">{description}</p>
           <p className="slate-price"><strong>{price}</strong><del>{oldPrice}</del><span>{support}</span></p>
           <div className="slate-buttons">
