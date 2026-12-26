@@ -3,12 +3,13 @@
 /* ---- một cú máy đi khắp quán */
 .walk { background: #0b0907; }
 .walk .stage-view { aspect-ratio: 16 / 10; }
-.walk-head { display: grid; gap: 20px; justify-items: start; padding: 40px var(--gut) 64px; }
+.walk-head { display: grid; gap: 20px; padding: 40px var(--gut) 64px; }
+.walk-say, .walk-do { display: grid; gap: 16px; justify-items: start; align-content: end; }
 .walk-head h1 { max-width: 12.5em; font-size: clamp(35px, 4.1vw, 68px); }
 .walk-head .lead { max-width: 27em; }
 .walk-name { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 18px; }
 .walk-name strong { font-weight: 700; }
-.walk-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.walk-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
 .walk-meta { display: flex; flex-wrap: wrap; gap: 4px 28px; font-weight: 580; }
 .walk-corners { padding: 0 var(--gut) var(--gap); }
 .walk-label { font-size: clamp(25px, 2.5vw, 38px); font-weight: 620; }
@@ -21,7 +22,9 @@
 
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
   .walk:not([data-flat]) .stage-view { aspect-ratio: auto; }
-  .walk:not([data-flat]) .walk-head { position: absolute; left: 0; top: calc(50svh + var(--bar) * 0.5); width: min(47vw, 800px); padding: 0 0 0 var(--gut); transform: translate3d(0, calc(-50% + (1 - var(--on, 0)) * var(--way, 1) * 30px), 0); }
+  .walk:not([data-flat]) .walk-head { position: absolute; inset: auto 0 calc(100lvh - 100svh + clamp(26px, 5svh, 58px)); grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(32px, 5.4vw, 100px); align-items: end; padding: 0 var(--gut); transform: translate3d(0, calc((1 - var(--on, 0)) * var(--way, 1) * 30px), 0); }
+  .walk:not([data-flat]) .walk-head h1 { max-width: 13.6em; }
+  .walk:not([data-flat]) .walk-head .lead { font-size: clamp(16px, 1.32vw, 21px); }
   .walk:not([data-flat]) .walk-corners { position: absolute; left: var(--gut); bottom: calc(100lvh - 100svh + clamp(40px, 9svh, 92px)); width: min(46vw, 720px); padding: 0; }
   .walk:not([data-flat]) .walk-label { font-size: 19px; font-weight: 580; color: var(--ink-2); }
   .walk:not([data-flat]) :is(.walk-intro, .walk-corners img) { display: none; }
@@ -31,7 +34,8 @@
   .walk:not([data-flat]) .walk-corners li p { min-height: 1.5em; margin-top: 12px; font-size: clamp(18px, 1.5vw, 23px); color: var(--paper); }
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (max-aspect-ratio: 4/5) {
-  .walk:not([data-flat]) .walk-head { top: auto; bottom: calc(100lvh - 100svh + 24px); width: 100%; gap: 13px; padding-inline: var(--gut); transform: translate3d(0, calc((1 - var(--on, 0)) * var(--way, 1) * 26px), 0); }
+  .walk:not([data-flat]) .walk-head { bottom: calc(100lvh - 100svh + 24px); grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .walk:not([data-flat]) :is(.walk-say, .walk-do) { gap: 13px; }
   .walk:not([data-flat]) .walk-head h1 { font-size: clamp(29px, 7.7vw, 58px); line-height: 1.1; }
   .walk:not([data-flat]) .walk-head .lead { font-size: clamp(16px, 2.3vw, 22px); line-height: 1.46; }
   .walk:not([data-flat]) .walk-name { font-size: 16px; }

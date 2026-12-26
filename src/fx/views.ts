@@ -1,6 +1,6 @@
 import { build, picture, type Program } from "./gl";
 import { bytes } from "./pack";
-import { dot, gaze, lens, minus, times, unit, type Mat4, type Vec3 } from "./space";
+import { cross, dot, gaze, lens, minus, times, unit, type Mat4, type Vec3 } from "./space";
 
 // Không gian dựng bằng Blender, kiểu "khối thật, màu từ hình đã dựng": khối của cả căn phòng, bên ngoài phủ bằng những tấm hình Cycles
 // dựng kỹ ở từng chỗ máy sẽ đi qua. Đứng đúng chỗ dựng hình thì thấy y như hình; đi giữa hai chỗ thì mỗi điểm trên khối lấy màu từ mấy hình
@@ -112,6 +112,7 @@ uniform mat4 uShot[${main}], uFill[${fill}];
 uniform float uShare[${main}], uGain[${main}], uPart[${main}], uHelp[${fill}];
 uniform vec2 uGrain, uFillGrain;
 uniform vec3 uEye, uFrom[${main}], uAside[${fill}];
+uniform mat3 uRay[${main}], uFillRay[${fill}];
 uniform int uKind, uRound;
 out vec4 color;
 
@@ -152,6 +153,13 @@ float alike(vec3 at, vec3 normal, vec3 from) {
   return mix(0.00002, 1.0, smoothstep(-0.02, 0.01, mine < 0.0 ? -theirs : theirs));
 }
 
+// Tấm hình nhìn chỗ này rõ tới đâu so với mắt người xem: 1 là gần và thẳng ngang mắt trở lên, càng xa càng xiên thì càng nhoè, nên nhường tấm khác.
+float fine(vec3 at, vec3 normal, vec3 from) {
+  vec3 a = from - at, b = uEye - at;
+  float theirs = abs(dot(normal, a)) / pow(dot(a, a), 1.5), mine = abs(dot(normal, b)) / pow(dot(b, b), 1.5), r = clamp(theirs / max(mine, 0.000001), 0.02, 1.0);
+  return r * r;
+}
+
 // Bao nhiêu phần màu ở điểm này là mượn tạm vì không hình nào thấy (0 tới 1); phần riêng của cảnh có thể dựa vào đây để bớt lớp đèn mạnh.
 float lent = 0.0;
 
@@ -159,13 +167,32 @@ ${own}
 
 vec3 each(vec3 c) { return ${each}; }
 
+// Mượn màu cho điểm không hình nào thấy (khe sau lưng đồ vật, ngoài khung). Tìm theo vòng xoáy quanh đó những chỗ nằm trên cùng một mặt phẳng với nó,
+// tức là cùng bức tường, cùng mặt sàn hay cùng mặt bàn, để khỏi vơ nhầm màu của vật đang che. same: tìm được nhiều hay ít.
+void borrow(sampler2DArray photo, sampler2DArray deep, int k, mat4 shot, mat3 ray, vec3 from, vec3 at, vec3 normal, vec3 power, float lod, inout vec3 loan[LAYERS], inout float owed, inout float same) {
+  vec4 c = shot * vec4(at, 1.0);
+  if (power.x <= 0.0 || c.w < 0.05) return;
+  vec2 uv = c.xy / c.w * 0.5 + 0.5, held = clamp(uv, 0.03, 0.97);
+  float fair = alike(at, normal, from) / (1.0 + 40.0 * dot(uv - held, uv - held));
+  for (int i = 0; i < 12; i++) {
+    float turn = float(i) * 2.4, out1 = 0.012 * float(i);
+    vec2 to = clamp(held + out1 * vec2(cos(turn), sin(turn)), 0.02, 0.98);
+    vec3 found = from + reach(textureLod(deep, vec3(to, float(k)), 0.0).r) * (ray * vec3(to * 2.0 - 1.0, 1.0));
+    float close = fair / (1.0 + 0.3 * float(i * i)), flush = exp(-abs(dot(normal, found - at)) / (0.004 + 0.006 * c.w)), w = power.x * close * (flush + 0.00004);
+    for (int l = 0; l < LAYERS; l++) loan[l] += each(textureLod(photo, vec3(to.x, 1.0 - to.y, float(k * LAYERS + l)), lod).rgb) * (w * power.y);
+    owed += w * power.z;
+    same += close * flush;
+  }
+}
+
 void main() {
   vec3 at = vAt, normal = normalize(cross(dFdx(vAt), dFdy(vAt))), turned = normalize(cross(dFdx(vHere), dFdy(vHere))), sum[LAYERS];
   // Núm tròn đang xoay: mặt trên xoay theo núm, còn thành núm thì chỗ nào cũng như nhau nên giữ ánh sáng đứng yên; lấy theo núm thì lòi ra phía sau lưng nó.
   if (uRound == 1 && abs(normal.z) < 0.7) { at = vHere; normal = turned; }
   for (int l = 0; l < LAYERS; l++) sum[l] = vec3(0.0);
   // whole: sức nặng nếu khung hình nào cũng rộng vô tận; cover: điểm này nằm sâu trong khung của một hình chính tới đâu (0 ngay mép, 1 hẳn bên trong).
-  float weight = 0.0, whole = 0.0, cover = 0.0;
+  // front: có tấm nào chụp rõ đúng mặt đang nhìn không, hay chỉ có những tấm chụp mặt lưng của nó hoặc dính viền của vật đứng trước.
+  float weight = 0.0, whole = 0.0, cover = 0.0, front = 0.0;
   for (int k = 0; k < ${main}; k++) {
     vec4 c = uShot[k] * vec4(at, 1.0);
     vec2 uv = c.xy / c.w * 0.5 + 0.5;
@@ -175,8 +202,9 @@ void main() {
     if (uShare[k] > 0.0 && c.w > 0.05 && inside > 0.0) {
       vec3 s = see(uDeep, float(k), uv, c.w, uGrain);
       // Thấy nhưng sát mép vật khác thì chỉ được nói nhỏ, để viền vật phía trước không in lên tường phía sau.
-      float seen = uShare[k] * s.x * (s.y + 0.0004 * hold(at, uFrom[k], c.w, s.z)) * alike(at, normal, uFrom[k]), w = seen * inside;
+      float still = hold(at, uFrom[k], c.w, s.z), facing = alike(at, normal, uFrom[k]), seen = uShare[k] * s.x * (s.y + 0.0004 * still) * facing, w = seen * inside * fine(at, normal, uFrom[k]);
       whole += seen;
+      if (w > 0.0 && facing > 0.5 && max(s.y, still) > 0.4) front = 1.0;
       cover = max(cover, inside * step(0.0001, seen));
       if (w > 0.0) {
         for (int l = 0; l < LAYERS; l++) sum[l] += each(textureGrad(uPhoto, vec3(uv, float(k * LAYERS + l)), dx, dy).rgb) * (w * uGain[k]);
@@ -195,7 +223,8 @@ void main() {
       float inside = smoothstep(0.0, 0.03, min(side.x, side.y));
       if (uHelp[k] > 0.0 && c.w > 0.05 && inside > 0.0) {
         vec3 s = see(uSpareDeep, float(k), uv, c.w, uFillGrain);
-        float w = uHelp[k] * inside * s.x * (s.y + 0.02 * hold(at, uAside[k], c.w, s.z)) * (0.002 + edge) * alike(at, normal, uAside[k]);
+        float still = hold(at, uAside[k], c.w, s.z), facing = alike(at, normal, uAside[k]), w = uHelp[k] * inside * s.x * (s.y + 0.02 * still) * (0.002 + edge) * facing * fine(at, normal, uAside[k]);
+        if (w > 0.0 && facing > 0.5 && max(s.y, still) > 0.4) front = 1.0;
         if (w > 0.0) {
           for (int l = 0; l < LAYERS; l++) sum[l] += each(textureLod(uSpare, vec3(uv, float(k * LAYERS + l)), 0.0).rgb) * w;
           helped += w;
@@ -204,34 +233,31 @@ void main() {
     }
   }
   weight += helped;
-  // Không hình nào thấy (khe sau lưng đồ vật, ngoài khung): mượn màu quanh đó, đã nhoè. Ở mép khung cũng vào dần như hình bù.
-  // Tìm theo vòng xoáy những chỗ cách máy xấp xỉ điểm này, tức là cùng bức tường hay cùng mặt bàn, để khỏi vơ nhầm màu của vật đang che.
-  // Màu mượn thì nhoè, nên chỉ được lấn vào sát mép khung: ở đúng chỗ dựng hình, mép khung chính là mép màn hình.
+  // Không hình nào thấy: mượn màu quanh đó, đã nhoè. Ở mép khung cũng vào dần như hình bù, nhưng màu mượn thì nhoè nên chỉ được lấn vào sát mép:
+  // ở đúng chỗ dựng hình, mép khung chính là mép màn hình.
   float need = weight < 0.00000001 ? 1.0 : helped < 0.0000001 ? 0.3 * whole * (1.0 - smoothstep(0.0, 0.03, cover)) : 0.0;
-  if (need > 0.0) {
+  if (need > 0.0 || front < 0.5) {
     vec3 loan[LAYERS];
     for (int l = 0; l < LAYERS; l++) loan[l] = vec3(0.0);
-    float owed = 0.0;
-    for (int k = 0; k < ${main}; k++) {
-      vec4 c = uShot[k] * vec4(at, 1.0);
-      if (uShare[k] > 0.0 && c.w > 0.05) {
-        vec2 uv = c.xy / c.w * 0.5 + 0.5, held = clamp(uv, 0.03, 0.97);
-        float share = uShare[k] / (1.0 + 40.0 * dot(uv - held, uv - held));
-        for (int i = 0; i < 12; i++) {
-          float turn = float(i) * 2.4, out1 = 0.012 * float(i);
-          vec2 to = clamp(held + out1 * vec2(cos(turn), sin(turn)), 0.02, 0.98);
-          float there = reach(textureLod(uDeep, vec3(to, float(k)), 0.0).r), w = share * (exp(-abs(there - c.w) / (0.02 * c.w)) + 0.00004) / (1.0 + 0.3 * float(i * i));
-          for (int l = 0; l < LAYERS; l++) loan[l] += each(textureLod(uPhoto, vec3(to.x, 1.0 - to.y, float(k * LAYERS + l)), 2.8).rgb) * (w * uGain[k]);
-          owed += w * uPart[k];
-        }
-      }
+    float owed = 0.0, same = 0.0;
+    for (int k = 0; k < ${main}; k++) borrow(uPhoto, uDeep, k, uShot[k], uRay[k], uFrom[k], at, normal, vec3(uShare[k], uGain[k], uPart[k]), 2.8, loan, owed, same);
+    for (int k = 0; k < ${fill}; k++) borrow(uSpare, uSpareDeep, k, uFill[k], uFillRay[k], uAside[k], at, normal, vec3(uHelp[k], 1.0, 1.0), 2.0, loan, owed, same);
+    owed = max(owed, 1e-20);
+    // Chỉ có mặt lưng (lòng chụp đèn trắng mà hình chụp vỏ ngoài đen), hay chỉ có màu dính viền: mượn được màu ngay cạnh trên cùng mặt thì bỏ hẳn màu ấy đi.
+    if (need < 1.0 && front < 0.5) need = 0.0;
+    float swap = need > 0.0 ? 0.0 : smoothstep(0.02, 0.12, same);
+    if (swap > 0.0) {
+      for (int l = 0; l < LAYERS; l++) sum[l] = mix(sum[l] / max(weight, 1e-20), loan[l] / owed, swap);
+      weight = 1.0;
+      lent = swap;
+    } else if (need > 0.0) {
+      need = need == 1.0 ? 1.0 : need / owed;
+      for (int l = 0; l < LAYERS; l++) sum[l] += loan[l] * need;
+      lent = owed * need / max(weight + owed * need, 1e-20);
+      weight += owed * need;
     }
-    need = need == 1.0 ? 1.0 : need / max(owed, 0.000001);
-    for (int l = 0; l < LAYERS; l++) sum[l] += loan[l] * need;
-    lent = owed * need / max(weight + owed * need, 0.000000001);
-    weight += owed * need;
   }
-  for (int l = 0; l < LAYERS; l++) sum[l] /= max(weight, 0.000000001);
+  for (int l = 0; l < LAYERS; l++) sum[l] /= max(weight, 1e-20);
   color = vec4(finish(sum, at, normal, uKind), 1.0);
 }`;
 
@@ -239,6 +265,11 @@ void main() {
 const shotCamera = ({ eye, look, fov, aspect }: Shot): Mat4 => {
   const tall = 2 * Math.atan(Math.tan((fov * Math.PI) / 360) / aspect);
   return times(lens(tall, aspect, NEAR, FAR), gaze(eye, look, [0, 0, 1]));
+};
+
+const shotRays = ({ eye, look, fov, aspect }: Shot): number[] => {
+  const wide = Math.tan((fov * Math.PI) / 360), ahead = unit(minus(look, eye)), right = unit(cross(ahead, [0, 0, 1])), up = cross(right, ahead);
+  return [...right.map((x) => x * wide), ...up.map((x) => (x * wide) / aspect), ...ahead];
 };
 
 /** Máy quay của cảnh: `tall` là góc mở dọc (radian), trục z hướng lên, cùng tầm gần xa với các bản đồ chiều sâu. */
@@ -255,8 +286,9 @@ type Rack = {
   deepTall: number;
   slots: { shot: number; ready: boolean }[];
   cameras: Float32Array;
-  /** Chỗ chụp của từng tấm. */
+  /** Chỗ chụp của từng tấm, và ba trục của máy (sang phải, lên trên, tới trước) đã nhân góc mở: đi từ một điểm trong hình ra chỗ của nó trong phòng. */
   eyes: Float32Array;
+  rays: Float32Array;
 };
 
 const IDENTITY = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
@@ -338,7 +370,7 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return { photo, deep, wide, tall, deepWide, deepTall, slots: Array.from({ length: count }, () => ({ shot: -1, ready: false })), cameras: new Float32Array(16 * count), eyes: new Float32Array(3 * count) };
+    return { photo, deep, wide, tall, deepWide, deepTall, slots: Array.from({ length: count }, () => ({ shot: -1, ready: false })), cameras: new Float32Array(16 * count), eyes: new Float32Array(3 * count), rays: new Float32Array(9 * count) };
   };
   const inSet = (name: string) => sheet.shots.map((shot, index) => ({ shot, index })).filter(({ shot }) => shot.set === name);
   const spare = borrow ? sheet.shots.map((shot, index) => ({ shot, index })).filter(({ shot }) => shot.set !== set) : inSet("fill"), named = new Map(sheet.shots.map((shot, index) => [shot.file[0], index]));
@@ -385,6 +417,7 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     gl.viewport(before[0], before[1], before[2], before[3]);
     to.cameras.set(view, slot * 16);
     to.eyes.set(shot.eye, slot * 3);
+    to.rays.set(shotRays(shot), slot * 9);
   };
   const load = async (to: Rack, slot: number, index: number, now: boolean) => {
     const at = to.slots[slot], shot = sheet.shots[index];
@@ -505,6 +538,8 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
       gl.uniformMatrix4fv(program.at("uFill"), false, extra.cameras);
       gl.uniform3fv(program.at("uFrom"), rack.eyes);
       gl.uniform3fv(program.at("uAside"), extra.eyes);
+      gl.uniformMatrix3fv(program.at("uRay"), false, rack.rays);
+      gl.uniformMatrix3fv(program.at("uFillRay"), false, extra.rays);
       gl.uniform1fv(program.at("uShare"), share);
       gl.uniform1fv(program.at("uGain"), gain);
       gl.uniform1fv(program.at("uPart"), part);

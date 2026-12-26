@@ -118,8 +118,8 @@ export default async function HyGardenPage({ params }: { params: Promise<{ local
   const corners = [
     [space.captions[0], space.windowLine],
     [space.captions[1], space.lines[0]],
-    [space.captions[2], space.lines[1]],
     [keep(space.captions[3], "Triệu Hỷ", "Trieu Hy"), ""],
+    [space.captions[2], space.lines[1]],
   ] as const;
 
   return <>
@@ -128,14 +128,18 @@ export default async function HyGardenPage({ params }: { params: Promise<{ local
 
     <WalkStage
       head={<>
-        <p className="walk-name"><strong>Hỷ Garden</strong>{t.eyebrow}</p>
-        <h1 className="title">{keep(t.title, "Một khoảng vườn", "cà phê", "công việc", "gặp gỡ đẹp")}</h1>
-        <p className="lead">{t.intro}</p>
-        <div className="walk-actions">
-          <a className="btn btn--paper" href="#menu">{t.explore}</a>
-          <a className="btn btn--line" href="tel:0399219143">{t.call}</a>
+        <div className="walk-say">
+          <p className="walk-name"><strong>Hỷ Garden</strong>{t.eyebrow}</p>
+          <h1 className="title">{keep(t.title, "Một khoảng vườn", "cà phê", "công việc", "gặp gỡ đẹp")}</h1>
         </div>
-        <p className="walk-meta"><span>{t.address}</span><span>{t.hours}</span></p>
+        <div className="walk-do">
+          <p className="lead">{t.intro}</p>
+          <div className="walk-actions">
+            <a className="btn btn--paper" href="#menu">{t.explore}</a>
+            <a className="btn btn--line" href="tel:0399219143">{t.call}</a>
+          </div>
+          <p className="walk-meta"><span>{t.address}</span><span>{t.hours}</span></p>
+        </div>
       </>}
       title={space.title}
       intro={space.intro}
