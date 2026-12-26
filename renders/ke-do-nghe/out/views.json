@@ -3,11 +3,11 @@
   {
    "file": "views/d-00.webp",
    "set": "d",
-   "ready": false,
+   "ready": true,
    "fovX": 46,
    "size": [
-    2048,
-    2304
+    1024,
+    1152
    ],
    "eye": [
     -1.6,
@@ -23,11 +23,11 @@
   {
    "file": "views/d-01.webp",
    "set": "d",
-   "ready": false,
+   "ready": true,
    "fovX": 46,
    "size": [
-    2048,
-    2304
+    1024,
+    1152
    ],
    "eye": [
     -0.7,
@@ -183,11 +183,11 @@
   {
    "file": "views/d-09.webp",
    "set": "d",
-   "ready": false,
+   "ready": true,
    "fovX": 46,
    "size": [
-    2048,
-    2304
+    1024,
+    1152
    ],
    "eye": [
     7.0,
@@ -223,11 +223,11 @@
   {
    "file": "views/d-11.webp",
    "set": "d",
-   "ready": false,
+   "ready": true,
    "fovX": 46,
    "size": [
-    2048,
-    2304
+    1024,
+    1152
    ],
    "eye": [
     9.0,
@@ -363,11 +363,11 @@
   {
    "file": "views/d-18.webp",
    "set": "d",
-   "ready": false,
+   "ready": true,
    "fovX": 46,
    "size": [
-    2048,
-    2304
+    1024,
+    1152
    ],
    "eye": [
     15.8,

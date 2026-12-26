@@ -163,13 +163,15 @@ def nho(ham):
 # ---------------------------------------------------------------- kiến trúc
 @nho
 def tuong_vua():
-    """Vữa vôi giấy ấm, vết trét tay rất nhẹ (ảnh cao độ tự sinh phủ trọn tường: X -2..17, Z 0..3,4)."""
+    """Vữa vôi giấy ấm, vết trét tay rất nhẹ (ảnh cao độ tự sinh phủ trọn tường: X -2..17, Z 0..3,4). Tường hông đi theo Y, lấy đoạn khác của ảnh."""
     s = N('tuong-vua')
     g = s.n('NewGeometry').outputs['Position']
-    m = s.n('Mapping', {'Vector': g, 'Location': (2 / 19, 0, 0), 'Scale': (1 / 19, 1, 1 / 3.4)})
+    m = s.n('Mapping', {'Vector': g, 'Location': (2 / 19, 0, 0), 'Scale': (1 / 19, 1 / 19, 1 / 3.4)})
     sep = s.n('SeparateXYZ', {'Vector': m.outputs[0]})
-    uv = s.n('CombineXYZ', {'X': sep.outputs[0], 'Y': sep.outputs[2]}).outputs[0]
-    h = s.anh('vua-tuong.png', uv, 'Non-Color', 'EXTEND').outputs[0]
+    hong = s.toan('MULTIPLY', s.toan('LESS_THAN', sep.outputs[1], -.0003), .37)
+    u = s.toan('ADD', s.toan('SUBTRACT', sep.outputs[0], sep.outputs[1]), hong)
+    uv = s.n('CombineXYZ', {'X': u, 'Y': sep.outputs[2]}).outputs[0]
+    h = s.anh('vua-tuong.png', uv, 'Non-Color').outputs[0]
     t1 = s.nhieu(g, 1.1, 4, .55)
     t2 = s.nhieu(g, 9, 5, .6)
     hat = s.nhieu(g, 420, 3, .6)
@@ -177,6 +179,10 @@ def tuong_vua():
     mau = s.tron(s.doi(t1, .3, .72), '#EDE8DD', '#F6F2EA')
     mau = s.tron(s.doi(h, .25, .75, .0, .55), mau, '#F7F4EE')
     mau = s.tron(s.doi(t2, .58, .8, 0, .28), mau, '#E2DACB')
+    # cát mịn trong vữa nằm ở màu, vì độ nổi cỡ này bị bước khử hạt xoá mất; chỗ bay miết kỹ thì nhẵn, chỗ miết vội thì sạn
+    san = s.doi(s.nhieu(g, 3.3, 4, .6), .36, .66, .16, 1.)
+    mau = s.tron(s.toan('MULTIPLY', s.doi(min_, .42, .72, 0, .34), san), mau, '#DDD4C4')
+    mau = s.tron(s.toan('MULTIPLY', s.doi(s.nhieu(g, 210, 2, .5), .47, .76, 0, .36), san), mau, '#D6CCBA')
     cao = s.toan('ADD', s.toan('MULTIPLY', h, 1.0), s.toan('MULTIPLY', min_, .05))
     b1 = s.go(cao, 1., .0118)
     b2 = s.go(hat, .36, .0006, b1)
