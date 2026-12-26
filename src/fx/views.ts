@@ -297,11 +297,20 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     coming.catch(() => known.delete(src));
     return coming;
   }));
-  const put = (to: Rack, slot: number, shot: Shot, images: readonly TexImageSource[]) => {
+  /** Hình lấp có cỡ khác hình chính: kéo giãn cho vừa ô, toạ độ trong hình tính theo tỉ lệ nên không lệch. */
+  const fit = (image: HTMLImageElement, { wide, tall }: Rack): TexImageSource => {
+    if (image.naturalWidth === wide && image.naturalHeight === tall) return image;
+    const canvas = document.createElement("canvas");
+    canvas.width = wide;
+    canvas.height = tall;
+    canvas.getContext("2d")?.drawImage(image, 0, 0, wide, tall);
+    return canvas;
+  };
+  const put = (to: Rack, slot: number, shot: Shot, images: readonly HTMLImageElement[]) => {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, to.photo);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    images.slice(0, layers).forEach((image, layer) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, slot * layers + layer, to.wide, to.tall, 1, gl.RGBA, gl.UNSIGNED_BYTE, image));
+    images.slice(0, layers).forEach((image, layer) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, slot * layers + layer, to.wide, to.tall, 1, gl.RGBA, gl.UNSIGNED_BYTE, fit(image, to)));
     gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
     const view = shotCamera(shot), before = gl.getParameter(gl.VIEWPORT) as Int32Array;
     gl.bindFramebuffer(gl.FRAMEBUFFER, target);

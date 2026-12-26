@@ -53,7 +53,7 @@ const SetScene: Make<SetData> = async (canvas, data) => {
   let set = canvas.clientWidth / Math.max(1, canvas.clientHeight) < 0.8 ? "m" : "d";
   const wide = { d: 1600, m: 1080 } as Record<string, number>;
   const [desk, finder] = (await Promise.all([picture(data.desk), picture(data.finder)])).map((image) => texture(gl, image, { mips: true, flip: false }));
-  const room = await views(gl, { folder: "/fx/set/v1", size: wide[set], set, main: small ? 5 : 6, fill: 1, start: set === "m" ? [0.35, -7.2, 1.62] : [0.5, -6.6, 1.62], own: OWN, each: "undevelop(c)" });
+  const room = await views(gl, { folder: "/fx/set/v2", size: wide[set], set, main: small ? 5 : 6, fill: 1, start: set === "m" ? [0.35, -7.2, 1.62] : [0.5, -6.6, 1.62], own: OWN, each: "undevelop(c)" });
   const files = new Set(room.sheet.shots.map(({ file }) => file[0]));
   void room.warm();
 
