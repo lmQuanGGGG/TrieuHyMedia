@@ -104,7 +104,7 @@ def son(ten, mau, nham=.45, kim=0., hat=.10, hat_s=420, lop=0., lem=.12, bong=.5
     return s.xong(s.bs(c, r, kim, ph, **kw), tt(mau, .95 if not kim else .6))
 def kim_loai(ten, mau='#b9b9b6', nham=.22, xuoc=(14, 14, 700)):
     s = N(ten); o = s.toa(); k = s.nhieu(o, 22, 3, .6); v = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': xuoc}).outputs[0], 1, 2, .55)
-    return s.xong(s.bs(s.tron(s.doi(k, .45, .8, 0, .35), mau, tt(mau, .6)), s.toan('ADD', nham, s.toan('ADD', s.doi(k, .35, .75, -.03, .12), s.doi(v, .4, .7, 0, .06))), 1, s.go(v, .05, .0003)), tt(mau, .6))
+    return s.xong(s.bs(s.tron(s.doi(k, .45, .8, 0, .10), mau, tt(mau, .6)), s.toan('ADD', nham, s.toan('ADD', s.doi(k, .35, .75, -.02, .05), s.doi(v, .4, .7, 0, .06))), 1, s.go(v, .05, .0003)), tt(mau, .6))
 def inox(ten, mau='#cbc9c4', nham=.31):
     """Inox mờ của tay nắm, chân đèn: thanh mảnh nên không vẽ vết xước (vẽ thì thành lốm đốm như vỏ cây)."""
     s = N(ten); return s.xong(s.bs(tt(mau), nham, 1), tt(mau, .6))
