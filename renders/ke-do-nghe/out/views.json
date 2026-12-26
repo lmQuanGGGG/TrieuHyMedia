@@ -563,7 +563,7 @@
   {
    "file": "views/fill-09.webp",
    "set": "fill",
-   "ready": false,
+   "ready": true,
    "fovX": 60,
    "size": [
     1600,
