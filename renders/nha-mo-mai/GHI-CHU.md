@@ -43,6 +43,37 @@ Trường thêm ngoài khung đề bài, trang có thể bỏ qua:
 
 Thêm bớt so với đề bài: hai xà gỗ ngang trần, cửa hai lớp bọc vải ở tường sau, vài gối tựa, khăn vắt và ly trên tay ghế để phòng có dấu người ở.
 
+## Ngôi nhà Hỷ Garden (`out-nha/`)
+
+@SO_LIEU@
+
+### Cụm rời và cách nhấc
+
+- `mai-cafe`: mái và diềm xanh của quán. `mai-tren`: mái tầng trên, kể cả hộp che đầu cầu thang. `tang-tren`: cả tầng trên cùng đồ đạc. `tang-tren` luôn đi cùng `mai-tren`: đừng nhấc tầng trên mà để mái lại.
+- Trong nhà nướng lúc các cụm che nó **đã nhấc hẳn đi**; mái, vỏ ngoài và sân nướng lúc nhà đóng kín. Vì vậy trong lúc mái đang bay lên, bóng dưới đất không đổi theo; nên cho mái mờ dần hoặc bay ra khỏi khung hình trong khoảng nửa giây đầu.
+- `moc[].nhac` ghi cụm nào phải nhấc ở mốc đó. Vào mốc `anh-cafe`, `anh-van-phong`, `anh-tren` thì máy đứng trong phòng, trần đã nhấc nên phía trên là nền trang; đèn chao và đèn ray treo trên xà mảnh nên vẫn ở nguyên chỗ như trong ảnh.
+
+### Giờ và nhóm đèn
+
+- `gio` là bảng giờ → hệ số bảy nhóm đèn, nội suy tuyến tính giữa hai dòng. Chạy `gio` từ 7 tới 21 là có trọn một ngày. `gioDau` là giờ lúc mở trang.
+- `moc[].gio` và `moc[].heSo` là giờ, hệ số hợp với ảnh thật của mốc đó.
+- Mặt đất tan dần vào `nen` ở 4 m sát mép. Nền trang nên tô đúng màu `nenMau * tong_k(heSo_k * nhom[k].nen)` (tuyến tính, rồi đổi sang sRGB) thì không thấy đường viền. Ban ngày ra màu giấy, 21 giờ ra xanh đêm.
+
+### Mốc
+
+- Bốn mốc `anh-*` là máy quay giải từ ảnh thật, xem bảng ở dưới.
+- `tong` giữ đúng mắt và điểm nhìn của đề bài. Góc 32 độ thì mái và sàn gỗ bị cắt, vì nhà chiếm 43,5 độ bề ngang và 35,6 độ bề đứng, nên `gocNgang` để 60 độ (39,7 độ đứng ở khung 16:10). Khung dọc chỉ cần góc ngang từ 47 độ, khung ngang cần góc đứng từ 38 độ là thấy trọn nhà. Muốn phẳng hơn, giống ống kính dài, thì lùi mắt về (−18,9; −26,3; 18,6) với góc đứng 32 độ.
+- `cao-cafe`, `cao-van-phong`, `cao-tren` nhìn cùng hướng với ảnh thật của phòng, chúc khoảng 45 độ, để máy sà xuống `anh-*` không phải xoay vòng. `cao-van-phong` vì thế đứng ở phía sau nhà.
+- `tong-dem` là `tong` lúc 20 giờ 30.
+
+### Chỗ khác ảnh, biết trước
+
+- `anh-san`: phần nhìn xuyên kính vào trong quán thấy tường băng ghế và vòm cam, không phải tivi như ảnh, vì mặt bằng đặt sân ở cạnh dài của quán.
+- Tường trong bên trái quán ở Y = 4,72 (đề bài 4,5), đo từ ảnh mới khớp được băng ghế và bàn.
+- Cổng lưới xanh ở lối đá thấp hơn ảnh khoảng 6%.
+- Tường tầng trên cao tới Z = 6,4, hộp cầu thang tới 7,78 để đủ chỗ cho cầu thang thép như ảnh.
+- Giàn thép kéo tới X = 3 để che cả bàn ăn như ảnh.
+
 ## Bản xem trước (khối xám)
 
 `preview/` có sáu hình: 1 toàn nhà, 2–5 là khối xám chồng nửa trong suốt lên đúng ảnh thật ở mốc của ảnh đó, 6 là phòng chiếu.
