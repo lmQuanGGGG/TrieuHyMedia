@@ -257,18 +257,18 @@ def xe_dich(that, chieu, mat, vat, r=4, o=96, tin=-2.):
 
 def vien(that, V, T, K, N, x, r=5):
     """Đường bao từng đồ vật (từ khối) lệch viền trong hình thật bao nhiêu điểm ảnh.
-    Dời đường bao đi -r..r điểm, cộng độ đổi màu của hình thật dọc theo nó; chỗ mạnh nhất là chỗ viền nằm trong hình. Có vật nhiều cạnh song song
-    (khung màn hình) nên lấy đỉnh gần giữa nhất trong các đỉnh cao xấp xỉ nhau. Trả {số vật: (dx, dy, chắc)}; chắc là chỗ đó khớp hơn chỗ khối đang
-    đứng bao nhiêu phần. Thẻ giấy mép trắng trên tường trắng cho đỉnh rất tù: lệch nhiều mà chắc ít thì coi như không đo được.
-    Vật nhỏ quá hay chạm mép khung thì bỏ."""
+    Dời đường bao đi -r..r điểm, cộng độ đổi màu của hình thật dọc theo nó; chỗ mạnh nhất là chỗ viền nằm trong hình. Viền đứng cho biết lệch ngang,
+    viền ngang cho biết lệch dọc: đo riêng từng loại, trộn chung thì những cạnh ngang dài che mất chỗ lệch ngang. Có vật nhiều cạnh song song nên lấy
+    đỉnh gần giữa nhất trong các đỉnh cao xấp xỉ nhau. Trả {số vật: ((lệch ngang, chắc), (lệch dọc, chắc))}; chắc là chỗ đó khớp hơn chỗ khối đang
+    đứng bao nhiêu phần, None là không đủ viền để đo. Thẻ giấy mép trắng trên tường trắng cho đỉnh rất tù: lệch nhiều mà chắc ít thì coi như không đo được.
+    Bỏ vật nhỏ quá hay chạm mép khung, và mặt hình của hai thiết bị: nó nằm lọt trong khung đen, viền đổi theo ảnh đang chiếu; thân máy đã đo rồi."""
     h, w = that.shape[:2]
     _, tri = to_sau(V, T, May((x, -2.3, 1.45), (x, 0, 1.45), 46, 2 * w, 2 * h))
     vat = np.where(tri >= 0, K[np.maximum(tri, 0)], -1)
     G = [np.gradient(that[..., c]) for c in range(3)]
-    dinh = lambda t, g, s: .5 * (t - s) / min(t - 2 * g + s, -1e-9)
     ra = {}
     for k in np.unique(vat[vat >= 0]):
-        if 'station' not in N[k]:
+        if 'station' not in N[k] or N[k]['kind'] == 'tv':
             continue
         m = (vat == k).astype(float)
         a = (m[::2, ::2] + m[1::2, ::2] + m[::2, 1::2] + m[1::2, 1::2]) / 4
@@ -278,14 +278,16 @@ def vien(that, V, T, K, N, x, r=5):
         ay, ax = np.gradient(a)
         j, i = np.nonzero(np.hypot(ay, ax) > .05)
         ay, ax = ay[j, i], ax[j, i]
-        R = np.array([[sum(np.abs(ax * gx[j + v, i + u] + ay * gy[j + v, i + u]).sum() for gy, gx in G) for u in range(-r, r + 1)] for v in range(-r, r + 1)])
-        L = [(np.hypot(v - r, u - r), v, u) for v in range(1, 2 * r) for u in range(1, 2 * r) if R[v, u] > .85 * R.max() and R[v, u] >= R[v - 1:v + 2, u - 1:u + 2].max()]
-        if L:
-            _, v, u = min(L)
-            d = u - r + dinh(R[v, u - 1], R[v, u], R[v, u + 1]), v - r + dinh(R[v - 1, u], R[v, u], R[v + 1, u])
-        else:
-            d = float(r), float(r)
-        ra[int(k)] = (round(float(d[0]), 2), round(float(d[1]), 2), round(float(1 - R[r, r] / R.max()), 2))
+        dung, d = np.abs(ax) > np.abs(ay), []
+        for q, dj, di in ((dung, 0, 1), (~dung, 1, 0)):
+            if np.hypot(ay, ax)[q].sum() < 25:
+                d.append((None, 0.))
+                continue
+            R = np.array([sum(np.abs(ax[q] * gx[j[q] + u * dj, i[q] + u * di] + ay[q] * gy[j[q] + u * dj, i[q] + u * di]).sum() for gy, gx in G) for u in range(-r, r + 1)])
+            L = [(abs(u - r), u) for u in range(1, 2 * r) if R[u] > .85 * R.max() and R[u] >= max(R[u - 1], R[u + 1])]
+            t, g, s = R[min(L)[1] - 1:min(L)[1] + 2] if L else (0, 1, 0)
+            d.append((round(float(min(L)[1] - r + .5 * (t - s) / min(t - 2 * g + s, -1e-9) if L else r), 2), round(float(1 - R[r] / R.max()), 2)))
+        ra[int(k)] = tuple(d)
     return ra
 
 
@@ -367,13 +369,14 @@ def giua(x):
     vat = noi((tri >= 0) & np.array(['station' in d for d in N])[K[np.maximum(tri, 0)]], 6)
     d = xe_dich(that, chieu, mat, vat)[1]
     b = vien(that, V, T, K, N, x)
-    q = [np.hypot(*v[:2]) for v in b.values() if np.hypot(*v[:2]) <= .9 or v[2] > .12]                # bỏ vật không đo chắc được
+    do = [(abs(v), c) for o in b.values() for v, c in o if v is not None]
+    q = [v for v, c in do if v <= .75 or c > .19]           # lệch nhiều mà không chắc thì coi như không đo được
     if '--hinh' in sys.argv:
         ghi_so(f'so-{x:g}.webp', that, chieu, mat, lech)
     kq = dict(x=x, rong=w, phu=phu, phu_bu=phu_bu, lech=round(float(lech[mat].mean()), 2), lech_vat=round(float(lech[mat & vat].mean()), 2) if (mat & vat).any() else None,
               xau=round(100 * float((lech[mat] > 24).mean()), 2), so_o=len(d), xe=round(float(np.median(d)), 2) if len(d) else None, xe90=round(float(np.percentile(d, 90)), 2) if len(d) else None,
-              vien=round(float(np.median(q)), 2) if q else None, vien_max=round(float(max(q)), 2) if q else None, mo=len(b) - len(q), vat={f"{N[k]['name']} (trạm {N[k]['station']})": v for k, v in b.items()})
-    kq['khop'] = bool(phu > 98.5 and (phu_bu is None or phu_bu > 99.9) and kq['lech'] < 4 and kq['xau'] < 3 and len(d) and kq['xe'] < .6 and kq['xe90'] < 1.2 and (not q or (kq['vien'] < .5 and kq['vien_max'] < .9)))
+              vien=round(float(np.median(q)), 2) if q else None, vien_max=round(float(max(q)), 2) if q else None, mo=len(do) - len(q), vat={f"{N[k]['name']} (trạm {N[k]['station']})": v for k, v in b.items()})
+    kq['khop'] = bool(phu > 98.5 and (phu_bu is None or phu_bu > 99.9) and kq['lech'] < 4 and kq['xau'] < 3 and len(d) and kq['xe'] < .6 and kq['xe90'] < 1.2 and (not q or (kq['vien'] < .5 and kq['vien_max'] < .75)))
     return kq
 
 
