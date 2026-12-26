@@ -357,7 +357,7 @@
   {
    "name": "d-09",
    "set": "d",
-   "ready": false,
+   "ready": true,
    "fovX": 66.0,
    "size": [
     1600,
@@ -393,7 +393,7 @@
   {
    "name": "d-10",
    "set": "d",
-   "ready": false,
+   "ready": true,
    "fovX": 66.0,
    "size": [
     1600,
