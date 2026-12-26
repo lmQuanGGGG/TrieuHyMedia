@@ -28,7 +28,7 @@ mau  = cong(sang)
 - `phim` là màu trung bình của khung phim đang chiếu, tuyến tính, 0 tới 1. Lớp b ứng với màn hình trắng có độ chói đúng 1,0 (`"screen": 1.0`), nên phim vẽ lên nút `tv` cũng để nguyên thang 0 tới 1 rồi qua cùng đường cong là khớp với ánh hắt trên bàn.
 - Mức sáng định sẵn là cộng thẳng như trên, không nhân thêm. Muốn cả cảnh sáng hay tối hơn thì nhân `sang` trước khi qua đường cong.
 - Hai mức phơi chỉ để tệp 8 bit đủ bậc ở chỗ tối: lớp a ghi ở 1,5, lớp b ghi ở 2,0.
-- Trong lớp b, mặt màn hình trắng nhưng dải 2 điểm ảnh sát mép đã được hạ về mức của khung đen. Nhờ vậy lúc chiếu hình lên khối, khung máy không ăn lẹm màu trắng thành một viền sáng. Lớp a vẫn có phản chiếu nhẹ trên kính đen: cộng nó vào phim thì màn hình ra chất kính.
+- Trong lớp b, mặt màn hình trắng nhưng dải 2 điểm ảnh sát mép đã được hạ về mức của khung đen (mép tính từ bốn góc `corners` nên thẳng). Nhờ vậy lúc chiếu hình lên khối, khung máy không ăn lẹm màu trắng thành một viền sáng. Lớp a vẫn có phản chiếu nhẹ trên kính đen: cộng nó vào phim thì màn hình ra chất kính.
 
 ## Quy ước
 
