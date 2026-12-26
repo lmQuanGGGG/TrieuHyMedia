@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Arrow } from "@/src/components/Arrow";
+import { Still } from "@/src/components/Still";
 import type { SignData } from "@/src/fx/sign/scene";
 import { useStage } from "@/src/fx/useStage";
 import { whole } from "@/src/lib/keep";
@@ -33,8 +34,7 @@ export function SignStage({ title, text, cta, href }: { title: string; text: str
     <section ref={root} className="stage sign dark" data-tone="dark" style={{ "--travel": 170 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          {/* eslint-disable-next-line @next/next/no-img-element -- ảnh chờ, cùng tệp với ảnh trong cảnh */}
-          <img className="stage-still sign-still" src={SIGN.photo} alt="TRIEU HY MEDIA" loading="lazy" />
+          <Still at="/fx/sign/cho" flat={[SIGN.photo]} alt="TRIEU HY MEDIA" />
         </div>
         <div className="sign-text">
           <h2 className="title">{whole(title)}</h2>

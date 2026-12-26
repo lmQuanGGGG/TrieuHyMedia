@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
+import { Still } from "@/src/components/Still";
 import type { CameraData } from "@/src/fx/camera/scene";
 import type { Frame } from "@/src/fx/stage";
 import { useStage } from "@/src/fx/useStage";
@@ -47,10 +48,7 @@ export function LensStage({ head, intro, about, photoAlt }: Props) {
       <span id="about" className="stage-mark" />
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/camera/v1/mo-doc.webp" />
-            <img className="stage-still" src="/fx/camera/v1/mo.webp" alt="" fetchPriority="high" />
-          </picture>
+          <Still at="/fx/camera/v1/cho" flat={["/fx/camera/v1/mo.webp", "/fx/camera/v1/mo-doc.webp"]} first />
         </div>
         <div className="lens-head" data-cue="-1 0.12 0.075" style={{ "--on": 1 }}>{head}</div>
         <div className="lens-intro" data-cue="0.27 0.49 0.05">{intro}</div>

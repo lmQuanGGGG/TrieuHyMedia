@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo } from "react";
 import { Arrow } from "@/src/components/Arrow";
+import { Still } from "@/src/components/Still";
 import { READ } from "@/src/fx/room/beats";
 import type { RoomData } from "@/src/fx/room/scene";
 import { useStage } from "@/src/fx/useStage";
@@ -22,10 +23,7 @@ export function RoomStage({ eyebrow, title, description, cta, href, film, screen
     <section ref={root} className="stage room dark" data-tone="dark" style={{ "--travel": 380 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/room/mo-doc.webp" />
-            <img className="stage-still" src="/fx/room/mo.webp" alt="" loading="lazy" />
-          </picture>
+          <Still at="/fx/room/cho" flat={["/fx/room/mo.webp", "/fx/room/mo-doc.webp"]} />
         </div>
         <p className="room-name" data-cue="-1 0.3 0.05" style={{ "--on": 1 }} aria-hidden="true">
           <Image src="/cocodrama/app-icon.png" alt="" width={44} height={44} />CocoDrama

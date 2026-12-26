@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { Arrow } from "@/src/components/Arrow";
+import { Still } from "@/src/components/Still";
 import { spoken } from "@/src/fx/table/beats";
 import type { TableData } from "@/src/fx/table/scene";
 import { useStage } from "@/src/fx/useStage";
@@ -31,10 +32,7 @@ export function TableStage({ title, stories, read }: Props) {
     <section ref={root} className="stage lightbox" data-tone="dark" style={{ "--travel": 560 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/table/mo-doc.webp" />
-            <img className="stage-still" src="/fx/table/mo.webp" alt="" fetchPriority="high" />
-          </picture>
+          <Still at="/fx/table/cho" flat={["/fx/table/mo.webp", "/fx/table/mo-doc.webp"]} first />
         </div>
         <header className="lightbox-head" data-cue="-1 0.06 0.03" style={{ "--on": 1 }}>
           <h1 className="display">{title}</h1>

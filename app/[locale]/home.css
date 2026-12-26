@@ -145,7 +145,7 @@
 
 /* ---- workshop: bảng cờ-lắp. Cỡ chữ trên bảng tính theo bề rộng bảng (em), do cảnh đặt. */
 .slate { background: #3f4643; }
-.slate-still { object-position: 30% 35%; }
+.slate .stage-still { object-position: 30% 35%; }
 /* Mặt bảng chia ô như bảng cờ-lắp thật: một ô tên, ba ô giữa, hai ô dưới. Bản sống thì nét kẻ đã có trong hình bảng. */
 .slate-face { display: grid; grid-template-columns: repeat(6, 1fr); margin: 40px var(--gut) 0; border: 2px solid rgb(244 241 234 / 0.78); background: #32302e; color: #f1eee6; font-size: clamp(13px, 1.5vw, 18px); }
 .slate-top { display: flex; flex-direction: column; justify-content: center; grid-column: 1 / -1; padding: 0.9em 1.3em; }
@@ -196,8 +196,8 @@
   .slate-price { font-size: 15px; }
   .slate-buttons .btn { flex: 1 1 100%; }
 }
-@media not ((prefers-reduced-motion: no-preference) and (min-height: 541px)) { .slate-still { height: min(60vh, 480px); } }
-.slate[data-flat] .slate-still { height: min(60vh, 480px); }
+@media not ((prefers-reduced-motion: no-preference) and (min-height: 541px)) { .slate .stage-still { height: min(60vh, 480px); } }
+.slate[data-flat] .stage-still { height: min(60vh, 480px); }
 
 /* ---- nguyên tắc: kéo nét qua năm chữ đứng xa gần khác nhau */
 .focus { background: var(--paper); }
@@ -219,6 +219,7 @@
 
 /* ---- kết trang: biển hiệu sáng đèn */
 .sign { background: #0a0f0d; }
+.sign .stage-still { aspect-ratio: 4 / 3; }
 .sign-text { display: grid; justify-items: start; gap: 20px; max-width: 620px; padding: 48px var(--gut) 80px; }
 .sign-text p { max-width: 25em; font-size: 18px; }
 .sign-text .btn { margin-top: 8px; }

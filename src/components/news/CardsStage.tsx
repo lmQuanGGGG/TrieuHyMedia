@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, type RefObject } from "react";
 import { SoundButton } from "@/src/components/SoundButton";
+import { Still } from "@/src/components/Still";
 import type { TeacherDayCopy } from "@/src/content/teacherDay2011";
 import { READ, REST } from "@/src/fx/cards/beats";
 import type { CardsData } from "@/src/fx/cards/scene";
@@ -39,10 +40,7 @@ export function CardsStage({ copy }: { copy: TeacherDayCopy }) {
       {FILMS.map((name, i) => <span key={name} id={`td20-${name}`} className="stage-mark" style={{ "--at": REST[i], order: i + 1 }} />)}
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/cards/mo-doc.webp" />
-            <img className="stage-still" src="/fx/cards/mo.webp" alt="" loading="lazy" />
-          </picture>
+          <Still at="/fx/cards/cho" />
         </div>
         <header ref={head} className="thanks-head" data-cue="-1 0.07 0.035" style={{ "--on": 1 }}>
           <p className="story-when"><time dateTime="2026-11-20">{copy.finaleLabel}</time>{copy.kicker}</p>

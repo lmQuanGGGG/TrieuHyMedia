@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
+import { Still } from "@/src/components/Still";
 import { WAYS } from "@/src/fx/facade/beats";
 import type { FacadeData } from "@/src/fx/facade/scene";
 import { useStage } from "@/src/fx/useStage";
@@ -24,10 +25,7 @@ export function FacadeStage({ head, waysTitle, ways, film, crop }: Props) {
     <section ref={root} className="stage night dark" data-tone="dark" style={{ "--travel": 520 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/facade/mo-doc.webp" />
-            <img className="stage-still" src="/fx/facade/mo.webp" alt="" fetchPriority="high" />
-          </picture>
+          <Still at="/fx/facade/cho" flat={["/fx/facade/mo.webp", "/fx/facade/mo-doc.webp"]} first />
         </div>
         <div className="night-head" data-cue="-1 0.11 0.05" style={{ "--on": 1 }}>{head}</div>
         <div className="night-ways">

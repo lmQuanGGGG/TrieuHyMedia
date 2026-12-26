@@ -2,6 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { Arrow } from "@/src/components/Arrow";
+import { Still } from "@/src/components/Still";
 import type { NovemberStory } from "@/src/content/novemberStories";
 import { CARDS } from "@/src/fx/flash/beats";
 import type { FlashData } from "@/src/fx/flash/scene";
@@ -20,10 +21,7 @@ export function FlashStage({ story, watch }: { story: NovemberStory; watch: stri
     <section ref={root} id={`tin-${story.id}`} className="stage flash" data-tone="light" style={{ "--travel": 330 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/flash/mo-doc.webp" />
-            <img className="stage-still" src="/fx/flash/mo.webp" alt="" loading="lazy" />
-          </picture>
+          <Still at="/fx/flash/cho" />
         </div>
         <div ref={words} className="flash-words">
           <p className="story-when"><time dateTime={story.date.split(".").reverse().join("-")}>{story.date}</time>{story.label}</p>

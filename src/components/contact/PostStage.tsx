@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef } from "react";
+import { Still } from "@/src/components/Still";
 import type { PostData } from "@/src/fx/post/scene";
 import { useStage } from "@/src/fx/useStage";
 import { whole } from "@/src/lib/keep";
@@ -24,10 +25,7 @@ export function PostStage({ eyebrow, title, intro, number, street, name, head, f
           <p className="lead">{intro}</p>
         </div>
         <div className="stage-view" data-stage-view>
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/post/mo-doc.webp" />
-            <img className="stage-still" src="/fx/post/mo.webp" alt="" fetchPriority="high" />
-          </picture>
+          <Still at="/fx/post/cho" flat={["/fx/post/mo.webp", "/fx/post/mo-doc.webp"]} first />
         </div>
       </div>
     </section>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Arrow } from "@/src/components/Arrow";
+import { Still } from "@/src/components/Still";
 import { DUSK, HELLO, NIGHT, STOPS } from "@/src/fx/house/beats";
 import type { Frame } from "@/src/fx/stage";
 import { useStage } from "@/src/fx/useStage";
@@ -38,10 +39,7 @@ export function HouseStage({ eyebrow, title, description, note, cta, href, rooms
     <section ref={root} className="stage house" data-tone="light" style={{ "--travel": 640 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/house/v1/mo-doc.webp" />
-            <img className="stage-still" src="/fx/house/v1/mo.webp" alt="" loading="lazy" />
-          </picture>
+          <Still at="/fx/house/v1/cho" flat={["/fx/house/v1/mo.webp", "/fx/house/v1/mo-doc.webp"]} />
         </div>
         <div className="house-text">
           <div className="house-hello" data-cue={`-1 ${HELLO} 0.04`} style={{ "--on": 1 }}>

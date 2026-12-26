@@ -2,6 +2,8 @@
 
 /* ---- tường vôi vàng, biển số nhà, hộp thư. Bản tĩnh: chữ trước, ảnh sau. */
 .post { color: #20180a; background: #d9b766; }
+.post .stage-still { aspect-ratio: 16 / 10; }
+@media (max-aspect-ratio: 4/5) { .post .stage-still { aspect-ratio: 9 / 16; } }
 .post-words { padding: calc(var(--bar) + 44px) var(--gut) 40px; }
 .post-eyebrow { font-weight: 600; font-size: clamp(16px, 1.3vw, 19px); }
 .post-words .display { max-width: 12em; margin-block: 10px 18px; }

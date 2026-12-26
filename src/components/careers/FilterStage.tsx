@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useMemo } from "react";
+import { Still } from "@/src/components/Still";
 import type { FilterData } from "@/src/fx/filter/scene";
 import { useStage } from "@/src/fx/useStage";
 
@@ -19,8 +19,7 @@ export function FilterStage({ title, text }: { title: string; text: string }) {
     <section ref={root} className="stage sunny dark" data-tone="dark" style={{ "--travel": 150 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Image className="stage-still sunny-wide" src={PHOTOS.wide.src} alt="" fill sizes="100vw" />
-          <Image className="stage-still sunny-tall" src={PHOTOS.tall.src} alt="" fill sizes="100vw" />
+          <Still at="/fx/filter/cho" flat={[PHOTOS.wide.src, PHOTOS.tall.src]} />
         </div>
         <div className="sunny-text">
           <h2 className="title">{title}</h2>

@@ -13,6 +13,8 @@
 /* Bản tĩnh: tên trang và mục lục đứng trước, ảnh bàn soi phim ở dưới. */
 .lightbox .stage-pin { display: flex; flex-direction: column; }
 .lightbox .stage-view { order: 1; }
+.lightbox .stage-still { aspect-ratio: 16 / 10; }
+@media (max-aspect-ratio: 4/5) { .lightbox .stage-still { aspect-ratio: 9 / 16; } }
 
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
   .lightbox:not([data-flat]) { background: #f1f1ed; }

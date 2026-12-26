@@ -2,6 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { SoundButton } from "@/src/components/SoundButton";
+import { Still } from "@/src/components/Still";
 import type { NovemberStory } from "@/src/content/novemberStories";
 import { WORDS } from "@/src/fx/paint/beats";
 import type { PaintData } from "@/src/fx/paint/scene";
@@ -20,10 +21,7 @@ export function PaintStage({ story, soundOn, soundOff }: { story: NovemberStory;
     <section ref={root} id={`tin-${story.id}`} className="stage paint" data-tone="dark" style={{ "--travel": 260 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/paint/mo-doc.webp" />
-            <img className="stage-still" src="/fx/paint/mo.webp" alt="" loading="lazy" />
-          </picture>
+          <Still at="/fx/paint/cho" />
         </div>
         <div ref={words} className="paint-words" data-cue={`${WORDS.join(" ")} 0.05`} style={{ "--on": 1 }}>
           <p className="story-when"><time dateTime={story.date.split(".").reverse().join("-")}>{story.date}</time>{story.label}</p>

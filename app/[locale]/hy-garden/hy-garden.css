@@ -38,7 +38,7 @@
   .walk:not([data-flat]) :is(.walk-say, .walk-do) { gap: 13px; }
   .walk:not([data-flat]) .walk-head h1 { font-size: clamp(29px, 7.7vw, 58px); line-height: 1.1; }
   .walk:not([data-flat]) .walk-head .lead { font-size: clamp(16px, 2.3vw, 22px); line-height: 1.46; }
-  .walk:not([data-flat]) .walk-name { font-size: 16px; }
+  .walk:not([data-flat]) .walk-name { font-size: 16px; text-shadow: 0 0 14px rgb(11 9 7 / 0.7), 0 1px 3px rgb(11 9 7 / 0.5); }
   .walk:not([data-flat]) .walk-meta { font-size: 15px; }
   .walk:not([data-flat]) .walk-corners { bottom: calc(100lvh - 100svh + 34px); width: calc(100% - 2 * var(--gut)); }
   .walk:not([data-flat]) .walk-label { font-size: 17px; }

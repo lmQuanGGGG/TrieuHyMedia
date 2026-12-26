@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useRef } from "react";
 import { Arrow } from "@/src/components/Arrow";
+import { Still } from "@/src/components/Still";
 import type { Locale } from "@/src/content/site";
 import type { WorkshopRecap19Copy } from "@/src/content/workshopRecap19";
 import { TURN } from "@/src/fx/album/beats";
@@ -24,10 +25,7 @@ export function AlbumStage({ copy, locale }: { copy: WorkshopRecap19Copy; locale
       <span id="workshop-1909-story" className="stage-mark" style={{ "--at": TURN(0)[1] + 0.012, order: 1 }} />
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/album/mo-doc.webp" />
-            <img className="stage-still" src="/fx/album/mo.webp" alt="" loading="lazy" />
-          </picture>
+          <Still at="/fx/album/cho" />
         </div>
         <div ref={cover} className="album-page album-cover">
           <p className="story-when"><time dateTime={copy.date.split(".").reverse().join("-")}>{copy.date}</time>{copy.label.split(" / ")[0]}</p>

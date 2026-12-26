@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { Arrow } from "@/src/components/Arrow";
+import { Still } from "@/src/components/Still";
 import { CLAP } from "@/src/fx/slate/beats";
 import type { SlateData } from "@/src/fx/slate/scene";
 import { useStage } from "@/src/fx/useStage";
@@ -38,8 +39,7 @@ export function SlateStage({ collaboration, title, subtitle, headline, descripti
     <section ref={root} className="stage slate dark" data-tone="dark" style={{ "--travel": 330 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          {/* eslint-disable-next-line @next/next/no-img-element -- ảnh chờ, cùng tệp với ảnh trong cảnh */}
-          <img className="stage-still slate-still" src="/fx/slate/giang.webp" alt="" loading="lazy" />
+          <Still at="/fx/slate/cho" flat={["/fx/slate/giang.webp"]} />
         </div>
         <div className="slate-face">
           <div className="slate-top">

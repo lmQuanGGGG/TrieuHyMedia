@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useRef } from "react";
 import { Arrow } from "@/src/components/Arrow";
+import { Still } from "@/src/components/Still";
 import { beat, spoken } from "@/src/fx/tools/beats";
 import type { ToolsData } from "@/src/fx/tools/scene";
 import { useStage } from "@/src/fx/useStage";
@@ -41,10 +42,7 @@ export function ToolsStage({ title, intro, services, labels, closing }: Props) {
       {services.map((service, i) => <span key={service.id} id={service.id} className="stage-mark" style={{ "--at": beat(i + 1), order: i + 1 }} />)}
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/tools/mo-doc.webp" />
-            <img className="stage-still" src="/fx/tools/mo.webp" alt="" fetchPriority="high" />
-          </picture>
+          <Still at="/fx/tools/cho" first />
         </div>
         <header ref={(element) => { texts.current[0] = element; }} className="tools-text tools-text--open" data-cue={cue(0)} style={{ "--on": 1 }}>
           <h1 className="display">{title}</h1>

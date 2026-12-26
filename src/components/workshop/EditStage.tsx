@@ -2,6 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { Arrow } from "@/src/components/Arrow";
+import { Still } from "@/src/components/Still";
 import type { Locale } from "@/src/content/site";
 import { COUNT, END, INTRO, lesson, OPEN, spoken } from "@/src/fx/edit/beats";
 import type { EditData } from "@/src/fx/edit/scene";
@@ -56,10 +57,7 @@ export function EditStage({ locale, open, intro, phases, labels, close }: Props)
       {phases.map((phase, i) => <span key={phase.phaseNumber} id={`phase-${i + 1}`} className="stage-mark" style={{ "--at": lesson(starts[i]) + 0.012, order: 2 + i * 2 }} />)}
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/edit/mo-doc.webp" />
-            <img className="stage-still" src="/fx/edit/mo.webp" alt="" fetchPriority="high" />
-          </picture>
+          <Still at="/fx/edit/cho" flat={["/fx/edit/mo.webp", "/fx/edit/mo-doc.webp"]} first />
         </div>
 
         <header className="edit-text edit-open" data-cue={cue(OPEN, 0.014)} style={{ "--on": 1 }}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
+import { Still } from "@/src/components/Still";
 import { HEAD, STOPS } from "@/src/fx/garden/beats";
 import type { GardenData } from "@/src/fx/garden/scene";
 import { useStage } from "@/src/fx/useStage";
@@ -25,10 +26,7 @@ export function WalkStage({ head, title, intro, corners }: Props) {
     <section ref={root} className="stage walk dark" data-tone="dark" style={{ "--travel": 700 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/garden/v2/mo-doc.webp" />
-            <img className="stage-still" src="/fx/garden/v2/mo.webp" alt="" fetchPriority="high" />
-          </picture>
+          <Still at="/fx/garden/v2/cho" flat={["/fx/garden/v2/mo.webp", "/fx/garden/v2/mo-doc.webp"]} first />
         </div>
         <div className="walk-head" data-cue={`-1 ${HEAD} 0.035`} style={{ "--on": 1 }}>{head}</div>
         <div className="walk-corners">

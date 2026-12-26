@@ -148,9 +148,7 @@
 /* ---- cách quay: tấm kính lọc lạnh rút khỏi khung, nắng thật hiện ra */
 .sunny { overflow: clip; background: #1c1f17; }
 .sunny .stage-view { height: 78svh; }
-.sunny .stage-still { position: absolute; }
-.sunny-wide { object-position: 90% 30%; }
-.sunny-tall { display: none; object-position: 80% 50%; }
+.sunny .stage-still { position: absolute; object-position: 90% 30%; }
 .sunny .stage-view::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(12 15 10 / 0.78), rgb(12 15 10 / 0.46) 24%, transparent 52%), radial-gradient(90% 78% at 0 100%, rgb(12 15 10 / 0.62), transparent 72%); }
 .sunny-text { position: relative; padding: 34px var(--gut) var(--gap); }
 .sunny-text .title { max-width: 11em; }
@@ -180,8 +178,7 @@
   .hire-spot { --card: min(72vw, 330px); align-self: center; margin-top: 150px; }
 }
 @media (max-aspect-ratio: 4/5) {
-  .sunny-wide { display: none; }
-  .sunny-tall { display: block; }
+  .sunny .stage-still { object-position: 80% 50%; }
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
   .sunny:not([data-flat]) .stage-view { height: auto; }

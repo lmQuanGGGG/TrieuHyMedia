@@ -2,6 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { SoundButton } from "@/src/components/SoundButton";
+import { Still } from "@/src/components/Still";
 import type { WorkshopRecapCopy } from "@/src/content/workshopRecap";
 import type { LineData } from "@/src/fx/line/scene";
 import { useStage } from "@/src/fx/useStage";
@@ -10,6 +11,8 @@ import { whole } from "@/src/lib/keep";
 const make = () => import("@/src/fx/line/scene").then((m) => m.default);
 const FOLDER = "/news/workshop-2709/", PHOTOS = ["session", "speaker", "portrait", "conversation", "listener", "ideas", "community"].map((name) => `${FOLDER}${name}.webp`);
 const POSTER = `${FOLDER}recap-poster.webp`;
+/** Cỡ thật của từng ảnh, để bản tĩnh chừa sẵn chỗ và không nhảy khi ảnh về. */
+const SIZES = [[1920, 1280], [1920, 1304], [1280, 1920], [1280, 1920], [1280, 1920], [1280, 1920], [1920, 1312]] as const;
 
 /** 27.09: cả buổi chiều treo trên một sợi dây trước tường gạch, từ vải chiếu phim, trang giấy kể chuyện, bảy tấm ảnh cho tới tờ lịch trình. */
 export function LineStage({ copy, date, soundOn, soundOff }: { copy: WorkshopRecapCopy; date: string; soundOn: string; soundOff: string }) {
@@ -31,10 +34,7 @@ export function LineStage({ copy, date, soundOn, soundOff }: { copy: WorkshopRec
       <span id="workshop-2709-story" className="stage-mark" style={{ "--at": 0.2 }} />
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/line/mo-doc.webp" />
-            <img className="stage-still" src="/fx/line/mo.webp" alt="" loading="lazy" />
-          </picture>
+          <Still at="/fx/line/cho" />
         </div>
         <div ref={title} className="line-wall line-title">
           <p className="story-when"><time dateTime={date.split(".").reverse().join("-")}>{date}</time>{copy.label.split("/ ")[1]}</p>
@@ -59,7 +59,7 @@ export function LineStage({ copy, date, soundOn, soundOff }: { copy: WorkshopRec
             <li key={src}>
               <figure>
                 {/* eslint-disable-next-line @next/next/no-img-element -- ảnh gốc của buổi gặp, bản tĩnh dùng thẳng */}
-                <img src={src} alt="" loading="lazy" />
+                <img src={src} alt="" width={SIZES[i]?.[0]} height={SIZES[i]?.[1]} loading="lazy" />
                 <figcaption>{copy.captions[i]}</figcaption>
               </figure>
             </li>

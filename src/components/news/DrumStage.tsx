@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef } from "react";
+import { Still } from "@/src/components/Still";
 import type { WorkshopRecap19Copy } from "@/src/content/workshopRecap19";
 import { COUNT, LAST, READ, TITLE } from "@/src/fx/drum/beats";
 import type { DrumData } from "@/src/fx/drum/scene";
@@ -19,10 +20,7 @@ export function DrumStage({ copy, date, before }: { copy: WorkshopRecap19Copy; d
     <section ref={root} id="mualan-festive" className="stage drum" data-tone="light" style={{ "--travel": 520 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/drum/mo-doc.webp" />
-            <img className="stage-still" src="/fx/drum/mo.webp" alt="" loading="lazy" />
-          </picture>
+          <Still at="/fx/drum/cho" />
         </div>
         <div ref={words} className="drum-words">
           <div className="drum-title" data-cue={`${TITLE.join(" ")} 0.018`} style={{ "--on": 1 }}>
