@@ -60,7 +60,7 @@ Thêm bớt so với đề bài: hai xà gỗ ngang trần, cửa hai lớp bọ
 
 ## Ngôi nhà Hỷ Garden (`out-nha/`)
 
-- 65.814 đỉnh ở lưới `dinh`, 6.089 đỉnh ở lưới `mat`, 97.284 tam giác, 5,96 MB cả `xem.html` (chưa tính `so-sanh/`). Phần nặng nhất là `dinh.bin` (4,29 MB); nén gzip còn 1,95 MB, nên máy chủ nên bật nén cho tệp `.bin`.
+- 65.846 đỉnh ở lưới `dinh`, 6.093 đỉnh ở lưới `mat`, 97.082 tam giác, 5,96 MB cả `xem.html` (chưa tính `so-sanh/`). Phần nặng nhất là `dinh.bin` (4,29 MB); nén gzip còn 1,95 MB, nên máy chủ nên bật nén cho tệp `.bin`.
 - 109 món, bảy nhóm đèn, mười mốc, 14 ảnh bề mặt.
 - So sánh ở mười mốc: lệch vị trí 0 điểm ảnh, sai trung bình 1,7 tới 4,0 trên 255, tỉ lệ sáng 0,98 tới 1,01. Chỗ còn lệch là bóng nắng trên bàn dựng phim, bậc thang và tán lá, vì ánh sáng ở đó nằm theo đỉnh lưới.
 
