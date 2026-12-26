@@ -54,9 +54,12 @@ def dat_song(q,truc,vt):
     """Dat tam song len tuong. truc: '-y','+y','-x','+x' la huong mat; vt: toa do mat tuong."""
     M={'-y':np.eye(4),'+y':quay('z',180),'-x':quay('z',-90),'+x':quay('z',90)}[truc]; q=quay_mieng(q,M)
     k=1 if 'y' in truc else 0; q.V[:,k]+=vt; return q
-def mu(x0,x1,y0,y1,z,m='mu-tuong',day=.012,lo=.002,chia=1.2):
-    """Mu dau tuong: tam mong phu len dinh tuong, vat canh."""
-    return hop(x0-lo,x1+lo,y0-lo,y1+lo,z-day,z+.002,m,r=.006,chia=chia,uv=1.)
+def mu(x0,x1,y0,y1,z,m='mu-tuong',chia=.6):
+    """Mat tren dau tuong: chi mot mat, ngang mep tuong, nen luc dong mai khong lo vien sang duoi tran."""
+    nx,ny=max(1,math.ceil((x1-x0)/chia)),max(1,math.ceil((y1-y0)/chia)); V=[(x,y,z+.0004) for y in np.linspace(y0,y1,ny+1) for x in np.linspace(x0,x1,nx+1)]; T=[]
+    for j in range(ny):
+        for i in range(nx): a=j*(nx+1)+i; T+=[(a,a+1,a+nx+2),(a,a+nx+2,a+nx+1)]
+    return Phan(V,[(0,0,1)]*len(V),[v[:2] for v in V],T,m)
 def ma(x0,x1,y0,y1,z0,z1,m,uv=1.,bo='',do=1.):
     """Bon ma cua (be day tuong o lo cua) hoac than cot: hop ghep tu cac mieng `mat`, bo cac mat trong `bo`."""
     L=[]; bo=bo.split()
@@ -195,14 +198,18 @@ def vach_kinh(C):
 YK=2.66; X0T,X1T=1.12,9.15
 H3=6.40           # dinh tuong tang tren: cao hon de bai 20 cm de mep gach va dam kinh khop anh
 CSO=(7.55,8.72,6.86,7.42)
+HOP=(5.80,9.22,2.56,7.52,7.78)      # hop cau thang: x0 x1 y0 y1 dinh. Tuong bac va dong thuoc tang-tren, tuong nam, tay va mai kinh thuoc mai-tren
 def vo_tang_tren(C):
     R='tang-tren'; Z=T3; H=H3
     C.them('san-tren',[tz(Z,1.2,9.,YV0,YV1,1,'san-xuong-ca',1.85,goc45=True)],'mat',roi=R,ch='C')
     L=[ty(YV1,1.2,9.,Z,H,-1,'gach',G3,le=(.13,.2)),tx(9.,-.62,YV1,Z,H,-1,'be-tong',2.6)]
+    x0,x1,y0,y1,zz=HOP; cs=CSO; bt=lambda f,*q,**k:f(*q,'be-tong',2.6,**k)
+    L+=[bt(ty,YV1,x0,9.,H,zz,-1,do=.7,lo=[cs]),bt(tx,9.,y0,YV1,H,zz,-1,do=.7),bt(tz,cs[2],cs[0],cs[1],YV1,y1,1,do=.7),bt(tz,cs[3],cs[0],cs[1],YV1,y1,-1,do=.7),bt(tx,cs[0],YV1,y1,cs[2],cs[3],1,do=.7),bt(tx,cs[1],YV1,y1,cs[2],cs[3],-1,do=.7)]
     C.them('tuong-tren',L,'mat',roi=R,ch='C')
-    N=[ty(7.45,X0T,X1T,3.2,H,1,'gach',G1,do=.4),tx(X1T,-.62,7.45,3.2,H,1,'be-tong',2.6,do=.4),ty(-.62,X0T,X1T,3.2,Z+.10,-1,'thep-den',do=.4),tx(X0T,-.62,7.45,3.2,Z+.10,-1,'thep-den',do=.4),tz(3.2,X0T,X1T,-.62,7.45,-1,'tran-den',1.4,do=.45),ty(-.62,9.,X1T,Z+.10,H,-1,'be-tong',2.6,do=.4)]
+    e=.035; k2=dict(r=.004,chia=1.); C.them('cua-so-tren',[hop(cs[0],cs[1],y1-.08,y1-.04,cs[2],cs[2]+e,'thep-xanh',**k2),hop(cs[0],cs[1],y1-.08,y1-.04,cs[3]-e,cs[3],'thep-xanh',**k2)]+[hop(x-e/2,x+e/2,y1-.08,y1-.04,cs[2],cs[3],'thep-xanh',**k2) for x in(cs[0]+e/2,(cs[0]+cs[1])/2,cs[1]-e/2)],roi=R,ch='C')
+    N=[ty(7.45,X0T,X1T,3.2,H,1,'gach',G1,do=.4),tx(X1T,-.62,7.45,3.2,H,1,'be-tong',2.6,do=.4),ty(-.62,X0T,X1T,3.2,Z+.10,-1,'thep-den',do=.4),tx(X0T,-.62,7.45,3.2,Z+.10,-1,'thep-den',do=.4),tz(3.2,X0T,X1T,-.62,7.45,-1,'tran-den',1.4,do=.45),ty(-.62,9.,X1T,Z+.10,H,-1,'be-tong',2.6,do=.4)]+[bt(ty,y1,x0,x1,H,zz,1,do=.4,lo=[cs]),bt(tx,x1,y0,y1,H,zz,1,do=.4),bt(tx,x0,YV1,y1,H,zz,-1,do=.4),bt(ty,y0,9.,x1,H,zz,-1,do=.4),bt(tz,H,x0,x1,7.45,y1,-1,do=.4),bt(tz,H,X1T,x1,y0,7.45,-1,do=.4)]
     C.them('ngoai-tren',N,'mat',roi=R)
-    C.them('mu-tren',[mu(X0T,X1T,7.3,7.45,H),mu(9.,X1T,-.62,7.3,H)],roi=R,ch='C')
+    C.them('mu-tren',[mu(X0T,x0,7.3,7.45,H),mu(9.,X1T,-.62,y0,H),mu(x0,x1,7.3,y1,zz),mu(9.,x1,y0,7.3,zz)],roi=R,ch='C')
 def kinh_tang_tren(C):
     """Vach kinh khung den mat truoc va ben trai tang tren; vach kinh trong."""
     R='tang-tren'; T='thep-den'; Z=T3; k=dict(r=.004,chia=1.); L=[];K=[]
@@ -228,10 +235,9 @@ def kinh_tang_tren(C):
 def mai_tren(C):
     R='mai-tren'; X0,X1,Y0,Y1=.92,9.30,-.82,7.60; Z=H3; hx,hy=5.90,2.66
     A=[tz(Z+.16,X0,X1,Y0,hy,1,'mai-be-tong',2.6,do=.4),tz(Z+.16,X0,hx,hy,Y1,1,'mai-be-tong',2.6,do=.4),tz(Z,X0,X1,Y0,hy,-1,'tran-den',1.4,do=.45),tz(Z,X0,hx,hy,Y1,-1,'tran-den',1.4,do=.45)]
-    # hop thang: tuong be tong, long hop, mai kinh lay sang
-    zz=7.78; x0,x1,y0,y1=hx-.10,9.22,hy-.10,7.52; cs=CSO
-    A+=[ty(y0,x0,x1,Z+.16,zz,-1,'be-tong',2.6,do=.5),ty(y1,x0,x1,Z,zz,1,'be-tong',2.6,do=.4,lo=[cs]),tx(x0,y0,y1,Z+.16,zz,-1,'be-tong',2.6,do=.4),tx(x1,y0,y1,Z,zz,1,'be-tong',2.6,do=.4)]
-    A+=[ty(y0+.12,x0+.12,x1-.12,Z,zz,1,'be-tong',2.6,do=.6),ty(y1-.12,x0+.12,x1-.12,Z,zz,-1,'be-tong',2.6,do=.6,lo=[cs]),tz(cs[2],cs[0],cs[1],y1-.12,y1,1,'be-tong',2.6,do=.6),tz(cs[3],cs[0],cs[1],y1-.12,y1,-1,'be-tong',2.6,do=.6),tx(cs[0],y1-.12,y1,cs[2],cs[3],1,'be-tong',2.6,do=.6),tx(cs[1],y1-.12,y1,cs[2],cs[3],-1,'be-tong',2.6,do=.6),tx(x0+.12,y0+.12,y1-.12,Z,zz,1,'be-tong',2.6,do=.6),tx(x1-.12,y0+.12,y1-.12,Z,zz,-1,'be-tong',2.6,do=.6)]
+    # hop thang: tuong nam va tay bay theo mai cung mai kinh; hai tuong kia dung lai voi tang tren
+    x0,x1,y0,y1,zz=HOP; bt=lambda f,*q,**k:f(*q,'be-tong',2.6,**k)
+    A+=[bt(ty,y0,x0,9.,Z+.16,zz,-1,do=.5),bt(tx,x0,y0,YV1,Z+.16,zz,-1,do=.4),bt(ty,y0+.12,x0+.12,9.,Z,zz,1,do=.6),bt(tx,x0+.12,y0+.12,YV1,Z,zz,1,do=.6),bt(tx,9.,y0,y0+.12,Z,zz,1,do=.4),bt(ty,YV1,x0,x0+.12,Z,zz,1,do=.4)]
     C.them('mai-tren',A,'mat',roi=R)
     k=dict(r=.007,chia=1.1); L=[]
     # vien mai den quanh
@@ -239,7 +245,6 @@ def mai_tren(C):
     # vanh hop thang va do kinh
     L+=[hop(x0-.03,x1+.03,y0-.03,y0+.15,zz,zz+.05,'thep-den',**k),hop(x0-.03,x1+.03,y1-.15,y1+.03,zz,zz+.05,'thep-den',**k),hop(x0-.03,x0+.15,y0+.15,y1-.15,zz,zz+.05,'thep-den',**k),hop(x1-.15,x1+.03,y0+.15,y1-.15,zz,zz+.05,'thep-den',**k)]
     for y in np.linspace(y0+.15,y1-.15,6)[1:-1]: L.append(hop(x0+.12,x1-.12,y-.03,y+.03,zz-.03,zz+.045,'thep-den',**k))
-    e=.035; k2=dict(r=.004,chia=1.); L+=[hop(cs[0],cs[1],y1-.08,y1-.04,cs[2],cs[2]+e,'thep-xanh',**k2),hop(cs[0],cs[1],y1-.08,y1-.04,cs[3]-e,cs[3],'thep-xanh',**k2)]+[hop(x-e/2,x+e/2,y1-.08,y1-.04,cs[2],cs[3],'thep-xanh',**k2) for x in(cs[0]+e/2,(cs[0]+cs[1])/2,cs[1]-e/2)]
     L+=cuc_nong(3.0,5.8,Z+.16)+cuc_nong(4.15,5.8,Z+.16)
     C.them('mai-tren',L,roi=R)
     C.them('kinh-mai',[Phan([(x0+.12,y0+.12,zz+.03),(x1-.12,y0+.12,zz+.03),(x1-.12,y1-.12,zz+.03),(x0+.12,y1-.12,zz+.03)],[(0,0,1)]*4,None,[(0,1,2),(0,2,3)],'kinh-trang')],loai='kinh',roi=R)

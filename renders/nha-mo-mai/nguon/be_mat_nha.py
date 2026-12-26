@@ -10,11 +10,11 @@ def hop_bo(lx,ly,hx,hy,r): qx=np.abs(lx)-hx+r;qy=np.abs(ly)-hy+r; return np.hypo
 def gach(seed=101,nx=8,ny=24,W=1.76):
     r=np.random.default_rng(seed); a,b=W/nx,W/ny; wx=nhieu(seed+1,1.3,1,1,8,160)*.0011; wy=nhieu(seed+2,1.3,1,1,8,160)*.0010
     v=Y*ny; j=np.floor(v).astype(int)%ny; u=X*nx+.5*(j%2); i=np.floor(u).astype(int)%nx; lx=(u-np.floor(u)-.5)*a+wx; ly=(v-np.floor(v)-.5)*b+wy
-    hx=a/2-.0050-r.uniform(0,.0014,(ny,nx))[j,i]; hy=b/2-.0048-r.uniform(0,.0012,(ny,nx))[j,i]; d=hop_bo(lx,ly,hx,hy,.006)
+    hx=a/2-.0054-r.uniform(0,.0014,(ny,nx))[j,i]; hy=b/2-.0053-r.uniform(0,.0012,(ny,nx))[j,i]; d=hop_bo(lx,ly,hx,hy,.006)
     P=mang(['#a05a42','#93503b','#b06a4c','#87493a','#a8634a','#9b5e4b','#bb7a58','#7d4437']); P=P.mean(0)+(P-P.mean(0))*.52; p=r.choice(len(P),(ny,nx),p=[.2,.17,.15,.12,.14,.1,.06,.06])[j,i]; c=P[p]*(1+.07*r.normal(0,1,(ny,nx)))[j,i][...,None]
     n1=nhieu(seed+3,.9,1,1.5,6,300);n2=nhieu(seed+4,.2,1,1,120,500);dom=buoc(1.5,2.6,nhieu(seed+5,.8,1,1,20,300)); dm2=buoc(1.7,2.6,nhieu(seed+8,.8,1,1,20,260))
     c=c*(1+.10*n1+.055*n2)[...,None]; c=pha(c,np.broadcast_to(lin('#d8b79a'),c.shape),.45*dom); c=pha(c,np.broadcast_to(lin('#5a3630'),c.shape),.35*dm2)
-    m=lin('#786d61')*(1+.09*nhieu(seed+6,.5,1,1,40,500)+.07*nhieu(seed+7,1.5,1,1,0,50))[...,None]; return pha(m,c,buoc(.0008,-.0012,d))
+    m=lin('#5b5047')*(1+.09*nhieu(seed+6,.5,1,1,40,500)+.07*nhieu(seed+7,1.5,1,1,0,50))[...,None]; return pha(m,c,buoc(.0008,-.0012,d))
 # gach khoi ba mau theo anh quan: e1=(.084,.112) e2=(-.084,.112) e3=(.184,0); lap .536 x .224 -> 1 anh = 2 x 5 o = 1,072 x 1,12 m
 def qua_tram(seed=201,kx=2,ky=5):
     r=np.random.default_rng(seed); x=X*kx*.536; y=(1-Y)*ky*.224; e1=np.array([.084,.112]);e2=np.array([-.084,.112]);e3=np.array([.184,0.]); a1=np.array([.268,.112]);a2=np.array([0,.224]); TR,XA,NA=mang(['#e4dfd4','#a5a892','#6f655c']); c=np.zeros((S,S,3)); done=np.zeros((S,S),bool); dm=np.full((S,S),9.)
@@ -48,8 +48,8 @@ def da_lat(seed=701,n=3,W=1.8):
     """Da lat 60x60 cm mau cat, so le nhe, ron nho."""
     r=np.random.default_rng(seed); u=X*n;v=Y*n; i=np.floor(u).astype(int)%n;j=np.floor(v).astype(int)%n; d=hop_bo((u-np.floor(u)-.5)*.6,(v-np.floor(v)-.5)*.6,.2965,.2965,.004); to=(1+.045*r.normal(0,1,(n,n)))[j,i]; am=r.normal(0,1,(n,n))[j,i]; c=lin('#cbbfa9')*(to*(1+.06*nhieu(seed+1,1.5,1,1,3,80)+.045*nhieu(seed+2,.5,1,1,60,480)))[...,None]; c*=np.stack([1+.012*am,np.ones_like(am),1-.02*am],2); lo=buoc(2.0,2.9,nhieu(seed+3,.4,1,1,60,300)); c*=(1-.22*lo)[...,None]; return pha(np.broadcast_to(lin('#7f7564'),c.shape),c,buoc(.0008,-.0016,d))
 def tham_soi(seed=801):
-    """Tham long ngan trung tinh, loang nhe nhu tham det co."""
-    v=1+.10*nhieu(seed,.25,1,1,90,500)+.075*nhieu(seed+1,1.3,1,1,6,110)+.05*nhieu(seed+2,1.8,1,1,0,16); return np.repeat((np.clip(v,.3,1.7)*.55)[...,None],3,2)
+    """Tham long ngan trung tinh: loang nhe, co duong tia hoa van chim nhu tham trong anh van phong."""
+    k=nhieu(seed+4,.5,1,1,16,40); tia=np.exp(-(k/.30)**2); v=(1+.10*nhieu(seed,.25,1,1,90,500)+.085*nhieu(seed+1,1.3,1,1,6,110)+.075*nhieu(seed+2,1.8,1,1,0,16))*(1.06-.20*tia); return np.repeat((np.clip(v,.3,1.7)*.55)[...,None],3,2)
 def dat(seed=901):
     r=np.random.default_rng(seed); n1=nhieu(seed,1.3,1,1,4,200);n2=nhieu(seed+1,.3,1,1,80,480); c=lin('#5d4a37')*(1+.16*n1+.14*n2)[...,None]
     for k,(m,ng) in enumerate((('#7d6b52',1.5),('#3f4a2c',1.35),('#94856b',2.1),('#30261c',1.6))): t=buoc(ng,ng+.35,nhieu(seed+3+k,.9,1,1,18,150)); c=pha(c,lin(m)*(1+.12*n2)[...,None],t*.85)

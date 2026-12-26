@@ -64,13 +64,13 @@ def gian(C):
     L+=day_bong([(5.62,-2.02,3.15),(8.75,-4.9,2.86)],7,.34)+day_bong([(8.75,-4.9,2.86),(3.0,-7.38,3.42)],8,.42)+[ong([(8.75,-4.9,-.10),(8.75,-4.9,2.90)],[.024,.019],'thep-den',n=6)]      # hai day qua vuon, nhin thay tu cua so van phong
     L+=D(den_long_sat(3.05,3.58),-2.75,-7.36)+D(den_long_sat(3.05,3.58),1.41,-7.36)+D([p.son('bong-am') if p.m=='bong-sang' else p for p in den_chao(2.44,.165,3.36)],-1.70,-3.6); C.them('day-den',L)
 def ban_ghe_san(C):
-    t='go-teak'; L=D(sofa_san(2.32),-2.12,-5.60,0,180)
+    t='go-teak'; L=D(sofa_san(2.0),-1.96,-5.60,0,180)
     # ban tra: mat nam van, ke duoi, chan nghieng
     x0,x1,y0,y1=-2.31,-1.27,-7.0,-6.32; m=5; b=(y1-y0-.02)/m; B=[bo_mat(hop(x0,x1,y0,y1,.355,.385,t,r=.004,go=0,uv=1.,chia=.5))]+[hop(x0+.03,x1-.03,y,y+.022,.300,.355,t,r=.003,go=0,uv=1.,chia=.6) for y in(y0+.03,y1-.055)]+[hop(x,x+.022,y0+.05,y1-.05,.300,.355,t,r=.003,go=1,uv=1.,chia=.6) for x in(x0+.03,x1-.052)]
     for sx,x in((-1,x0+.05),(1,x1-.05)):
         for sy,y in((-1,y0+.05),(1,y1-.05)): B.append(thanh_vuong((x,y,.355),(x+sx*.025,y+sy*.02,0),.042,.042,t,r=.004,len_=(0,1,0),chia=.4))
     B+=[hop(x0+.03,x1-.03,y0+.05+i*.118,y0+.155+i*.118,.085,.105,t,r=.003,go=0,uv=1.,chia=.6) for i in range(5)]; L+=B
-    L+=D(sach('sach1',.17,.23,.02),-1.96,-6.76,.385,78)+D(sach('sach2',.17,.23,.02),-1.74,-6.74,.385,96)+D(nen_coc(),-1.72,-6.50,.385)
+    L+=D(sach('sach1',.17,.23,.02),-1.96,-6.76,.385,78)+D(sach('sach2',.17,.23,.02),-1.74,-6.74,.385,96)+D([p.son('nen-chay') if p.m in('nen','lua') else p for p in nen_coc()],-1.82,-6.62,.385)
     for x,y,g in((-2.98,-6.62,-78),(-.68,-6.66,72)): L+=D(ghe_banh_day(),x,y,0,g)
     C.them('san-sofa',L)
     # mat hai ban go: anh van san, moi thanh dung mot nan trong anh
@@ -83,7 +83,7 @@ def ban_ghe_san(C):
     for x,y,g in((.84,-6.12,-86),(.84,-5.36,-93),(1.58,-6.98,-4),(2.46,-6.16,94),(2.46,-5.34,86),(1.66,-4.44,178)): L+=D(G,x,y,0,g)
     L+=D(nen_coc(),1.78,-5.55,.74)+[hop_tron(.30,.20,.018,.006,'go-dam',chia=.4).bien(dat(1.74,-5.52,.75,10))]; C.them('san-ban-an',L)
     binh=lambda:[xoay([(0,0),(.040,0),(.052,.03),(.050,.07),(.028,.105),(.030,.125),(.026,.125)],14,'thuy-tinh-ho',vat=.001,goc=70)]
-    L=D(binh()+la_xoe(14,.30,.15,'canh2','la-cay',z=.09,nghieng=(4,46),seed=51),-1.50,-6.62,.385)+D(binh()+la_xoe(16,.34,.17,'canh2','la-cay',z=.09,nghieng=(4,46),seed=52),1.62,-5.28,.74); C.them('san-la-ban',L,loai='la')
+    L=D(binh()+la_xoe(14,.30,.15,'canh2','la-cay',z=.09,nghieng=(4,46),seed=51),-1.63,-6.70,.385)+D(binh()+la_xoe(16,.34,.17,'canh2','la-cay',z=.09,nghieng=(4,46),seed=52),1.62,-5.28,.74); C.them('san-la-ban',L,loai='la')
 def cay_coi(C):
     L=[]
     # cum nhieu than ben trai (khop hai than trong anh)

@@ -18,12 +18,12 @@ def vat_lieu():
     v('dat-giay',GIAY); C.vl['dat-giay']['mep']=(15.,13.,4.)
     # nguyen ban
     v('gach',nh('#935f49','gach'),'gach'); v('qua-tram',(1,1,1),'qua-tram',bong=.35); v('san-xuong-ca',nh('#977b60','xuong-ca'),'xuong-ca',bong=.2); v('da-lat',nh('#c6baa4','da-lat'),'da-lat'); v('dat-vuon',nh('#6b5a45','dat'),'dat'); v('dat',nh('#5d4c3b','dat'),'dat'); v('vo-cay',nh('#927a5e','vo-cay'),'vo-cay'); v('vo-cay-nho',nh('#7b6550','vo-cay'),'vo-cay')
-    v('san-go',nh('#a67c50','van-san'),'van-san'); v('ban-teak',nh('#a87647','van-san'),'van-san'); v('co',nh('#6f7c48','tham'),'tham')
+    v('san-go',nh('#a08050','van-san'),'van-san'); v('ban-teak',nh('#a5793f','van-san'),'van-san'); v('co',nh('#6f7c48','tham'),'tham')
     nhuom('be-tong',{'be-tong':'#a5a19a','mai-be-tong':'#b9b4a9','da-vien':'#b3aca0','san-mai':'#a29787','da-bac':'#cbc3b4','bac-thang':'#6f6a63','da-buoc':'#a9a396','da-cuoi':'#958e82'})
     nhuom('vua',{'vua-trang':'#e6e0d5','vua-vang':'#bd925f','mu-tuong':'#d9d3c7','tran-den':'#2a2b2c','diem-trong':'#bdb7aa','song-xam':'#96928a','song-dem':'#212e44','son-cam':'#b05c2e','son-dem':'#1f2e47','chan-tuong':'#33424f'})
     # son kim loai, nhua: tron
     tron({'thep-den':'#2d2e2f','nhua-den':'#2a2a2b','man-hinh-den':'#101113','su-den':'#2a2a2a','long-coc':'#111111','xam-dam':'#5d5e5f'},bong=.35)
-    tron({'thep-xanh':'#22503f','thep-cam':'#985631','ton-xanh':'#3f6b57','diem-xanh':'#27523f','diem-vien':'#34614c','nhom':'#a9abad','inox':'#b9bab9','dong':'#8f6a37','nep-kinh':'#93aaa2'},bong=.6)
+    tron({'thep-xanh':'#22503f','thep-cam':'#97602f','ton-xanh':'#3f6b57','diem-xanh':'#27523f','diem-vien':'#34614c','nhom':'#a9abad','inox':'#b9bab9','dong':'#8f6a37','nep-kinh':'#93aaa2'},bong=.6)
     tron({'xam-nhat':'#d0cec7','nhua-xam':'#aeaca7','nhua-trang':'#e4e1d9','luoi-xam':'#918f8a','luoi-dem':'#1c2434','kinh-mo':'#c9d2d0','giay':'#e8e2d4','nen':'#efe3c8','ca-phe':'#5a3b22','su-xanh':'#6f8468','khung-tranh':'#6b4a30','cuong-la':'#5e7038','thuy-tinh-ho':'#aab3b0','lua':'#ffcc77'},bong=.2)
     tron({'chau-xam':'#8b8780','chau-toi':'#33363a','chau-trang':'#ded9cf','chau-dong':'#8a5a3a','chu-nau':'#352015'},bong=.15)
     nhuom('vai',{'vai-dem':'#1f2a40','vai-reu':'#666533','vai-reu2':'#4e5138','vai-reu3':'#505030','vai-cam':'#b85d2c','vai-gach':'#9f5236','vai-kem':'#e0d6c2','vai-be':'#bfab87','vai-xam':'#7f7c76','vai-den-o':'#3f3f3d','vai-o-liu':'#6f6e36','vai-o-liu-sang':'#9b8d62','vai-xo':'#93a184','vai-xanh':'#3e4c62','vai-ghi':'#8d8983','vai-nau':'#80603f','vai-o-liu-nau':'#9c8a62'})
@@ -34,7 +34,7 @@ def vat_lieu():
     v('nen-bien',(.93,.76,.57),'bien')
     # vat phat sang (chi may quay thay; den that nam o nhom_den)
     v('bong-sang','#ffffff',phat=(1.5,1.22,.84),phatNhom='den-nha'); v('bong-am','#ffffff',phat=(1.45,.86,.36),phatNhom='den-vuon'); v('kinh-am','#d8cbb2',phat=(1.10,.66,.27),phatNhom='den-vuon'); v('day-led','#e8d2ae',phat=(1.7,1.22,.72),phatNhom='den-nha'); v('long-chao','#f3eee2',phat=(.36,.25,.13),phatNhom='den-nha')
-    v('chao-vai',nh('#a98a60','vai'),'vai',phat=(.34,.20,.085),phatNhom='den-nha'); v('chao-sang','#f3e6cc',phat=(.95,.68,.40),phatNhom='den-nha')
+    v('chao-vai',nh('#8f7048','vai'),'vai',phat=(.26,.145,.055),phatNhom='den-nha'); v('nen-chay','#efe3c8',phat=(.75,.36,.09),phatNhom='den-vuon'); v('chao-sang','#f3e6cc',phat=(.95,.68,.40),phatNhom='den-nha')
     v('ti-vi',(.12,.12,.12),'bien',phat=(.92,.92,.92)); v('man-hinh-dung',(.12,.12,.12),'bien',phat=(.95,.95,.95))
     v('kinh','#c5d3cf',mo=.10); v('kinh-khoi','#23282a',mo=.46); v('tam-mo','#ddd8c8',mo=.24); v('kinh-trang','#eef0ea',mo=.42)
     C.tex=['gach','qua-tram','go','van-san','xuong-ca','be-tong','vua','da-lat','tham','dat','vo-cay','vai','la','bien']
@@ -51,35 +51,35 @@ def nhom_den():
     P=lambda x,y,z,w,r=.03,m=am:D.append(dict(kieu='POINT',vt=(x,y,z),w=w,r=r,mau=m))
     S=lambda x,y,z,h,w,mo=60,nhoe=.6,r=.03,m=am:D.append(dict(kieu='SPOT',vt=(x,y,z),huong=h,w=w,mo=mo,nhoe=nhoe,r=r,mau=m))
     A=lambda vt,h,ng,co,w,m=am,xoe=180:D.append(dict(kieu='AREA',vt=vt,huong=h,ngang=ng,co=co,w=w,mau=m,xoe=xoe))
-    for x,y,z in nha_san.BONG: P(x,y,z-.045,12.5,.03,(1.0,.60,.26))
-    for x,y in((-2.75,-7.36),(1.41,-7.36)): P(x,y,3.02,62,.05,(1.0,.60,.27))
-    P(-1.70,-3.6,2.45,70,.04,(1.0,.66,.35))
-    for x,y,h,w in((-4.45,-4.62,(.12,.30,1),215),(-3.10,-4.55,(-.18,.30,1),190),(-6.2,-3.0,(.05,.25,1),70),(4.72,-2.75,(.22,.42,1),235),(5.75,-2.6,(-.10,.35,1),225),(2.12,-1.95,(.10,.16,1),60),(8.2,-3.0,(.12,0,1),80),(7.0,-5.75,(.12,-.16,1),105)): S(x,y,.10,h,w,62,.8,.03,(1.0,.66,.35))
+    for x,y,z in nha_san.BONG: P(x,y,z-.045,12.5,.03,(1.0,.55,.19))
+    for x,y in((-2.75,-7.36),(1.41,-7.36)): P(x,y,3.02,62,.05,(1.0,.55,.20))
+    P(-1.70,-3.6,2.45,70,.04,(1.0,.60,.25)); P(-1.82,-6.62,.485,1.1,.012,(1.0,.52,.16))
+    for x,y,h,w in((-4.45,-4.62,(.12,.30,1),215),(-3.10,-4.55,(-.18,.30,1),190),(-6.2,-3.0,(.05,.25,1),70),(4.72,-2.75,(.22,.42,1),235),(5.75,-2.6,(-.10,.35,1),225),(2.12,-1.95,(.10,.16,1),60),(8.2,-3.0,(.12,0,1),80),(7.0,-5.75,(.12,-.16,1),105)): S(x,y,.10,h,w,62,.8,.03,(1.0,.60,.25))
     S(-4.75,-1.665,2.17,(0,.05,1),46,72,.7); S(-4.75,-1.665,1.89,(0,.05,-1),62,78,.7); S(.68,-1.93,.0,(0,.05,1),70,46,.7)
     for x,y in((5.62,-4.0),(7.55,-2.1),(7.5,-5.6)): P(x,y,.33,14,.03)
     N('den-vuon',*D); 
     # ---- den nha
     D=[]
-    for y in(3.87,2.93,1.97,1.04,.08): P(-3.5,y,2.735,86,.05,am2)
+    for y in(3.87,2.93,1.97,1.04,.08): P(-3.5,y,2.732,82,.05,am2)
     s42,c42=math.sin(math.radians(42)),math.cos(math.radians(42)); s48,c48=math.sin(math.radians(50)),math.cos(math.radians(50))
     for i in range(4): S(-1.0,1.95+1.85*((i+.5)/4-.5),2.90,(s42,0,-c42),118,54,.7,.03,am2)
-    for i in range(3): S(-1.35+2.35*((i+.5)/3-.5),4.10,2.90,(0,s48*.7,-c48),40,60,.8,.03,am2)
+    for i in range(3): S(-1.35+2.35*((i+.5)/3-.5),4.10,2.90,(0,s48*.7,-c48),34,60,.8,.03,am2)
     for i in range(3): S(-1.30+2.35*((i+.5)/3-.5),-.08,2.90,(0,-s48*.8,-c48),90,62,.8,.03,am2)
     led=(1.0,.70,.40)
-    A((.955,1.28,2.80),(.55,0,-1),(0,1,0),(2.7,.03),9.5,led); A((.955,1.28,.90),(.55,0,1),(0,1,0),(2.9,.03),7,led); A((.955,2.84,1.80),(.55,-1,0),(0,0,1),(1.5,.03),6,led); A((.955,-.28,1.80),(.55,1,0),(0,0,1),(1.5,.03),6,led)
+    A((.955,1.28,2.80),(.55,0,-1),(0,1,0),(2.7,.03),8,led); A((.955,1.28,.90),(.55,0,1),(0,1,0),(2.9,.03),6,led); A((.955,2.84,1.80),(.55,-1,0),(0,0,1),(1.5,.03),6,led); A((.955,-.28,1.80),(.55,1,0),(0,0,1),(1.5,.03),6,led)
     A((-4.5,4.700,1.240),(0,-.12,1),(1,0,0),(8.5,.018),13,led); A((.75,1.25,.662),(-.15,0,-1),(0,1,0),(3.5,.02),12,led); A((.905,1.40,1.67),(-1,0,0),(0,1,0),(1.96,1.10),16,(.95,.98,1.0))
     P(-7.3,1.4,2.9,92,.12,am2)                                                     # den tran khuat dau phong (ngoai khung anh)
     # van phong
-    for y in(5.14,4.31,3.49): P(6.18,y,2.265,66,.05,am2)
+    for y in(5.14,4.31,3.49): P(6.18,y,2.262,98,.05,am2)
     Y=lambda q:nha_do.YB-2.33*q; Z=lambda t:nha_do.ZB+(1-t)*1.17; hop_=(1.0,.60,.27)
     for a,b,t0,h,w in((.235,.783,.285,-1,1.7),(.045,.43,.065,-1,1.35),(.46,.785,.065,-1,1.2),(.815,.95,.065,-1,.55),(.045,.205,.935,1,.6),(.24,.50,.935,1,.85),(.525,.775,.935,1,.85),(.80,.965,.485,-1,.35)): A((8.955,(Y(a)+Y(b))/2,Z(t0)),(.55,0,h),(0,1,0),(abs(Y(a)-Y(b))*.92,.02),w,hop_)
     A((8.940,Y(.125),Z(.518)),(1,0,0),(0,1,0),(.30,.34),.34,hop_); A((8.968,Y(.505),Z(.60)+.155),(1,0,0),(0,1,0),(1.13,.20),.95,hop_)      # hat sau nut phat va sau chu TRIEU HY
     A((8.45,Y(.505),Z(.52)),(1,0,0),(0,1,0),(1.1,.36),2.2,hop_,60)          # anh diu len o giua cho chu doc ro
     for y in(.25,1.45,2.65,3.85,5.05,6.25): S(1.915,y,3.02,(0,0,-1),120,92,.8,.035,(1.0,.86,.68))
-    P(4.23,1.11,2.27,64,.045,am); S(7.4,1.9,3.16,(.25,-.25,-1),110,86,.8,.04,am2); S(5.0,6.2,3.16,(0,.45,-1),110,86,.8,.04,am2); P(4.55,7.08,.835,3.,.02,am)
+    P(4.23,1.11,2.27,64,.045,am); S(7.4,1.9,3.16,(.25,-.25,-1),110,86,.8,.04,am2); S(5.0,6.2,3.16,(0,.45,-1),110,86,.8,.04,am2); S(4.75,4.7,3.16,(.05,0,-1),150,100,.8,.05,am2); S(7.95,6.0,3.16,(.10,-.05,-1),170,100,.8,.05,am2); P(4.55,7.08,.835,3.,.02,am)
     # tang tren
-    for x,y,z,w in((5.84,5.43,2.59,120),(5.84,4.71,2.59,120),(7.62,2.80,2.71,100),(4.6,2.80,2.71,100),(6.04,2.52,2.72,58),(7.45,2.52,2.72,58),(4.5,2.52,2.72,58)): S(x,y,T3+z,(0,(.18 if y>2.6 else -.30),-1),w,98,.8,.035,am2)
-    P(7.97,5.66,T3+1.03,46,.045,(1.0,.66,.34)); P(5.385,2.83,T3+1.05+.145,3.2,.02,am); S(2.3,5.6,T3+2.95,(0,.55,-1),110,84,.8,.05,am2); S(7.9,4.3,T3+2.95,(.15,.35,-1),90,90,.8,.06,am2)
+    for x,y,z,w in((5.84,5.43,2.59,165),(5.84,4.71,2.59,165),(7.62,2.80,2.71,130),(4.6,2.80,2.71,130),(6.04,2.52,2.72,58),(7.45,2.52,2.72,58),(4.5,2.52,2.72,58)): S(x,y,T3+z,(0,(.18 if y>2.6 else -.30),-1),w,98,.8,.035,am2)
+    P(8.40,5.77,T3+.925,21,.03,(1.0,.66,.34)); P(5.385,2.83,T3+1.05+.145,3.2,.02,am); S(2.3,5.6,T3+2.95,(0,.55,-1),140,84,.8,.05,am2); S(7.9,4.3,T3+2.95,(.15,.35,-1),120,90,.8,.06,am2)
     for x in(5.22,6.52): A((x,.40,T3+1.04),(0,1,-.1),(1,0,0),(.58,.33),3.2,(.86,.95,1.0))
     N('den-nha',*D)
     for q in('den-vuon','den-nha'): NEN[q]=(0,0,0)
@@ -96,6 +96,8 @@ def moc():
        ('cao-cafe',(-11.9,1.2,8.3),(-3.0,1.6,.75),56,BO,9.),('anh-cafe',(-7.428,1.510,1.567),(89.09,-5.83),73.13,BO,19.),('cao-van-phong',(6.5,11.0,9.3),(6.0,3.2,.55),54,BO,11.),('anh-van-phong',(6.268,7.201,1.431),(178.36,-4.23),90.58,BO,19.),
        ('cao-tren',(-2.5,3.55,T3+8.7),(5.8,3.75,T3+.3),54,BO2,15.),('anh-tren',(3.10,4.266,T3+1.406),(87.11,-6.36),85.78,BO2,17.5),('tong-dem',(-15,-21,15),(0,-.5,1.2),60.,{},20.5)]
     for t,m,n,g,nha,gio in L: C.moc.append(dict(ten=t,mat=[float(x) for x in m],nhin=[float(x) for x in n] if len(n)==3 else nhin(m,*n),gocNgang=g,nhac=nha,gio=gio,heSo=he_gio(gio)))
+    for m in C.moc:                                         # goc ngang, goc dung nho nhat van thay tron nha, cho khung doc va khung ngang
+        if m['ten'].startswith('tong'): m['vua']=[47,38]
 def dung():
     vat_lieu(); V=nha_vo
     for f in(V.san_ngoai,V.vo_quan,V.cua_quan,V.mai_cafe,V.vo_van_phong,V.cua_luoi,V.vach_kinh,V.vo_tang_tren,V.kinh_tang_tren,V.mai_tren,nha_do.quan,nha_do.van_phong,nha_do.tang_tren,nha_san.san): f(C)
