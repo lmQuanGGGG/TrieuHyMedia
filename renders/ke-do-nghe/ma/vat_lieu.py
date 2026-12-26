@@ -1,0 +1,542 @@
+# -*- coding: utf-8 -*-
+"""Vật liệu Cycles viết bằng nút. Màu công ty cho dưới dạng sRGB, đổi sang tuyến tính ở đây."""
+import bpy, os
+
+MAU = dict(reu='#123A32', cam='#C6572B', xam='#AAB79A', do='#B23F35', dem='#0E2338', giay='#F4F1EA')
+DAM = {MAU[q] for q in ('reu', 'cam', 'xam', 'do', 'dem')}
+_kho = {}
+HINH = os.environ.get('TEX', '/tmp/tex')
+CHAM = bool(os.environ.get('CHAM'))      # CHAM=1: tính đủ vân cho cả tia dội (để đối chiếu)
+
+
+def tt(h, a=1.0, k=1.0):
+    """#rrggbb -> tuyến tính RGBA, nhân k."""
+    if not isinstance(h, str):
+        return (*[c * k for c in h[:3]], a)
+    if h in DAM:                    # nắng làm sơn sáng hơn mã màu, nên hạ trước để trong nắng nhìn ra đúng màu công ty
+        k *= .62
+    h = h.lstrip('#')
+    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return (*[(x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4) * k for x in c], a)
+
+
+class N:
+    """Viết nút cho gọn."""
+    def __init__(s, ten):
+        s.m = bpy.data.materials.new(ten)
+        s.m.use_nodes = True
+        s.t = s.m.node_tree
+        s.t.nodes.clear()
+        s.out = s.t.nodes.new('ShaderNodeOutputMaterial')
+
+    def n(s, kieu, vao=None, **kw):
+        x = s.t.nodes.new('ShaderNode' + kieu)
+        for k, v in kw.items():
+            setattr(x, k, v)
+        for k, v in (vao or {}).items():
+            s.noi(v, x.inputs[k])
+        return x
+
+    def noi(s, v, i):
+        if isinstance(v, bpy.types.NodeSocket):
+            s.t.links.new(v, i)
+        elif isinstance(v, bpy.types.Node):
+            s.t.links.new(v.outputs[0], i)
+        else:
+            if i.type == 'RGBA' and isinstance(v, str):
+                v = tt(v)
+            i.default_value = v
+
+    def toan(s, op, a, b=None, c=None, kep=False):
+        x = s.t.nodes.new('ShaderNodeMath')
+        x.operation = op
+        x.use_clamp = kep
+        for i, v in enumerate((a, b, c)):
+            if v is not None:
+                s.noi(v, x.inputs[i])
+        return x.outputs[0]
+
+    def tron(s, f, a, b, kieu='MIX'):
+        x = s.t.nodes.new('ShaderNodeMix')
+        x.data_type = 'RGBA'
+        x.blend_type = kieu
+        x.clamp_factor = True
+        s.noi(f, x.inputs[0])
+        s.noi(a, x.inputs[6])
+        s.noi(b, x.inputs[7])
+        return x.outputs[2]
+
+    def doi(s, v, a, b, c=0.0, d=1.0, em=False):
+        x = s.t.nodes.new('ShaderNodeMapRange')
+        x.clamp = True
+        if em:
+            x.interpolation_type = 'SMOOTHSTEP'
+        for i, q in enumerate((v, a, b, c, d)):
+            s.noi(q, x.inputs[i])
+        return x.outputs[0]
+
+    def doc(s, v, moc, kieu='LINEAR'):
+        x = s.t.nodes.new('ShaderNodeValToRGB')
+        x.color_ramp.interpolation = kieu
+        e = x.color_ramp.elements
+        while len(e) > 1:
+            e.remove(e[0])
+        for i, (p, c) in enumerate(moc):
+            q = e[0] if i == 0 else e.new(p)
+            q.position = p
+            q.color = tt(c) if isinstance(c, str) else (c if len(c) == 4 else (*c, 1))
+        s.noi(v, x.inputs[0])
+        return x.outputs[0]
+
+    def toa(s, kieu='Object', sc=(1, 1, 1), loc=(0, 0, 0), rot=(0, 0, 0)):
+        c = s.t.nodes.new('ShaderNodeTexCoord')
+        m = s.t.nodes.new('ShaderNodeMapping')
+        s.t.links.new(c.outputs[kieu], m.inputs[0])
+        m.inputs['Location'].default_value = loc
+        m.inputs['Rotation'].default_value = rot
+        m.inputs['Scale'].default_value = sc
+        return m.outputs[0]
+
+    def nhieu(s, vec, sc=5., ct=3., rg=.5, meo=0., kieu='3D', w=None):
+        x = s.t.nodes.new('ShaderNodeTexNoise')
+        x.noise_dimensions = kieu
+        if vec is not None:
+            s.noi(vec, x.inputs['Vector'])
+        if w is not None:
+            s.noi(w, x.inputs['W'])
+        x.inputs['Scale'].default_value = sc
+        x.inputs['Detail'].default_value = ct
+        x.inputs['Roughness'].default_value = rg
+        x.inputs['Distortion'].default_value = meo
+        return x.outputs[0]
+
+    def anh(s, tep, vec=None, mau='sRGB', lap='REPEAT', loc='Cubic'):
+        x = s.t.nodes.new('ShaderNodeTexImage')
+        p = tep if os.path.isabs(tep) else os.path.join(HINH, tep)
+        x.image = bpy.data.images.load(p, check_existing=True)
+        x.image.colorspace_settings.name = mau
+        x.extension = lap
+        x.interpolation = loc
+        if vec is not None:
+            s.noi(vec, x.inputs[0])
+        return x
+
+    def go(s, cao, manh=.2, cach=.001, them=None):
+        b = s.t.nodes.new('ShaderNodeBump')
+        b.inputs['Strength'].default_value = manh
+        b.inputs['Distance'].default_value = cach
+        s.noi(cao, b.inputs['Height'])
+        if them is not None:
+            s.noi(them, b.inputs['Normal'])
+        return b.outputs[0]
+
+    def bs(s, mau, nham=.5, kim=0., phap=None, **kw):
+        p = s.t.nodes.new('ShaderNodeBsdfPrincipled')
+        s.noi(mau, p.inputs['Base Color'])
+        s.noi(nham, p.inputs['Roughness'])
+        s.noi(kim, p.inputs['Metallic'])
+        if phap is not None:
+            s.noi(phap, p.inputs['Normal'])
+        for k, v in kw.items():
+            s.noi(v, p.inputs[k.replace('_', ' ')])
+        return p.outputs[0]
+
+    def xong(s, sh, xa=None):
+        """xa: màu phẳng dùng cho tia dội (không phải tia từ máy), khỏi tính vân ở nơi không ai thấy nên dựng nhanh hơn."""
+        if xa is not None and not CHAM:
+            d = s.n('BsdfDiffuse', {'Color': xa}).outputs[0]
+            sh = s.n('MixShader', {0: s.n('LightPath').outputs['Is Camera Ray'], 1: d, 2: sh}).outputs[0]
+        s.t.links.new(sh, s.out.inputs[0])
+        return s.m
+
+
+def nho(ham):
+    """Nhớ vật liệu theo tham số để không tạo trùng."""
+    def f(*a, **k):
+        q = (ham.__name__, a, tuple(sorted(k.items())))
+        if q not in _kho:
+            _kho[q] = ham(*a, **k)
+        return _kho[q]
+    return f
+
+
+# ---------------------------------------------------------------- kiến trúc
+@nho
+def tuong_vua():
+    """Vữa vôi giấy ấm, vết trét tay rất nhẹ (ảnh cao độ tự sinh, 8 m x 4 m)."""
+    s = N('tuong-vua')
+    g = s.n('NewGeometry').outputs['Position']
+    m = s.n('Mapping', {'Vector': g, 'Scale': (1 / 8, 1, 1 / 4), 'Rotation': (0, 0, 0)})
+    sep = s.n('SeparateXYZ', {'Vector': m.outputs[0]})
+    uv = s.n('CombineXYZ', {'X': sep.outputs[0], 'Y': sep.outputs[2]}).outputs[0]
+    h = s.anh('vua-cao.png', uv, 'Non-Color').outputs[0]
+    t1 = s.nhieu(g, 1.1, 4, .55)
+    t2 = s.nhieu(g, 9, 5, .6)
+    hat = s.nhieu(g, 420, 3, .6)
+    min_ = s.nhieu(g, 60, 4, .6)
+    mau = s.tron(s.doi(t1, .3, .72), '#EDE8DD', '#F6F2EA')
+    mau = s.tron(s.doi(h, .25, .75, .0, .55), mau, '#F7F4EE')
+    mau = s.tron(s.doi(t2, .58, .8, 0, .28), mau, '#E2DACB')
+    cao = s.toan('ADD', s.toan('MULTIPLY', h, 1.0), s.toan('MULTIPLY', min_, .05))
+    b1 = s.go(cao, .55, .0065)
+    b2 = s.go(hat, .10, .0006, b1)
+    return s.xong(s.bs(mau, s.doi(t2, .3, .7, .78, .92), 0, b2, Specular_IOR_Level=.3), '#F0EBE1')
+
+
+@nho
+def son_tuong(mau='#EFEBE1', nham=.45):
+    s = N('son')
+    g = s.n('NewGeometry').outputs['Position']
+    return s.xong(s.bs(mau, nham, 0, s.go(s.nhieu(g, 90, 3), .06, .001)), mau)
+
+
+@nho
+def go_oc_cho():
+    """Gỗ óc chó đặc: vòng năm tính trong không gian 3D nên vân liền từ mặt trên sang cạnh trước."""
+    s = N('go-oc-cho')
+    g = s.n('NewGeometry').outputs['Position']
+    a = s.n('Attribute', attribute_name='thanh')             # mỗi thanh gỗ ghép một số ngẫu nhiên (3 kênh)
+    r = s.n('SeparateXYZ', {'Vector': a.outputs['Vector']})
+    p = s.n('VectorMath', {0: g, 1: s.n('VectorMath', {0: a.outputs['Vector'], 1: (37, 0, 0)}, operation='MULTIPLY').outputs[0]}, operation='ADD').outputs[0]
+    q = s.n('SeparateXYZ', {'Vector': p})
+    # tim gỗ nằm dưới tấm ván, lượn dọc theo thân
+    dai = s.n('Mapping', {'Vector': p, 'Scale': (.55, 2.2, 2.2)}).outputs[0]
+    uon = s.toan('MULTIPLY', s.toan('SUBTRACT', s.nhieu(dai, 1, 1.2, .4), .5), .10)
+    uon2 = s.toan('MULTIPLY', s.toan('SUBTRACT', s.nhieu(s.n('Mapping', {'Vector': p, 'Scale': (1.7, 10, 10)}).outputs[0], 1, 2, .5), .5), .012)
+    y = s.toan('ADD', s.toan('ADD', q.outputs[1], s.toan('MULTIPLY', s.toan('SUBTRACT', r.outputs[1], .5), .16)), uon)
+    z = s.toan('ADD', s.toan('ADD', q.outputs[2], s.toan('ADD', -.60, s.toan('MULTIPLY', r.outputs[2], .14))), uon2)
+    d = s.toan('SQRT', s.toan('ADD', s.toan('MULTIPLY', y, y), s.toan('MULTIPLY', z, z)))
+    vong = s.nhieu(None, 1, 3, .62, 0, '1D', s.toan('MULTIPLY', d, 260))
+    vong = s.doi(vong, .28, .74)
+    soc = s.nhieu(s.n('Mapping', {'Vector': p, 'Scale': (1.6, 46, 46)}).outputs[0], 1, 4, .62)
+    to = s.nhieu(s.n('Mapping', {'Vector': p, 'Scale': (.8, 6, 6)}).outputs[0], 1, 3, .5)
+    lo = s.nhieu(s.n('Mapping', {'Vector': p, 'Scale': (28, 900, 900)}).outputs[0], 1, 2, .6)
+    m1 = s.doc(vong, [(0, '#38271D'), (.42, '#553C2B'), (.72, '#6E5039'), (1, '#856549')])
+    m2 = s.tron(s.doi(soc, .35, .7, 0, .75), m1, s.doc(vong, [(0, '#2A1C15'), (1, '#5F4431')]))
+    m3 = s.tron(s.doi(to, .42, .72, 0, .55), m2, '#85664C', 'SOFT_LIGHT')
+    m3 = s.tron(s.toan('MULTIPLY', r.outputs[0], .38), m3, '#46352B', 'MULTIPLY')
+    m4 = s.tron(s.doi(lo, .62, .78, 0, .55), m3, '#1E120C')
+    nh = s.toan('ADD', s.doi(vong, 0, 1, .40, .33), s.doi(lo, .6, .8, 0, .2))
+    cao = s.toan('SUBTRACT', s.toan('MULTIPLY', vong, .25), s.doi(lo, .6, .8, 0, 1))
+    return s.xong(s.bs(m4, nh, 0, s.go(cao, .16, .0005), Specular_IOR_Level=.45, Coat_Weight=.12, Coat_Roughness=.28), '#543D2E')
+
+
+@nho
+def san_xuong_ca():
+    s = N('san-xuong-ca')
+    g = s.n('NewGeometry').outputs['Position']
+    m = s.n('Mapping', {'Vector': g, 'Scale': (1 / 1.44, 1 / 1.44, 1)}).outputs[0]
+    c = s.anh('san-mau.png', m).outputs[0]
+    h = s.anh('san-cao.png', m, 'Non-Color').outputs[0]
+    v = s.nhieu(s.n('Mapping', {'Vector': g, 'Scale': (3, 3, 3)}).outputs[0], 3, 4)
+    return s.xong(s.bs(c, s.doi(v, .3, .7, .36, .5), 0, s.go(h, .35, .0012)), '#946D48')
+
+
+@nho
+def sat_den():
+    """Sắt đen sơn tĩnh điện, lấm tấm, mòn nhẹ ở cạnh."""
+    s = N('sat-den')
+    o = s.toa()
+    n = s.nhieu(o, 380, 3, .6)
+    k = s.nhieu(o, 14, 4, .6)
+    c = s.tron(s.doi(k, .5, .75, 0, .5), '#1B1B1C', '#2A2826')
+    ge = s.n('NewGeometry').outputs['Pointiness']
+    c = s.tron(s.doi(ge, .53, .60, 0, .35), c, '#5A544D')
+    return s.xong(s.bs(c, s.doi(k, .3, .7, .42, .6), .25, s.go(n, .12, .0004)))
+
+
+# ---------------------------------------------------------------- đồ vật
+@nho
+def son_bong(mau, nham=.3, go=0., bui=.0, coat=0., kim=0., lang=0.):
+    """Sơn, nhựa mờ, men: màu + lấm nhẹ + xước mảnh."""
+    s = N('son-' + str(mau).strip('#'))
+    o = s.toa()
+    k = s.nhieu(o, 11, 4, .6)
+    x = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (6, 160, 90), 'Rotation': (.3, .5, .2)}).outputs[0], 1, 3, .6)
+    c = s.tron(s.doi(k, .35, .75, 0, .16 + bui), mau, tt(mau, 1, .62))
+    nh = s.toan('ADD', nham, s.toan('ADD', s.doi(k, .3, .75, -.03, .07), s.doi(x, .6, .75, 0, .08)))
+    ph = s.go(s.nhieu(o, 300, 3), max(go, .015), .0005)
+    kw = dict(Coat_Weight=coat, Coat_Roughness=.12) if coat else {}
+    if lang:
+        kw['Sheen_Weight'] = lang
+    return s.xong(s.bs(c, nh, kim, ph, **kw))
+
+
+@nho
+def dong_thau(nham=.24, cu=.5):
+    """Đồng thau cũ: vàng ấm, xỉn trong hốc, tay cầm làm bóng ở gờ."""
+    s = N('dong-thau')
+    o = s.toa()
+    k = s.nhieu(o, 28, 5, .62)
+    v = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (14, 14, 900)}).outputs[0], 1, 2, .5)
+    c = s.tron(s.doi(k, .42, .74, 0, cu), '#AA8D5E', '#65533A')
+    ge = s.n('NewGeometry').outputs['Pointiness']
+    c = s.tron(s.doi(ge, .40, .47, .75, 0), c, '#33271A')
+    c = s.tron(s.doi(ge, .53, .60, 0, .6), c, '#CDB586')
+    nh = s.toan('ADD', nham, s.toan('ADD', s.doi(k, .35, .75, -.04, .2), s.doi(v, .4, .7, 0, .06)))
+    return s.xong(s.bs(c, nh, 1, s.go(v, .05, .0003)))
+
+
+@nho
+def thep(mau='#B9B9B6', nham=.22, xuoc=(900, 14, 14)):
+    s = N('thep')
+    o = s.toa()
+    k = s.nhieu(o, 22, 4, .6)
+    v = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': xuoc}).outputs[0], 1, 3, .55)
+    c = s.tron(s.doi(k, .45, .8, 0, .4), mau, tt(mau, 1, .6))
+    nh = s.toan('ADD', nham, s.toan('ADD', s.doi(k, .35, .75, -.03, .14), s.doi(v, .4, .7, 0, .07)))
+    return s.xong(s.bs(c, nh, 1, s.go(v, .06, .0003)))
+
+
+@nho
+def cao_su(mau='#161616', nham=.62):
+    s = N('cao-su')
+    o = s.toa()
+    k = s.nhieu(o, 30, 4)
+    return s.xong(s.bs(s.tron(s.doi(k, .4, .75, 0, .5), mau, '#2C2B2A'), s.doi(k, .3, .7, nham - .05, nham + .1), 0, s.go(s.nhieu(o, 500, 2), .08, .0004)))
+
+
+@nho
+def giay(mau='#F3EEE2', day=.12, soi=.10):
+    """Giấy: khuếch tán, hơi trong, sợi mịn."""
+    s = N('giay')
+    o = s.toa()
+    k = s.nhieu(o, 14, 3)
+    c = s.tron(s.doi(k, .4, .75, 0, .35), mau, tt(mau, 1, .9))
+    b = s.go(s.nhieu(o, 700, 3, .6), soi, .0003, s.go(s.nhieu(o, 7, 2), .10, .004))
+    p = s.bs(c, .82, 0, b, Specular_IOR_Level=.25)
+    t = s.n('BsdfTranslucent', {'Color': c, 'Normal': b}).outputs[0]
+    return s.xong(s.n('MixShader', {0: day, 1: p, 2: t}).outputs[0])
+
+
+@nho
+def giay_in(tep, day=.10, nham=.8, bong=.25, nen=None):
+    """Giấy có hình in hoặc vẽ (ảnh tự sinh), theo UV."""
+    s = N('in-' + tep)
+    im = s.anh(tep, s.n('TexCoord').outputs['UV'], lap='EXTEND').outputs[0]
+    o = s.toa()
+    b = s.go(s.nhieu(o, 700, 3, .6), .08, .0003, s.go(s.nhieu(o, 7, 2), .10, .004))
+    p = s.bs(im, nham, 0, b, Specular_IOR_Level=bong)
+    t = s.n('BsdfTranslucent', {'Color': im, 'Normal': b}).outputs[0]
+    return s.xong(s.n('MixShader', {0: day, 1: p, 2: t}).outputs[0])
+
+
+@nho
+def mep_giay(mau='#EFE8D8', dam=.55):
+    """Cạnh một tập giấy: sọc từng tờ."""
+    s = N('mep-giay')
+    o = s.toa()
+    v = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (3, 3, 2600)}).outputs[0], 1, 3, .7)
+    v2 = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (5, 5, 420)}).outputs[0], 1, 2, .6)
+    c = s.tron(s.doi(v, .42, .68, 0, dam), mau, tt(mau, 1, .5))
+    c = s.tron(s.doi(v2, .55, .75, 0, .45), c, tt(mau, 1, .45))
+    return s.xong(s.bs(c, .85, 0, s.go(s.toan('ADD', v, v2), .5, .0006), Specular_IOR_Level=.2))
+
+
+@nho
+def go_sang(mau1='#B98A5A', mau2='#8E6238', nham=.45, truc='x'):
+    """Gỗ sáng cho thẻ, bút chì, chân đế nhỏ."""
+    s = N('go-sang')
+    sc = dict(x=(4, 90, 90), y=(90, 4, 90), z=(90, 90, 4))[truc]
+    o = s.toa()
+    v = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': sc}).outputs[0], 1, 4, .65)
+    w = s.nhieu(o, 9, 3)
+    c = s.tron(s.doi(v, .32, .72), mau1, mau2)
+    c = s.tron(s.doi(w, .45, .8, 0, .3), c, tt(mau2, 1, .7))
+    return s.xong(s.bs(c, s.doi(v, .3, .7, nham, nham + .15), 0, s.go(v, .15, .0004)))
+
+
+@nho
+def men(mau='#EFE6D2', nham=.13, me=None):
+    """Men nung trên sắt, có lượn sóng nhẹ và chỗ sứt lộ sắt gỉ (thuộc tính 'sut' 0..1 theo đỉnh)."""
+    s = N('men')
+    o = s.toa()
+    k = s.nhieu(o, 7, 4, .6)
+    c = s.tron(s.doi(k, .4, .78, 0, .3), mau, tt(mau, 1, .8))
+    lo = s.nhieu(o, 130, 3, .6)
+    c = s.tron(s.doi(lo, .73, .78, 0, .5), c, '#7B6A50')
+    b = s.go(s.nhieu(o, 16, 3), .10, .003, s.go(s.nhieu(o, 170, 2), .03, .0006))
+    m1 = s.bs(c, s.doi(k, .3, .75, nham, nham + .12), 0, b, Specular_IOR_Level=.55, Coat_Weight=.35, Coat_Roughness=.06)
+    a = s.n('Attribute', attribute_name='sut').outputs['Fac']
+    n1 = s.nhieu(o, 95, 4, .62)
+    n2 = s.nhieu(o, 420, 3, .6)
+    f = s.toan('ADD', a, s.toan('MULTIPLY', s.toan('SUBTRACT', n1, .5), .9))
+    sut = s.doi(f, .50, .54)
+    vien = s.doi(f, .42, .50)
+    gi = s.tron(s.doi(n2, .35, .7), '#2A201A', '#6B3B22')
+    m2 = s.bs(gi, .62, .35, s.go(n2, .3, .0008))
+    c2 = s.bs(s.tron(s.doi(n2, .4, .6), '#3A332B', '#54483A'), .5, 0, b)
+    r = s.n('MixShader', {0: vien, 1: m1, 2: c2}).outputs[0]
+    return s.xong(s.n('MixShader', {0: sut, 1: r, 2: m2}).outputs[0])
+
+
+@nho
+def kinh(mau='#FAFCFB', nham=.0, ior=1.47):
+    s = N('kinh')
+    g = s.n('BsdfGlass', {'Color': mau, 'Roughness': nham, 'IOR': ior}).outputs[0]
+    t = s.n('BsdfTransparent', {'Color': tt(mau, 1, .93)}).outputs[0]
+    lp = s.n('LightPath')
+    f = s.toan('MAXIMUM', lp.outputs['Is Shadow Ray'], lp.outputs['Is Diffuse Ray'])
+    return s.xong(s.n('MixShader', {0: f, 1: g, 2: t}).outputs[0])
+
+
+@nho
+def phim_loc(mau, dam=1.0, bong=.05):
+    """Tấm phim lọc màu: trong suốt có màu nên nắng xuyên qua hắt màu lên tường, mặt có phản chiếu nhẹ."""
+    s = N('phim-loc-' + mau.strip('#'))
+    o = s.toa()
+    b = s.go(s.nhieu(o, 6, 2), .25, .006)
+    t = s.n('BsdfTransparent', {'Color': tt(mau)}).outputs[0]
+    gl = s.n('BsdfGlossy', {'Color': (1, 1, 1, 1), 'Roughness': bong, 'Normal': b}).outputs[0]
+    f = s.n('Fresnel', {'IOR': 1.45, 'Normal': b}).outputs[0]
+    lp = s.n('LightPath')
+    f = s.toan('MULTIPLY', s.toan('ADD', s.toan('MULTIPLY', f, 1.7), .02), s.toan('SUBTRACT', 1, lp.outputs['Is Shadow Ray']))
+    x = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (12, 420, 420), 'Rotation': (0, 0, .5)}).outputs[0], 1, 3, .7)
+    mo = s.n('BsdfTranslucent', {'Color': tt(mau), 'Normal': b}).outputs[0]                    # xước, bụi: bắt nắng rất nhẹ
+    t = s.n('MixShader', {0: s.toan('ADD', .035, s.doi(x, .62, .80, 0, .10)), 1: t, 2: mo}).outputs[0]
+    return s.xong(s.n('MixShader', {0: f, 1: t, 2: gl}).outputs[0])
+
+
+@nho
+def man_hinh(tep, sang=1.0, nham=.12):
+    """Màn hình đang chiếu: phát sáng theo ảnh (đã bù đường cong màu), mặt kính phản chiếu mờ."""
+    s = N('man-' + tep)
+    im = s.anh(tep, s.n('TexCoord').outputs['UV'], lap='EXTEND', mau='Linear Rec.709' if tep.endswith('.exr') else 'sRGB').outputs[0]
+    e = s.n('Emission', {'Color': im, 'Strength': sang}).outputs[0]
+    p = s.bs('#020203', nham, 0, None, Specular_IOR_Level=.16)
+    return s.xong(s.n('AddShader', {0: e, 1: p}).outputs[0])
+
+
+@nho
+def vai(mau, nham=.9, soi=900):
+    s = N('vai')
+    o = s.toa()
+    k = s.nhieu(o, 40, 3)
+    n = s.nhieu(o, soi, 2, .7)
+    c = s.tron(s.doi(k, .35, .75, 0, .4), mau, tt(mau, 1, .7))
+    return s.xong(s.bs(c, nham, 0, s.go(n, .35, .0006), Sheen_Weight=.25, Specular_IOR_Level=.2))
+
+
+@nho
+def da_thuoc(mau='#22332C', nham=.52):
+    """Da thuộc bọc: hạt da mịn, chỗ cầm bóng hơn."""
+    s = N('da-thuoc')
+    o = s.toa()
+    k = s.nhieu(o, 24, 4, .6)
+    v = s.n('TexVoronoi', {'Vector': o, 'Scale': 900.}, feature='DISTANCE_TO_EDGE').outputs[0]
+    c = s.tron(s.doi(k, .4, .75, 0, .55), mau, tt(mau, 1, .55))
+    ph = s.go(s.doi(v, 0, .25), .30, .0004)
+    return s.xong(s.bs(c, s.doi(k, .3, .75, nham - .1, nham + .1), 0, ph, Specular_IOR_Level=.45))
+
+
+@nho
+def la_cay(m1='#3F5E35', m2='#6E8B4E', trong=.35):
+    s = N('la')
+    u = s.n('TexCoord').outputs['UV']
+    x = s.n('SeparateXYZ', {'Vector': u})
+    g = s.toan('ABSOLUTE', s.toan('SUBTRACT', x.outputs[1], .5))
+    ov = s.n('ObjectInfo').outputs['Random']
+    o = s.toa()
+    k = s.nhieu(o, 40, 3)
+    c = s.tron(s.doi(k, .3, .75), m1, m2)
+    c = s.tron(s.doi(g, .0, .035, .75, 0), c, '#A9BC86')
+    c = s.tron(s.toan('MULTIPLY', ov, .4), c, '#2E4A2C')
+    ph = s.go(s.toan('SUBTRACT', 1, s.doi(g, 0, .05)), .3, .0012, s.go(k, .25, .002))
+    p = s.bs(c, .42, 0, ph, Specular_IOR_Level=.45)
+    t = s.n('BsdfTranslucent', {'Color': s.tron(.5, c, '#A8C25A'), 'Normal': ph}).outputs[0]
+    return s.xong(s.n('MixShader', {0: trong, 1: p, 2: t}).outputs[0])
+
+
+@nho
+def dat_trong():
+    s = N('dat')
+    o = s.toa()
+    n = s.nhieu(o, 160, 5, .7)
+    return s.xong(s.bs(s.doc(n, [(.3, '#1C140E'), (.6, '#3A2A1D'), (.8, '#6A5743')]), .95, 0, s.go(n, 1, .004)))
+
+
+@nho
+def gom(mau='#B9BBAA', nham=.55):
+    """Gốm mờ có hạt."""
+    s = N('gom')
+    o = s.toa()
+    k = s.nhieu(o, 9, 4)
+    h = s.nhieu(o, 260, 2, .6)
+    c = s.tron(s.doi(k, .35, .75, 0, .35), mau, tt(mau, 1, .75))
+    c = s.tron(s.doi(h, .66, .72, 0, .6), c, '#6E6654')
+    return s.xong(s.bs(c, s.doi(k, .3, .7, nham - .08, nham + .1), 0, s.go(s.nhieu(o, 60, 3), .12, .001), Specular_IOR_Level=.45))
+
+
+@nho
+def long_(mau, nham=.05, dac=60., ior=1.35, trong=.6):
+    """Chất lỏng gần đục: cà phê, sữa đặc."""
+    s = N('long')
+    return s.xong(s.bs(mau, nham, 0, None, Specular_IOR_Level=.5, Subsurface_Weight=trong, Subsurface_Radius=(.004, .003, .002), Subsurface_Scale=1.0))
+
+
+@nho
+def go_oc_cho_nho():
+    """Gỗ óc chó cho đồ nhỏ, vân theo trục X của vật."""
+    return go_sang('#7A5232', '#472C1B', .4, 'x')
+
+
+@nho
+def mat_so(tep):
+    s = N('mat-so')
+    im = s.anh(tep, s.n('TexCoord').outputs['UV'], lap='EXTEND').outputs[0]
+    return s.xong(s.bs(im, .35, 0, None, Coat_Weight=1.0, Coat_Roughness=.02, Specular_IOR_Level=.3))
+
+
+@nho
+def vo_dua():
+    """Vỏ dừa xanh: xanh ngả vàng, sọc dọc mờ, vết thâm và chấm nâu."""
+    s = N('vo-dua')
+    o = s.toa()
+    k = s.nhieu(o, 9, 5, .6)
+    d = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (70, 70, 5)}).outputs[0], 1, 3, .6)
+    v = s.nhieu(o, 34, 4, .65)
+    z = s.n('SeparateXYZ', {'Vector': o}).outputs[2]
+    c = s.tron(s.doi(k, .32, .72), '#58702F', '#7F9142')
+    c = s.tron(s.doi(d, .45, .75, 0, .35), c, '#475F2A')
+    c = s.tron(s.doi(z, .02, .09, 0, .45), c, '#98994F')
+    c = s.tron(s.doi(v, .64, .74, 0, .7), c, '#6F5B34')
+    ph = s.go(d, .12, .0010, s.go(k, .25, .004))
+    return s.xong(s.bs(c, s.doi(k, .3, .75, .36, .52), 0, ph, Specular_IOR_Level=.45, Coat_Weight=.10, Coat_Roughness=.3))
+
+
+@nho
+def xo_dua():
+    """Mặt gọt: xơ dừa trắng ngà, thớ dọc, hơi sẫm sát vỏ."""
+    s = N('xo-dua')
+    o = s.toa()
+    d = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (240, 240, 22)}).outputs[0], 1, 4, .65)
+    k = s.nhieu(o, 26, 4, .6)
+    c = s.tron(s.doi(d, .34, .72), '#F1E8D2', '#D9C6A0')
+    c = s.tron(s.doi(k, .55, .80, 0, .22), c, '#CDB48C')
+    return s.xong(s.bs(c, .72, 0, s.go(d, .45, .0009), Specular_IOR_Level=.3))
+
+
+@nho
+def ong_giay(m1, m2):
+    """Ống hút giấy sọc chéo."""
+    s = N('ong-giay')
+    u = s.n('SeparateXYZ', {'Vector': s.n('TexCoord').outputs['UV']})
+    f = s.toan('FRACT', s.toan('ADD', s.toan('MULTIPLY', u.outputs[0], 44), s.toan('MULTIPLY', u.outputs[1], 1)))
+    c = s.tron(s.doi(s.toan('ABSOLUTE', s.toan('SUBTRACT', f, .5)), .20, .23), m2, m1)
+    return s.xong(s.bs(c, .6, 0, None, Specular_IOR_Level=.3))
+
+
+@nho
+def lua(mau):
+    s = N('lua')
+    o = s.toa()
+    n = s.nhieu(s.n('Mapping', {'Vector': o, 'Scale': (60, 900, 900)}).outputs[0], 1, 2, .6)
+    p = s.bs(mau, .38, 0, s.go(n, .12, .0004), Sheen_Weight=.4, Specular_IOR_Level=.5, Anisotropic=.5)
+    t = s.n('BsdfTranslucent', {'Color': tt(mau, 1, 1.3)}).outputs[0]
+    return s.xong(s.n('MixShader', {0: .15, 1: p, 2: t}).outputs[0])
+
+
+@nho
+def ca_phe():
+    s = N('ca-phe')
+    return s.xong(s.bs('#1D0E07', .05, 0, None, Specular_IOR_Level=.5))
