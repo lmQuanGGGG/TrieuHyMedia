@@ -16,6 +16,7 @@ from multiprocessing import Pool
 
 O = os.path.dirname(os.path.abspath(__file__))
 NEN = 1e-4              # trọng số nền của màu dự phòng; nút nào có trường `nen` trong scene.json thì theo số đó
+MEP = 1e-5              # trọng số của điểm thấy được nhưng sát mép vật đứng trước
 
 
 def doc_khoi():
@@ -182,7 +183,7 @@ def diem_nhin(V, T, m):
 
 
 def nhin_thay(P, N, m, zs):
-    """Máy m thấy điểm P (pháp tuyến N) tới đâu: 0 là không; 0,0001 là thấy nhưng sát mép vật đứng trước; còn lại 0,02..1 mềm dần từ
+    """Máy m thấy điểm P (pháp tuyến N) tới đâu: 0 là không; MEP là thấy nhưng sát mép vật đứng trước; còn lại 0,02..1 mềm dần từ
     mép khung và mép khuất vào trong. Trả thêm toạ độ điểm ảnh. zs là bản đồ 1/độ sâu của máy m."""
     sx, sy, sz = m.chieu(P)
     w = np.zeros(len(P))
@@ -208,7 +209,7 @@ def nhin_thay(P, N, m, zs):
             u, v = np.clip((x + dx).astype(int), 0, m.w - 1), np.clip((y + dy).astype(int), 0, m.h - 1)
             ho += zs[v, u] < (1 / z + gx * (u + .5 - x) + gy * (v + .5 - y)) * 1.012 + .004 / z ** 2
     mem = np.clip(ho / 16 * 2 - 1, 0, 1) * np.clip(np.minimum(np.minimum(x, m.w - x), np.minimum(y, m.h - y)) / (.05 * m.w), 0, 1)
-    w[k] = thay * np.where(sach, np.maximum(mem * mem * (3 - 2 * mem), .02), 1e-4)
+    w[k] = thay * np.where(sach, np.maximum(mem * mem * (3 - 2 * mem), .02), MEP)
     return w, sx, sy
 
 

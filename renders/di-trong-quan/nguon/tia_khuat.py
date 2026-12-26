@@ -2,13 +2,14 @@
 """Bỏ khỏi khối giao những tam giác không bao giờ lọt vào mắt người xem (lưng đồ, mặt đáy, tán cây trên mái).
 python tia_khuat.py <khối thô> <out>
 Mắt thử: mọi hình d, m, bù (đúng chỗ) và 101 chỗ dọc mỗi đường máy, xê dịch tới 15 cm, khung rộng hơn hình thật.
-Giữ thêm mọi tam giác chung đỉnh với tam giác thấy được. Toạ độ từng đỉnh giữ nguyên tới từng bit."""
+Giữ thêm mọi tam giác chung đỉnh với tam giác thấy được. Toạ độ từng đỉnh giữ nguyên tới từng bit. Mặt sàn, tường, trần rộng thì chia nhỏ (luoi_giao.py) để
+màu dự phòng đặt ở đỉnh bám được bóng đổ tại chỗ."""
 import sys, os, json, time
 import numpy as np
 from multiprocessing import Pool
 D_ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D_)
 import importlib.util
-import duong
+import duong, luoi_giao
 def chk(o):
     sp = importlib.util.spec_from_file_location('chk', os.path.join(D_, '..', 'out', 'check.py')); k = importlib.util.module_from_spec(sp); sys.modules['chk'] = k; sp.loader.exec_module(k); k.O = o; return k
 VAO, RA = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]); K = chk(VAO); V, T, NT, ND = K.doc_khoi()
@@ -24,25 +25,6 @@ def mat_thu(thua=1):
     return L
 def mot(a):
     e, l, f, w, h = a; tri = K.to_sau(V, T, K.May(e, l, f, w, h))[1]; return np.unique(tri[tri >= 0])
-def tach_gap(q, t, lo, hi, goc=50.):
-    """Tách đỉnh ở cạnh gấp gắt. Chụp đèn trắng trong đen ngoài mà chung đỉnh ở vành thì màu dự phòng hai mặt pha vào nhau."""
-    p = lo + q / 65535. * (hi - lo); n = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); t = t.copy(); them = []; ke = [[] for _ in q]
-    for i, (a, b, c) in enumerate(t.tolist()):
-        for k in (a, b, c): ke[k].append(i)
-    goc_t = t.copy()
-    for v, L in enumerate(ke):
-        nhom = {i: i for i in L}
-        def goc_(i):
-            while nhom[i] != i: i = nhom[i]
-            return i
-        for x, i in enumerate(L):
-            for j in L[x + 1:]:
-                if len(set(goc_t[i]) & set(goc_t[j])) > 1 and n[i] @ n[j] > np.cos(np.radians(goc)): nhom[goc_(j)] = goc_(i)
-        for g in sorted({goc_(i) for i in L})[1:]:
-            for i in L:
-                if goc_(i) == g: t[i][goc_t[i] == v] = len(q) + len(them)
-            them.append(v)
-    return (np.concatenate([q, q[them]]) if them else q), t
 def lech(a):
     """Phần khung hình có độ sâu khác nhau giữa khối thô và khối đã tỉa."""
     e, l, f, w, h = a; m = K.May(e, l, f, w, h); z0 = K.to_sau(V, T, m)[0]; z1 = K.to_sau(V2, T2, m)[0]; return float((np.abs(z0 - z1) > 1e-6 + .004 * z0).mean())
@@ -62,7 +44,9 @@ if __name__ == '__main__':
         if i in giu and m['triangles'] > 200: v = np.zeros(len(q), bool); v[t[giu[i]].ravel()] = True; t = t[v[t].any(1)]
         if not len(t): t = np.zeros((0, 3), np.int64)
         u, inv = np.unique(t, return_inverse=True); q, t = q[u], inv.reshape(-1, 3)
-        if m['name'].startswith('den-chao'): q, t = tach_gap(q, t, np.array(m['min']), np.array(m['max']))
+        hop = np.array(m['min']), np.array(m['max'])
+        if m['name'].startswith('den-chao'): q, t = luoi_giao.tach_gap(q, t, *hop)
+        if luoi_giao.rong(m['name']): q, t = luoi_giao.chia_mat(q, t, *hop, luoi_giao.rong(m['name']))
         while len(buf) % 4: buf.append(0)
         a = len(buf); buf.extend(q.astype('<u2').tobytes())
         while len(buf) % 4: buf.append(0)
