@@ -230,12 +230,14 @@ def cau_thang():
     for i in range(7): x=X0+i*bx; z=h*(i+1); L+=[hop(x+.012,x+.030,Ya+.03,Yb,z-h,z-.03,T,bo='+z -z +y -y',**k),hop(x-.012,x+bx+.02,Ya+.03,Yb,z-.030,z,'bac-thang',r=.005,chia=.62,uv=1.)]
     L+=[hop(xl+.012,xl+.03,Ya+.03,Yb,zl-h,zl-.03,T,bo='+z -z +y -y',**k),hop(xl-.012,9.,Ya-.02,Yb,zl-.035,zl,'bac-thang',r=.005,chia=.62,uv=1.),hop(xl,9.,Ya-.02,Ya+.05,zl-.22,zl-.035,T,**k)]
     L.append(thanh_vuong((X0+.02,Ya,.095),(xl+.03,Ya,zl-.015),.045,.20,T,r=.004,chia=.6)); L.append(hop(X0-.03,X0+.01,Ya-.02,Ya+.02,0,1.10,T,r=.004,chia=.6))
-    by=.2375; Yc=6.06; X2=7.24; X3=8.32; m=13; ze=zl+m*h
-    lui=.178; L.append(hop(X2+.05,X3-.05,Yc-lui,Ya-.02,zl-.035,zl,'bac-thang',r=.005,chia=.62,uv=1.))      # mui bac lui vao: dam mat truoc che kin dau bac nhu trong anh
-    for j in range(m-1): y=Yc-lui-j*by; z=zl+h*(j+1); L+=[hop(X2+.05,X3-.05,y-.030,y-.012,z-h-.02,z-.03,T,bo='+z -z +x -x',**k),hop(X2+.05,X3-.05,y-by-.02,y+.012,z-.030,z,'bac-thang',r=.005,chia=.62,uv=1.)]
-    y1=Yc-lui-(m-1)*by; L.append(hop(X2+.0,X3,y1-.30,y1+.01,ze-.035,ze,'bac-thang',r=.005,chia=.62,uv=1.)); L.append(hop(X2+.05,X3-.05,y1-.03,y1-.012,ze-h-.02,ze-.035,T,bo='+z',**k))
+    by=.2375; Yc=6.06; X2=7.24; X3=8.985; m=13; ze=zl+m*h
+    lui=.178; L.append(hop(X2+.05,X3,Yc-lui,Ya-.02,zl-.035,zl,'bac-thang',r=.005,chia=.62,uv=1.))      # mui bac lui vao: dam mat truoc che kin dau bac nhu trong anh; dau kia ap sat tuong nen sang tu gieng thang khong lot xuong tuong thap
+    day_=lambda a,b,z:hop(X2+.05,X3,a,b,z-.0314,z-.0304,T,r=.0004,chia=.62,bo='+z +x -x +y -y')      # mat day bac boc thep den
+    L.append(day_(Yc-lui,Ya-.02,zl-.005))
+    for j in range(m-1): y=Yc-lui-j*by; z=zl+h*(j+1); L+=[hop(X2+.05,X3,y-.030,y-.012,z-h-.02,z-.03,T,bo='+z -z +x -x',**k),hop(X2+.05,X3,y-by-.02,y+.012,z-.030,z,'bac-thang',r=.005,chia=.62,uv=1.,bo='-z +x'),day_(y-by-.02,y+.012,z)]
+    y1=Yc-lui-(m-1)*by; L.append(hop(X2+.0,X3,y1-.30,y1+.01,ze-.035,ze,'bac-thang',r=.005,chia=.62,uv=1.)); L.append(hop(X2+.05,X3,y1-.03,y1-.012,ze-h-.02,ze-.035,T,bo='+z',**k)); L.append(day_(y1-.30,y1+.01,ze-.005))
     dy=(ze-zl)/(m*by); a=lambda y:zl+(Yc-y)*h/by       # cao do mui bac theo y
-    for x in(X2+.025,X3-.025): L.append(thanh_vuong((x,Yc+.02,a(Yc+.02)-.069),(x,y1-.28,a(y1-.28)-.069),.045,.20,T,r=.004,chia=.6))
+    for x in(X2+.025,X3-.0225): L.append(thanh_vuong((x,Yc+.02,a(Yc+.02)-.069),(x,y1-.28,a(y1-.28)-.069),.045,.20,T,r=.004,chia=.6))
     # tay vin va song
     tv=lambda P:[thanh_vuong(P[i],P[i+1],.045,.028,T,r=.004,chia=.8) for i in range(len(P)-1)]
     ax=lambda x:h*(1+(x-X0)/bx)      # mui bac ve mot

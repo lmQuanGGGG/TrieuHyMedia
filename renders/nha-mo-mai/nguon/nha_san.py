@@ -41,17 +41,17 @@ def khung_theo(p,d):
 def tam_lop(x0,x1,y0,y1,z,nx,ny):
     """Mot tam lop mo: hai mat rieng, mat tren an anh troi, mat duoi an den vuon."""
     X,Y=np.meshgrid(np.linspace(x0,x1,nx+1),np.linspace(y0,y1,ny+1)); D=np.stack([X.ravel(),Y.ravel()],1); T=luoi_o(nx,ny); L=[]
-    L.append(Phan([(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z)],[(0,0,1)]*4,None,[(0,1,2),(0,2,3)],'tam-mo'))
-    V=np.c_[D,np.full(len(D),z-.004)]; N=np.tile([0.,0,-1],(len(D),1)); L.append(Phan(V,N,None,sua_chieu(V,N,T),'tam-mo')); return L
+    L.append(Phan([(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z)],[(0,0,1)]*4,np.array([(x0,y0),(x1,y0),(x1,y1),(x0,y1)])*.42,[(0,1,2),(0,2,3)],'tam-mo'))
+    V=np.c_[D,np.full(len(D),z-.004)]; N=np.tile([0.,0,-1],(len(D),1)); L.append(Phan(V,N,D*.42,sua_chieu(V,N,T),'tam-mo')); return L
 def gian(C):
-    G='thep-cam'; k=dict(r=.005,chia=.8); L=[]
-    for y in(-7.0,-5.64): L.append(hop(-8.25,3.10,y-.06,y+.06,3.32,3.58,G,**k))
-    for x in(-8.0,2.98): L.append(hop(x-.05,x+.05,-6.94,-5.70,3.36,3.54,G,**k))
-    for x in(-4.60,-3.0,-1.70): L.append(hop(x-.055,x+.055,-5.58,-1.92,3.36,3.54,G,**k))
-    for x,y in((2.98,-5.64),(2.98,-7.0),(-8.,-7.0),(-8.,-5.64),(-4.72,-7.0)): L+=[hop(x-.075,x+.075,y-.075,y+.075,.012,3.32,G,r=.006,chia=.67,bo='-z +z'),hop(x-.12,x+.12,y-.12,y+.12,0,.014,G,r=.003,bo='-z')]
+    G='thep-cam'; k=dict(r=.005,chia=.8,uv=1.15); L=[]
+    for y in(-7.0,-5.64): L.append(hop(-8.25,3.10,y-.06,y+.06,3.32,3.58,G,go=0,**k))
+    for x in(-8.0,2.98): L.append(hop(x-.05,x+.05,-6.94,-5.70,3.36,3.54,G,go=1,**k))
+    for x in(-4.60,-3.0,-1.70): L.append(hop(x-.055,x+.055,-5.58,-1.92,3.36,3.54,G,go=1,**k))
+    for x,y in((2.98,-5.64),(2.98,-7.0),(-8.,-7.0),(-8.,-5.64),(-4.72,-7.0)): L+=[hop(x-.075,x+.075,y-.075,y+.075,.012,3.32,G,r=.006,chia=.67,uv=1.15,go=2,bo='-z +z'),hop(x-.12,x+.12,y-.12,y+.12,0,.014,G,r=.003,bo='-z')]
     n=17
-    for i in range(n+1): x=-8.12+i*(11.10/n); L.append(hop(x-.03,x+.03,-7.42,-5.45,3.58,3.66,G,r=.004,chia=.66,bo='-z'))
-    for y in(-5.05,-4.5,-3.95,-3.4,-2.85,-2.3): L.append(hop(-4.72,-1.58,y-.028,y+.028,3.54,3.61,G,r=.004,chia=.66,bo='-z'))
+    for i in range(n+1): x=-8.12+i*(11.10/n); L.append(hop(x-.03,x+.03,-7.42,-5.45,3.58,3.66,G,r=.004,chia=.66,uv=1.15,go=1,bo='-z'))
+    for y in(-5.05,-4.5,-3.95,-3.4,-2.85,-2.3): L.append(hop(-4.72,-1.58,y-.028,y+.028,3.54,3.61,G,r=.004,chia=.66,uv=1.15,go=0,bo='-z'))
     C.them('gian-thep',L)
     P=[]
     for i in range(6): a,b=-8.18+i*1.88,-8.18+(i+1)*1.88-.03; P+=tam_lop(a,b,-7.46,-5.42,3.672,5,5)

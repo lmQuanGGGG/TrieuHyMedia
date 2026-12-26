@@ -140,7 +140,7 @@ def mai_cafe(C):
     A.append(dat_song(tam_song(-Y1,-Y0,b,.016,'diem-xanh',Z1-Z0-.05,Z0+.02,do=.5),'-x',X0)); A.append(dat_song(tam_song(Y0,-.63,b,.016,'diem-xanh',Z1-Z0-.05,Z0+.02,do=.6),'+x',X1))
     # mat trong diem mai va mat duoi
     A+=[ty(Y0+.06,X0+.06,X1-.06,3.35,Z1-.03,1,'diem-trong',do=.3),ty(Y1-.06,X0+.06,X1-.06,3.35,Z1-.03,-1,'diem-trong',do=.3),tx(X0+.06,Y0+.06,Y1-.06,3.35,Z1-.03,1,'diem-trong',do=.3),tx(X1-.06,Y0+.06,Y1-.06,3.35,Z1-.03,-1,'diem-trong',do=.3)]
-    A+=[ty(Y0+.06,X0+.06,X1-.06,Z0+.02,3.2,1,'diem-trong',do=.3)]
+    A+=[ty(Y0+.06,X0+.06,X1-.06,Z0+.02,3.2,1,'diem-trong',do=.3),tx(X1,-.63,Y1,3.2,Z1-.03,1,'diem-trong',do=.3)]
     C.them('mai-cafe',A,'mat',roi='mai-cafe')
     k=dict(r=.006,chia=1.1); L=[]
     for z0,z1,e in((Z1-.035,Z1+.005,.022),(Z0,Z0+.03,.020)):

@@ -20,15 +20,15 @@ def vat_lieu():
     v('gach',nh('#935f49','gach'),'gach'); v('qua-tram',(1,1,1),'qua-tram',bong=.35); v('san-xuong-ca',nh('#8e7965','xuong-ca'),'xuong-ca',bong=.2); v('da-lat',nh('#c6baa4','da-lat'),'da-lat'); v('dat-vuon',nh('#6b5a45','dat'),'dat'); v('dat',nh('#5d4c3b','dat'),'dat'); v('vo-cay',nh('#927a5e','vo-cay'),'vo-cay'); v('vo-cay-nho',nh('#7b6550','vo-cay'),'vo-cay')
     v('san-go',nh('#a08050','van-san'),'van-san'); v('ban-teak',nh('#a5793f','van-san'),'van-san'); v('co',nh('#6f7c48','tham'),'tham')
     nhuom('be-tong',{'be-tong':'#a5a19a','mai-be-tong':'#b9b4a9','da-vien':'#b3aca0','san-mai':'#8d7d6b','da-bac':'#cbc3b4','bac-thang':'#6f6a63','da-buoc':'#a9a396','da-cuoi':'#958e82'})
-    nhuom('vua',{'vua-trang':'#e6e0d5','vua-vang':'#bd925f','mu-tuong':'#d9d3c7','tran-den':'#3a3a39','diem-trong':'#bdb7aa','song-xam':'#96928a','song-dem':'#212e44','son-cam':'#b05c2e','son-dem':'#1f2e47','chan-tuong':'#33424f'})
+    nhuom('vua',{'vua-trang':'#e6e0d5','vua-vang':'#bd925f','mu-tuong':'#d9d3c7','tran-den':'#444442','diem-trong':'#bdb7aa','song-xam':'#96928a','song-dem':'#212e44','son-cam':'#b05c2e','son-dem':'#1f2e47','chan-tuong':'#33424f'})
     # son kim loai, nhua: tron
     tron({'thep-den':'#2d2e2f','thep-thang':'#1d1e1f','nhua-den':'#2a2a2b','man-hinh-den':'#101113','su-den':'#2a2a2a','long-coc':'#111111','xam-dam':'#5d5e5f'},bong=.35)
-    tron({'thep-xanh':'#22503f','thep-cam':'#97602f','ton-xanh':'#3f6b57','diem-xanh':'#27523f','diem-vien':'#34614c','nhom':'#a9abad','inox':'#b9bab9','dong':'#8f6a37','nep-kinh':'#93aaa2'},bong=.6)
+    tron({'thep-xanh':'#22503f','ton-xanh':'#3f6b57','diem-xanh':'#27523f','diem-vien':'#34614c','nhom':'#a9abad','inox':'#b9bab9','dong':'#8f6a37','nep-kinh':'#93aaa2'},bong=.6)
     tron({'xam-nhat':'#d0cec7','nhua-xam':'#aeaca7','nhua-trang':'#e4e1d9','luoi-xam':'#918f8a','luoi-den':'#14161a','kinh-mo':'#c9d2d0','giay':'#e8e2d4','nen':'#efe3c8','ca-phe':'#5a3b22','su-xanh':'#6f8468','su-kem':'#b3aa8a','khung-tranh':'#6b4a30','cuong-la':'#5e7038','thuy-tinh-ho':'#aab3b0','lua':'#ffcc77'},bong=.2)
     tron({'chau-xam':'#8b8780','chau-toi':'#33363a','chau-trang':'#ded9cf','chau-dong':'#8a5a3a','chau-dong2':'#4a3a2b','chu-nau':'#352015'},bong=.15)
-    nhuom('vai',{'vai-dem':'#1f2a40','vai-reu':'#666533','vai-reu2':'#4e5138','vai-reu3':'#505030','vai-cam':'#b85d2c','vai-gach':'#9f5236','vai-kem':'#e0d6c2','vai-be':'#bfab87','vai-xam':'#7f7c76','vai-den-o':'#3f3f3d','vai-den':'#191b20','vai-o-liu':'#6f6e36','vai-o-liu-sang':'#9b8d62','vai-xo':'#93a184','vai-xanh':'#3e4c62','vai-ghi':'#8d8983','vai-nau':'#80603f','vai-o-liu-nau':'#857550'})
-    nhuom('go',{'go-soi':'#cfae80','go-nau':'#8d5a33','go-nau-sang':'#9d6637','go-dam':'#50372a','go-teak':'#a37444','go-oc-cho':'#80593f','go-cua':'#8d5d33','go-bien':'#5f3822','go-vien':'#80593a'},bong=.2)
-    nhuom('tham',{'tham-reu':'#626139','tham-xam':'#988f82','tham-dem':'#1c2436','tham-cam':'#bd5a20','tham-vien':'#3b4650','tham-nau':'#93857a','tham-be':'#b7a287','tham-vien2':'#75695c','tham-day':'#92785a','tham-ghi':'#8f8e89'})
+    nhuom('vai',{'vai-dem':'#1f2a40','vai-reu':'#666533','vai-reu2':'#4e5138','vai-reu3':'#505030','vai-cam':'#b85d2c','vai-gach':'#9f5236','vai-kem':'#e0d6c2','vai-be':'#bfab87','vai-xam':'#7f7c76','vai-den-o':'#3f3f3d','vai-den':'#191b20','vai-o-liu':'#6f6e36','vai-o-liu-sang':'#9b8d62','vai-xo':'#93a184','vai-xanh':'#3e4c62','vai-ghi':'#8d8983','vai-nau':'#805a3a','vai-o-liu-nau':'#816d4c'})
+    nhuom('go',{'go-soi':'#cfae80','go-nau':'#8d5a33','go-nau-sang':'#9d6637','go-dam':'#50372a','go-teak':'#a37444','go-oc-cho':'#80593f','go-cua':'#8d5d33','go-bien':'#5f3822','go-vien':'#80593a','thep-cam':'#8b5729'},bong=.2)
+    nhuom('tham',{'tham-reu':'#7e794d','tham-xam':'#988f82','tham-dem':'#1c2436','tham-cam':'#d86a20','tham-vien':'#3b4650','tham-nau':'#93857a','tham-be':'#d8c2a5','tham-vien2':'#75695c','tham-day':'#926f41','tham-ghi':'#8f8e89'})
     for t,m in {'la-cay':(.96,1.,.92),'la-non':(1.04,1.05,.98),'la-cam':(1.5,.86,.62),'dan-may':(1,1,1),'day-dan':(1,1,1)}.items(): v(t,m,'la',la=True)
     for t in('bien','bien-tuong','bien-quay'): v(t,(1,1,1),'bien')
     v('nen-bien',(.93,.76,.57),'bien')
@@ -36,7 +36,7 @@ def vat_lieu():
     v('bong-sang','#ffffff',phat=(1.5,1.22,.84),phatNhom='den-nha'); v('bong-am','#ffffff',phat=(1.45,.86,.36),phatNhom='den-vuon'); v('kinh-am','#d8cbb2',phat=(1.10,.66,.27),phatNhom='den-vuon'); v('day-led','#e8d2ae',phat=(1.7,1.22,.72),phatNhom='den-nha'); v('long-chao','#f3eee2',phat=(.36,.25,.13),phatNhom='den-nha')
     v('chao-vai',nh('#8f7048','vai'),'vai',phat=(.26,.145,.055),phatNhom='den-nha'); v('nen-chay','#efe3c8',phat=(.75,.36,.09),phatNhom='den-vuon'); v('chao-sang','#f3e6cc',phat=(.95,.68,.40),phatNhom='den-nha')
     v('ti-vi',(.12,.12,.12),'bien',phat=(.92,.92,.92)); v('man-hinh-dung',(.12,.12,.12),'bien',phat=(.95,.95,.95))
-    v('kinh','#c5d3cf',mo=.10); v('kinh-khoi','#1f2424',mo=.58); v('tam-mo','#ddd8c8',mo=.24); v('kinh-trang','#eef0ea',mo=.42)
+    v('kinh','#c5d3cf',mo=.10); v('kinh-khoi','#1f2424',mo=.58); v('tam-mo',nh('#cfc3a2','be-tong'),'be-tong',mo=.27); v('kinh-trang','#eef0ea',mo=.42)
     C.tex=['gach','qua-tram','go','van-san','xuong-ca','be-tong','vua','da-lat','tham','dat','vo-cay','vai','la','bien']
 def huong(ax,ay,cao): h=math.hypot(ax,ay); c=math.cos(math.radians(cao)); return (-ax/h*c,-ay/h*c,-math.sin(math.radians(cao)))
 NANG={'nang-sang':((-.90,-.43),28.,.85,(1.06,.92,.74)),'nang-trua':((.20,-.98),62.,1.0,(1.08,.97,.80)),'nang-chieu':((.85,-.53),14.,.55,(1.30,.78,.40))}
@@ -56,7 +56,7 @@ def nhom_den():
     P(-1.70,-3.6,2.45,82,.04,VANG); P(-1.82,-6.62,.485,1.1,.012,(1.0,.52,.16))
     for x,y,h,w in((-4.45,-4.62,(.12,.30,1),215),(-3.10,-4.55,(-.18,.30,1),190),(-6.2,-3.0,(.05,.25,1),70),(4.72,-2.75,(.22,.42,1),235),(5.75,-2.6,(-.10,.35,1),225),(2.12,-1.95,(.10,.16,1),60),(8.2,-3.0,(.12,0,1),80),(7.0,-5.75,(.12,-.16,1),105)): S(x,y,.10,h,w*1.15,62,.8,.03,(1.0,.52,.15))
     S(1.55,-3.25,2.95,(0,.08,-1),150,124,.9,.06,VANG); S(3.02,-5.52,.03,(.05,.10,1),16,50,.8,.03,VANG)      # loi da truoc quan, chan cot gian
-    S(-4.75,-1.665,2.17,(0,.05,1),46,72,.7,.03,(1.0,.60,.24)); S(-4.75,-1.665,1.89,(0,.05,-1),62,78,.7,.03,(1.0,.60,.24)); S(.68,-1.93,.0,(0,.05,1),70,46,.7,.03,(1.0,.52,.15))
+    S(-4.75,-1.665,2.17,(0,.05,1),17,72,.7,.03,(1.0,.60,.24)); S(-4.75,-1.665,1.89,(0,.05,-1),22,78,.7,.03,(1.0,.60,.24)); S(.68,-1.93,.0,(0,.05,1),70,46,.7,.03,(1.0,.52,.15))
     for x,y in((5.62,-4.0),(7.55,-2.1),(7.5,-5.6)): P(x,y,.33,14,.03)
     N('den-vuon',*D); 
     # ---- den nha
@@ -69,7 +69,7 @@ def nhom_den():
     led=(1.0,.70,.40)
     A((.955,1.28,2.80),(.55,0,-1),(0,1,0),(2.7,.03),5,led); A((.955,1.28,.90),(.55,0,1),(0,1,0),(2.9,.03),3.6,led); A((.955,2.84,1.80),(.55,-1,0),(0,0,1),(1.5,.03),3.6,led); A((.955,-.28,1.80),(.55,1,0),(0,0,1),(1.5,.03),3.6,led)
     A((-4.5,4.700,1.240),(0,-.12,1),(1,0,0),(8.5,.018),9.5,led); A((.75,1.25,.662),(-.15,0,-1),(0,1,0),(3.5,.02),12,led); A((.905,1.40,1.67),(-1,0,0),(0,1,0),(1.96,1.10),16,(.95,.98,1.0))
-    P(-7.3,1.4,2.9,80,.12,am3)                                                     # den tran khuat dau phong (ngoai khung anh)
+    P(-7.3,1.2,2.9,46,.12,am3); S(-.75,-.95,2.92,(.62,.02,-1),62,62,.8,.03,am3)                                                     # den tran khuat dau phong (ngoai khung anh)
     # van phong
     for y in(5.14,4.31,3.49): P(6.18,y,2.262,98,.05,am2)
     Y=lambda q:nha_do.YB-2.33*q; Z=lambda t:nha_do.ZB+(1-t)*1.17; hop_=(1.0,.60,.27)
@@ -77,11 +77,11 @@ def nhom_den():
     A((8.940,Y(.125),Z(.518)),(1,0,0),(0,1,0),(.30,.34),.34,hop_); A((8.968,Y(.505),Z(.60)+.155),(1,0,0),(0,1,0),(1.13,.20),.95,hop_)      # hat sau nut phat va sau chu TRIEU HY
     A((8.45,Y(.505),Z(.52)),(1,0,0),(0,1,0),(1.1,.36),2.2,hop_,60)          # anh diu len o giua cho chu doc ro
     for y in nha_do.DEN_HL: S(1.86,y,2.49,(-.30,0,-1),74,116,.8,.035,(1.0,.87,.72))
-    P(4.23,1.11,2.27,64,.045,am); S(7.4,1.9,3.16,(.25,-.25,-1),110,86,.8,.04,am2); S(5.0,6.2,3.16,(0,.45,-1),110,86,.8,.04,am2); S(4.75,4.7,3.16,(.05,0,-1),150,100,.8,.05,am2); S(7.95,6.0,3.16,(.10,-.05,-1),170,100,.8,.05,am2); P(4.55,7.08,.835,3.,.02,am)
+    P(4.23,1.11,2.27,64,.045,am); S(7.4,1.9,3.16,(.15,-.50,-1),150,92,.8,.04,am2); S(5.0,6.2,3.16,(0,.45,-1),110,86,.8,.04,am2); S(4.75,4.7,3.16,(.05,0,-1),150,100,.8,.05,am2); S(7.95,6.0,3.16,(.10,-.05,-1),170,100,.8,.05,am2); P(4.55,7.08,.835,3.,.02,am)
     # tang tren
     for x,y,z,w in((5.84,5.43,2.59,165),(5.84,4.71,2.59,165),(7.62,2.80,2.71,130),(4.6,2.80,2.71,130),(6.04,2.52,2.72,38),(7.45,2.52,2.72,38),(4.5,2.52,2.72,38)): S(x,y,T3+z,(0,(.18 if y>2.6 else -.30),-1),w,98,.8,.035,am2)
-    P(8.40,5.77,T3+.925,21,.03,(1.0,.66,.34)); P(5.35,2.83,T3+1.05+.145,2.0,.02,am); A((7.5,5.0,T3+4.02),(.32,0,-1),(0,1,0),(4.2,1.8),80,(.93,.97,1.0));      # den gieng thang: anh sang trung tinh roi xuong mang tuong be tong cao
-    S(2.3,5.6,T3+2.95,(0,.55,-1),140,84,.8,.05,am2); S(7.9,4.3,T3+2.95,(.15,.35,-1),120,90,.8,.06,am2)
+    P(8.40,5.77,T3+.925,21,.03,(1.0,.66,.34)); P(5.35,2.83,T3+1.05+.145,2.0,.02,am); A((6.02,5.0,T3+3.78),(1,0,-.16),(0,1,0),(4.2,1.0),58,(.93,.97,1.0),110); S(6.45,5.2,T3+3.95,(.05,.95,-1),105,94,.9,.22,(.96,.97,1.0));      # den gieng thang: anh sang trung tinh roi xuong mang tuong be tong cao
+    S(2.3,5.6,T3+2.95,(0,.55,-1),140,84,.8,.05,am2); S(7.9,4.3,T3+2.95,(.15,.35,-1),38,90,.8,.06,am2)
     for x in(5.22,6.52): A((x,.40,T3+1.04),(0,1,-.1),(1,0,0),(.58,.33),3.2,(.86,.95,1.0))
     N('den-nha',*D)
     for q in('den-vuon','den-nha'): NEN[q]=(0,0,0)
