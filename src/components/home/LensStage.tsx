@@ -2,15 +2,10 @@
 
 import { useMemo, type ReactNode } from "react";
 import type { CameraData } from "@/src/fx/camera/scene";
-import type { LensData } from "@/src/fx/lens/scene";
-import type { Frame, Make } from "@/src/fx/stage";
+import type { Frame } from "@/src/fx/stage";
 import { useStage } from "@/src/fx/useStage";
 
-type Data = LensData & CameraData;
-// Màn hình ngang chiếu dãy khung hình dựng bằng Blender; màn hình dọc dùng ống kính vẽ trực tiếp cho tới khi có bộ khung dọc.
-const make = (): Promise<Make<Data>> => (window.innerWidth / window.innerHeight < 0.8
-  ? import("@/src/fx/lens/scene").then((module) => module.default)
-  : import("@/src/fx/camera/scene").then((module) => module.default));
+const make = () => import("@/src/fx/camera/scene").then((module) => module.default);
 const TRAVEL = 360;
 
 type Props = {
@@ -23,16 +18,12 @@ type Props = {
   photoAlt: string;
 };
 
-/** Mở trang chủ: ống kính quay mặt lại, lá khẩu mở ra ảnh thật của đội, rồi ảnh thu về cạnh phần giới thiệu. */
+/** Mở trang chủ: vòng ra trước mặt máy quay, tiến vào ống kính, lá khẩu mở ra ảnh thật của đội, rồi ảnh thu về cạnh phần giới thiệu. */
 export function LensStage({ head, intro, about, photoAlt }: Props) {
-  const data = useMemo<Data>(() => ({
+  const data = useMemo<CameraData>(() => ({
     folder: "/fx/camera/v1",
-    room: "/fx/lens/phong.webp",
-    back: "/fx/lens/phong-mo.webp",
-    photo: "/fx/lens/doi.webp",
+    photo: "/fx/camera/v1/doi.webp",
     hold: [0.5, 0.42],
-    engraved: "TRIEU HY MEDIA",
-    font: "Archivo, sans-serif",
     paper: [0.957, 0.957, 0.937],
     // Khung ảnh lúc cuối do CSS của trang quyết định; cảnh chỉ đo lại rồi thu ảnh về đúng chỗ đó.
     frame(width, height) {
@@ -42,7 +33,7 @@ export function LensStage({ head, intro, about, photoAlt }: Props) {
       return [(box.left - base.left) / width, (box.top - base.top) / height, box.width / width, box.height / height];
     },
   }), []);
-  const root = useStage<Data>({
+  const root = useStage<CameraData>({
     make,
     data,
     onFrame: ({ p }: Frame) => {
@@ -57,7 +48,7 @@ export function LensStage({ head, intro, about, photoAlt }: Props) {
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
           <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/lens/mo-doc.webp" />
+            <source media="(max-aspect-ratio: 4/5)" srcSet="/fx/camera/v1/mo-doc.webp" />
             <img className="stage-still" src="/fx/camera/v1/mo.webp" alt="" fetchPriority="high" />
           </picture>
         </div>
@@ -66,7 +57,7 @@ export function LensStage({ head, intro, about, photoAlt }: Props) {
         <div className="lens-about" data-cue="0.945 2 0.045">
           <div className="lens-text">{about}</div>
           {/* eslint-disable-next-line @next/next/no-img-element -- cùng một tệp với tấm ảnh trong cảnh nên không tải hai lần */}
-          <img className="lens-photo" src="/fx/lens/doi.webp" alt={photoAlt} width={1672} height={941} loading="lazy" />
+          <img className="lens-photo" src="/fx/camera/v1/doi.webp" alt={photoAlt} width={1672} height={941} loading="lazy" />
         </div>
       </div>
     </section>
