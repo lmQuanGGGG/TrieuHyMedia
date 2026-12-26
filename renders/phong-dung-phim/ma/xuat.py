@@ -199,8 +199,7 @@ def views(ra):
             xong = all(os.path.exists(p) for p in co)
             eye, look, fov = DM.goc_may(bo, i)
             e = dict(name=ten, set=bo, ready=xong, fovX=fov, size=list(Image.open(co[0]).size) if xong else CO[bo], eye=list(eye), look=list(look))
-            if bo != 'fill':
-                e['p'] = DM.MOC[bo][i][0]
+            e['p'] = None if bo == 'fill' else DM.MOC[bo][i][0]           # hình bù không nằm trên đường máy
             e['layers'] = L
             V.append(e)
     dong = ',\n'.join('  ' + json.dumps(v, ensure_ascii=False) for v in V)

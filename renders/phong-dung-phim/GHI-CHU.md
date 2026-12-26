@@ -15,7 +15,7 @@ Cảnh cho trang khoá học làm phim: phòng dựng phim ban đêm, một màn
 | `preview/` | năm góc cỡ nhỏ, đã cộng hai lớp với phim xám 0,35 |
 | `ma/` | mã dựng cảnh, vật liệu, dựng hình, xuất khối |
 
-`views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`). Hình được đẩy theo từng đợt, bản nét đè cùng tên.
+`views.json` ghi hình nào đã có (`ready`) và cỡ hiện tại (`size`). Hình được đẩy theo từng đợt, bản nét đè cùng tên. `p` là tiến độ cuộn của mốc; hình bù không nằm trên đường máy nên `p` là `null`.
 
 ## Cộng hai lớp và phim trên màn hình
 
