@@ -37,7 +37,7 @@ cd renders/may-quay/nguon && sh dung_het.sh
 
 ## Quyết định đã tự chọn
 
-- **Lỗ khẩu độ thủng thật ngay trong lượt chính** (tấm khoét sau lá khẩu + kính trong suốt), nên mép lỗ, độ mờ và khúc xạ của alpha khớp tuyệt đối với hình; không cần lượt mặt nạ riêng.
+- **Lỗ khẩu độ thủng thật ngay trong lượt chính** (tấm khoét sau lá khẩu + kính trong suốt), nên mép lỗ, độ mờ và khúc xạ của alpha khớp tuyệt đối với hình; không cần lượt mặt nạ riêng. Alpha sau đó được làm sạch ở bước ghép: trong lỗ đúng 0, ngoài lỗ đúng 255, chỉ dải mép giữ chuyển tiếp mượt.
 - Từ khung dừng trở đi máy ngắm đồng trục với ống kính, chỉ tiến chậm (không lắc ngang) để lỗ luôn ở đúng tâm.
 - **Bản dọc**: vòng trước ở khung dừng rộng 82% bề ngang (46% bề cao); lấy 62% bề cao như bản ngang thì vòng tràn ra ngoài khung hẹp. Lỗ khép ở cuối đoạn đẩy vào là 7% bề cao (12,4% bề ngang) để lỗ trông to bằng bản ngang.
 - **Nắng tách ba lớp** (đồ vật, mặt bàn, ánh loáng mặt bàn): nhìn ngược nắng ở đoạn vòng ra mà mặt bàn không cháy trắng.

@@ -56,8 +56,9 @@ def bo_khung(ten, W, H, N, moc, tran_mb, vung):
         else:
             lo = K["khung"][k]["lo"]; cx, cy, r = lo["x"] / 100 * W, lo["y"] / 100 * H, lo["r_ngang"] / 100 * W
             q = np.hypot(xx + 0.5 - cx, yy + 0.5 - cy)
-            if a[q < max(r * 0.80, 2.0)].max() > 0:
-                thung.append((k, float(a[q < max(r * 0.80, 2.0)].max())))
+            t = a[q < max(r - max(r * 0.2, 4.5), 2.0)]                       # chừa 4,5 px mép vì lúc dừng lỗ hơi nhoè do lấy nét ở vòng trước
+            if t.max() > 0:
+                thung.append((k, float(t.max())))
             n = q > r * 1.22 + 6
             if n.any() and a[n].min() < 255:
                 ngoai.append((k, float(a[n].min())))
