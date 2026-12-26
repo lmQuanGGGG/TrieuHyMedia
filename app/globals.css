@@ -70,7 +70,7 @@ main { display: block; overflow-x: clip; }
 :lang(zh) :is(.display, .title, .subtitle, .label-big) { word-break: auto-phrase; }
 
 /* ---- khung */
-.wrap { width: min(100% - 2 * var(--gut), 1480px); margin-inline: auto; }
+.wrap { width: min(100% - 2 * var(--gut), 1800px); margin-inline: auto; }
 .dark { color: var(--paper); background: var(--deep); --ink-2: rgb(244 244 239 / 0.72); --line: rgb(244 244 239 / 0.2); }
 
 /* ---- nút */

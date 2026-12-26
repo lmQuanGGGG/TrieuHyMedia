@@ -23,13 +23,32 @@ export type Shot = {
   exposure?: readonly number[];
 };
 /** Tệp `canh.json`, gói từ scene.json và views.json của phần dựng Blender. */
-export type Sheet = { meshes: readonly MeshInfo[]; nodes: readonly Node[]; shots: readonly Shot[] };
+export type Sheet = {
+  meshes: readonly MeshInfo[];
+  nodes: readonly Node[];
+  shots: readonly Shot[];
+  /** Đường máy của từng bộ hình, và những tệp nên dùng khi máy đi trong từng đoạn; chỉ cảnh có đèn bật tắt mới cần. */
+  path?: Readonly<Record<string, readonly { p: number; eye: Vec3; look: Vec3 }[]>>;
+  segments?: Readonly<Record<string, readonly { p: readonly [number, number]; use: readonly string[] }[]>>;
+};
+
+/** Gọi đích danh một tấm hình cho lúc này, thay vì lấy mấy tấm gần nhất. */
+export type Call = {
+  /** Tên tệp không đuôi. */
+  name: string;
+  /** Cường độ của tấm này khi cộng vào màu. */
+  gain: number;
+  /** Phần của nó trong phép chia trung bình; 0 là lớp ánh sáng cộng thêm lên một tấm khác chụp cùng chỗ. */
+  weight: number;
+};
 
 export type Look = {
   matrix: Mat4;
   eye: Vec3;
   /** Dời hẳn một món đi chỗ khác (ma trận), hoặc giấu nó (`null`); màu vẫn lấy theo chỗ cũ. */
   move?: (node: Node, index: number) => Mat4 | null | undefined;
+  /** Danh sách hình phải dùng, xếp theo thứ tự quan trọng; bỏ trống thì lấy những hình chụp gần đây nhất. */
+  calls?: readonly Call[];
   /** Đặt các biến riêng của cảnh. */
   set?: (program: Program) => void;
 };
@@ -51,6 +70,8 @@ type Options = {
   start: Vec3;
   /** GLSL riêng của cảnh, phải có `vec3 finish(vec3 c[LAYERS], vec3 at, vec3 normal, int kind)`. */
   own: string;
+  /** GLSL đổi màu của từng tấm (`c`) trước khi trộn, ví dụ giải về ánh sáng thật để cộng đèn cho đúng. */
+  each?: string;
   /** Thứ tự các loại vật, để shader nhận `kind` là vị trí trong danh sách này. */
   kinds?: readonly string[];
 };
@@ -72,7 +93,7 @@ const BLANK = `#version 300 es
 precision mediump float;
 void main() {}`;
 
-const fragment = (main: number, fill: number, layers: number, own: string) => `#version 300 es
+const fragment = (main: number, fill: number, layers: number, own: string, each: string) => `#version 300 es
 precision highp float;
 precision highp int;
 precision highp sampler2DArray;
@@ -80,7 +101,7 @@ precision highp sampler2DArray;
 in vec3 vAt;
 uniform sampler2DArray uPhoto, uDeep, uSpare, uSpareDeep;
 uniform mat4 uShot[${main}], uFill[${fill}];
-uniform float uShare[${main}], uHelp[${fill}];
+uniform float uShare[${main}], uGain[${main}], uPart[${main}], uHelp[${fill}];
 uniform vec2 uGrain, uFillGrain;
 uniform vec3 uEye;
 uniform int uKind;
@@ -104,6 +125,8 @@ vec2 see(sampler2DArray deep, float layer, vec2 uv, float far1, vec2 dot1) {
 
 ${own}
 
+vec3 each(vec3 c) { return ${each}; }
+
 void main() {
   vec3 normal = normalize(cross(dFdx(vAt), dFdy(vAt))), sum[LAYERS];
   for (int l = 0; l < LAYERS; l++) sum[l] = vec3(0.0);
@@ -119,8 +142,8 @@ void main() {
       // Thấy nhưng sát mép vật khác thì chỉ được nói nhỏ, để viền vật phía trước không in lên tường phía sau.
       float w = uShare[k] * inside * s.x * (s.y + 0.0004);
       if (w > 0.0) {
-        for (int l = 0; l < LAYERS; l++) sum[l] += textureGrad(uPhoto, vec3(uv, float(k * LAYERS + l)), dx, dy).rgb * w;
-        weight += w;
+        for (int l = 0; l < LAYERS; l++) sum[l] += each(textureGrad(uPhoto, vec3(uv, float(k * LAYERS + l)), dx, dy).rgb) * (w * uGain[k]);
+        weight += w * uPart[k];
       }
     }
   }
@@ -135,7 +158,7 @@ void main() {
         vec2 s = see(uSpareDeep, float(k), uv, c.w, uFillGrain);
         float w = uHelp[k] * inside * s.x * (s.y + 0.02) * 0.002;
         if (w > 0.0) {
-          for (int l = 0; l < LAYERS; l++) sum[l] += textureLod(uSpare, vec3(uv, float(k * LAYERS + l)), 0.0).rgb * w;
+          for (int l = 0; l < LAYERS; l++) sum[l] += each(textureLod(uSpare, vec3(uv, float(k * LAYERS + l)), 0.0).rgb) * w;
           weight += w;
         }
       }
@@ -148,8 +171,8 @@ void main() {
       if (uShare[k] > 0.0 && c.w > 0.05) {
         vec2 uv = c.xy / c.w * 0.5 + 0.5, held = clamp(uv, 0.03, 0.97);
         float w = uShare[k] / (1.0 + 40.0 * dot(uv - held, uv - held));
-        for (int l = 0; l < LAYERS; l++) sum[l] += textureLod(uPhoto, vec3(held.x, 1.0 - held.y, float(k * LAYERS + l)), 5.0).rgb * w;
-        weight += w;
+        for (int l = 0; l < LAYERS; l++) sum[l] += each(textureLod(uPhoto, vec3(held.x, 1.0 - held.y, float(k * LAYERS + l)), 5.0).rgb) * (w * uGain[k]);
+        weight += w * uPart[k];
       }
     }
   }
@@ -183,12 +206,12 @@ const IDENTITY = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 
 
 export type Views = Awaited<ReturnType<typeof views>>;
 
-export async function views(gl: WebGL2RenderingContext, { folder, pictures = "views", size, fillSize = size, set, layers = 1, main = 4, fill = 3, start, own, kinds = ["static", "tv", "glass", "sky"] }: Options) {
+export async function views(gl: WebGL2RenderingContext, { folder, pictures = "views", size, fillSize = size, set, layers = 1, main = 4, fill = 3, start, own, each = "c", kinds = ["static", "tv", "glass", "sky"] }: Options) {
   const [sheet, raw] = await Promise.all([
     fetch(`${folder}/canh.json`).then((answer) => answer.json() as Promise<Sheet>),
     fetch(`${folder}/mesh.bin`).then((answer) => answer.arrayBuffer()),
   ]);
-  const program = build(gl, VERTEX, fragment(main, fill, layers, own)), depth = build(gl, VERTEX, BLANK);
+  const program = build(gl, VERTEX, fragment(main, fill, layers, own, each)), depth = build(gl, VERTEX, BLANK);
 
   // ---- khối
   const store = gl.createBuffer(), corners = gl.createBuffer();
@@ -260,7 +283,7 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     return { photo, deep, wide, tall, deepWide, deepTall, slots: Array.from({ length: count }, () => ({ shot: -1, ready: false })), cameras: new Float32Array(16 * count) };
   };
   const inSet = (name: string) => sheet.shots.map((shot, index) => ({ shot, index })).filter(({ shot }) => shot.set === name);
-  const spare = inSet("fill");
+  const spare = inSet("fill"), named = new Map(sheet.shots.map((shot, index) => [shot.file[0], index]));
   let gone = false, chosen = inSet(set), rack = store2(main, size, chosen[0].shot.aspect);
   const extra = store2(fill, spare.length ? fillSize : 4, spare[0]?.shot.aspect ?? 1);
 
@@ -322,12 +345,14 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     const off = minus(shot.look, eye);
     return Math.hypot(...off) * 0.4 + Math.hypot(...minus(shot.eye, eye)) * 0.6;
   };
-  const arrange = (to: Rack, from: readonly { shot: Shot; index: number }[], eye: Vec3, far: (shot: Shot, eye: Vec3) => number, now = false) => {
-    const near = from.map(({ shot, index }) => ({ index, d: far(shot, eye) })).sort((a, b) => a.d - b.d).slice(0, to.slots.length);
-    const jobs: Promise<void>[] = [];
-    for (const { index } of near) {
+  const arrange = (to: Rack, from: readonly { shot: Shot; index: number }[], eye: Vec3, far: (shot: Shot, eye: Vec3) => number, now = false) =>
+    seat(to, from.map(({ shot, index }) => ({ index, d: far(shot, eye) })).sort((a, b) => a.d - b.d).map(({ index }) => index), now);
+  /** Cho những tấm trong danh sách vào ô, tấm nào đang ngồi sẵn thì thôi; ô thừa giữ tấm cũ. */
+  const seat = (to: Rack, list: readonly number[], now = false) => {
+    const wanted = list.slice(0, to.slots.length), jobs: Promise<void>[] = [];
+    for (const index of wanted) {
       if (to.slots.some((slot) => slot.shot === index)) continue;
-      const free = to.slots.findIndex((slot) => slot.shot < 0 || !near.some((one) => one.index === slot.shot));
+      const free = to.slots.findIndex((slot) => slot.shot < 0 || !wanted.includes(slot.shot));
       if (free >= 0) jobs.push(load(to, free, index, now));
     }
     return Promise.all(jobs);
@@ -336,18 +361,18 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
 
   /** Đang ở đúng cỡ hình của bộ nào; đổi khung ngang sang dọc thì gọi `use`. */
   let current = set;
-  const share = new Float32Array(main), help = new Float32Array(fill);
+  const share = new Float32Array(main), gain = new Float32Array(main).fill(1), part = new Float32Array(main).fill(1), help = new Float32Array(fill);
   return {
     sheet,
     program,
-    /** Đổi sang bộ hình khác (khung dọc, khung ngang). */
-    use(name: string, eye: Vec3) {
+    /** Đổi sang bộ hình khác (khung dọc, khung ngang), `wide` là bề ngang tệp của bộ đó. */
+    use(name: string, eye: Vec3, wide = size) {
       if (name === current) return;
       current = name;
       chosen = inSet(name);
       gl.deleteTexture(rack.photo);
       gl.deleteTexture(rack.deep);
-      rack = store2(main, size, chosen[0].shot.aspect);
+      rack = store2(main, wide, chosen[0].shot.aspect);
       void arrange(rack, chosen, eye, away, true);
     },
     /** Tải sẵn mọi hình về máy, lần lượt, để cuộn nhanh không phải chờ. */
@@ -359,13 +384,22 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
     },
     /** Còn hình đang chờ đưa lên card không; còn thì cảnh phải vẽ tiếp. */
     get busy() { return waiting.length > 0 || rack.slots.some((slot) => slot.shot >= 0 && !slot.ready); },
-    draw({ matrix, eye, move, set: more }: Look) {
-      void arrange(rack, chosen, eye, away);
+    draw({ matrix, eye, move, calls, set: more }: Look) {
+      if (calls) void seat(rack, calls.flatMap(({ name }) => named.get(name) ?? []));
+      else void arrange(rack, chosen, eye, away);
       void arrange(extra, spare, eye, aside);
       waiting.shift()?.();
       let least = Infinity;
-      rack.slots.forEach(({ shot, ready }) => { if (ready) least = Math.min(least, away(sheet.shots[shot], eye)); });
-      rack.slots.forEach(({ shot, ready }, k) => { share[k] = ready ? ((least + 0.02) / (away(sheet.shots[shot], eye) + 0.02)) ** 3 : 0; });
+      const called = rack.slots.map(({ shot, ready }) => ready && (!calls || calls.some(({ name }) => named.get(name) === shot)));
+      rack.slots.forEach(({ shot }, k) => { if (called[k]) least = Math.min(least, away(sheet.shots[shot], eye)); });
+      rack.slots.forEach(({ shot }, k) => {
+        const call = calls?.find(({ name }) => named.get(name) === shot);
+        share[k] = called[k] ? ((least + 0.02) / (away(sheet.shots[shot], eye) + 0.02)) ** 3 : 0;
+        gain[k] = call?.gain ?? 1;
+        part[k] = call?.weight ?? 1;
+        // Lớp đèn đang tắt thì khỏi đọc hình.
+        if (!gain[k] && !part[k]) share[k] = 0;
+      });
       extra.slots.forEach(({ ready }, k) => { help[k] = ready ? 1 : 0; });
 
       gl.enable(gl.DEPTH_TEST);
@@ -388,6 +422,8 @@ export async function views(gl: WebGL2RenderingContext, { folder, pictures = "vi
       gl.uniformMatrix4fv(program.at("uShot"), false, rack.cameras);
       gl.uniformMatrix4fv(program.at("uFill"), false, extra.cameras);
       gl.uniform1fv(program.at("uShare"), share);
+      gl.uniform1fv(program.at("uGain"), gain);
+      gl.uniform1fv(program.at("uPart"), part);
       gl.uniform1fv(program.at("uHelp"), help);
       gl.uniform2f(program.at("uGrain"), 1 / rack.deepWide, 1 / rack.deepTall);
       gl.uniform2f(program.at("uFillGrain"), 1 / extra.deepWide, 1 / extra.deepTall);
