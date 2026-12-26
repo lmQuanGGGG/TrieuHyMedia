@@ -3,7 +3,7 @@ Cau hinh nuong: A = dong mai (ngoai that, san, mai), B = bo mai va tang tren (qu
 import numpy as np, math
 from luoi import *
 T3=3.3            # san tang tren
-G1=1.76           # mot lan lap gach the
+G1=2.0            # mot lan lap gach the (hang gach 8,3 cm nhu do tren anh van phong)
 # ------------------------------------------------ mat phang theo huong, uv bam theo toa do that de hang gach lien nhau
 def _t(goc,u,v,w,h,m,uv,o,lo,do,xo): return tam(goc,u,v,w,h,m,uv=uv,lo=lo,do=do,lech=o,xoay_uv=xo)
 def _uv(uv): return uv if isinstance(uv,tuple) else (uv,uv)
@@ -24,7 +24,7 @@ def tz(Z,x0,x1,y0,y1,p,m,uv=1.,lo=(),do=1.,le=(0,0),goc45=False):
     if goc45: c=math.sqrt(.5); q.U=np.stack([(q.U[:,0]-q.U[:,1])*c,(q.U[:,0]+q.U[:,1])*c],1)
     return q
 def quay_mieng(q,M):
-    A=M[:3,:3]; q.V=q.V@A.T+M[:3,3]; q.N=q.N@A.T; return q
+    A=M[:3,:3]; q.V=q.V@A.T+M[:3,3]; q.N=q.N@A.T; q.T=sua_chieu(q.V,q.N,q.T); return q
 def song_dung(x0,x1,buoc,sau,ty_le,phang=True):
     """Ho so song dung (canh vuong bo nhe): tra ve diem (doc, nho ra) va phap tuyen (doc, ra)."""
     n=max(1,int(round((x1-x0)/buoc))); b=(x1-x0)/n; P=[];N=[]
@@ -83,7 +83,7 @@ def san_ngoai(C):
     v.append(hop(4.60,4.72,-7.5,-.62,-.05,-.024,'thep-den',r=.003,chia=.8,bo='-z'))
     C.them('vien-san',v)
 # ------------------------------------------------ quan
-XQ,YQ0,YQ1=-9.,-1.5,4.72
+XQ,YQ0,YQ1=-9.,-1.5,4.72; VOM=.33      # VOM: truc dinh vom cam, noi tam song xam bat dau
 def kinh_o(x0,x1,z0,z1,Y,p=None): return Phan([(x0,Y,z0),(x1,Y,z0),(x1,Y,z1),(x0,Y,z1)],[(0,-1,0)]*4,None,[(0,1,2),(0,2,3)],'kinh')
 def kinh_x(X,y0,y1,z0,z1): return Phan([(X,y0,z0),(X,y1,z0),(X,y1,z1),(X,y0,z1)],[(-1,0,0)]*4,None,[(0,2,1),(0,3,2)],'kinh')
 def vo_quan(C):
@@ -96,8 +96,8 @@ def vo_quan(C):
     C.them('tuong-quan',L,'mat',ch='B')
     # tam song: xanh dem canh cua so, xam trong vom va canh vom
     A=[dat_song(tam_song(.55,1.46,.05,.011,'song-dem',3.2,0,uv=1.),'-x',1.0)]                                     # Y -1.46..-.55
-    A.append(dat_song(tam_song(-.19,1.0,.045,.012,'song-xam',3.2,0,uv=1.,tron=True),'-y',YQ1))
-    A.append(dat_song(tam_song(-1.50,-.41,.045,.010,'song-xam',2.52-1.18,1.18,uv=1.,tron=True),'-y',YQ1-.002))
+    A.append(dat_song(tam_song(VOM,1.0,.045,.012,'song-xam',3.2,0,uv=1.,tron=True),'-y',YQ1))
+    q=tam_song(-1.16,VOM,.045,.010,'song-xam',2.72-1.18,1.18,uv=1.,tron=True); tren=1.58+1.22*np.sqrt(np.clip(1-((VOM-q.V[:,0])/1.575)**2,0,1)); q.V[:,2]=1.18+(q.V[:,2]-1.18)/(2.72-1.18)*(tren-1.18); A.append(dat_song(q,'-y',YQ1-.002))      # mep tren cong theo long vom, nam sau dai cam
     C.them('tam-song',A,'mat',ch='B')
     # dai ton song xanh phia tren kinh (mat trong)
     s=tam_song(2.68,3.18,.0625,.022,'ton-xanh',4.35,0,uv=1.,tron=True); M=np.eye(4); M[:3,:3]=np.array([[0,0,-1.],[0,-1.,0],[1.,0,0]]); s=quay_mieng(s,M@np.eye(4)); s.V[:,0]+=.30; s.V[:,1]+=YQ0+.06; C.them('ton-xanh',[s],'mat',ch='B')
@@ -147,16 +147,16 @@ def mai_cafe(C):
     C.them('mai-cafe',L,roi='mai-cafe')
 def cuc_nong(x,y,z):
     """Cuc nong may lanh: hop thep, luoi quat."""
-    L=[hop(x-.42,x+.42,y-.15,y+.15,z+.10,z+.68,'xam-nhat',r=.012,chia=.8)]+[hop(x+s*.30-.03,x+s*.30+.03,y-.19,y+.19,z,z+.10,'thep-den',r=.003,chia=.8,bo='-z') for s in(-1,1)]
-    L.append(xoay([(0,0),(.20,0),(.23,.006),(.235,.022),(0,.022)],18,'xam-dam',vat=.002).bien(dich(x-.10,y-.15,z+.39)@quay('x',90)))
-    for r in(.09,.16): L.append(ong([(x-.10+r*math.cos(t),y-.176,z+.39+r*math.sin(t)) for t in np.linspace(0,2*math.pi,14,endpoint=False)],.004,'xam-nhat',n=3,kin=True))
+    L=[hop(x-.42,x+.42,y-.15,y+.15,z+.10,z+.68,'xam-nhat',r=.012,chia=.85,bo='-z')]+[hop(x+s*.30-.03,x+s*.30+.03,y-.19,y+.19,z,z+.10,'thep-den',r=.003,chia=.8,bo='-z') for s in(-1,1)]
+    L.append(xoay([(.235,0),(.23,.018),(.20,.022),(0,.022)],16,'xam-dam',goc=95).bien(dich(x-.10,y-.15,z+.39)@quay('x',90)))
+    for r in(.12,): L.append(ong([(x-.10+r*math.cos(t),y-.176,z+.39+r*math.sin(t)) for t in np.linspace(0,2*math.pi,12,endpoint=False)],.005,'xam-nhat',n=3,kin=True))
     return L
 # ------------------------------------------------ hanh lang + van phong
 YV0,YV1=-.5,7.3
 CUA=(5.24,7.93,0,2.70); CONG=(2.50,3.42,0,2.14)
 def vo_van_phong(C):
     C.them('san-hanh-lang',[tz(0,1.25,3.4,YV0,YV1,1,'san-mai',2.6)],'mat',ch='B')
-    C.them('san-van-phong',[tz(0,3.4,9.,YV0,YV1,1,'san-xuong-ca',2.3,goc45=True)],'mat',ch='B')
+    C.them('san-van-phong',[tz(0,3.4,9.,YV0,YV1,1,'san-xuong-ca',3.0,goc45=True)],'mat',ch='B')
     L=[tx(9.,YV0,YV1,0,3.2,-1,'gach',G1),ty(YV0,3.4,9.,0,3.2,1,'gach',G1,lo=[(5.24,7.93,0,2.70),(3.4,3.42,0,2.14)]),ty(YV1,3.4,9.,0,3.2,-1,'be-tong',2.6)]
     L+=[tx(1.25,YV0,2.0,0,2.38,1,'vua-trang',2.2,lo=[(-.42,.36,0,2.10)]),tx(1.25,YV0,2.0,2.38,3.2,1,'gach',G1),tx(1.25,2.0,YV1,0,3.2,1,'gach',G1)]
     L+=[ty(YV0,1.75,3.4,0,3.2,1,'vua-trang',2.2,lo=[(2.50,3.4,0,2.14)]),ty(YV0+.06,1.25,1.75,0,3.2,1,'gach',G1),tx(1.75,YV0,YV0+.06,0,3.2,1,'gach',G1),ty(YV1,1.25,3.4,0,3.2,-1,'vua-trang',2.2)]

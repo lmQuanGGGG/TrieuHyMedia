@@ -23,7 +23,44 @@ class Canh:
     def them(s,ten,ds,khoi='dinh',loai='thuong',roi='',ch='A',khongbong=False):
         """Them mot mon. ch: cau hinh canh luc nuong (xem s.ch)."""
         if khoi=='mat': L=[]; [L.append(q) if isinstance(q,Mieng) else L.extend(q) for q in (ds if isinstance(ds,(list,tuple)) else [ds])]; s.mon.append(dict(ten=ten,khoi=khoi,loai=loai,roi=roi,ch=ch,mieng=L))
-        else: s.mon.append(dict(ten=ten,khoi=khoi,loai=loai,roi=roi,ch=ch,phan=gop(ds),khongbong=khongbong))
+        else:
+            # la co lo va kinh phai nam o mon rieng de trinh duyet ve dung cach
+            nh={'thuong':[],'la':[],'kinh':[]}; k=dict(khoi=khoi,roi=roi,ch=ch,khongbong=khongbong)
+            for p in gop(ds): v=s.vl.get(p.m,{}); nh['thuong' if loai=='man' else 'la' if v.get('la') else 'kinh' if v.get('mo') is not None else 'thuong'].append(p)
+            co_=[q for q in nh if nh[q]]
+            for q in co_: s.mon.append(dict(ten=ten if q==co_[0] else ten+'-'+q,loai=loai if loai=='man' else q,phan=nh[q],**k))
+    def cat_khuat(s,gan=.075,tia=24,thoat=2,bao=True):
+        """Bo cac tam giac ap sat vat khac: tai bon diem thu, gan het tia phia mat truoc deu cham vat trong `gan` met
+        (cho phep `thoat` tia lot ra). Chi xet vat chan cung cum roi, vi cum khac se duoc nhac di."""
+        from mathutils.bvhtree import BVHTree
+        r=np.random.default_rng(2); D=r.normal(size=(tia,3)); D/=np.linalg.norm(D,axis=1,keepdims=True); tr=sau=0
+        for roi in sorted({m['roi'] for m in s.mon}):
+            Vs=[];Ts=[];o=0
+            for m in s.mon:
+                if m['roi']!=roi or m['loai']!='thuong': continue
+                for p in (m['phan'] if m['khoi']=='dinh' else m['mieng']): Vs.append(p.V);Ts.append(p.T+o);o+=len(p.V)
+            if not Vs: continue
+            b=BVHTree.FromPolygons(np.concatenate(Vs).tolist(),np.concatenate(Ts).tolist(),all_triangles=True)
+            for m in s.mon:
+                if m['roi']!=roi or m['loai']!='thuong' or m['khoi']!='dinh': continue
+                for p in m['phan']:
+                    A,B,C=p.V[p.T[:,0]],p.V[p.T[:,1]],p.V[p.T[:,2]]; g=np.cross(B-A,C-A); l=np.linalg.norm(g,axis=1); n=g/np.maximum(l,1e-12)[:,None]; c=(A+B+C)/3; giu=np.ones(len(p.T),bool); tr+=len(p.V)
+                    for i in range(len(p.T)):
+                        ho=False; H=D+n[i]*1.02; H/=np.linalg.norm(H,axis=1,keepdims=True)
+                        for q in (c[i],c[i]+(A[i]-c[i])*.85,c[i]+(B[i]-c[i])*.85,c[i]+(C[i]-c[i])*.85):
+                            q=q+n[i]*2e-4; k=0
+                            for h in H:
+                                if b.ray_cast(q,h,gan)[0] is None:
+                                    k+=1
+                                    if k>thoat: break
+                            if k>thoat: ho=True;break
+                        giu[i]=ho
+                    if not giu.all():
+                        p.T=p.T[giu]; u,ng=np.unique(p.T,return_inverse=True); p.V,p.N,p.U=p.V[u],p.N[u],p.U[u]; p.T=ng.reshape(-1,3)
+                    sau+=len(p.V)
+                m['phan']=[p for p in m['phan'] if len(p.T)]
+        s.mon=[m for m in s.mon if m['khoi']=='mat' or m['phan']]
+        if bao: print('CAT KHUAT dinh %d -> %d'%(tr,sau),flush=True)
     def nhom(s,ten,*den): s.den.setdefault(ten,[]).extend(den)
 
     # ------------------------------------------------ lap canh Blender
@@ -264,20 +301,21 @@ class Canh:
                 m['den']=np.maximum(X,0).reshape(un,len(nhoms),3)[kk]
     # ------------------------------------------------ ghep ban do + khu hat
     def _bando(s,nhoms,khu=True):
+        """Ghep moi manh vao mot ban do, khu hat, lap muot phan khong dung (lo cua, khe giua cac manh) de anh nen gon."""
         from pyoidn import Device,Filter,OIDN_FILTER_TYPE_RT_LIGHTMAP
         import pyoidn
-        L=[((m['ch'],m['roi']),q) for m in s.mon if m['khoi']=='mat' for q in m['mieng']]; ra=[]
-        phu=np.zeros((s.co,s.co),bool)
-        for c,q in L: x,y,w,h=q.hop; phu[y:y+h,x:x+w]=True
+        L=[((m['ch'],m['roi']),q) for m in s.mon if m['khoi']=='mat' for q in m['mieng']]; ra=[]; O=[q.hop for _,q in L]; doc=lambda c,t:np.load(s._tep(c,t),mmap_mode='r')
         s.phu=np.zeros((s.co,s.co),bool)
+        for t in nhoms:         # diem nao co anh sang o it nhat mot nhom la diem thuoc be mat
+            for c in {c for c,_ in L}:
+                R=doc(c,t)
+                for c2,q in L:
+                    if c2==c: x,y,w,h=q.hop; s.phu[y:y+h,x:x+w]|=np.asarray(R[y:y+h,x:x+w]).sum(2)>0
+        vien=chua_vien(s.phu[...,None].astype(np.float32),O,4)[...,0]>0
         for t in nhoms:
-            raw={c:np.load(s._tep(c,t)).astype(np.float32) for c in {c for c,_ in L}}; B=np.zeros((s.co,s.co,3),np.float32)
-            for c,q in L:
-                x,y,w,h=q.hop; K=raw[c][y:y+h,x:x+w].copy(); co_=K.sum(2)>0; full=co_.mean()
-                s.phu[y:y+h,x:x+w]|=co_
-                if full<.999 and full>0: K=lap_lo(K,co_)
-                B[y:y+h,x:x+w]=K
-            B=chua_vien(B,[q.hop for _,q in L],4)
+            raw={c:doc(c,t) for c in {c for c,_ in L}}; B=np.zeros((s.co,s.co,3),np.float32)
+            for c,q in L: x,y,w,h=q.hop; B[y:y+h,x:x+w]=raw[c][y:y+h,x:x+w]
+            B=lap_muot(B,s.phu)
             if khu:
                 dv=Device(); dv.commit(); kq=np.zeros_like(B); ci=np.ascontiguousarray(B); f=Filter(dv,OIDN_FILTER_TYPE_RT_LIGHTMAP)
                 f.set_image('color',ci,pyoidn.OIDN_FORMAT_FLOAT3); f.set_image('output',kq,pyoidn.OIDN_FORMAT_FLOAT3); f.commit(); f.execute(); dv.wait(); e=dv.get_error()
@@ -287,7 +325,7 @@ class Canh:
                 if not mp: continue
                 A=np.linalg.lstsq(np.c_[q.den,np.ones(len(q.den))],q.V[:,:2],rcond=None)[0]; x,y,w,h=q.hop; gx,gy=np.meshgrid(np.arange(x,x+w)+.5,np.arange(y,y+h)+.5); W=np.stack([gx,gy,np.ones_like(gx)],-1)@A
                 d=np.clip(np.minimum(mp[0]-np.abs(W[...,0]),mp[1]-np.abs(W[...,1]))/mp[2],0,1); f_=(1-d*d*(3-2*d))[...,None]; B[y:y+h,x:x+w]=B[y:y+h,x:x+w]*(1-f_)+np.array(s.nen.get(t,(0,0,0)),np.float32)*f_
-            B=chua_vien(B,[q.hop for _,q in L],4); ra.append(B)
+            B=lap_muot(B,s.phu); B=chua_vien(B,O,4); ra.append(lap_muot(B,vien))
         return ra
     # ------------------------------------------------ xuat
     def xuat(s,nhoms=None,khu=True,nen_=None,them=None):
@@ -310,7 +348,7 @@ class Canh:
         thu={'thuong':0,'man':1,'la':2,'kinh':3}; js_mon=[]; kho={}
         for kh in('mat','dinh'):
             Va=[];Na=[];Ua=[];Da=[];Ia=[];nv=0;ni=0
-            for m in sorted([m for m in s.mon if m['khoi']==kh],key=lambda m:thu[m['loai']]):
+            for m in sorted([m for m in s.mon if m['khoi']==kh],key=lambda m:(thu[m['loai']],m['roi'])):
                 if kh=='mat':
                     L=m['mieng']; o=np.cumsum([0]+[len(q.V) for q in L]); V=np.concatenate([q.V for q in L]);N=np.concatenate([q.N for q in L]);U=np.concatenate([q.U for q in L]);D=np.round(np.concatenate([q.den for q in L])/s.co*65535).astype('<u2');T=np.concatenate([q.T+o[i] for i,q in enumerate(L)]); mi=np.concatenate([np.array([vi[t] for t in q.mv]) for q in L])
                 else:
@@ -353,6 +391,16 @@ class Canh:
         sc.camera=o; sc.cycles.samples=spp; sc.cycles.use_adaptive_sampling=True; sc.cycles.adaptive_threshold=.02; sc.cycles.use_denoising=True; sc.cycles.denoiser='OPENIMAGEDENOISE'; sc.render.resolution_x=w;sc.render.resolution_y=h;sc.render.resolution_percentage=100;sc.render.image_settings.file_format='PNG';sc.render.filepath=ra; sc.render.film_transparent=False
         bpy.ops.render.render(write_still=True); bpy.data.objects.remove(o)
 
+def lap_muot(B,dung):
+    """Lap cac diem khong dung bang trung binh nhieu tang (keo xuong roi day len): giu nguyen diem dung, phan con lai bien doi cham."""
+    n=B.shape[0]; T=[(np.where(dung[...,None],B,0).astype(np.float32),dung.astype(np.float32))]
+    while n>1:
+        C,W=T[-1]; n//=2; W2=W.reshape(n,2,n,2).sum((1,3)); C2=(C*(W[...,None] if len(T)==1 else 1)).reshape(n,2,n,2,3).sum((1,3)); q=np.maximum(W2,1e-9)
+        T.append((C2/q[...,None]*np.minimum(q,1)[...,None],np.minimum(W2,1)))      # nhan san voi trong so
+    X=T[-1][0]/max(float(T[-1][1][0,0]),1e-9)
+    for C,W in T[-2::-1]:
+        m=C.shape[0]; U=np.repeat(np.repeat(X,2,0),2,1); P=np.pad(U,((1,1),(1,1),(0,0)),'edge'); U=(P[:-2,1:-1]+P[2:,1:-1]+P[1:-1,:-2]+P[1:-1,2:]+4*U)/8; X=C+(1-W[...,None])*U
+    return np.where(dung[...,None],B,X).astype(np.float32)
 def lap_lo(K,co_):
     """Dien cac diem khong phu bang trung binh lan can (loang dan)."""
     K=K.copy();c=co_.copy()

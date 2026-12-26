@@ -41,7 +41,7 @@ def xuong_ca(seed=501,N=20,n=5):
     """Go xuong ca (truc theo canh anh; xoay 45 do khi dat len san). 1 lan lap = 20 o, thanh 1x5 o."""
     r=np.random.default_rng(seed); G=go('#b08d6b','#75583f',seed=seed+1,vong=6,doc=8,lo_=.5,net=.8); u=X*N;v=Y*N; i=np.floor(u).astype(int);j=np.floor(v).astype(int); k=(i-j)%(2*n); ng=k<n; i0=np.where(ng,(i-k)%N,i); j0=np.where(ng,j,(j-(2*n-1-k))%N); sx=np.where(ng,(k+u-i),(u-i)); sy=np.where(ng,v-j,(2*n-1-k)+v-j)     # toa do trong thanh
     doc=np.where(ng,sx,sy);nga=np.where(ng,sy,sx); a=r.uniform(0,1,(N,N,2)); s=a[j0,i0]*S; P=S/N; gx=(s[...,0]+nga*P)%S; gy=(s[...,1]+doc*P)%S; c=G[gy.astype(int)%S,gx.astype(int)%S]; to=np.array([1+.10*np.random.default_rng(q).normal() for q in range(N*N)]).reshape(N,N)[j0,i0]; am=np.random.default_rng(9).normal(0,1,(N,N))[j0,i0]
-    c=c*to[...,None]*np.stack([1+.015*am,np.ones_like(am),1-.03*am],2); d=np.minimum(np.minimum(nga,1-nga),np.minimum(doc,n-doc)); return pha(np.broadcast_to(lin('#4e3b2b'),c.shape),c,buoc(.012,.035,d))
+    c=c*to[...,None]*np.stack([1+.015*am,np.ones_like(am),1-.03*am],2); d=np.minimum(np.minimum(nga,1-nga),np.minimum(doc,n-doc)); return pha(np.broadcast_to(lin('#a08a6e'),c.shape),c,buoc(.010,.028,d))
 def be_tong(seed=601):
     v=1+.075*nhieu(seed,1.8,1,1,0,40)+.05*nhieu(seed+1,1.2,1.8,1,8,200)+.028*nhieu(seed+2,.3,1,1,120,500); l=buoc(2.35,3.2,nhieu(seed+3,.2,1,1,60,300)); v*=1-.22*l; vet=buoc(1.2,2.4,nhieu(seed+4,1.6,.35,1.8,4,90)); v*=1-.04*vet; g=np.repeat((np.clip(v,.3,1.4)*.60)[...,None],3,2); return g*np.array([1.01,1.,.985])
 def da_lat(seed=701,n=3,W=1.8):
@@ -83,13 +83,13 @@ def bang_la(seed=77):
             (px,py),g,s=V[k%len(V)]; ss=1 if (k//len(V)+k)%2 else -1; gg=g+ss*r.uniform(18,62); L=dai*r.uniform(.8,1.15); co_=math.cos(math.radians(gg));si=math.sin(math.radians(gg)); hx=(x1-px-5) if co_>0 else (px-x0-5); hy=(py-y0-5) if si>0 else (y1-py-5); L=min(L,hx/max(.12,abs(co_)),hy/max(.12,abs(si)))
             if L>dai*.45: la(px,py,gg,L,rong*L/dai,X1[r.integers(len(X1))],cong=r.uniform(-.3,.3),nhon=.8)
         la(cx,y0+78,90,72,rong*.8,X1[2])
-    nhanh('canh1',62,112,50,9); nhanh('canh2',120,72,30,11)
+    nhanh('canh1',62,112,50,9); nhanh('canh2',330,47,18.5,15)
     # la co: song la va la chet hai ben
     x0,y0,x1,y1=O['co']; cx=(x0+x1)/2; cuong([(cx,y1-3),(cx,y0+30)],4.5,(120,134,70))
-    for k in range(30):
-        t=k/29; py=y1-46-(y1-y0-90)*t; L=(118*math.sin(math.pi*(.18+.76*t))**.7+8)
-        for s in(-1,1): la(cx,py,90-s*(66-34*t),L,11.5,[(60,92,44),(76,110,52),(52,80,40)][r.integers(3)],cong=-s*.22,nhon=.6,gan=False)
-    la(cx,y0+44,90,40,10,(76,110,52),gan=False)
+    for k in range(17):
+        t=k/16; py=y1-64-(y1-y0-128)*t; L=112*math.sin(math.pi*(.24+.68*t))**.55+8
+        for s in(-1,1): la(cx,py,90-s*(66-34*t),L,10.5,[(42,72,36),(56,90,42),(68,104,50)][r.integers(3)],cong=-s*.5,nhon=.5,gan=False)
+    la(cx,y0+66,90,60,10,(68,104,50),gan=False)
     # la chuoi canh (thien dieu)
     x0,y0,x1,y1=O['chuoi']; cx=(x0+x1)/2; cuong([(cx,y1-3),(cx,y1-120)],7,(112,130,70)); la(cx,y1-112,90,390,166,(70,104,50),nhon=.82)
     for k in range(26):
@@ -204,7 +204,7 @@ def bang_bien():
     I,d,w,h=o('odien',(30,30,31)); [d.rounded_rectangle([(8+q*30)*K,20*K,(30+q*30)*K,64*K],radius=4*K,fill=(16,16,17),outline=(70,70,72),width=K) for q in range(3)]; dan('odien',I)
     return lin(np.asarray(im.resize((S,S),Image.LANCZOS)).astype(float)/255)
 if __name__=='__main__':
-    import sys; ra=sys.argv[1]; T={'gach':(gach,72),'qua-tram':(qua_tram,70),'go':(go_sang,72),'van-san':(van_san,72),'xuong-ca':(xuong_ca,72),'be-tong':(be_tong,66),'da-lat':(da_lat,70),'tham':(tham_soi,58),'dat':(dat,60),'vo-cay':(vo_cay,64),'vua':(vua,60)}
+    import sys; ra=sys.argv[1]; T={'gach':(gach,72),'qua-tram':(qua_tram,70),'go':(go_sang,72),'van-san':(van_san,72),'xuong-ca':(xuong_ca,72),'be-tong':(be_tong,66),'da-lat':(da_lat,70),'tham':(tham_soi,46),'dat':(dat,46),'vo-cay':(vo_cay,44),'vua':(vua,60),'vai':(lambda:__import__('be_mat').vai(n=150),32)}
     for t in(sys.argv[2:] or list(T)+['la','bien']):
         if t=='la': B,Q=bang_la(); luu(ra,'la',B,q=78,alpha=Q)
         elif t=='bien': luu(ra,'bien',bang_bien(),q=88)
