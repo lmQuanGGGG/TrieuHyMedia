@@ -21,18 +21,20 @@ const XET=k=>`void xet${k}(){ vec3 h=es[${k}]-w; float c=dot(P,h),xa=length(h); 
     if(abs(${(1/GAN).toFixed(6)}-texelFetch(sau,ivec3(e,${k}),0).r*${(1/GAN-1/XA).toFixed(6)}-z)<.0025*z*z+.0005*z){ d+=1.; l+=s; } }
   if(d<kh) return;                                                                                                        // bị vật khác che
   vec4 px=VPs[${k}]*vec4(wx,0.),py=VPs[${k}]*vec4(wy,0.); vec2 i=(px.xy-p.xy*px.w/p.w)/p.w*vec2(.5,-.5),j=(py.xy-p.xy*py.w/p.w)/p.w*vec2(.5,-.5),v=u+LUI*l/d/CO;
-  float m=gs[${k}]*(smoothstep(0.,.2,min(u.x,1.-u.x))+.001)*d*d/81.*clamp(c/xa*5.,.02,1.);                                  // gần thì nặng, nhạt dần sát hai mép hình
+  float m=he*gs[${k}]*(smoothstep(0.,.2,min(u.x,1.-u.x))+.001)*d*d/81.*clamp(c/xa*5.,.02,1.);                                  // gần thì nặng, nhạt dần sát hai mép hình
   t+=m*textureGrad(anh[${k}],vec2(v.x,1.-v.y),i,j).rgb; n+=m; }`;
 const FM=`#version 300 es
 precision highp float; precision highp sampler2D; precision highp sampler2DArray; in vec3 w; out vec4 o;
 uniform sampler2D anh[${N}]; uniform sampler2DArray sau; uniform mat4 VPs[${N}]; uniform vec3 es[${N}],rs[${N}],us[${N}],eye; uniform float gs[${N}],hong;
-const vec2 CO=vec2(${SW}.,${SH}.); const float LUI=1.5; vec3 P,wx,wy,t=vec3(0.); float n=0.,goc=.15,kh=3.;
+const vec2 CO=vec2(${SW}.,${SH}.); const float LUI=1.5; vec3 P,wx,wy,t=vec3(0.); float n=0.,goc=.15,kh=3.,he=1.;
 ${Array.from({length:N},(_,k)=>XET(k)).join('\n')}
 void moc(){ ${Array.from({length:ND},(_,k)=>`xet${k}();`).join(' ')} }
 void bu(){ if(w.z>.92){ ${Array.from({length:NB},(_,k)=>`xet${ND+k}();`).join(' ')} } else { ${Array.from({length:NT},(_,k)=>`xet${ND+NB+k}();`).join(' ')} } }
-vec4 chot(){ vec4 p=VPs[0]*vec4(w,1.); vec2 u=p.xy/p.w*.5+.5; if(min(u.x,u.y)>0.&&max(u.x,u.y)<1.) return texture(anh[0],vec2(u.x,1.-u.y)); p=VPs[1]*vec4(w,1.); u=p.xy/p.w*.5+.5; return texture(anh[1],vec2(u.x,1.-u.y)); }
+vec4 chot(){ int m=0; for(int k=1;k<${ND};k++) if(abs(es[k].x-w.x)<abs(es[m].x-w.x)) m=k;                                       // không hình nào thấy: lấy ở hình d đứng gần điểm này nhất
+  vec4 p=VPs[m]*vec4(w,1.); vec2 u=p.xy/p.w*.5+.5; u.y=1.-u.y; ${Array.from({length:ND},(_,k)=>`if(m==${k}) return texture(anh[${k}],u);`).join(' ')} return vec4(0.,0.,0.,1.); }
 void main(){ wx=dFdx(w); wy=dFdy(w); P=normalize(cross(wx,wy)); if(dot(P,eye-w)<0.) P=-P;                                   // pháp tuyến phía máy đang nhìn
-  moc(); if(n==0.) bu(); if(n==0.){ goc=.01; kh=1.; moc(); if(n==0.) bu(); }                                                      // chỗ còn trống mới nhận góc rất xiên, khớp lác đác
+  moc(); if(n<.1){ he=.02*(1.-n*10.); bu(); }                                                                              // hình d chỉ còn thấy lờ mờ thì hình bù pha dần vào
+  if(n<.001){ he=1e-4*(1.-n*1e3); goc=.01; kh=1.; moc(); he*=.02; bu(); }                                                   // chỗ còn trống mới nhận góc rất xiên, khớp lác đác
   o=n>0.?vec4(t/n,1.):hong>.5?vec4(1.,0.,1.,1.):chot(); }`;
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
 const pg=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw gl.getProgramInfoLog(p);return p};
@@ -59,7 +61,11 @@ async function nap(v){ let k=kho.get(v.file); if(k){ kho.delete(v.file); kho.set
 const D=J.views.filter(v=>v.set==='d'&&v.ready), BU=Q.get('bu')==='0'?[]:J.views.filter(v=>v.set==='fill'&&v.ready);
 const gan=(L,x,n)=>[...L].sort((a,b)=>Math.abs(a.look[0]-x)-Math.abs(b.look[0]-x)).slice(0,n);
 const haiBen=x=>{ const i=D.filter(v=>v.eye[0]<=x+1e-6).length,k=Math.max(0,Math.min(i-ND/2,D.length-ND)); return gan(D.slice(k,k+ND),x,ND) };   // hai mốc bên trái, hai mốc bên phải chỗ máy đang đứng
-window.khung=async(x,dy=0,dz=0)=>{ const L=[haiBen(x),gan(BU.filter(v=>v.eye[2]>.9),x,NB),gan(BU.filter(v=>v.eye[2]<.9),x,NT)],CHO=[ND,NB,NT].flatMap((n,i)=>Array.from({length:n},(_,k)=>L[i][k]||null)),K=[];
+// Trọng số theo khoảng cách từ máy, nhạt dần về 0 trước khi hình rời bộ để khung không nháy: hình d rời khi máy tới mốc thứ hai kế nó, hình bù rời khi hình xa hơn (phần tử thừa cuối L) vào thay.
+const muot=t=>{ t=Math.max(0,Math.min(1,t)); return t*t*(3-2*t) };
+const nang=(v,x,L,n)=>{ const d=u=>Math.abs(u.look[0]-x); let f=1; if(v.set==='d'){ const q=D[D.indexOf(v)+(v.eye[0]<=x+1e-6?2:-2)]; if(q) f=muot(2-2*d(v)/Math.abs(q.eye[0]-v.eye[0])) } else if(L[n]) f=muot((d(L[n])-d(v))/.3);
+  return Math.max(f,1e-3)/(d(v)+.02) };
+window.khung=async(x,dy=0,dz=0)=>{ const L=[haiBen(x),gan(BU.filter(v=>v.eye[2]>.9),x,NB+1),gan(BU.filter(v=>v.eye[2]<.9),x,NT+1)],GS=[ND,NB,NT].flatMap((n,i)=>Array.from({length:n},(_,k)=>L[i][k]?nang(L[i][k],x,L[i],n):0)),CHO=[ND,NB,NT].flatMap((n,i)=>Array.from({length:n},(_,k)=>L[i][k]||null)),K=[];
   for(const v of CHO) K.push(v?await nap(v):null);
   gl.enable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER,fb); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.viewport(0,0,SW,SH); gl.useProgram(PD);
   for(let s=0;s<N;s++) if(K[s]&&lop[s]!==CHO[s].file){ gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,sau,0,s); if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw 'fbo';
@@ -73,7 +79,7 @@ window.khung=async(x,dy=0,dz=0)=>{ const L=[haiBen(x),gan(BU.filter(v=>v.eye[2]>
   gl.uniformMatrix4fv(U(PM,'VP'),false,m.M); gl.uniform3fv(U(PM,'eye'),m.eye); gl.uniform1i(U(PM,'sau'),N); gl.uniform1f(U(PM,'hong'),+(Q.get('hong')||0)); gl.activeTexture(gl.TEXTURE0+N); gl.bindTexture(A,sau);
   for(let s=0;s<N;s++){ const k=K[s]||K[0]; gl.activeTexture(gl.TEXTURE0+s); gl.bindTexture(gl.TEXTURE_2D,k.t); gl.uniform1i(U(PM,`anh[${s}]`),s); gl.uniformMatrix4fv(U(PM,`VPs[${s}]`),false,k.m.M);
     // chỗ trống (chưa có hình bù) đặt máy trùng máy đang nhìn ở tít xa phía sau: mọi điểm đều ngoài khung
-    gl.uniform3fv(U(PM,`es[${s}]`),K[s]?k.m.eye:[0,0,-1e3]); gl.uniform3fv(U(PM,`rs[${s}]`),k.m.r); gl.uniform3fv(U(PM,`us[${s}]`),k.m.u); gl.uniform1f(U(PM,`gs[${s}]`),K[s]?1/(Math.abs(CHO[s].look[0]-x)+.02):0) }
+    gl.uniform3fv(U(PM,`es[${s}]`),K[s]?k.m.eye:[0,0,-1e3]); gl.uniform3fv(U(PM,`rs[${s}]`),k.m.r); gl.uniform3fv(U(PM,`us[${s}]`),k.m.u); gl.uniform1f(U(PM,`gs[${s}]`),GS[s]) }
   ve(PM); gl.finish(); return gl.getError() };
 window.san=true;
 </script></html>
