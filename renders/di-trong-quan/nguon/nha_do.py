@@ -111,13 +111,13 @@ def cau_thang():
     L.append(thanh_vuong((X0-.10,Ya,.02),(xl+.03,Ya,zl-.02),.05,.25,T,r=.004,chia=.6)); L.append(hop(X0-.07,X0-.01,Ya-.03,Ya+.03,0,1.10,T,r=.004,chia=.6))
     by=.2375; Yc=6.06; X2=7.24; X3=8.32; m=13; ze=zl+m*h
     for j in range(m-1): y=Yc-j*by; z=zl+h*(j+1); L+=[hop(X2+.05,X3-.05,y-.030,y-.012,z-h-.02,z-.03,T,bo='+z',**k),hop(X2+.05,X3-.05,y-by-.02,y+.012,z-.030,z,'da-bac',r=.005,chia=.62,uv=1.)]
-    y1=Yc-(m-1)*by; L.append(hop(X2+.0,X3,y1-.30,y1+.01,ze-.035,ze,'da-bac',r=.005,chia=.62,uv=1.)); L.append(hop(X2+.05,X3-.05,y1-.03,y1-.012,ze-h-.02,ze-.035,T,bo='+z',**k))
+    y1=Yc-(m-1)*by; L+=[hop(X2+.0,X3,2.69,y1+.01,ze-.035,ze,'da-bac',r=.005,chia=.62,uv=1.),hop(X2+.05,X3-.05,2.69,y1-.03,ze-.20,ze-.036,T,**k)]; L.append(hop(X2+.05,X3-.05,y1-.03,y1-.012,ze-h-.02,ze-.035,T,bo='+z',**k))
     dy=(ze-zl)/(m*by); a=lambda y:zl+(Yc-y)*h/by       # cao do mui bac theo y
-    for x in(X2+.025,X3-.025): L.append(thanh_vuong((x,Yc+.02,a(Yc)-.09),(x,y1-.28,a(y1-.28)-.09),.045,.235,T,r=.004,chia=.6))
+    for x in(X2+.025,X3-.025): L.append(thanh_vuong((x,Yc+.02,a(Yc)+.065),(x,y1-.10,a(y1-.10)+.065),.045,.245,T,r=.004,chia=.6))
     # tay vin va song
     tv=lambda P:[thanh_vuong(P[i],P[i+1],.045,.028,T,r=.004,chia=.8) for i in range(len(P)-1)]
     ax=lambda x:h*(1+(x-X0)/bx)      # mui bac ve mot
-    L+=tv([(X0-.04,Ya,1.10),(xl+.03,Ya,ax(xl)+.93-.03)])+tv([(X2+.025,Yc,a(Yc)+.91),(X2+.025,y1-.10,a(y1-.10)+.91)]); L.append(hop(xl+.0,xl+.05,Ya-.025,Ya+.025,zl-.2,ax(xl)+.93,T,r=.004,chia=.6))
+    L+=tv([(X0-.04,Ya,1.10),(xl+.03,Ya,ax(xl)+.93-.03)])+tv([(X2+.025,Yc,a(Yc)+1.02),(X2+.025,y1-.10,a(y1-.10)+1.02)]); L.append(hop(xl+.0,xl+.05,Ya-.025,Ya+.025,zl-.2,ax(xl)+.93,T,r=.004,chia=.6))
     for x in np.arange(X0+.09,xl-.02,.111): L.append(thanh((x,Ya,ax(x)-.02),(x,Ya,1.10+(x-X0+.04)*(ax(xl)+.90-1.10)/(xl+.03-X0+.04)-.01),.0065,T,n=4,chia=1.2,nap=False))
-    for y in np.arange(Yc-.10,y1-.09,-.118): L.append(thanh((X2+.025,y,a(y)-.02),(X2+.025,y,a(y)+.90),.0065,T,n=4,chia=1.2,nap=False))
+    for y in np.arange(Yc-.10,y1-.09,-.118): L.append(thanh((X2+.025,y,a(y)+.12),(X2+.025,y,a(y)+1.01),.0065,T,n=4,chia=1.2,nap=False))
     return L

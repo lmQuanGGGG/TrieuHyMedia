@@ -106,7 +106,7 @@ def vo_quan(C):
     # dai ton song xanh phia tren kinh (mat trong)
     s=tam_song(2.68,3.18,.0625,.022,'ton-xanh',4.35,0,uv=1.,tron=True); M=np.eye(4); M[:3,:3]=np.array([[0,0,-1.],[0,-1.,0],[1.,0,0]]); s=quay_mieng(s,M@np.eye(4)); s.V[:,0]+=.30; s.V[:,1]+=YQ0+.06; C.them('ton-xanh',[s],'mat',ch='B')
     # ngoai: tuong be tong truoc, tru gach goc, tuong bac, tuong dong
-    N=[ty(-1.60,-9.1,-4.05,-.12,3.2,-1,'be-tong',2.6,do=.75),tx(-4.05,-1.60,-1.45,0,2.7,1,'be-tong',2.6)]
+    N=[ty(-1.60,-9.1,-4.05,-.12,3.2,-1,'be-tong-rao',2.6,do=.75),tx(-4.05,-1.60,-1.45,0,2.7,1,'be-tong-rao',2.6)]
     N+=[ty(-1.75,.30,1.05,-.03,3.2,-1,'gach',G1),tx(1.05,-1.75,-.62,-.03,3.2,1,'gach',G1),tx(.30,-1.75,-1.45,-.03,2.95,-1,'gach',G1),ty(-1.45,.30,1.05,0,3.2,1,'gach',G1)]
     N+=[ty(4.9,-9.1,1.12,-.12,3.2,1,'be-tong',2.6,do=.4)]
     C.them('ngoai-quan',N,'mat')
@@ -169,7 +169,7 @@ def vo_van_phong(C):
     x0,x1,_,z1=CONG; L+=[tx(x0,-.62,YV0,0,z1,1,'gach',G1),tx(x1,-.62,YV0,0,z1,-1,'gach',G1),tz(z1,x0,x1,-.62,YV0,-1,'gach',G1)]
     C.them('tuong-van-phong',L,'mat',ch='B')
     # ngoai
-    N=[ty(-.62,2.5,9.15,-.12,3.2,-1,'gach',G1,lo=[CUA,CONG]),ty(-.62,1.05,2.5,-.12,3.2,-1,'be-tong',2.6),tx(9.15,-.62,7.45,-.12,3.2,1,'gach',G1,do=.5),ty(7.45,1.0,9.15,-.12,3.2,1,'gach',G1,do=.4),tx(1.0,4.9,7.45,-.12,3.2,-1,'gach',G1,do=.4)]
+    N=[ty(-.62,2.5,9.15,-.12,3.2,-1,'gach',G1,lo=[CUA,CONG]),ty(-.62,1.05,2.5,-.12,3.2,-1,'be-tong-rao',2.6),tx(9.15,-.62,7.45,-.12,3.2,1,'gach',G1,do=.5),ty(7.45,1.0,9.15,-.12,3.2,1,'gach',G1,do=.4),tx(1.0,4.9,7.45,-.12,3.2,-1,'gach',G1,do=.4)]
     C.them('ngoai-van-phong',N,'mat')
     v=[mu(1.0,2.5,-.62,-.5,3.2),mu(2.5,9.15,-.62,-.5,3.2),mu(9.,9.15,-.5,7.3,3.2),mu(1.0,9.15,7.3,7.45,3.2),mu(1.0,1.25,4.9,7.3,3.2)]; C.them('mu-van-phong',v,ch='B')
 def cua_luoi(C):

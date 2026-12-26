@@ -17,9 +17,9 @@ def vom_troi(C, R=70.):
 def dat_quanh(C):
     C.them('dat-xa', [tz(-.16, -45, 45, -45, 45, 1, 'dat-xa')])
 def tuong_rao(C):
-    L = [tx(XR, -16.5, -1.6, -.12, 2.62, 1, 'be-tong', 2.6)]; C.them('rao-trai', L + [mu(XR - .16, XR, -16.5, -1.6, 2.66)])
+    L = [tx(XR, -16.5, -1.6, -.12, 2.62, 1, 'be-tong-rao', 2.6)]; C.them('rao-trai', L + [mu(XR - .16, XR, -16.5, -1.6, 2.66)])
     H = 3.35; L = [tx(9., -16.5, -.62, -.12, H, -1, 'gach', G1), tx(9.03, -16.5, -.62, H, 5.0, -1, 'vua-trang', 2.2)]; C.them('tuong-phai', L + [hop(8.93, 9.04, -16.5, -.62, H - .02, H + .06, 'da-vien', r=.006, chia=2.)])
-    C.them('rao-sau', [ty(-16.5, XR, 9., -.12, 2.8, 1, 'be-tong', 2.6)])
+    C.them('rao-sau', [ty(-16.5, XR, 9., -.12, 2.8, 1, 'be-tong-rao', 2.6)])
 def mai_ton(C):
     """Mái fibro lượn sóng che lối đi bên phải hộp kính."""
     x0, x1, y0, y1 = -1.05, 2.98, -5.45, -2.35; n = 26; b = (x1 - x0) / n; K = 5; V = []; N = []

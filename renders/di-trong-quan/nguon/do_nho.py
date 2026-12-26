@@ -89,7 +89,7 @@ def cay_ban(kieu=0, r=.056, h=.100, m='chau-xam', seed=1):
     z = h - .036; L = chau(r, h, m, day=.006, seed=seed)
     if kieu == 0: L += la_xoe_that(26, .150, .026, seed, (6, 80), 'mac', 40, 4, 'la-non', z, .005)
     elif kieu == 1: L += la_xoe_that(24, .150, .030, seed, (6, 74), 'mac', 46, 4, 'la-cam', z, .005)
-    elif kieu == 2: L += bien(rang(24, .21, seed, 'la-cay', 9), dich(0, 0, z))
+    elif kieu == 2: L += bien(rang(24, .21, seed, 'la-cay', 10, kl=1), dich(0, 0, z))
     else: L += bien(co_la(34, .19, seed, 'la-co', .008, .018), dich(0, 0, z))
     return L
 def cay_agave_to(r=.105, h=.140, m='chau-xam', seed=5):

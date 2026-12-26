@@ -88,11 +88,11 @@ def ghe_xoay(ml='luoi-xam', mk='nhua-xam', mn='vai-xam', seed=0):
 
 
 # ------------------------------------------------------------------ ghế bầu văn phòng
-def ghe_bau(m, mc='thep-den', w=.312, cao=.425, tay=.215, chan='sao4', seed=0, z0=.390):
+def ghe_bau(m, mc='thep-den', w=.312, cao=.478, tay=.205, chan='sao4', seed=0, z0=.390):
     """Ghế bầu bọc nỉ: thành ôm liền tay, vát dần ra trước, đệm ngồi rời có viền, đường may chạy quanh mép."""
     am = 126
     def f(u, v):
-        a = 2 * u - 1; q = abs(a); g = math.radians(a * am); t = min(1, max(0, (q - .22) / .56)); t = t * t * (3 - 2 * t); h = cao - (cao - tay) * t; e = min(1, max(0, (q - .86) / .14)); h -= .050 * e * e; r = w * (.80 + .24 * math.sin(min(1, v * 1.02) * 1.35) + .020 * math.cos(2 * g)); y = -r * math.cos(g); x = r * math.sin(g) * 1.05; return (x * (1 - .05 * e * v), y - .070 * v * v * max(0, math.cos(g)) + .012 * e, z0 + h * v)
+        a = 2 * u - 1; q = abs(a); g = math.radians(a * am); t = min(1, max(0, (q - .26) / .54)); t = t * t * (3 - 2 * t); h = cao - (cao - tay) * t; e = min(1, max(0, (q - .86) / .14)); h -= .050 * e * e; r = w * (.80 + .24 * math.sin(min(1, v * 1.02) * 1.35) + .020 * math.cos(2 * g)); y = -r * math.cos(g); x = r * math.sin(g) * 1.05; return (x * (1 - .05 * e * v), y - .070 * v * v * max(0, math.cos(g)) + .012 * e, z0 + h * v)
     L = vo_boc(f, 64, 14, lambda a, b: .046 * (1.0 - .30 * b), m, uv=.35, lat=True, seed=seed, nep=.0012, vien=.0034, may=(.30, .70))
     day = lambda r: [(r * math.sin(t) * 1.05, -r * math.cos(t), 0) for t in np.linspace(0, 2 * math.pi, 48, endpoint=False)]
     L.append(xoay([(0, .338), (.09, .342), (w * .60, .360), (w * .82, .392), (w * .86, .420)], 40, m, goc=80, uv=.35)); D = xoay([(w * .74, .404), (w * .795, .418), (w * .805, .446), (w * .77, .470), (w * .62, .482), (w * .30, .487), (0, .488)], 44, m, goc=80, uv=.35); q = nhieu3(D.V, seed + 4, 4.5, 3); D.V += D.N * (q * .0018)[:, None]; D.nhe = None; D.V[:, 1] = D.V[:, 1] * 1.06 + .012; L.append(D); L.append(ong([(w * .800 * math.cos(t), w * .800 * 1.06 * math.sin(t) + .012, .447) for t in np.linspace(0, 2 * math.pi, 64, endpoint=False)], .0036, m, n=8, kin=True, uv=.4))

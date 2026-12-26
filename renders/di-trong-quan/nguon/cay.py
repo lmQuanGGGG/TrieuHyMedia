@@ -23,6 +23,8 @@ def la_mau(dai, rong, dang='bau', k=3, gap=.22, cong=22., dau=8., luon=0.):
         w = rong / 2 * float(f(np.array(q))); s = luon * math.sin(i * 2.4)
         n = np.array([-math.sin(g[i]), math.cos(g[i])])
         for a in (-1, 0, 1): h = gap * w * abs(a) + s * w * a; V.append((a * w * math.cos(math.atan(gap)), y[i] + n[0] * h, z[i] + n[1] * h)); U.append((.5 + a * .5, q))
+    if k == 1:                       # lá hai tam giác gấp theo sống: dùng cho tán cây lớn
+        w = rong / 2; t = .44; y, z, g = _uon(np.array([0, t, 1.]), dai, cong, dau); h = gap * w; return np.array([(0, 0, 0), (-w, y[1], z[1] + h), (0, y[2], z[2]), (w, y[1], z[1] + h)], float), np.array([(.5, 0), (0, t), (.5, 1), (1, t)], float), np.array([(0, 3, 2), (0, 2, 1)])
     if k == 2: T = [(0, 3, 2), (0, 2, 1), (4, 2, 3), (4, 1, 2)]
     else:
         T = [(0, 3, 2), (0, 2, 1)]
@@ -57,7 +59,7 @@ class Cay:
         d = chuan(d); P = [np.asarray(p, float)]; w = s.r.normal(0, 1, 3)
         for i in range(k): d = chuan(d + s.r.normal(0, cong / k ** .5, 3) * .6 + np.array([0, 0, len_ / k]) + w * cong * .12); P.append(P[-1] + d * dai / k)
         P = np.array(P)
-        if giu: s.go.append(ong(muot(P, 2), np.linspace(r0, r1, 2 * k + 1), m, n=n, uv=.4, nap=False))
+        if giu: s.go.append(ong(muot(P, 2), np.linspace(r0, r1, 2 * k + 1), m, n=n, uv=.4, nap=False, sai=.0034 if r0 < .013 else None))
         return P
     def cum(s, P, n, dai, ra=(35, 75), tu=.25, dau=2):
         """Lá mọc quanh nhánh P: n lá, từ đoạn `tu` tới ngọn; ra: góc tách khỏi cành."""
@@ -79,7 +81,7 @@ def than_cay(P, r0, r1, m='vo-cay', n=14, seed=0, sd=.10, re=.35, buoc=.10):
 
 
 # ------------------------------------------------------------------ các loài
-def ficus(h, ban, seed, than=4, la=330, cao0=.35, dl=.085, m='la-dam', goc=(0, 0, 0)):
+def ficus(h, ban, seed, than=4, la=330, cao0=.35, dl=.085, m='la-dam', goc=(0, 0, 0), kl=2):
     """Bụi ficus trong chậu: vài thân mảnh, lá bầu dục xanh đậm dày ở trên."""
     C = Cay(seed); g = np.asarray(goc, float); r = C.r
     for i in range(than):
@@ -87,7 +89,7 @@ def ficus(h, ban, seed, than=4, la=330, cao0=.35, dl=.085, m='la-dam', goc=(0, 0
         for j in range(nh):
             t = cao0 + (1 - cao0) * (j + r.uniform(.2, .8)) / nh; q = t * (len(P) - 1); k = min(int(q), len(P) - 2); p = P[k] + (P[k + 1] - P[k]) * (q - k); b = j * 2.4 + a + r.uniform(-.4, .4); dd = huong(np.array(b), np.array(math.radians(r.uniform(35, 62)))); l = ban * r.uniform(.55, 1.05) * (1.12 - .55 * t); R = C.nhanh(p, dd, l, .005, .0022, 3, .25, .35, 4); C.cum(R, max(4, int(la / than / nh * r.uniform(.8, 1.2))), 1., (35, 80), .22)
         C.cum(P[-3:], int(la / than / 8), 1., (30, 70), .1)
-    return C.ra(la_mau(dl, dl * .43, 'bau', 3, .18, 26, 6), m)
+    return C.ra(la_mau(dl, dl * .43, 'bau', kl, .18, 26, 6), m)
 def la_xoe_that(n, dai, rong, seed, ng=(6, 78), dang='mac', cong=42., k=4, m='la-non', z=0., r0=.006, gap=.30):
     """Khóm lá mọc xoè từ gốc (dứa cảnh, huyết dụ, lan chi)."""
     r = np.random.default_rng(seed); i = np.arange(n); a = i * 2.39996 + r.uniform(-.22, .22, n); t = (i + .5) / n; g = np.radians(ng[0] + (ng[1] - ng[0]) * t ** .8 + r.uniform(-6, 6, n)); H = huong(a, g); P = np.stack([np.cos(a) * r0, np.sin(a) * r0, z + .012 * (1 - t)], 1); U = -np.stack([np.cos(a), np.sin(a), 0 * a], 1) + np.array([0, 0, .9]); L = []
@@ -129,8 +131,8 @@ def chan_vit(n, h, seed, m='la-cay', la=7, dl=.125, tan=.42):
     for i in range(n):
         a = i * 2.39996 + r.uniform(-.3, .3); t = (i + .5) / n; ng = math.radians(6 + 64 * t + r.uniform(-8, 8)); d = huong(np.array(a), np.array(ng)); l = h * r.uniform(.62, 1.) * (1 - .30 * t); p0 = np.array([r.normal(0, .04), r.normal(0, .04), 0]); P = np.array([p0, p0 + d * l * .5 + [0, 0, .02], p0 + d * l]); L.append(ong(P, [.0055, .004, .003], 'cuong-la', n=3, uv=.3, nap=False)); q = la + r.integers(-1, 2); b0 = r.uniform(0, 6.3); u = chuan(d * .5 + np.array([0, 0, 1.])); x = chuan(np.cross(u, [.3, .8, .1])); y = np.cross(u, x); sac = r.uniform()
         for j in range(q): b = b0 + j * 2 * math.pi / q; PP.append(P[-1]); HH.append((x * math.cos(b) + y * math.sin(b)) + u * r.uniform(.05, .35)); UU.append(u); SS.append(r.uniform(.72, 1.12)); QQ.append(np.clip(sac + r.uniform(-.12, .12), 0, 1))
-    L.append(rai_la(la_mau(dl, dl * .34, 'trung', 3, .22, 34, 4), PP, HH, UU, SS, m, QQ)); return L
-def rang(n, dai, seed, m='la-non', la=12, z=0., ng=(12, 84)):
+    L.append(rai_la(la_mau(dl, dl * .34, 'trung', 2, .22, 34, 4), PP, HH, UU, SS, m, QQ)); return L
+def rang(n, dai, seed, m='la-non', la=12, z=0., ng=(12, 84), kl=2):
     """Dương xỉ: tàu lá nhỏ cong rủ, lá chét ngắn dần về ngọn."""
     r = np.random.default_rng(seed); L = []; PP, HH, UU, SS, QQ = [], [], [], [], []
     for i in range(n):
@@ -138,7 +140,7 @@ def rang(n, dai, seed, m='la-non', la=12, z=0., ng=(12, 84)):
         for j in range(la):
             q = .14 + .86 * j / la; x = q * 5; k = min(int(x), 4); p = P[k] + (P[k + 1] - P[k]) * (x - k); dd = chuan(P[k + 1] - P[k]); up = np.cross(s, dd); up = up if up[2] > 0 else -up; e = l * .26 * (1 - q) ** .6 + l * .03
             for v in (-1, 1): PP.append(p); HH.append(s * v + dd * .35 + up * .1); UU.append(up); SS.append(e); QQ.append(np.clip(sac + r.uniform(-.1, .1), 0, 1))
-    L.append(rai_la(la_mau(1., .30, 'bau', 2, .2, 25, 5), PP, HH, UU, SS, m, QQ)); return L
+    L.append(rai_la(la_mau(1., .30, 'bau', kl, .2, 25, 5), PP, HH, UU, SS, m, QQ)); return L
 def chuoi(n, h, seed, m='la-chuoi', dl=1.25, rong=.36):
     """Chuối cảnh: thân giả, lá lớn rách dải."""
     r = np.random.default_rng(seed); L = [than_cay([(0, 0, 0), (.02, 0, h * .20), (.03, .02, h * .40)], .070, .045, 'cuong-la', 9, seed, .05, .2, .2)[0]]
@@ -156,17 +158,17 @@ def xe_thuy(n, dai, seed, m='la-dam', cuong=.45, k=7):
                 V += [(0, yy - e * .8, zz), (0, yy + e * .8, zz), (dx * w * .55 - v * 0, yy + dy * w * .55 - e, zz + h), (dx * w * .55, yy + dy * w * .55 + e, zz + h), (dx * w, yy + dy * w, zz + h * .6)]; U += [(.5, s), (.5, s + .05), (.5 + v * .3, s), (.5 + v * .3, s + .07), (.5 + v * .5, s + .04)]; T += [(b, b + 2, b + 3), (b, b + 3, b + 1), (b + 2, b + 4, b + 3)] if v > 0 else [(b, b + 3, b + 2), (b, b + 1, b + 3), (b + 2, b + 3, b + 4)]
         L.append(rai_la((np.array(V), np.array(U), np.array(T)), [P[-1]], [chuan(d + np.array([math.cos(a), math.sin(a), -.15]) * .5)], [np.array([0, 0, 1.]) - d * .2], [1.], m, [r.uniform()]))
     return L
-def co_la(n, dai, seed, m='la-co', rong=.010, ban=.05):
+def co_la(n, dai, seed, m='la-co', rong=.010, ban=.05, kl=3):
     """Khóm cỏ lan chi, mạch môn viền lối đi."""
     r = np.random.default_rng(seed); a = np.arange(n) * 2.39996; t = (np.arange(n) + .5) / n; g = np.radians(6 + 62 * t + r.uniform(-8, 8, n)); H = huong(a, g); P = np.stack([np.cos(a) * ban * t, np.sin(a) * ban * t, 0 * a], 1); U = -np.stack([np.cos(a), np.sin(a), 0 * a], 1) + np.array([0, 0, .7])
-    return [rai_la(la_mau(dai, rong, 'dai', 3, .35, 78, 0), P, H, U, r.uniform(.65, 1.1, n), m, r.uniform(0, 1, n))]
+    return [rai_la(la_mau(dai, rong, 'dai', kl, .35, 78, 0), P, H, U, r.uniform(.65, 1.1, n), m, r.uniform(0, 1, n))]
 def tre(n, h, seed, m='la-tre', ban=.35, la=26, dl=.13):
     """Khóm trúc: thân có đốt, lá mảnh thành chùm ở nửa trên."""
     r = np.random.default_rng(seed); L = []; PP, HH, UU, SS, QQ = [], [], [], [], []
     for i in range(n):
         a = r.uniform(0, 6.3); q = ban * r.uniform(.1, 1) ** .6; b = np.array([math.cos(a) * q, math.sin(a) * q, 0]); d = np.array([math.cos(a) * r.uniform(.02, .12), math.sin(a) * r.uniform(.02, .12), 1]); H = h * r.uniform(.72, 1.05); K = 7; P = np.array([b + d * H * s + np.array([math.cos(a), math.sin(a), 0]) * .12 * H * s ** 3 for s in np.linspace(0, 1, K)]); rr = r.uniform(.008, .013); L.append(ong(P, np.linspace(rr, rr * .4, K), 'than-tre', n=5, uv=.3, nap=False))
         for j in range(la): s = r.uniform(.30, 1.); x = s * (K - 1); k = min(int(x), K - 2); p = P[k] + (P[k + 1] - P[k]) * (x - k); c = r.uniform(0, 6.3); o = np.array([math.cos(c), math.sin(c), 0]) * r.uniform(.03, .22) + np.array([0, 0, r.uniform(-.05, .1)]); PP += [p + o] * 2; HH += [o * 2 + [0, 0, -.12] + r.normal(0, .12, 3), o * 1.2 + [0, 0, -.2] + r.normal(0, .16, 3)]; UU += [(0, 0, 1.)] * 2; SS += list(r.uniform(.7, 1.2, 2)); QQ += list(r.uniform(0, 1, 2))
-    L.append(rai_la(la_mau(dl, dl * .13, 'mac', 2, .2, 30, 0), PP, HH, UU, SS, m, QQ)); return L
+    L.append(rai_la(la_mau(dl, dl * .13, 'mac', 1, .2, 30, 0), PP, HH, UU, SS, m, QQ)); return L
 def leo_tuong(x0, x1, z0, z1, n, seed, m='la-leo', dl=.095, cao=None, kl=2):
     """Mảng trầu bà bám tường (mặt phẳng XZ tại y=0, mặt quay về -Y)."""
     r = np.random.default_rng(seed); L = []; PP, HH, UU, SS, QQ = [], [], [], [], []
@@ -188,6 +190,6 @@ def cay_lon(than, tan, seed, m='la-cay', dl=.11, la=9, k=2, mv='vo-cay', dang='b
     for c, R, n in tan:
         c, R = np.asarray(c, float), np.asarray(R, float)
         for i in range(n):
-            a = i * 2.39996 + r.uniform(-.3, .3); z = 1 - 2 * (i + .5) / n; s = math.sqrt(max(0, 1 - z * z)); d = np.array([s * math.cos(a), s * math.sin(a), z]); e = c + d * R * r.uniform(.55, 1.); w = np.linalg.norm(X - (e - [0, 0, .35]), axis=1) + .8 * np.maximum(0, X[:, 2] - e[2]); j = int(np.argmin(w)); o = X[j]; v = e - o; l = np.linalg.norm(v); ra = min(Ra[j] * .55, .010 + .012 * l); P = np.array([o + v * t + np.array([0, 0, 1.]) * .16 * l * math.sin(math.pi * t) * .6 + r.normal(0, .035 * l, 3) * (0 < t < 1) for t in np.linspace(0, 1, 6)]); C.go.append(ong(muot(P, 2), np.linspace(ra, .0035, 11), 'vo-cay-nho', n=5, uv=.4, nap=False)); C.cum(P, la, 1., (35, 85), .42)
-            for b in range(2): t = r.uniform(.45, .85); p = P[0] + v * t + np.array([0, 0, 1.]) * .16 * l * math.sin(math.pi * t) * .6; h = chuan(d + r.normal(0, .6, 3)); K = np.array([p, p + h * .16 * max(.8, R.min()), p + h * .32 * max(.8, R.min()) + [0, 0, -.02]]); C.go.append(ong(K, [.0055, .0035, .002], 'vo-cay-nho', n=4, uv=.4, nap=False)); C.cum(K, max(4, la // 2 + 1), 1., (30, 80), .3)
+            a = i * 2.39996 + r.uniform(-.3, .3); z = 1 - 2 * (i + .5) / n; s = math.sqrt(max(0, 1 - z * z)); d = np.array([s * math.cos(a), s * math.sin(a), z]); e = c + d * R * r.uniform(.55, 1.); w = np.linalg.norm(X - (e - [0, 0, .35]), axis=1) + .8 * np.maximum(0, X[:, 2] - e[2]); j = int(np.argmin(w)); o = X[j]; v = e - o; l = np.linalg.norm(v); ra = min(Ra[j] * .55, .010 + .012 * l); P = np.array([o + v * t + np.array([0, 0, 1.]) * .16 * l * math.sin(math.pi * t) * .6 + r.normal(0, .014 * l, 3) * (0 < t < 1) for t in np.linspace(0, 1, 6)]); C.go.append(ong(muot(P, 2), np.linspace(ra, .0035, 11), 'vo-cay-nho', n=5, uv=.4, nap=False, sai=.0036)); C.cum(P, la, 1., (35, 85), .42)
+            for b in range(2): t = r.uniform(.45, .85); p = P[0] + v * t + np.array([0, 0, 1.]) * .16 * l * math.sin(math.pi * t) * .6; h = chuan(d + r.normal(0, .6, 3)); K = np.array([p, p + h * .16 * max(.8, R.min()), p + h * .32 * max(.8, R.min()) + [0, 0, -.02]]); C.go.append(ong(K, [.0055, .0035, .002], 'vo-cay-nho', n=4, uv=.4, nap=False, sai=.0036)); C.cum(K, max(4, la // 2 + 1), 1., (30, 80), .3)
     return C.ra(la_mau(dl, dl * ty, dang, k, .18, 26, 5), m)

@@ -49,7 +49,7 @@ def goi_vai(w, h, m, seed=0, day=4., n=26, dep=.0, vien=True, uv=.5, lun=0.):
         V -= (V.max(0) + V.min(0)) / 2; V *= np.array([w / np.ptp(V[:, 0]), 1, h / np.ptp(V[:, 2])]); np.savez_compressed(ten, V=V.astype(np.float32))
     V = V.astype(float); N = _phap(V, sua_ngoai(V, TT)); TT = sua_ngoai(V, TT); U = np.concatenate([np.stack([A.ravel() * w / 2, B.ravel() * h / 2], 1), np.stack([A.ravel() * w / 2 + .37, B.ravel() * h / 2 + .21], 1)[trong]]) / uv; L = [Phan(V, N, U, TT, m)]
     if vien:                                    # sợi viền chạy quanh mép
-        vong = np.concatenate([ax.reshape(n + 1, n + 1)[0, :-1], ax.reshape(n + 1, n + 1)[:-1, -1], ax.reshape(n + 1, n + 1)[-1, :0:-1], ax.reshape(n + 1, n + 1)[:0:-1, 0]]); P = V[vong] * np.array([1.004, 1, 1.004]); P = .5 * P + .25 * (np.roll(P, 1, 0) + np.roll(P, -1, 0)); L.append(ong(P, .0028, m, n=5, kin=True, uv=.5))
+        vong = np.concatenate([ax.reshape(n + 1, n + 1)[0, :-1], ax.reshape(n + 1, n + 1)[:-1, -1], ax.reshape(n + 1, n + 1)[-1, :0:-1], ax.reshape(n + 1, n + 1)[:0:-1, 0]]); P = V[vong] * np.array([1.004, 1, 1.004]); P = .5 * P + .25 * (np.roll(P, 1, 0) + np.roll(P, -1, 0)); L.append(mong(ong(P, .0028, m, n=5, kin=True, uv=.5)))
     return L
 def sua_ngoai(V, T):
     """Mọi tam giác quay mặt ra ngoài so với tâm khối."""
@@ -70,7 +70,7 @@ def nem(w, d, h, m, r=.035, phong=.012, seed=0, o=.028, nep=.0016, vien=.0042, u
         for s in ((1, -1) if duoi else (1,)):
             P = bo_goc(w - .004, d - .004, r + .004, 6); P = np.concatenate([P, P[:1]]); Q = []
             for i in range(len(P) - 1): k = max(1, int(np.linalg.norm(P[i + 1] - P[i]) / .06)); Q += [P[i] + (P[i + 1] - P[i]) * t / k for t in range(k)]
-            Q = np.array(Q); z = s * (h / 2 - r * .42); L.append(ong(np.concatenate([Q, np.full((len(Q), 1), z)], 1), vien, vien_m or m, n=6, kin=True, uv=.5))
+            Q = np.array(Q); z = s * (h / 2 - r * .42); L.append(mong(ong(np.concatenate([Q, np.full((len(Q), 1), z)], 1), vien, vien_m or m, n=6, kin=True, uv=.5)))
     return L
 def _phap_han(V, T, N0):
     """Pháp tuyến trơn qua cả chỗ đỉnh trùng vị trí (các mảnh ghép mép)."""
@@ -111,5 +111,5 @@ def vo_boc(f, nu, nv, day, m, uv=.5, m2=None, nep=.0014, seed=0, may=(), may2=()
     for j in range(len(V) - 1):
         for i in range(K): b = (i + 1) % K; TT += [(j * K + i, j * K + b, (j + 1) * K + b), (j * K + i, (j + 1) * K + b, (j + 1) * K + i)]
     V, NN, UU = np.concatenate(V), np.concatenate(NN), np.concatenate(UU); m2 = m2 or m; V1, V2 = P1.reshape(-1, 3), Q1.reshape(-1, 3); T1, T2 = sua_chieu(V1, N.reshape(-1, 3), T), sua_chieu(V2, -N.reshape(-1, 3), T); TT = sua_chieu(V, NN, np.array(TT)); VV = np.concatenate([V1, V2, V]); T0 = np.concatenate([T1, T2 + k, TT + 2 * k]); NA = _phap_han(VV, T0, np.concatenate([N.reshape(-1, 3), -N.reshape(-1, 3), NN])); ra = [Phan(V1, NA[:k], U.reshape(-1, 2), T1, m), Phan(V2, NA[k:2 * k], U.reshape(-1, 2) + .5, T2, m2), Phan(V, NA[2 * k:], UU, TT, vm or m)]
-    if vien: ra.append(ong(C + ng * R * .95, vien, vm or m, n=6, kin=True, uv=.5))
+    if vien: ra.append(mong(ong(C + ng * R * .95, vien, vm or m, n=6, kin=True, uv=.5)))
     return ra

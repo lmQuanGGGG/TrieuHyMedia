@@ -243,11 +243,15 @@ def muot(P,k=6,kin=False):
             ra.append(.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t**3))
     if not kin: ra.append(P[-1])
     return np.array(ra)
-def ong(P,r,m,n=6,nap=True,uv=0.,kin=False,len_=None,det=None,pha=0.,_nhe=True):
+RONG=(np.zeros((0,3)),np.zeros((0,3),int))
+def mong(p):
+    """Nét mảnh dưới 4 mm (sợi viền, chỉ may): có trong hình, không có trong khối giao."""
+    p.nhe=RONG; return p
+def ong(P,r,m,n=6,nap=True,uv=0.,kin=False,len_=None,det=None,pha=0.,_nhe=True,sai=None):
     """Ong tron (hoac det: (rong,day)) quet theo duong P. r: so hoac mang theo diem."""
     P=np.asarray(P,float); K=len(P); r=np.broadcast_to(np.asarray(r,float),(K,)) if det is None else np.ones(K); rm=float(r.max()) if det is None else max(det)/2; nhe=None
     if _nhe:
-        i=rut(np.concatenate([P,r[:,None]],1) if det is None else P,min(.0018,max(.0006,rm*.30)),kin); a=canh_tron(rm,.0022,3 if rm<.0035 else 4,24)
+        i=rut(np.concatenate([P,r[:,None]],1) if det is None else P,sai or min(.0018,max(.0006,rm*.30)),kin); a=canh_tron(rm,.0022,3 if rm<.0035 else 4,24) if not sai else canh_tron(rm,sai,3,12)
         if len(i)>=(3 if kin else 2): g=2/(1+math.cos(math.pi/a)); q=ong(P[i],r[i]*g if det is None else r[i],m,a,nap and rm>.004,0.,kin,len_,None if det is None else (det[0]*g,det[1]*g),pha,_nhe=False); nhe=(q.V,q.T)
         n=max(n,canh_tron(rm,.0004,6,48))
     tg=np.zeros_like(P)

@@ -10,6 +10,15 @@ D = [((-.3, -12.2, 1.75), (-.35, -1.5, 1.55)), ((-.1, -9.2, 1.68), (-.7, -1.5, 1
      ((3.72, 4.3, 2.55), (9.0, 3.4, 1.9)), ((3.60, 4.27, 3.72), (9.0, 4.2, 3.7)), ((3.1, 4.27, 4.71), (8.5, 4.55, 4.05)), ((2.5, 4.2, 4.95), (8.5, 4.6, 4.15))]
 FOV_D, FOV_M, FOV_BU = 76., 50., 88.
 BU = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bu.json')
+def _doc(X, p=P_):
+    """Hệ số Hermite đơn điệu từng trục (PCHIP): đi qua đúng mọi mốc, trơn, không vọt quá mốc."""
+    from scipy.interpolate import PchipInterpolator
+    return PchipInterpolator(p, np.asarray(X, float))
+_K = {}
+def tai(bo, s):
+    """(mắt, điểm nhìn) tại tiến độ s trên đường cong trơn qua các mốc của bộ `bo`."""
+    if bo not in _K: B = {'d': D, 'm': M}[bo]; _K[bo] = (_doc([e for e, _ in B]), _doc([l for _, l in B]))
+    a, b = _K[bo]; return a(s), b(s)
 def hinh(bo, i):
     """(mắt, điểm nhìn, góc ngang) của một hình."""
     if bo == 'd': return (*D[i], FOV_D)

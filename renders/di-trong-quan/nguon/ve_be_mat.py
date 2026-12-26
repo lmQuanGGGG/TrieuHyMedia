@@ -35,9 +35,9 @@ def gach(seed=101, nx=8, ny=24, W=1.76):
     xo = g(.0045); ly2 = ly + lx * xo                                       # viên xây hơi nghiêng
     hx = a / 2 - .0050 - r.uniform(0, .0016, (ny, nx))[j, i]; hy = b / 2 - .0052 - r.uniform(0, .0014, (ny, nx))[j, i]
     d = hop_bo(lx, ly2, hx, hy, .007)                                       # âm: trong viên gạch
-    P = mang(['#9c5a43', '#8d4d39', '#ab684c', '#7f4536', '#a3634a', '#97604f', '#b5775a', '#70402f'])
+    P = mang(['#96543f', '#854836', '#a5634a', '#743e31', '#9b5c46', '#8c5748', '#ab6f55', '#5f362b'])
     p = r.choice(len(P), (ny, nx), p=[.2, .18, .14, .14, .13, .1, .05, .06])[j, i]
-    c = P[p] * (1 + g(.085))[..., None]
+    c = P[p] * (1 + g(.12))[..., None]
     n1 = nhieu(seed + 3, .9, 1, 1.5, 6, 400); n2 = nhieu(seed + 4, .25, 1, 1, 160, 1000); n0 = nhieu(seed + 9, 1.4, 1, 1, 2, 60)
     dom = buoc(1.5, 2.6, nhieu(seed + 5, .8, 1, 1, 20, 400)); dm2 = buoc(1.6, 2.6, nhieu(seed + 8, .8, 1, 1, 20, 360))
     c = c * (1 + .12 * n1 + .07 * n2 + .05 * n0)[..., None]
@@ -45,7 +45,7 @@ def gach(seed=101, nx=8, ny=24, W=1.76):
     ria = buoc(-.007, -.0005, d); c = c * (1 - .18 * ria)[..., None]
     lo = buoc(2.05, 2.9, nhieu(seed + 12, .55, 1, 1, 60, 700))              # rỗ
     mv = nhieu(seed + 6, .5, 1, 1, 60, 1000); mv2 = nhieu(seed + 7, 1.5, 1, 1, 0, 50)
-    m = lin('#867c70') * (1 + .12 * mv + .10 * mv2)[..., None]
+    m = lin('#5f564c') * (1 + .12 * mv + .10 * mv2)[..., None]
     t = buoc(.0010, -.0012, d)
     mau = pha(m, c * (1 - .45 * lo)[..., None], t)
     be = .0072 + g(.0011) + lx * g(.006) + ly * g(.012)                      # mặt viên nhô khỏi mạch, hơi nghiêng
@@ -59,7 +59,7 @@ def gach(seed=101, nx=8, ny=24, W=1.76):
 def qua_tram(seed=201, kx=2, ky=5):
     x = X * kx * .536; y = (1 - Y) * ky * .224
     e1 = np.array([.084, .112]); e2 = np.array([-.084, .112]); e3 = np.array([.184, 0.]); a1 = np.array([.268, .112]); a2 = np.array([0, .224])
-    TR, XA, NA = mang(['#ddd7ca', '#a2a48d', '#6a6157'])
+    TR, XA, NA = mang(['#e4dfd5', '#a3a695', '#605b55'])
     c = np.zeros((S, S, 3)); done = np.zeros((S, S), bool); dm = np.full((S, S), 9.); h = np.zeros((S, S)); ro = np.zeros((S, S))
     w = nhieu(seed + 1, 1.2, 1, 1, 10, 200) * .00035
     for i in range(-3, 2 * kx + 3):
@@ -96,10 +96,30 @@ def van_go(seed, sang, toi, vong=5, doc=9, lo_=.45, net=.9):
     cao = -.00016 * lo - .00006 * t + .000025 * soi
     nham = .40 + .10 * lo + .045 * may + .05 * t + .02 * soi2
     return c, cao, np.clip(nham, .2, .8)
-def go_soi(): return van_go(307, '#d9bd96', '#a07c50', 5, 9, .5, .9)
-def go_nau(): return van_go(331, '#b78556', '#6e4526', 6, 8, .55, 1.0)
-def go_toi(): return van_go(353, '#8f6240', '#472a19', 6, 9, .6, 1.0)
-def go_teak(): return van_go(371, '#c08d57', '#7a4c29', 6, 10, .6, 1.0)
+def tam_go(seed, sang, toi, n=7, vong=.0052, net=1., lo_=.6, dai=1.15, mat=0, mach=.5, tuong=.07):
+    """Mặt gỗ ghép thanh: mỗi thanh xẻ từ một khúc gỗ riêng nên có vân núi thật (mặt cắt của các vòng năm hình nón), lỗ gỗ, đường ghép mảnh.
+    n: số thanh trên một lần lặp, vong: bề rộng một vòng năm (m), dai: cỡ thật của ảnh (m), mat: số mắt gỗ."""
+    r = np.random.default_rng(seed); v = X * n; j = np.floor(v).astype(int) % n; fx = v - np.floor(v) - .5; rong = dai / n; x = fx * rong; ty = 2 * np.pi * Y
+    d = np.zeros((S, S)); xc = np.zeros((S, S)); lech = np.zeros((S, S)); vg = np.zeros((S, S)); to = np.zeros((S, S)); am = np.zeros((S, S))
+    for k in range(n):
+        t = j == k; y = ty[t]; q = r.uniform(0, 6.3); nui = r.uniform() < .55; bd = r.uniform(.022, .042); d0 = r.uniform(-.2, 1.4) * bd      # thanh xẻ tiếp tuyến có vân núi; thanh xẻ xuyên tâm có vân thẳng
+        d[t] = d0 + bd * np.sin(y + q) + .0022 * np.sin(3 * y + r.uniform(0, 6)) + .0007 * np.sin(8 * y + r.uniform(0, 6)); xc[t] = (r.uniform(-.30, .30) if nui else r.choice([-1, 1]) * r.uniform(.8, 1.7)) * rong + .008 * np.sin(y + r.uniform(0, 6)) + .0016 * np.sin(4 * y + r.uniform(0, 6)); lech[t] = r.uniform(0, 1); vg[t] = vong * r.uniform(.8, 1.5); to[t] = r.normal(0, 1); am[t] = r.normal(0, 1)
+    w = nhieu(seed + 1, 2., 1, 7, 0, 60) * .0013 + nhieu(seed + 2, 1.3, 1, 16, 0, 240) * .0004
+    R = np.sqrt((x - xc) ** 2 + d ** 2 + 1e-6) + w; ma = np.zeros((S, S))
+    for _ in range(mat):                     # mắt gỗ: vòng năm lượn quanh
+        cx, cy, rr = r.uniform(0, 1), r.uniform(0, 1), r.uniform(.006, .013); dx = ((X - cx + .5) % 1 - .5) * dai; dy = ((Y - cy + .5) % 1 - .5) * dai; q = np.hypot(dx, dy * .55); R = R + .016 * np.exp(-(q / (rr * 2.2)) ** 2); ma = np.maximum(ma, buoc(rr * 1.05, rr * .55, q))
+    f = R / vg + lech; f = f - np.floor(f); v = np.where(f < .86, (f / .86) ** 2.4, (1 - f) / .14)      # sớm nhạt dần đậm, muộn tắt nhanh
+    dm = 1 / np.maximum(1., .00056 * 2.2 / np.maximum(vg * np.abs(np.gradient(R, axis=1)) * 0 + vg, 1e-4)); v = v * dm
+    soi = nhieu(seed + 3, .5, 1, 60, 60, 1000); soi2 = nhieu(seed + 4, .9, 1, 30, 10, 200); lo = buoc(1.15, 2.4, nhieu(seed + 5, .2, 1, 26, 260, 1020)) * (.35 + .65 * (1 - v)); may = nhieu(seed + 6, 1.8, 1, 2.5, 0, 12); tia = buoc(1.5, 2.6, nhieu(seed + 7, .4, .5, 3, 60, 500))
+    t = np.clip(.40 + .34 * (v - .33) * net + .055 * soi + .06 * soi2 + .07 * may + tuong * to, 0, 1)
+    c = pha(lin(sang), lin(toi), t); c = c * (1 - .50 * lo_ * lo + .05 * tia)[..., None] * np.stack([1 + .015 * am, np.ones_like(am), 1 - .03 * am], 2); c = pha(c, np.broadcast_to(lin(toi) * .28, c.shape), ma * .8)
+    e = (.5 - np.abs(fx)) * rong; gh = buoc(.00095, .00035, e) if n > 1 else 0 * e; c = c * (1 - mach * gh)[..., None]
+    cao = -.00016 * lo - .00005 * v + .00002 * soi + .00006 * to - .00018 * gh; nham = .40 + .12 * lo + .04 * may + .06 * v + .02 * soi + .10 * gh
+    return c, cao, np.clip(nham, .2, .8)
+def go_soi(): return tam_go(307, '#dcc29c', '#9a7448', 7, .0046, .62, .55)
+def go_nau(): return tam_go(331, '#bb8857', '#5f3a20', 7, .0056, .80, .6, mat=1)
+def go_toi(): return tam_go(353, '#8f6240', '#3f2415', 6, .0050, .85, .6)
+def go_teak(): return tam_go(371, '#c3925c', '#6d4124', 5, .0062, .85, .6, mat=1, mach=.0, tuong=.0)
 
 
 def van_san(seed=401, n=14):
@@ -123,7 +143,7 @@ def van_san(seed=401, n=14):
 
 def xuong_ca(seed=501, N=20, n=5, mau2=('#a98767', '#6d4f37')):
     """Sàn xương cá: 1 lần lặp 20 ô, thanh 1x5 ô (xoay 45 độ khi đặt)."""
-    r = np.random.default_rng(seed); G, H, R = van_go(seed + 1, *mau2, 6, 8, .5, .8)
+    r = np.random.default_rng(seed); G, H, R = tam_go(seed + 1, *mau2, 3, .0060, .75, .55, dai=1.31, mach=0., tuong=0.)
     u = X * N; v = Y * N; i = np.floor(u).astype(int); j = np.floor(v).astype(int); k = (i - j) % (2 * n); ng = k < n
     i0 = np.where(ng, (i - k) % N, i); j0 = np.where(ng, j, (j - (2 * n - 1 - k)) % N); sx = np.where(ng, (k + u - i), (u - i)); sy = np.where(ng, v - j, (2 * n - 1 - k) + v - j)
     doc = np.where(ng, sx, sy); nga = np.where(ng, sy, sx); a = r.uniform(0, 1, (N, N, 2)); s = a[j0, i0] * S; P = S / N
@@ -132,7 +152,7 @@ def xuong_ca(seed=501, N=20, n=5, mau2=('#a98767', '#6d4f37')):
     c = c * to[..., None] * np.stack([1 + .018 * am, np.ones_like(am), 1 - .035 * am], 2)
     d = np.minimum(np.minimum(nga, 1 - nga), np.minimum(doc, n - doc))
     n1 = nhieu(seed + 5, 1.5, 1, 1, 2, 60); vat = buoc(.010, .050, d)
-    mau = pha(np.broadcast_to(lin('#2e2118'), c.shape), c * (1 + .04 * n1)[..., None], buoc(.010, .030, d))
+    mau = pha(np.broadcast_to(lin('#4a392b'), c.shape), c * (1 + .04 * n1)[..., None], buoc(.006, .022, d))
     cao = h + vat * .0011 + (nga - .5) * ng1 * .00022 + (doc / n - .5) * ng2 * .00030
     return mau, cao, np.clip(rr - .06 + .04 * am + .05 * n1 + .25 * (1 - vat), .2, .9)
 
