@@ -17,6 +17,7 @@ from multiprocessing import Pool
 O = os.path.dirname(os.path.abspath(__file__))
 NEN = 1e-4              # trọng số nền của màu dự phòng; nút nào có trường `nen` trong scene.json thì theo số đó
 MEP = 1e-5              # trọng số của điểm thấy được nhưng sát mép vật đứng trước
+QUANG = .3              # mắt người xem cách mắt của hình từ chừng này mét trở đi thì mép khung và mép khuất mềm đủ mức
 
 
 def doc_khoi():
@@ -186,22 +187,17 @@ def muot(t):
     return t * t * (3 - 2 * t)
 
 
-def nhin_thay(P, N, m, zs, xa=1.):
-    """Máy m thấy điểm P (pháp tuyến N) tới đâu: 0 là không; MEP là thấy nhưng sát mép vật đứng trước; còn lại mềm dần từ mép khung
-    và mép khuất vào trong tới 1. Trả thêm toạ độ điểm ảnh. zs là bản đồ 1/độ sâu của máy m.
+def mep_khuat(P, N, m, zs, x, y, z):
+    """Điểm P (pháp tuyến N, rơi vào điểm ảnh x y, độ sâu z) hiện ra trong hình tới đâu: 0 là bị che; MEP là thấy nhưng màu lẫn mép vật đứng trước;
+    còn lại mềm dần từ mép vật ra xa tới 1. zs là bản đồ 1/độ sâu của máy m.
 
-    xa = |p của hình - p đang xem|. Đứng đúng mốc thì mép khung chỉ mềm 3% bề ngang và không xuống dưới 0,02, để hình của mốc phủ trọn
-    khung; rời mốc từ 0,01 trở đi thì mềm 15% và xuống gần 0, để chỗ hết khung chuyển êm sang hình khác, không lộ đường ranh."""
-    sx, sy, sz = m.chieu(P)
-    w = np.zeros(len(P))
-    k = np.nonzero((sz > .05) & (sx > .5) & (sx < m.w - .5) & (sy > .5) & (sy < m.h - .5))[0]
-    x, y, z = sx[k], sy[k], sz[k]
+    Chỉ tuỳ hình và mặt hiện ra ở điểm ảnh đó, không tuỳ người xem. Trang nên tính sẵn một lần cho mỗi hình lúc nạp thành ảnh một kênh, lúc vẽ
+    chỉ đọc một điểm (GHI-CHU.md, mục Tính sẵn mép khuất)."""
     i, j = x.astype(int), y.astype(int)
-    n = N[k]
-    d = ((P[k] - m.e) * n).sum(1)
+    d = ((P - m.e) * N).sum(1)
     d = np.where(np.abs(d) < 1e-4, 1e-4, d)
-    gx, gy = (n @ m.r) / (m.F * d), -(n @ m.u) / (m.F * d)     # trên mặt phẳng, 1/độ sâu đổi đều theo điểm ảnh
-    gan, sau = np.full(len(k), 1e9), np.zeros(len(k))
+    gx, gy = (N @ m.r) / (m.F * d), -(N @ m.u) / (m.F * d)     # trên mặt phẳng, 1/độ sâu đổi đều theo điểm ảnh
+    gan, sau = np.full(len(P), 1e9), np.zeros(len(P))
     for a in (-1, 0, 1):
         for b in (-1, 0, 1):
             q = 1 / np.maximum(zs[np.clip(j + a, 0, m.h - 1), np.clip(i + b, 0, m.w - 1)], 1e-6)
@@ -209,17 +205,33 @@ def nhin_thay(P, N, m, zs, xa=1.):
     thay = z < sau + .006 + .002 * z                        # so với chỗ xa nhất trong ô 3x3 để mép không bị coi là khuất
     nghieng = z ** 2 * (np.abs(gx) + np.abs(gy))            # mặt càng xiên thì độ sâu hai điểm ảnh cạnh nhau càng khác
     sach = z < gan + .012 + .002 * z + 1.5 * nghieng        # quanh điểm ảnh không có vật nào gần hơn: màu không lẫn mép vật
-    ho = np.zeros(len(k))
+    ho = np.zeros(len(P))
     for r in (.007 * m.w, .015 * m.w):                      # 16 điểm quanh đó: bao nhiêu điểm không bị vật đứng trước chắn
         for t in range(8):
             dx, dy = r * np.cos((t + r % 1) * np.pi / 4), r * np.sin((t + r % 1) * np.pi / 4)
             u, v = np.clip((x + dx).astype(int), 0, m.w - 1), np.clip((y + dy).astype(int), 0, m.h - 1)
             ho += zs[v, u] < (1 / z + gx * (u + .5 - x) + gy * (v + .5 - y)) * 1.012 + .004 / z ** 2
-    khuat = np.maximum(muot(np.clip(ho / 16 * 2 - 1, 0, 1)), .02)
-    r = min(xa / .01, 1.)
-    khung = muot(np.clip(np.minimum(np.minimum(x, m.w - x), np.minimum(y, m.h - y)) / ((.03 + .12 * r) * m.w), 0, 1))
-    khung = np.maximum(khung ** (1 + r), .02 * .001 ** r)
-    w[k] = thay * np.where(sach, khuat * khung, MEP)
+    return thay * np.where(sach, np.maximum(muot(np.clip(ho / 16 * 2 - 1, 0, 1)), .02), MEP)
+
+
+def mep_khung(x, y, m, r):
+    """Mềm dần từ mép khung vào trong tới 1. r = 0: 3% bề ngang, không xuống dưới 0,02. r = 1: 15% bề ngang, xuống gần 0."""
+    k = muot(np.clip(np.minimum(np.minimum(x, m.w - x), np.minimum(y, m.h - y)) / ((.03 + .12 * r) * m.w), 0, 1))
+    return np.maximum(k ** (1 + r), .02 * .001 ** r)
+
+
+def nhin_thay(P, N, m, zs, cach=1e9, r_khung=None):
+    """Trọng số của hình (máy m) ở từng điểm P, chưa kể tiến độ: mep_khung x mep_khuat ^ r. Trả thêm toạ độ điểm ảnh.
+
+    cach = quãng cách, mét, từ mắt của hình tới mắt người xem; r đi từ 0 (đứng đúng chỗ) tới 1 (cách QUANG trở lên).
+    Đứng đúng chỗ đặt máy thì điểm nào hình thấy cũng đúng, kể cả sát mép vật, nên không bớt gì và hình của mốc phủ trọn khung.
+    Rời ra thì chỗ hết khung hay chỗ khuất chuyển êm sang hình khác, không lộ đường ranh. r_khung: đặt r riêng cho mép khung."""
+    sx, sy, sz = m.chieu(P)
+    w = np.zeros(len(P))
+    k = np.nonzero((sz > .05) & (sx > .5) & (sx < m.w - .5) & (sy > .5) & (sy < m.h - .5))[0]
+    r = min(cach / QUANG, 1.)
+    khuat = mep_khuat(P[k], N[k], m, zs, sx[k], sy[k], sz[k])
+    w[k] = (khuat > 0) * khuat ** r * mep_khung(sx[k], sy[k], m, r if r_khung is None else r_khung)
     return w, sx, sy
 
 
@@ -228,13 +240,25 @@ def do_ro(q, n):
     return np.abs((q * n).sum(1)) / np.maximum((q * q).sum(1), 1e-9) ** 1.5 + 1e-12
 
 
+def bang_ro(q, n, ro_mat, bu):
+    """Hệ số độ rõ: 1 khi hình thấy mẩu mặt đó rõ cỡ người xem trở lên, kém thì giảm theo bình phương.
+
+    Hình bù nhìn thẳng vào mặt (góc với pháp tuyến dưới 37 độ) giữ ít nhất 0,1: máy vừa lên khỏi sàn tầng trên thì mắt cách sàn vài cm, không hình nào
+    rõ bằng, để vân gỗ mờ đi còn hơn để màu dự phòng thành mảng trơn. Hình nhìn xiên thì không được nới, vì nó ra vệt nhoè kéo dài."""
+    h = np.minimum(do_ro(q, n) / (.7 * ro_mat), 1) ** 2
+    if not bu:
+        return h
+    cos = np.abs((q * n).sum(1)) / np.maximum(np.linalg.norm(q, axis=1), 1e-9)
+    return np.maximum(h, .1 * muot(np.clip((cos - .5) / .3, 0, 1)))
+
+
 def lay_tu_hinh(P, p, D, F, nguon, xa=.30, e=None, N=None, so=4, nen=None):
     """Màu của các điểm P (pháp tuyến N) khi mắt ở e, tiến độ p. Trả màu, cờ có màu, cờ lấy chủ yếu từ hình bù.
 
     Trọng số của một hình = nhin_thay x ((gần nhất + 0,004) / (|p hình - p| + 0,004)) ^ 3, lấy `so` hình cùng bộ gần nhất theo p,
-    từ hình thứ ba trở đi nhân thêm 0,3; rồi nhân min(độ rõ của hình / (0,7 x độ rõ của mắt), 1) ^ 2 (`do_ro`): hình nào nhìn mặt đó xiên hơn
+    từ hình thứ ba trở đi nhân thêm 0,3; rồi nhân min(độ rõ của hình / (0,7 x độ rõ của mắt), 1) ^ 2 (`bang_ro`): hình nào nhìn mặt đó xiên hơn
     hay xa hơn người xem quá nhiều thì nhường, không thì khung cửa, cánh cửa sát máy ra mảng nhoè kéo dài.
-    Hình bù góp với hệ số 0,1 nên chỉ lộ ra ở chỗ hình chính không thấy hoặc chỉ thấy sát mép; lấy 8 hình bù gần nhất theo p (gần nhất
+    Hình bù góp với hệ số 0,4 chia bình phương thứ tự gần, chỉ ở chỗ hình chính không thấy hoặc thấy yếu; lấy 8 hình bù gần nhất theo p (gần nhất
     theo đường chim bay thì đứng ở văn phòng lại vớ phải hình bù của tầng trên), chỗ nào vẫn trống mới hỏi tới các hình bù còn lại.
     Cùng mặt: mắt của hình phải ở cùng phía mặt phẳng với mắt người xem (nắp máy tính, chụp đèn, mặt bàn mỏng vài mm);
     chỗ nào vẫn chưa có màu thì mới dùng các hình xa hơn, rồi chịu lấy màu của mặt bên kia (lá cây).
@@ -252,8 +276,8 @@ def lay_tu_hinh(P, p, D, F, nguon, xa=.30, e=None, N=None, so=4, nen=None):
             c = c[((m.e - P[c]) * N[c]).sum(1) * phia[c] > 0]
         if not len(c):
             return
-        w, sx, sy = nhin_thay(P[c], N[c], m, zs, abs(v['p'] - p))
-        w = w * np.minimum(do_ro(m.e - P[c], N[c]) / (.7 * ro_mat[c]), 1) ** 2
+        w, sx, sy = nhin_thay(P[c], N[c], m, zs, np.linalg.norm(m.e - e))
+        w = w * bang_ro(m.e - P[c], N[c], ro_mat[c], bu)
         k = np.nonzero(w)[0]
         c, w = c[k], w[k] * g
         gom[c] += w[:, None] * lay_mau(A, sx[k], sy[k])
@@ -268,7 +292,7 @@ def lay_tu_hinh(P, p, D, F, nguon, xa=.30, e=None, N=None, so=4, nen=None):
     for k, v in enumerate(gan_p[:so]):                       # hai hình hai bên là chính, hình thứ ba và tư chỉ đỡ phía sau
         them(v, (g0 / (abs(v['p'] - p) + .004)) ** 3 * (1 if k < 2 else .3), True)
     for k, v in enumerate(bu_gan):                           # chỉ những điểm hình chính còn yếu
-        them(v, .1 / (1 + k), True, tong < .5, True)
+        them(v, .4 / (1 + k) ** 2, True, tong < .5, True)
     for v in gan_p[so:]:
         them(v, 1e-3, True, tong == 0)
     for v in bu_xa:

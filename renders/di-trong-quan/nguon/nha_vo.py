@@ -108,7 +108,7 @@ def vo_quan(C):
     # dai ton song xanh phia tren kinh (mat trong)
     s=tam_song(2.68,3.18,.0625,.022,'ton-cuon',4.35,0,uv=1.,tron=True); M=np.eye(4); M[:3,:3]=np.array([[0,0,-1.],[0,-1.,0],[1.,0,0]]); s=quay_mieng(s,M@np.eye(4)); s.T=s.T[:,::-1]; s.V[:,0]+=.30; s.V[:,1]+=YQ0+.06; C.them('ton-xanh',[s],'mat',ch='B')          # hộp cửa cuốn trên khung kính, nhìn từ trong quán; M là phép lật nên phải đảo chiều tam giác
     # ngoai: tuong be tong truoc, tru gach goc, tuong bac, tuong dong
-    N=[ty(-1.60,-9.1,-4.05,-.12,3.2,-1,'be-tong-rao',2.6,do=.75),tx(-4.05,-1.60,-1.45,0,2.7,1,'be-tong-rao',2.6)]
+    N=[ty(-1.60,-9.1,-4.05,-.12,3.2,-1,'be-tong-rao',2.6,do=.75),tx(-4.05,-1.60,-1.45,0,2.95,1,'be-tong-rao',2.6)]
     N+=[ty(-1.75,.30,1.05,-.03,3.2,-1,'gach',G1),tx(1.05,-1.75,-.62,-.03,3.2,1,'gach',G1),tx(.30,-1.75,-1.45,-.03,2.95,-1,'gach',G1),ty(-1.45,.30,1.05,0,3.2,1,'gach',G1)]
     N+=[ty(4.9,-9.1,1.12,-.12,3.2,1,'be-tong',2.6,do=.4)]
     C.them('ngoai-quan',N,'mat')
