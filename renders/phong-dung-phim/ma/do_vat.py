@@ -145,7 +145,7 @@ def loa():
 
 
 # ================================================================= đèn bàn đồng thau
-DEN = dict(goc=(-1.165, .500), dau=(-1.000, .300), cao=1.125)
+DEN = dict(goc=(-1.165, .500), dau=(-.990, .310), cao=1.205)
 
 
 def den_ban():
@@ -185,11 +185,11 @@ def den_ban():
     kh = tien('kh', [(.0095 * cos(a), .0095 * sin(a)) for a in np.linspace(-pi / 2, pi / 2, 12)], 24)
     dat('chao-den', gop('chao-den', [(chao, Matrix(), None), (tien('co', co_, 32), Matrix(), 0), (kh, Tr(0, 0, .1035), 0)]), [dg, V.son_mau('#EDE4D2', .55, .05)], Mc, den='ban', tron=40)
     bong = tien('bong', [(.0225 * cos(a), .0225 * sin(a)) for a in np.linspace(-pi / 2, 1.05, 16)] + [(.0125, .030), (.0125, .046), (0, .046)], 28)
-    o = dat('bong-den-ban', bong, V.phat((1, .73, .45), 26.), Mc @ Tr(0, 0, .034), den='ban', tron=60)
+    o = dat('bong-den-ban', bong, V.phat((1, .79, .56), 60.), Mc @ Tr(0, 0, .034), den='ban', tron=60)
     o.visible_shadow = False
     o.visible_diffuse = False
     A = bpy.data.lights.new('den-ban', 'POINT')
-    A.energy, A.color, A.shadow_soft_size = 9.5, (1.0, .735, .460), .0215
+    A.energy, A.color, A.shadow_soft_size = 22., (1.0, .79, .56), .0215
     q = bpy.data.objects.new('den-ban-sang', A)
     q.matrix_world = Mc @ Tr(0, 0, .034)
     q.lightgroup = 'ban'
@@ -280,8 +280,8 @@ def kich_ban():
             return .0004 + venh * g + .0010 * sin(u * 5 + i) * (1 - v) * .5
         me = to_giay(f'to-kb-{i}', .210, .297, 12, 16, f)
         dat(f'to-kb-{i}', me, V.giay_in('kb-trang.png' if cuoi else 'kb-trang2.png', .04), M @ Tr(.002 + dx, -.004 + dy, .0034 + day + i * .0005) @ Rz(a), xuat=cuoi, tron=60)
-    # kẹp đồng
-    dg = V.dong_thau(.24, .4)
+    # kẹp giấy thép đen, càng dây mạ
+    dg = V.son_den(.32, '#161616', .04)
     zk = .0034 + day / 2
     ho = vat([(-.0125, .0072), (.0095, .0125), (.0112, .0085), (.0112, -.0085), (.0095, -.0125), (-.0125, -.0072)], [0, .0012, .002, .002, .0012, 0], 3)
     than = []
@@ -376,7 +376,7 @@ def bang_dieu_khien():
             mi = 1 if (h, c) == (1, 7) else 2 if (h, c) in ((0, 0), (0, 1)) else 0
             ph.append((hop('p', .0262, .0190 if h else .0190, .0046, .0014, 2), Tr(x, y, -.0004), mi))
             ran.append((tam('r', chu_nhat_bo(.0285, .0213, .0020, 3), .0002, 0), Tr(x, y, 0), None))
-    dat('bang-phim', gop('bang-phim', ph), [phim_, V.nhua('#7C2F27', .5, .12), V.nhua('#56564F', .5, .12)], M, tron=35)
+    dat('bang-phim', gop('bang-phim', ph), [phim_, V.nhua('#5E2620', .5, .12), V.nhua('#4B4B45', .5, .12)], M, tron=35)
     dat('bang-ranh', gop('bang-ranh', ran), V.son_mau('#050505', .8), M, xuat=False, tron=None)
     # ba con lăn chỉnh màu nhỏ: vòng khía nhôm sẫm, bi xám
     vong_ = vat([(.0345, 0), (.0345, .0066), (.0330, .0080), (.0262, .0080), (.0240, .0058), (.0236, .0020)], [0, .0010, .0010, .0010, .0008, 0], 2)
@@ -623,9 +623,9 @@ def ke():
     dat('ke-mang', hop('ke-mang', x1 - x0 - .06, .012, .014, .001), V.son_den(.5), Tr((x0 + x1) / 2, y1 + .006, z - t - .001), tron=30)
     import canh
     w = x1 - x0 - .08
-    for ten, zz, hu, wa in (('hat-duoi', z - t - .004, (0, .34, -1), 5.4), ('hat-tren', z - .012, (0, .22, 1), 3.4)):
+    for ten, zz, hu, wa in (('hat-duoi', z - t - .004, (0, .34, -1), 6.6), ('hat-tren', z - .012, (0, .22, 1), 4.2)):
         M = Matrix.Translation(((x0 + x1) / 2, y1 + .015, zz)) @ Vector(hu).to_track_quat('-Z', 'Y').to_matrix().to_4x4()
-        canh.den_dien_tich(ten, M, w, .010, wa, (1.0, .66, .36), 'ke', 170)
+        canh.den_dien_tich(ten, M, w, .010, wa, (1.0, .73, .47), 'ke', 170)
     do_tren_ke()
     cay_ru(Tr(1.085, 1.158, z))
 
@@ -778,7 +778,7 @@ def cay_ru(M):
 
 # ================================================================= ghế xoay bọc da
 def ghe():
-    M = Tr(-1.62, -.66, 0) @ Rz(38)
+    M = Tr(-1.86, -.66, 0) @ Rz(50)
     da = V.da_thuoc('#3A2114', .40, 420., 1., 1.5)
     nd = V.nhom_den(.32, '#1E1E1F')
     # đường cong mặt ngồi - lưng nhìn từ bên (y, z); người ngồi quay về +Y

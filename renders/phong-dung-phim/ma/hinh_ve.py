@@ -44,8 +44,10 @@ def nhieu(h, w, buoc, rs, lap=False, lapx=False):
     sy, sx = h / gy, w / gx
     if sy < 1.01 and sx < 1.01:
         return g[p:p + h, p:p + w]
-    M = np.array([[1 / sx, 0, p - .5 + .5 / sx], [0, 1 / sy, p - .5 + .5 / sy]], np.float32)
-    return np.clip(cv2.warpAffine(g, M, (w, h), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REFLECT), 0, 1)
+    # cv2.resize tính hệ số bằng số thực; warpAffine làm tròn 1/32 ô nên vân kéo dài bị bậc thang
+    a = cv2.resize(g, (int(round((gx + 2 * p) * sx)), g.shape[0]), interpolation=cv2.INTER_CUBIC)[:, int(round(p * sx)):][:, :w]
+    a = cv2.resize(np.ascontiguousarray(a), (w, int(round((gy + 2 * p) * sy))), interpolation=cv2.INTER_CUBIC)[int(round(p * sy)):][:h]
+    return np.clip(a, 0, 1)
 
 
 def fbm(h, w, buoc, rs, lop=4, giam=.55, **k):
@@ -98,19 +100,19 @@ def tam_van(h, w, R, rs, bang, y0=None, sau=None, vong=2.9, bien=1., lapx=False,
     soi2 = nhieu(h, w, (max(1, .55 * R), 46 * R), rs, lapx=lapx)
     lon = nhieu(h, w, (34 * R, 420 * R), rs, lapx=lapx)
     may = nhieu(h, w, (90 * R, 130 * R), rs, lapx=lapx)
-    D = .50 * p + .33 * bac(soi, .30, .74) + .13 * soi2 + .36 * (lon - .45) + .20 * (dam2 - .5) + .10 * (may - .5)
+    D = .60 * p + .30 * bac(soi, .30, .74) + .10 * soi2 + .40 * (lon - .45) + .24 * (dam2 - .5) + .12 * (may - .5)
     D = np.clip(D + .06, 0, 1)
     c = np.where((D < .5)[..., None], tron(np.clip(D * 2, 0, 1), bang['sang'], bang['giua']), tron(np.clip(D * 2 - 1, 0, 1), bang['giua'], bang['toi']))
-    # lỗ mạch: vệt mảnh sẫm dọc thớ, dày hơn ở đầu mỗi vòng
-    m1 = nhieu(h, w, (max(1., .30 * R), 5.5 * R), rs, lapx=lapx)
-    m2 = nhieu(h, w, (max(1., .42 * R), 11 * R), rs, lapx=lapx)
-    mat = .06 * (1 - f) + .02
-    lo = np.maximum(bac(m1, .80 - mat, .93 - mat), .8 * bac(m2, .84 - mat, .95 - mat))
-    c = tron(.62 * lo, c, bang['lo'])
+    # lỗ mạch: vệt mảnh sẫm dọc thớ, mềm, thưa; dày hơn ở đầu mỗi vòng
+    m1 = nhieu(h, w, (max(1., .42 * R), 4.6 * R), rs, lapx=lapx)
+    m2 = nhieu(h, w, (max(1., .55 * R), 9 * R), rs, lapx=lapx)
+    mat = .09 * (1 - f) * (.4 + .6 * dam)
+    lo = np.maximum(bac(m1, .84 - mat, 1.0 - mat), .75 * bac(m2, .86 - mat, 1.0 - mat))
+    c = tron(.36 * lo, c, bang['lo'])
     # ánh lụa: dải sáng tối nhẹ ngang thớ
     lua = nhieu(h, w, (55 * R, 24 * R), rs, lapx=lapx)
     c = c * (1 + .10 * (lua - .5) + .05 * (nhieu(h, w, (max(1, .5 * R), 3 * R), rs, lapx=lapx) - .5))[..., None]
-    cao = .75 - .55 * lo - .10 * p + .05 * (soi2 - .5)
+    cao = .75 - .45 * lo - .10 * p + .05 * (soi2 - .5)
     nham = .40 + .16 * lo + .06 * (soi - .5) - .04 * p
     return c.astype(np.float32), nham.astype(np.float32), cao.astype(np.float32)
 
@@ -270,36 +272,44 @@ def net_tay(d, p, q, rs, w=3, m=(70, 66, 62), lan=2, rung=2.0):
         d.line(P, fill=m, width=w)
 
 
+def tron_net(P, n=6):
+    """Catmull-Rom qua các điểm 2D."""
+    P = [np.array(p, float) for p in P]
+    P = [2 * P[0] - P[1], *P, 2 * P[-1] - P[-2]]
+    ra = []
+    for a, b, c, d in zip(P, P[1:], P[2:], P[3:]):
+        for k in range(n):
+            t = k / n
+            ra.append(tuple(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
+    return ra + [tuple(P[-2])]
+
+
 def chu_mo(d, x, y, w, rs, cao=9, m=(120, 114, 106)):
-    """Dòng chữ viết tay giả: vệt ngắn nối nhau, không đọc được."""
+    """Dòng chữ viết tay giả: nét liền từng tiếng, hơi ngả, có nét cao nét thấp; không đọc được."""
     c = x
-    while c < x + w:
-        l = min(rs.uniform(1.6, 6.5) * cao, x + w - c)
-        if l > cao * .7:
-            n = max(3, int(l / (cao * .32)))
-            d.line([(c + l * i / n, y + rs.uniform(-.42, .42) * cao) for i in range(n + 1)], fill=m, width=max(1, int(cao * .19)))
-        c += l + cao * rs.uniform(.6, 1.0)
-
-
-def chu_may(d, x, y, w, rs, cao=9, m=(92, 88, 84)):
-    """Dòng đánh máy giả: từng ô chữ đều khoảng như máy chữ, chỉ là vạch xám, không đọc được."""
-    b = cao * .60                                                             # bề rộng mỗi ký tự
-    c = x
-    while c < x + w - b:
-        for _ in range(rs.randint(2, 9)):
-            if c > x + w - b:
+    while c < x + w - cao:
+        P, u = [(c, y)], c
+        for _ in range(rs.randint(2, 6)):
+            b = cao * rs.uniform(.38, .62)
+            h = cao * (rs.uniform(.85, 1.05) if rs.rand() < .22 else rs.uniform(.38, .52))
+            x1 = cao * .16 if h > cao * .7 else 0
+            P += [(u + b * .45 + h * .22, y - h), (u + b * .30 + x1 * .2, y - h * .45), (u + b * .62, y + rs.uniform(-.02, .05) * cao)]
+            if rs.rand() < .12:
+                P += [(u + b * .50, y + cao * .42), (u + b * .25, y + cao * .30)]
+            u += b
+            if u > x + w:
                 break
-            k = rs.randint(5)
-            u = rs.uniform(-10, 14)
-            t = tuple(int(v + u) for v in m)
-            if k < 3:                                                       # thân chữ thường
-                d.rectangle((c + b * .16, y - cao * .30, c + b * .80, y + cao * .02), outline=t, width=max(1, int(cao * .10)))
-            elif k == 3:
-                d.line((c + b * .45, y - cao * .52, c + b * .45, y), fill=t, width=max(1, int(cao * .12)))
-            else:
-                d.line((c + b * .2, y - cao * .28, c + b * .5, y, c + b * .8, y - cao * .28), fill=t, width=max(1, int(cao * .10)))
-            c += b
-        c += b
+        P.append((u + cao * .15, y - cao * .12))
+        d.line(tron_net(P, 5), fill=m, width=max(1, int(round(cao * .13))), joint='curve')
+        c = u + cao * rs.uniform(.45, .75)
+
+
+def phong_may(c):
+    from PIL import ImageFont
+    for p in ('/usr/share/fonts/truetype/freefont/FreeMono.ttf', '/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'):
+        if os.path.exists(p):
+            return ImageFont.truetype(p, int(c))
+    return ImageFont.load_default(int(c))
 
 
 CANH = [  # (ảnh thật, tên chiều sâu, vùng cắt)
@@ -352,37 +362,64 @@ def phan_canh():
         luu(im.filter(ImageFilter.GaussianBlur(.7)), f'phan-canh-{i}.png')
 
 
+TRANG = [  # (loại, lời): 0 đề cảnh, 1 hành động, 2 tên nhân vật, 3 lời thoại, 4 chỉ dẫn
+    (0, '12. NGOẠI. BÃI BIỂN - RẠNG SÁNG'),
+    (1, 'Biển còn tối. Một vệt sáng mỏng nằm ngang chân trời. Người quay phim chống chân máy xuống cát, chờ.'),
+    (1, 'Phía sau, hai người trong đoàn chuyền nhau cốc cà phê nóng. Không ai nói gì.'),
+    (2, 'LÂM'), (4, '(khẽ)'), (3, 'Còn bảy phút nữa.'),
+    (2, 'THẢO'), (3, 'Đủ để thử một lần.'),
+    (1, 'Thảo bước ra mép nước. Sóng chạm mũi giày. Cô quay lại nhìn ống kính.'),
+    (0, '13. NỘI. PHÒNG DỰNG - ĐÊM'),
+    (1, 'Màn hình sáng. Cảnh bãi biển chạy chậm từng khung. Một bàn tay đặt lên núm xoay, dừng lại.'),
+    (2, 'LÂM (NGOÀI HÌNH)'), (3, 'Giữ cô ấy thêm ba giây. Đừng cắt vội.'),
+    (1, 'Khung hình đứng yên. Tiếng sóng vẫn còn.'),
+    (2, 'THẢO'), (3, 'Ba giây ấy dài lắm đấy.'),
+    (2, 'LÂM'), (3, 'Dài thì người xem mới kịp nhớ.'),
+    (0, '14. NGOẠI. SÂN VƯỜN - TỐI'),
+    (1, 'Dây đèn vừa bật. Cả đoàn ngồi quanh chiếc bàn gỗ, xem lại những gì đã quay trong ngày.'),
+]
+
+
 def kich_ban():
-    """Trang kịch bản đánh máy: đúng nhịp kịch bản phim (đề cảnh, hành động, tên nhân vật, thoại), chữ là vệt xám."""
+    """Trang kịch bản đánh máy: đúng khổ kịch bản phim (đề cảnh, hành động, tên nhân vật, thoại). Phông đều nét, mực ruy băng xám không đều;
+    ở cỡ dựng hình chỉ còn là những vệt xám."""
     rs = np.random.RandomState(33)
-    R = 7
-    for ten, mau in (('kb-trang.png', (.955, .940, .900)), ('kb-trang2.png', (.950, .934, .890))):
+    R = 9
+    for ten, mau, k0 in (('kb-trang.png', (.955, .940, .900), 0), ('kb-trang2.png', (.950, .934, .890), 9)):
         W, H = 210 * R, 297 * R
-        im = Image.fromarray((giay_nen(H, W, rs, mau) * 255).astype(np.uint8))
+        muc = Image.new('L', (W, H), 0)
+        d = ImageDraw.Draw(muc)
+        f = phong_may(4.25 * R)
+        b = f.getlength('0')
+        def dong(x, y, t):
+            for i, c in enumerate(t):
+                if c != ' ':
+                    d.text((x * R + i * b + rs.normal(0, .25), y * R + rs.normal(0, .35)), c, fill=int(rs.uniform(205, 255)), font=f, anchor='ls', stroke_width=1)
+        dong(181, 17, '%d.' % (7 + k0))
+        y = 29.
+        for loai, t in (TRANG[k0:] + TRANG[:k0]) * 2:
+            x, rong = [(38, 60), (38, 58), (92, 30), (66, 34), (80, 24)][loai]
+            t = t.split()
+            while t:
+                q = ''
+                while t and len(q) + len(t[0]) + 1 <= rong:
+                    q += t.pop(0) + ' '
+                dong(x, y, q)
+                y += 4.35
+            y += 4.35 if loai in (0, 1, 3) else 0
+            if y > 279:
+                break
+        im = giay_nen(H, W, rs, mau)
+        m = np.asarray(muc.filter(ImageFilter.GaussianBlur(.8)), np.float32) / 255 * (.80 + .35 * (nhieu(H, W, 40, rs) - .5) + .30 * (nhieu(H, W, 3, rs) - .5))
+        im = im * (1 - np.clip(m, 0, 1)[..., None] * np.array([.92, .925, .93]))
+        im = Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8))
         d = ImageDraw.Draw(im)
-        c = 3.5 * R
-        chu_may(d, 176 * R, 16 * R, 14 * R, rs, c)
-        y = 30
-        while y < 276:
-            k = rs.choice(4, p=[.16, .34, .20, .30])
-            if k == 0:
-                chu_may(d, 38 * R, y * R, rs.uniform(56, 100) * R, rs, c, (70, 66, 63)); y += 8.6
-            elif k == 1:
-                for _ in range(rs.randint(2, 5)):
-                    chu_may(d, 38 * R, y * R, rs.uniform(122, 148) * R, rs, c); y += 4.4
-                y += 4.4
-            else:
-                chu_may(d, 94 * R, y * R, rs.uniform(18, 34) * R, rs, c, (76, 72, 68)); y += 4.4
-                for _ in range(rs.randint(1, 4)):
-                    chu_may(d, 66 * R, y * R, rs.uniform(56, 86) * R, rs, c); y += 4.4
-                y += 4.4
-        # vài nét bút chì sửa: gạch dưới, khoanh lề
-        for _ in range(3):
-            y = rs.uniform(60, 250) * R
-            net_tay(d, (40 * R, y), (rs.uniform(90, 150) * R, y + rs.uniform(-4, 4)), rs, 3, (120, 112, 106), 1, 2)
-        net_tay(d, (31 * R, 92 * R), (31 * R, 128 * R), rs, 4, (176, 92, 60), 2, 2)
-        chu_mo(d, 12 * R, 104 * R, 16 * R, rs, 3 * R, (170, 96, 66))
-        luu(im.filter(ImageFilter.GaussianBlur(.75)), ten)
+        for yy, x1 in ((76.6, 118), (150, 104)):                                 # bút chì gạch dưới, vạch lề, ghi chú bên lề
+            net_tay(d, (38 * R, yy * R), (x1 * R, (yy + .6) * R), rs, 3, (128, 121, 114), 1, 2)
+        net_tay(d, (31 * R, 92 * R), (31 * R, 128 * R), rs, 5, (178, 96, 64), 2, 2)
+        chu_mo(d, 9 * R, 104 * R, 18 * R, rs, 3.4 * R, (176, 100, 70))
+        chu_mo(d, 9 * R, 111 * R, 14 * R, rs, 3.4 * R, (176, 100, 70))
+        luu(im.filter(ImageFilter.GaussianBlur(.6)), ten)
 
 
 def the_mau():
@@ -470,24 +507,42 @@ def nhan():
             d.line((7 * R, y * R, W - 7 * R, y * R), fill=(150, 142, 128), width=2)
             chu_mo(d, 9 * R, (y - 2.6) * R, rs.uniform(30, 66) * R, rs, 3.2 * R, (70, 66, 62))
         luu(im.filter(ImageFilter.GaussianBlur(.8)), f'nhan-{i}.png')
-    # mặt bảng lắp 250 x 180 mm: nền đen mờ, kẻ ô trắng, phấn viết đã lau
+    # mặt bảng lắp 250 x 180 mm: nền đen mờ, kẻ ô trắng, phấn đã lau nhiều lần
+    from PIL import ImageFont
     W, H = 250 * R // 2, 180 * R // 2
     r = R / 2
-    n = .055 + .035 * fbm(H, W, 90, rs, 5) + .05 * bac(fbm(H, W, (30, 160), rs, 4), .52, .75)
+    n = .055 + .035 * fbm(H, W, 90, rs, 5) + .055 * bac(fbm(H, W, (26, 150), rs, 4), .50, .76)
     im = Image.fromarray((np.stack([n * 255] * 3, -1)).astype(np.uint8))
     d = ImageDraw.Draw(im)
-    k = (206, 200, 188)
-    for y in (34, 70, 106, 142):
-        d.line((6 * r, y * r, W - 6 * r, y * r), fill=k, width=5)
-    for x0, y0, y1 in ((88, 34, 70), (168, 34, 70), (125, 106, 142), (125, 142, 176)):
-        d.line((x0 * r, y0 * r, x0 * r, y1 * r), fill=k, width=5)
-    d.rectangle((6 * r, 5 * r, W - 6 * r, H - 4 * r), outline=k, width=5)
-    for x, y, w in ((10, 41, 26), (92, 41, 24), (172, 41, 26), (10, 77, 34), (10, 113, 30), (129, 113, 26), (10, 149, 22), (129, 149, 30)):
-        chu_mo(d, x * r, y * r, w * r, rs, 3.0 * r, (190, 184, 172))
-    for x, y, w, c in ((24, 58, 44, 15), (106, 58, 40, 15), (188, 58, 36, 15), (52, 92, 130, 13), (48, 128, 54, 12), (166, 128, 50, 12), (44, 163, 60, 11), (166, 163, 44, 11)):
-        chu_mo(d, x * r, y * r, w * r, rs, c * r * .8, (222, 218, 208))
-    a = np.asarray(im.filter(ImageFilter.GaussianBlur(.9)), np.float32) / 255
+    k = (196, 190, 178)
+    for y in (34, 74, 106, 138):
+        d.line((6 * r, y * r, W - 6 * r, y * r), fill=k, width=4)
+    for x0, y0, y1 in ((88, 34, 74), (168, 34, 74), (125, 106, 138), (125, 138, 176)):
+        d.line((x0 * r, y0 * r, x0 * r, y1 * r), fill=k, width=4)
+    d.rectangle((6 * r, 5 * r, W - 6 * r, H - 4 * r), outline=k, width=4)
+    f = [p for p in ('/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf') if os.path.exists(p)]
+    f = ImageFont.truetype(f[0], int(4.6 * r)) if f else ImageFont.load_default(int(4.6 * r))
+    for x, y, t in ((10, 8, 'PHIM'), (10, 37, 'CUỘN'), (92, 37, 'CẢNH'), (172, 37, 'LẦN'), (10, 77, 'ĐẠO DIỄN'), (10, 109, 'QUAY PHIM'), (129, 109, 'ỐNG KÍNH'), (10, 141, 'NGÀY'), (129, 141, 'TỐC ĐỘ')):
+        d.text((x * r, y * r), t, fill=(184, 178, 166), font=f)
+    a = np.asarray(im.filter(ImageFilter.GaussianBlur(.8)), np.float32) / 255
+    SO = {'1': [[(.28, .78), (.52, 1), (.50, .5), (.48, 0)]], '2': [[(.10, .78), (.28, .99), (.58, .98), (.70, .76), (.52, .46), (.26, .20), (.06, .02), (.40, .04), (.80, .02)]],
+          '3': [[(.12, .92), (.42, 1), (.70, .84), (.58, .60), (.32, .53), (.66, .44), (.76, .20), (.48, .0), (.10, .10)]], '4': [[(.52, 1), (.30, .62), (.06, .34), (.45, .33), (.82, .35)], [(.60, .62), (.58, .3), (.56, -.04)]],
+          '5': [[(.74, .99), (.24, .98), (.20, .60), (.52, .62), (.74, .40), (.60, .08), (.10, .06)]], '6': [[(.66, .98), (.30, .72), (.12, .32), (.30, .02), (.64, .08), (.70, .36), (.44, .50), (.16, .32)]],
+          '7': [[(.08, .96), (.44, .99), (.78, .97), (.52, .52), (.34, 0)], [(.24, .50), (.66, .53)]], 'A': [[(.04, 0), (.24, .5), (.42, 1), (.58, .5), (.78, 0)], [(.18, .36), (.66, .38)]], '.': [[(.18, .02), (.24, .05)]], 'm': []}
+    ph = Image.new('L', (W, H), 0)
+    d = ImageDraw.Draw(ph)
+    for x, y, c, t in ((34, 70, 26, 'A7'), (112, 70, 26, '12'), (196, 70, 26, '3'), (52, 170, 17, '26.12'), (170, 170, 17, '24')):
+        for ch in t:
+            for net in SO[ch]:
+                P = tron_net([((x + (u + .10 * v) * c * .80 + rs.normal(0, .25)) * r, (y - v * c + rs.normal(0, .25)) * r) for u, v in net], 7)
+                for _ in range(2):
+                    q = rs.normal(0, .7, 2)
+                    d.line([(u + q[0], v + q[1]) for u, v in P], fill=235, width=int(1.5 * r), joint='curve')
+            x += c * (.80 if ch != '.' else .42)
+    hat = bac(nhieu(H, W, 2.2, rs), .22, .62) * (.62 + .5 * nhieu(H, W, 14, rs))
+    ph = np.asarray(ph.filter(ImageFilter.GaussianBlur(.9)), np.float32) / 255
     a = a * (.80 + .30 * nhieu(H, W, 5, rs))[..., None]
+    a = tron(np.clip(ph * hat, 0, 1) * .92 + .10 * cv2.GaussianBlur(ph, (0, 0), 9), a, (.86, .845, .81))
     luu(a, 'bang-lap.png')
 
 

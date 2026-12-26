@@ -171,26 +171,28 @@ def nho(ham):
 # ================================================================ kiến trúc
 @nho
 def gach_nung():
-    """Gạch nung: mỗi viên một sắc (thuộc tính 'gach'), mặt rỗ, hạt sáng li ti, mép bám vữa. Hình khối viên gạch là khối thật."""
+    """Gạch nung cũ: mỗi viên một sắc (thuộc tính 'gach'), từ đất nung tới nâu cháy; mặt rỗ, hạt cát, mép bám vữa. Hình khối viên gạch là khối thật."""
     s = N('gach-nung')
     g = s.n('NewGeometry').outputs['Position']
     r = s.tach(s.thuoc('gach'))
     mep = s.thuoc('mep', 'Fac')
     p = s.n('VectorMath', {0: g, 1: s.n('VectorMath', {0: s.thuoc('gach'), 1: (3.1, 5.3, 7.7)}, operation='MULTIPLY').outputs[0]}, operation='ADD').outputs[0]
-    n1 = s.nhieu(p, 9, 4, .6)
-    n2 = s.nhieu(p, 46, 5, .66)
-    n3 = s.nhieu(p, 260, 3, .6)
-    n4 = s.nhieu(p, 900, 2, .6)
-    c = s.doc(r[0], [(0, '#6E3A28'), (.22, '#7E4530'), (.45, '#8A4C35'), (.68, '#96573C'), (.86, '#7A3D2C'), (.95, '#5A3126'), (1, '#4B2C25')])
-    c = s.tron(s.doi(n1, .34, .70, 0, .50), c, '#A0684A')
-    c = s.tron(s.doi(n2, .50, .74, 0, .55), c, '#5C3024')
-    c = s.tron(s.doi(n3, .60, .74, 0, .45), c, '#B98A6C')
-    c = s.tron(s.doi(n4, .68, .76, 0, .55), c, '#3A2219')
-    bam = s.toan('MULTIPLY', s.doi(mep, 0, .34, 1, 0), s.doi(n2, .36, .62))
-    c = s.tron(s.toan('MULTIPLY', bam, .55), c, '#8E7F6E')
-    c = s.tron(s.toan('MULTIPLY', s.doi(n1, .56, .74), s.doi(r[1], .62, 1, 0, .42)), c, '#B3A08C')      # vệt muối trắng ở vài viên
-    ph = s.go(n4, .30, .0006, s.go(n3, .45, .0012, s.go(n2, .55, .0030)))
-    return s.xong(s.bs(c, s.doi(n2, .3, .7, .80, .95), 0, ph, Specular_IOR_Level=.28), '#7F4731')
+    n1 = s.nhieu(p, 8, 5, .64)
+    n2 = s.nhieu(p, 42, 6, .70)
+    n3 = s.nhieu(p, 230, 4, .66)
+    n4 = s.nhieu(p, 850, 3, .62)
+    c = s.doc(r[0], [(0, '#5E382B'), (.16, '#6D4333'), (.36, '#7A4C39'), (.60, '#855540'), (.78, '#8F614A'), (.88, '#6A4033'), (.95, '#4E332B'), (1, '#43302B')])
+    c = s.tron(s.doi(n1, .32, .70, 0, .55), c, '#97705A')
+    c = s.tron(s.doi(n1, .60, .30, 0, .50), c, '#5A392D')
+    c = s.tron(s.doi(n2, .50, .72, 0, .60), c, '#573628')
+    c = s.tron(s.doi(n3, .58, .74, 0, .50), c, '#AD8A72')
+    c = s.tron(s.doi(n3, .42, .28, 0, .55), c, '#4A2E24')
+    c = s.tron(s.doi(n4, .66, .76, 0, .60), c, '#33211A')
+    bam = s.toan('MULTIPLY', s.doi(mep, 0, .30, 1, 0), s.doi(n2, .40, .62))
+    c = s.tron(s.toan('MULTIPLY', bam, .60), c, '#85776A')
+    c = s.tron(s.toan('MULTIPLY', s.doi(n1, .54, .74), s.doi(r[1], .64, 1, 0, .48)), c, '#A79A8B')      # vệt muối trắng ở vài viên
+    ph = s.go(n4, .42, .0008, s.go(n3, .75, .0016, s.go(n2, .70, .0034)))
+    return s.xong(s.bs(c, s.doi(n2, .3, .7, .80, .96), 0, ph, Specular_IOR_Level=.25), '#74503F')
 
 
 @nho
@@ -212,6 +214,7 @@ def go(tep='go-oc', sang=1.0, nham=.0, bong=.42, xa='#4E382A', manh=.35, phu=0.,
     c = s.anh(tep + '.png', uv).outputs[0]
     b = s.n('SeparateColor', {'Color': s.anh(tep + '-be-mat.png', uv, 'Non-Color').outputs[0]}).outputs
     k = s.toan('ADD', sang * .90, s.toan('MULTIPLY', r[0], sang * .22))
+    c = s.n('HueSaturation', {'Color': c, 'Saturation': .90}).outputs[0]
     c = s.n('VectorMath', {0: c, 1: s.n('CombineXYZ', {0: k, 1: k, 2: k}).outputs[0]}, operation='MULTIPLY').outputs[0]
     if nhuom:
         c = s.tron(.5, c, nhuom, 'MULTIPLY')
@@ -229,7 +232,7 @@ def go_mat_ban():
     g = s.n('NewGeometry').outputs['Position']
     c = s.anh('go-ban.png', uv, lap='EXTEND').outputs[0]
     b = s.n('SeparateColor', {'Color': s.anh('go-ban-be-mat.png', uv, 'Non-Color', 'EXTEND').outputs[0]}).outputs
-    c = s.tron(1., c, (1.10, 1.08, 1.06, 1), 'MULTIPLY')
+    c = s.tron(1., s.n('HueSaturation', {'Color': c, 'Saturation': .88}).outputs[0], (.88, .88, .88, 1), 'MULTIPLY')
     bui = s.nhieu(g, 1500, 2, .5)
     nh = s.toan('ADD', b[0], s.doi(bui, .62, .8, -.02, .16))
     ph = s.go(b[1], .32, .0004, s.go(s.nhieu(s.anhxa(g, (.8, 5, 5)), 2, 3), .05, .004))
@@ -326,19 +329,19 @@ def nhom_den(nham=.40, mau='#151516'):
 
 
 @nho
-def nhom_phay(mau='#C9C9C6', nham=.26):
-    """Nhôm phay: vết dao tiện đồng tâm quanh trục Z của vật, bóng loang hình quạt."""
+def nhom_phay(mau='#BDBDBB', nham=.24):
+    """Nhôm phay: vết dao tiện đồng tâm quanh trục Z của vật, bóng loang hình quạt; phủ mờ rất mỏng vân tay."""
     s = N('nhom-phay')
     o = s.toa()
     x = s.tach(o)
     r = s.toan('SQRT', s.toan('ADD', s.toan('MULTIPLY', x[0], x[0]), s.toan('MULTIPLY', x[1], x[1])))
-    v = s.nhieu(None, 1, 4, .75, 0, '1D', s.toan('MULTIPLY', r, 5200))
-    v2 = s.nhieu(None, 1, 2, .6, 0, '1D', s.toan('MULTIPLY', r, 420))
-    k = s.nhieu(o, 34, 4, .6)
+    v = s.nhieu(None, 1, 3, .7, 0, '1D', s.toan('MULTIPLY', r, 3400))
+    v2 = s.nhieu(None, 1, 2, .6, 0, '1D', s.toan('MULTIPLY', r, 380))
+    k = s.nhieu(o, 26, 3, .55)
     t = s.n('Tangent', direction_type='RADIAL', axis='Z').outputs[0]
-    c = s.tron(s.doi(k, .45, .8, 0, .25), mau, tt(mau, 1, .72))
-    nh = s.toan('ADD', nham, s.toan('ADD', s.doi(k, .35, .75, -.03, .09), s.doi(v2, .3, .7, -.02, .03)))
-    return s.xong(s.bs(c, nh, 1, s.go(v, .16, .00012), Anisotropic=.62, Tangent=t))
+    c = s.tron(s.doi(v2, .3, .7, 0, .22), mau, tt(mau, 1, .70))
+    nh = s.toan('ADD', nham, s.toan('ADD', s.doi(k, .42, .80, 0, .07), s.doi(v2, .3, .7, -.02, .03)))
+    return s.xong(s.bs(c, nh, 1, s.go(v, .10, .0001), Anisotropic=.72, Tangent=t))
 
 
 @nho
@@ -353,35 +356,35 @@ def thep_mai(mau='#B4B3AF', nham=.30, xuoc=(14, 14, 900)):
 
 
 @nho
-def dong_thau(nham=.27, cu=.55):
-    """Đồng thau xỉn: vàng nâu ấm, hốc sẫm, gờ được tay cầm làm bóng."""
+def dong_thau(nham=.27, cu=.45):
+    """Đồng thau xỉn đều, vết tiện đồng tâm mảnh, gờ được tay cầm làm sáng."""
     s = N('dong-thau')
     o = s.toa()
-    k = s.nhieu(o, 26, 5, .62)
-    d = s.nhieu(o, 5, 4, .6)
+    k = s.nhieu(o, 24, 5, .62)
+    d = s.nhieu(o, 6, 4, .6)
     v = s.nhieu(s.anhxa(o, (14, 14, 900)), 1, 2, .5)
-    c = s.tron(s.doi(k, .42, .74, 0, cu), '#B08D57', '#6E5636')
-    c = s.tron(s.doi(d, .45, .72, 0, .40), c, '#8A6A3E')
+    c = s.tron(s.doi(k, .40, .80, 0, cu), '#B39363', '#8A6E45')
+    c = s.tron(s.doi(d, .45, .75, 0, .30), c, '#94754A')
     ge = s.n('NewGeometry').outputs['Pointiness']
-    c = s.tron(s.doi(ge, .40, .47, .70, 0), c, '#33271A')
-    c = s.tron(s.doi(ge, .53, .60, 0, .5), c, '#D2B783')
-    nh = s.toan('ADD', nham, s.toan('ADD', s.doi(k, .35, .75, -.04, .20), s.doi(v, .4, .7, 0, .06)))
+    c = s.tron(s.doi(ge, .30, .42, .55, 0), c, '#4A3822')
+    c = s.tron(s.doi(ge, .54, .62, 0, .4), c, '#CDB283')
+    nh = s.toan('ADD', nham, s.toan('ADD', s.doi(k, .35, .80, -.03, .13), s.doi(v, .4, .7, 0, .05)))
     return s.xong(s.bs(c, nh, 1, s.go(v, .05, .0003)), '#7A6240')
 
 
 @nho
 def thiec():
-    """Tôn tráng thiếc cũ: ánh xám ấm, xước và lốm đốm, vài chỗ xỉn nâu."""
+    """Tôn tráng thiếc cũ: xám ấm xỉn, xước theo vòng mở nắp, lốm đốm ố ở mép."""
     s = N('thiec')
     o = s.toa()
-    k, v = s.nhieu(o, 14, 5, .65), s.n('TexVoronoi', {'Vector': o, 'Scale': 90.}).outputs['Color']
+    k, v = s.nhieu(o, 13, 5, .65), s.n('TexVoronoi', {'Vector': o, 'Scale': 75.}).outputs['Distance']
     x = s.nhieu(s.anhxa(o, (30, 700, 300), rot=(.2, .3, .7)), 1, 3, .6)
     m = s.nhieu(o, 60, 5, .7)
-    c = s.tron(.25, '#A9A7A0', v, 'SOFT_LIGHT')
-    c = s.tron(s.doi(k, .45, .75, 0, .5), c, '#77736A')
-    c = s.tron(s.doi(m, .62, .75, 0, .6), c, '#5B4736')
-    nh = s.toan('ADD', .34, s.toan('ADD', s.doi(k, .3, .75, -.06, .18), s.doi(x, .55, .75, 0, .12)))
-    return s.xong(s.bs(c, nh, .92, s.go(x, .08, .0003, s.go(k, .10, .004))))
+    c = s.tron(s.doi(v, .2, .8, 0, .45), '#ACA9A2', '#8D8A83')
+    c = s.tron(s.doi(k, .45, .75, 0, .5), c, '#7D7A72')
+    c = s.tron(s.doi(m, .60, .74, 0, .6), c, '#5A4A3A')
+    nh = s.toan('ADD', .30, s.toan('ADD', s.doi(k, .3, .75, -.06, .18), s.doi(x, .55, .75, 0, .12)))
+    return s.xong(s.bs(c, nh, .92, s.go(x, .08, .0003, s.go(k, .12, .004))))
 
 
 @nho
@@ -431,12 +434,12 @@ def kinh_man():
     s = N('kinh-man')
     o = s.toa()
     k = s.nhieu(o, 5, 4, .6)
-    p = s.bs('#030304', s.doi(k, .3, .75, .10, .17), 0, None, Specular_IOR_Level=.30)
+    p = s.bs('#0B0B0D', s.doi(k, .3, .75, .16, .24), 0, None, Specular_IOR_Level=.45)
     e = s.n('Emission', {'Color': (1, 1, 1, 1), 'Strength': SANG_MAN}).outputs[0]
     return s.xong(s.n('AddShader', {0: p, 1: e}).outputs[0])
 
 
-SANG_MAN = 1.0        # độ chói màn hình khi phát trắng (đơn vị tuyến tính của cảnh); ghi vào views.json
+SANG_MAN = .25        # độ chói màn hình lúc dựng: để thấp cho hạt nhiễu hai lớp ngang nhau; ghep.py chia lại nên lớp b ứng với màn hình độ chói 1,0
 
 
 @nho
@@ -481,7 +484,7 @@ def giay(mau='#F1ECE0', day=.10, soi=.10):
 
 
 @nho
-def giay_in(tep, day=.05, nham=.78, bong=.25, toi=.90):
+def giay_in(tep, day=.05, nham=.78, bong=.25, toi=.84):
     """Giấy có hình in hoặc vẽ (ảnh tự sinh), theo UV."""
     s = N('in-' + tep)
     im = s.anh(tep, s.toa('UV'), lap='EXTEND').outputs[0]
@@ -521,7 +524,7 @@ def bia_vai(mau, nham=.82):
 
 @nho
 def da_thuoc(mau='#3A2418', nham=.44, hat=620., nhan=.5, sang=1.45):
-    """Da thuộc: hạt da không đều, nếp nhăn mịn, chỗ gờ sáng màu hơn vì sờn, chỗ ngồi bóng hơn."""
+    """Da thuộc: hạt da không đều nổi rõ, nếp nhăn mịn, chỗ gờ sáng màu hơn vì sờn, chỗ tì bóng hơn."""
     s = N('da-' + str(mau))
     o = s.toa()
     m = s.nhieu(o, 40, 3, .6)
@@ -529,16 +532,17 @@ def da_thuoc(mau='#3A2418', nham=.44, hat=620., nhan=.5, sang=1.45):
     v = s.n('TexVoronoi', {'Vector': q, 'Scale': hat}, feature='DISTANCE_TO_EDGE').outputs[0]
     v2 = s.n('TexVoronoi', {'Vector': q, 'Scale': hat * .37}, feature='DISTANCE_TO_EDGE').outputs[0]
     n1, n2 = s.nhieu(o, 6, 4, .62), s.nhieu(o, 26, 5, .62)
-    nep = s.nhieu(s.anhxa(o, (14, 34, 30)), 1.6, 4, .62, .8)
-    c = s.tron(s.doi(n1, .34, .72, 0, .55), mau, tt(mau, 1, .55))
-    c = s.tron(s.doi(n2, .50, .78, 0, .30), c, tt(mau, 1, sang))
+    nep = s.nhieu(s.anhxa(o, (12, 30, 28)), 1.6, 5, .66, .9)
+    c = s.tron(s.doi(n1, .34, .72, 0, .55), mau, tt(mau, 1, .50))
+    c = s.tron(s.doi(n2, .50, .78, 0, .35), c, tt(mau, 1, sang))
     ge = s.n('NewGeometry').outputs['Pointiness']
     c = s.tron(s.doi(ge, .515, .56, 0, .55), c, tt(mau, 1, 2.4))
-    c = s.tron(s.doi(v, 0, .10, .35, 0), c, tt(mau, 1, .4))
-    h = s.toan('ADD', s.toan('MULTIPLY', s.doi(v, 0, .22), .7), s.toan('MULTIPLY', s.doi(v2, 0, .12), .35))
-    ph = s.go(h, .42, .00035, s.go(s.doi(nep, .40, .60), .10 * nhan, .004))
-    nh = s.toan('ADD', nham, s.toan('ADD', s.doi(n1, .3, .75, -.10, .12), s.doi(v, 0, .12, .08, 0)))
-    return s.xong(s.bs(c, nh, 0, ph, Specular_IOR_Level=.45), mau)
+    c = s.tron(s.doi(v, 0, .12, .55, 0), c, tt(mau, 1, .30))
+    c = s.tron(s.toan('MULTIPLY', s.doi(nep, .56, .66), .30 * nhan), c, tt(mau, 1, 1.9))
+    h = s.toan('ADD', s.toan('MULTIPLY', s.doi(v, 0, .22), .7), s.toan('MULTIPLY', s.doi(v2, 0, .12), .45))
+    ph = s.go(h, .75, .0006, s.go(s.doi(nep, .38, .62), .22 * nhan, .005))
+    nh = s.toan('ADD', nham, s.toan('ADD', s.doi(n1, .3, .75, -.08, .12), s.doi(v, 0, .12, .14, 0)))
+    return s.xong(s.bs(c, nh, 0, ph, Specular_IOR_Level=.42), mau)
 
 
 @nho
@@ -558,17 +562,17 @@ def vai(mau, nham=.92, soi=900):
 
 # ================================================================ gốm, cây
 @nho
-def su_men(mau='#123A32', nham=.16):
-    """Sứ men xanh rêu: men dày mỏng, mép miệng lộ cốt nâu, đốm sắt li ti."""
+def su_men(mau='#0B2620', nham=.13):
+    """Sứ men xanh rêu sẫm: men dày mỏng, mép miệng lộ cốt nâu, đốm sắt li ti."""
     s = N('su-men')
     o = s.toa()
-    k, h = s.nhieu(o, 26, 4, .6), s.nhieu(o, 420, 2, .5)
-    c = s.tron(s.doi(k, .32, .72), tt(mau, 1, .75), '#1F5347')
-    c = s.tron(s.doi(h, .70, .76, 0, .55), c, '#3B2D20')
+    k, h = s.nhieu(o, 22, 4, .6), s.nhieu(o, 420, 2, .5)
+    c = s.tron(s.doi(k, .32, .72), tt(mau, 1, .80), '#10342C')
+    c = s.tron(s.doi(h, .70, .76, 0, .5), c, '#2C241B')
     ge = s.n('NewGeometry').outputs['Pointiness']
-    c = s.tron(s.doi(ge, .56, .66, 0, .75), c, '#7A5B3C')
-    ph = s.go(s.nhieu(o, 34, 3), .10, .0025, s.go(h, .03, .0004))
-    return s.xong(s.bs(c, s.doi(k, .3, .75, nham, nham + .12), 0, ph, Specular_IOR_Level=.5, Coat_Weight=.30, Coat_Roughness=.07))
+    c = s.tron(s.doi(ge, .56, .66, 0, .75), c, '#6B5138')
+    ph = s.go(s.nhieu(o, 30, 3), .07, .0025, s.go(h, .03, .0004))
+    return s.xong(s.bs(c, s.doi(k, .3, .75, nham, nham + .10), 0, ph, Specular_IOR_Level=.5, Coat_Weight=.35, Coat_Roughness=.06))
 
 
 @nho
@@ -655,13 +659,14 @@ def vai_mong():
 
 @nho
 def soc_cheo():
-    """Thanh gỗ bảng lắp sơn sọc chéo đen ngà, sờn mép."""
+    """Thanh gỗ bảng lắp sơn sọc chéo đen ngà, chỉ sờn ở cạnh."""
     s = N('soc-cheo')
     o = s.toa()
     x = s.tach(o)
     f = s.toan('FRACT', s.toan('ADD', s.toan('MULTIPLY', x[0], 17.2), s.toan('MULTIPLY', x[1], 17.2)))
-    k = s.nhieu(o, 90, 4, .65)
-    c = s.tron(s.doi(f, .485, .515), '#E4DBC6', '#171615')
-    c = s.tron(s.toan('MULTIPLY', s.doi(s.n('NewGeometry').outputs['Pointiness'], .52, .57), s.doi(k, .42, .6)), c, '#8E6B46')
-    c = s.tron(s.doi(k, .6, .75, 0, .4), c, '#6F6353')
-    return s.xong(s.bs(c, .5, 0, s.go(k, .06, .0006), Specular_IOR_Level=.4))
+    k, m = s.nhieu(o, 90, 4, .65), s.nhieu(o, 420, 3, .6)
+    c = s.tron(s.doi(f, .488, .512), '#DDD4BF', '#171615')
+    c = s.tron(s.doi(k, .45, .8, 0, .20), c, '#8F8472')
+    c = s.tron(s.doi(m, .70, .78, 0, .5), c, '#7C6446')
+    c = s.tron(s.toan('MULTIPLY', s.doi(s.n('NewGeometry').outputs['Pointiness'], .56, .66), s.doi(k, .45, .6)), c, '#7A5C3C')
+    return s.xong(s.bs(c, s.doi(k, .3, .7, .42, .56), 0, s.go(k, .05, .0006), Specular_IOR_Level=.4))

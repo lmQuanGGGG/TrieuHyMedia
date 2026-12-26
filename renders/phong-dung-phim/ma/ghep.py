@@ -7,7 +7,15 @@ import numpy as np
 
 # mức góp của từng nhóm đèn vào lớp a, chỉnh sau khi dựng không phải dựng lại
 GOP = dict(ban=1.0, ke=1.0, ray=1.0, vuon=1.0, phu=1.0)
-E_A, E_B = 1.0, 1.0
+E_A, E_B = 2.0, 2.0          # mức phơi của hai lớp lúc ghi tệp (đặt 2 để chỗ tối đủ bậc xám); hình đúng ý là cong(a + phim * b), không nhân thêm
+
+
+def _sang_man():
+    import re
+    return float(re.search(r'^SANG_MAN = ([\d.]+)', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vat_lieu.py'), encoding='utf8').read(), re.M).group(1))
+
+
+SANG_MAN = _sang_man()
 
 
 def cong(c):
@@ -100,12 +108,12 @@ if __name__ == '__main__':
             continue
         ten = os.path.basename(p)[:-4]
         alb, nor = lop(k, 'Denoising Albedo'), lop(k, 'Denoising Normal', 'XYZ')
-        alb, nor = khu(np.clip(alb, 0, 1), None, None, hdr=False), khu(nor, None, None, hdr=False) if False else nor
+        alb = np.clip(alb, 0, 1)
         A = sum(lop(k, 'Combined_' + n) * v for n, v in g.items() if v)
-        B = lop(k, 'Combined_man')
+        B = lop(k, 'Combined_man') / SANG_MAN
         A, B = khu(A, alb, nor, False), khu(B, alb, nor, False)
         if a.xem is not None:
-            ghi(cong(A * a.ea + B * a.xem * a.ea), f'{a.ra}/{ten}.{a.duoi}')
+            ghi(cong(A + B * a.xem), f'{a.ra}/{ten}.{a.duoi}')
         else:
             ghi(cong(A * a.ea), f'{a.ra}/{ten}-a.{a.duoi}', hat=1)
             ghi(cong(B * a.eb), f'{a.ra}/{ten}-b.{a.duoi}', hat=2)

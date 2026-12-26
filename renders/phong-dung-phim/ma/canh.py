@@ -22,7 +22,7 @@ def anh_nhieu(rs, w, h, buoc):
     return cv2.resize(g, (int(w / .002) + 2, int(h / .002) + 2), interpolation=cv2.INTER_CUBIC) - .5
 
 
-def gach(ten, x0, x1, z0, z1, lo, M, hat):
+def gach(ten, x0, x1, z0, z1, lo, M, hat, min_=True):
     """Tường gạch thật từng viên trên mặt phẳng XZ (phòng ở phía -Y): mép vát 3 mm sứt nhẹ, mặt lồi lõm, mạch lõm 5 mm.
     lo: các ô trống (x0, x1, z0, z1). Khối xuất ra là mặt phẳng lùi 1,2 mm (lệch lớn nhất dưới 4 mm)."""
     rs = np.random.RandomState(hat)
@@ -50,8 +50,8 @@ def gach(ten, x0, x1, z0, z1, lo, M, hat):
             x += L + m
     B = np.array(vien, np.float32)
     n = len(B)
-    tu = np.concatenate([[0, .0012, .0034, .0075], np.linspace(.016, .189, 9), [.1975, .2016, .2038, .205]]) / .205
-    tw = np.concatenate([[0, .0012, .0034, .0080], np.linspace(.016, .044, 3), [.052, .0566, .0588, .060]]) / .060
+    tu = np.concatenate([[0, .0012, .0034, .0075], np.linspace(.0115, .1935, 43 if min_ else 11), [.1975, .2016, .2038, .205]]) / .205
+    tw = np.concatenate([[0, .0012, .0034, .0080], np.linspace(.012, .048, 9 if min_ else 3), [.052, .0566, .0588, .060]]) / .060
     nx, nz = len(tu), len(tw)
     rong, cao = B[:, 1] - B[:, 0], B[:, 3] - B[:, 2]
     U = tu[None, :] * rong[:, None]                                       # (n, nx)
@@ -74,14 +74,15 @@ def gach(ten, x0, x1, z0, z1, lo, M, hat):
     lay = lambda a, sx=0., sz=0.: cv2.remap(a, ((P[..., 0] - x0 + sx) / .002).reshape(n, -1).astype(np.float32), ((P[..., 2] - z0 + sz) / .002).reshape(n, -1).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT).reshape(n, nz, nx)
     # mép uốn trong mặt phẳng tường
     vien_ = np.exp(-(np.minimum(du, dw) / .004))
-    P[..., 0] += lay(n2) * .0028 * vien_
-    P[..., 2] += lay(n2, .3, .2) * .0028 * vien_
+    n5 = anh_nhieu(rs, w_, h_, .0042)
+    P[..., 0] += (lay(n2) * .0010 + lay(n3) * .0012 + lay(n5) * .0010) * vien_
+    P[..., 2] += (lay(n2, .3, .2) * .0010 + lay(n3, .2, .3) * .0012 + lay(n5, .1, .1) * .0010) * vien_
     r = .0034
     bo = lambda d: r - np.sqrt(np.maximum(0, r * r - np.maximum(0, r - d) ** 2))
     y = np.sqrt(bo(du) ** 2 + bo(dw) ** 2 + 0 * du)
     d = np.minimum(du, dw)
-    y = y + np.maximum(0, lay(n4) - .16) * .020 * np.exp(-(d / .008) ** 2)  # mép sứt
-    y = y + lay(n1) * .0022 + lay(n2) * .0012 + lay(n3) * .0006
+    y = y + np.maximum(0, lay(n4) * .75 + lay(n2, .2, .1) * .35 + lay(n5) * .12 - .285) * .055 * np.exp(-(d / .007) ** 2)  # vài chỗ mép sứt
+    y = y + lay(n1) * .0024 + lay(n2) * .0012 + lay(n3) * .0009 + lay(n5) * .0007
     ng = rs.normal(0, 1, (n, 3))
     y = y + (ng[:, 0] * .0007)[:, None, None] + (ng[:, 1] * .005)[:, None, None] * (U / rong[:, None] - .5)[:, None, :] * rong[:, None, None] * 1.2 + (ng[:, 2] * .008)[:, None, None] * (W / cao[:, None] - .5)[:, :, None] * cao[:, None, None]
     P[..., 1] = y
@@ -105,8 +106,8 @@ def gach(ten, x0, x1, z0, z1, lo, M, hat):
     thuoc_tinh(me, 'mep', np.concatenate([mep, np.zeros((n, k))], 1))
     dat(ten, me, V.gach_nung(), M, xuat=False, tron=180)
     # vữa và khối thay
-    def phang(y):
-        x_, z_ = sorted({x0, x1, *[c for q in lo for c in q[:2]]}), sorted({z0, z1, *[c for q in lo for c in q[2:]]})
+    def phang(y, du=0.):
+        x_, z_ = sorted({x0 - du, x1 + du, *[c for q in lo for c in q[:2]]}), sorted({z0 - du, z1 + du, *[c for q in lo for c in q[2:]]})
         P_, F_ = [], []
         for a, b in zip(x_, x_[1:]):
             for c, e in zip(z_, z_[1:]):
@@ -116,7 +117,7 @@ def gach(ten, x0, x1, z0, z1, lo, M, hat):
                 P_ += [(a, y, c), (b, y, c), (b, y, e), (a, y, e)]
                 F_.append((i, i + 1, i + 2, i + 3))
         return P_, F_
-    dat(ten + '-vua', luoi(ten + '-vua', *phang(.0050)), V.vua_mach(), M, xuat=False, tron=None)
+    dat(ten + '-vua', luoi(ten + '-vua', *phang(.0050, .04)), V.vua_mach(), M, xuat=False, tron=None)
     dat(ten + '-khoi', luoi(ten + '-khoi', *phang(.0014)), None, M, chi_khoi=True, tron=None)
 
 
@@ -160,7 +161,7 @@ def phong():
     dat('chan-nan-trai', hop('chan-nan-trai', .012, Y1 - Y0, .07, .001), V.son_den(.6), Tr(X0 + .006, (Y0 + Y1) / 2, 0), tron=30)
     dat('nep-gach', hop('nep-gach', .010, .026, Z1, .0008), V.son_den(.45), Tr(XN - .001, Y1 - .013, 0), tron=30)
     gach('gach-sau', XN + .004, X1, 0, Z1, [(CUA[0], CUA[1], .77, CUA[3])], Tr(0, Y1, 0), 11)
-    gach('gach-phai', Y0, Y1, 0, Z1, [], Matrix.Translation((X1, 0, 0)) @ Rz(-90) @ Sc(-1, 1, 1), 12)
+    gach('gach-phai', Y0, Y1, 0, Z1, [], Matrix.Translation((X1, 0, 0)) @ Rz(-90) @ Sc(-1, 1, 1), 12, False)
     dat('tuong-truoc', q('tuong-truoc', [(X1, Y0, 0), (X0, Y0, 0), (X0, Y0, Z1), (X1, Y0, Z1)]), V.son_mau('#2A2724', .85), tron=None)
     dat('tran', q('tran', [(X0, Y0, Z1), (X0, Y1, Z1), (X1, Y1, Z1), (X1, Y0, Z1)]), V.tran(), tron=None)
     san()
@@ -217,7 +218,7 @@ def san():
 # ================================================================= cửa lưới thép và vườn đêm
 def cua():
     x0, x1, z0, z1 = CUA
-    xanh = V.son_mau('#123A32', .42, .10, .35)
+    xanh = V.son_mau('#123A32', .38, .03, .15)
     ds = []
     y, d = .055, .050                              # tâm khung lùi vào tường, bề dày
     B = .050
@@ -246,7 +247,7 @@ def vuon():
     w, h = 8.4, 6.3
     cx, cz = 6.05, 2.25
     me = luoi('vuon', [(cx - w / 2, y, cz - h / 2), (cx + w / 2, y, cz - h / 2), (cx + w / 2, y, cz + h / 2), (cx - w / 2, y, cz + h / 2)], [(0, 1, 2, 3)], uv=[(1, 0), (0, 0), (0, 1), (1, 1)])
-    dat('vuon', me, V.anh_vuon(1.0), den='vuon', tron=None)
+    dat('vuon', me, V.anh_vuon(1.25), den='vuon', tron=None)
     rs = random.Random(6)
     bong = tien('bong', vat([(0, 0), (.0125, .002), (.0225, .020), (.0225, .032), (.012, .052), (.0095, .058)], [0, .006, .010, .008, .004, 0], 3), 14)
     dui = tien('dui', vat([(.0098, .056), (.0110, .058), (.0110, .080), (.0070, .088), (0, .088)], [0, .001, .002, .002, 0], 2), 12)
@@ -260,7 +261,7 @@ def vuon():
             p = a.lerp(b, t) - Vector((0, 0, vong * 4 * t * (1 - t)))
             M = Matrix.Translation(p - Vector((0, 0, .088))) @ Ry(rs.uniform(-6, 6)) @ Rx(rs.uniform(-6, 6))
             ds.append((bong, M, None)); dd.append((dui, M, None))
-    dat('bong-den', gop('bong-den', ds), V.phat((1, .60, .27), 9.), den='vuon', tron=60)
+    dat('bong-den', gop('bong-den', ds), V.phat((1, .64, .34), 4.2), den='vuon', tron=60)
     dat('dui-den', gop('dui-den', dd), V.nhua('#121212', .5), tron=50)
     dat('day-den', gop('day-den', day), V.cao_su(), xuat=False, tron=60)
 
@@ -299,10 +300,10 @@ def ban():
 RAY = dict(trai=-1.62, phai=1.62)
 CHIEU = [  # (thanh, y, điểm chiếu tới, sáng)
     ('phai', .30, (1.02, .42, .80), 1.),
-    ('phai', -1.00, (.40, .22, .78), .8),
+    ('phai', -1.00, (.42, .20, .78), .85),
     ('phai', -2.7, (2.6, -2.2, 0), 0),
-    ('trai', .35, (-1.05, 1.28, 1.55), .5),
-    ('trai', -1.35, (-1.9, -.4, 0), 0),
+    ('trai', .35, (-1.25, 1.28, 1.35), .16),
+    ('trai', -1.35, (-1.9, -.4, 0), .25),
     ('trai', -3.0, (-2.4, -2.6, 0), 0),
 ]
 
@@ -327,11 +328,11 @@ def tran():
               (than, M, None)]
         dat(f'den-ray-{i}', gop(f'den-ray-{i}', ga), den, tron=35)
         ch = tien('ch', [(0, 0), (.0212, 0)], 24)
-        dat(f'den-ray-mat-{i}', ch, V.phat((1, .74, .47), 14. * s if s else .0) if s else V.nhua('#1B1A19', .3), M @ Tr(0, 0, .1045), den='ray' if s else None, xuat=False, tron=None)
+        dat(f'den-ray-mat-{i}', ch, V.phat((1, .80, .60), 30. * s) if s else V.nhua('#1B1A19', .3), M @ Tr(0, 0, .1045), den='ray' if s else None, xuat=False, tron=None)
         if s:
             L = bpy.data.lights.new(f'chieu-{i}', 'SPOT')
-            L.energy = 26 * s
-            L.color = (1.0, .74, .48)
+            L.energy = 110 * s
+            L.color = (1.0, .82, .62)
             L.spot_size, L.spot_blend = math.radians(46), .75
             L.shadow_soft_size = .021
             o = bpy.data.objects.new(f'chieu-{i}', L)
@@ -360,10 +361,17 @@ def den_dien_tich(ten, M, w, h, watt, mau, nhom, goc=180):
 def anh_sang():
     # vườn hắt qua cửa: ấm nhạt, yếu
     x0, x1, z0, z1 = CUA
-    den_dien_tich('hat-vuon', Matrix.Translation(((x0 + x1) / 2, Y1 + .30, (z0 + z1) / 2 + .1)) @ Rx(90 + 14) @ Rz(0), 1.3, 1.5, 3.2, (1, .74, .45), 'vuon')
-    # nền rất dịu để chỗ tối vẫn nhìn ra vật: ánh dội từ hành lang phía sau máy và từ trần
-    den_dien_tich('phu-sau', Matrix.Translation((.6, Y0 + .25, 1.9)) @ Rx(90) @ Rz(0) , 4.2, 1.6, 7.0, (1, .86, .70), 'phu').matrix_world = Matrix.Translation((.6, Y0 + .25, 1.9)) @ Vector((0, 1, -.12)).to_track_quat('-Z', 'Y').to_matrix().to_4x4()
-    den_dien_tich('phu-tren', Matrix.Translation((.6, -.9, Z1 - .06)), 3.6, 2.2, 5.0, (.86, .92, 1.0), 'phu')
+    den_dien_tich('hat-vuon', Matrix.Translation(((x0 + x1) / 2, Y1 + .30, (z0 + z1) / 2 + .1)) @ Rx(90 + 14) @ Rz(0), 1.3, 1.5, 5.0, (1, .76, .50), 'vuon')
+    # nền dịu để chỗ tối vẫn nhìn ra vật: ánh dội từ hành lang phía sau bên phải máy và từ trần; nửa trái phòng tối hơn
+    huong = Vector((-.10, 1, -.10)).to_track_quat('-Z', 'Y').to_matrix().to_4x4()
+    den_dien_tich('phu-sau', Matrix.Translation((1.5, Y0 + .25, 1.9)) @ huong, 3.0, 1.6, 66., (1, .90, .78), 'phu')
+    den_dien_tich('phu-tren', Matrix.Translation((.9, -.9, Z1 - .06)), 3.0, 2.2, 46., (.86, .93, 1.0), 'phu')
+    # hai đèn nền là đèn giả định: không để màn hình tắt soi ra hình chữ nhật của chúng
+    tru = bpy.data.collections.new('khong-soi')
+    tru.objects.link(bpy.data.objects['man-hinh'])
+    for t in ('phu-sau', 'phu-tren'):
+        bpy.data.objects[t].light_linking.receiver_collection = tru
+    tru.collection_objects[0].light_linking.link_state = 'EXCLUDE'
     w = bpy.data.worlds.new('the-gioi')
     bpy.context.scene.world = w
     w.use_nodes = True
