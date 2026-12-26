@@ -30,6 +30,14 @@ mau  = cong(sang)
 - Hai mức phơi chỉ để tệp 8 bit đủ bậc ở chỗ tối: lớp a ghi ở 1,5, lớp b ghi ở 2,0.
 - Trong lớp b, mặt màn hình trắng nhưng dải 2 điểm ảnh sát mép đã được hạ về mức của khung đen (mép tính từ bốn góc `corners` nên thẳng). Nhờ vậy lúc chiếu hình lên khối, khung máy không ăn lẹm màu trắng thành một viền sáng. Lớp a vẫn có phản chiếu nhẹ trên kính đen: cộng nó vào phim thì màn hình ra chất kính.
 
+## Chỗ đặt chữ
+
+Đo trên hình đã cộng hai lớp với phim xám 0,35, chữ trắng:
+
+- Khung ngang, 38% bên trái: từ mép trên xuống tới nửa khung (mốc 01 tới 09) nền là nan gỗ và gạch tối, tương phản trung bình 8 tới 14 : 1, không cần lớp phủ. Từ khoảng 65% chiều cao trở xuống là mặt bàn với kịch bản và phân cảnh trắng: đặt chữ ở đó thì phải có lớp phủ tối, hoặc tránh. Mốc 07 và 08 giấy lên cao hơn, chữ nên dừng ở nửa khung.
+- Khung dọc, 40% bên dưới: thảm và cạnh bàn, trung bình 5 tới 12 : 1. Dải 60 tới 75% chiều cao có giấy, núm xoay sáng ở mốc 02, 05, 06 nên cần một lớp phủ tối nhẹ; từ 80% trở xuống thì yên hẳn.
+- Phim sáng hay tối gần như không đổi độ sáng ở vùng chữ, trừ mốc 10 và 11 là lúc màn hình đã lấn hết khung.
+
 ## Quy ước
 
 - Mét. X sang phải, Y vào trong, Z lên. Khối giữ nguyên hệ trục này, không xoay sang Y-up. Dùng three.js thì đặt `camera.up = (0, 0, 1)` hoặc bọc cả cảnh trong một nhóm xoay −90 độ quanh X.
