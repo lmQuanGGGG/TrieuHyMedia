@@ -71,8 +71,9 @@ Phần lệch màu còn lại là vệt bóng của đèn trên mặt bàn, nó 
 
 - **Bản đồ sâu** vẽ một lần lúc nạp, từ chính `mesh.bin`, cùng cỡ với hình nguồn. Nửa cỡ thì mép dày lên gấp đôi.
 - **Bộ nhớ.** Nạp cả bộ `d` nguyên cỡ kèm mipmap là khoảng 400 MB bộ nhớ đồ hoạ, bản đồ sâu thêm 150 MB, hình bù 160 MB. Trang thật nên chỉ giữ ba, bốn mốc quanh chỗ đang cuộn ở nguyên cỡ và nạp hình bù nửa cỡ; hoặc nạp cả bộ ở bề ngang 1120, khoảng 100 MB. Thử nhanh bằng `?co=1120`.
-- **Kẽ nối li ti** giữa hai món có thể không hình nào thấy (trung bình 0,004% khung hình). Hàm `ke()` lấy màu ngay trước nó trong mốc kề, nhờ vậy dọc cả hai đường máy không còn điểm đen nào.
+- **Kẽ nối li ti** giữa hai món có thể không hình nào thấy (trung bình 0,005% khung hình). Hàm `ke()` lấy màu ngay trước nó trong mốc kề, nhờ vậy dọc cả hai đường máy không còn điểm đen nào.
 - Hình bù chỉ nên dùng ở điểm không có hình `d` (hoặc `m`) nào thấy.
+- **Chỗ hơi mềm.** Lúc máy tiến nhanh ở khung dọc (tiến độ 0,05 tới 0,18), phần sát mép khung phải lấy từ mốc đứng xa nên trên màn hình 2x chỉ nét chừng một nửa. Cứ để đoạn này trôi nhanh, đừng cho chữ hay điểm dừng nào giữ máy ở giữa hai mốc. Khung ngang không có đoạn nào như vậy.
 
 ## Quy ước
 
@@ -92,7 +93,7 @@ Phần lệch màu còn lại là vệt bóng của đèn trên mặt bàn, nó 
 - **Gạch và sàn**: hình dựng từng viên gạch có mạch lõm, từng thanh sàn vát mép; khối xuất là mặt phẳng thay thế nằm giữa mặt gạch và đáy mạch, lệch xa nhất 3,6 mm. Tường, sàn, trần chờm qua cạnh nhau 2 cm (phần chờm luôn khuất), nên lúc vẽ lại khối không lọt chấm li ti nào ở góc phòng: đếm 50 khung dọc hai đường máy ra 0 điểm.
 - **Khối giản lược**: mỗi món được rút gọn tới mức thưa nhất mà mặt vẫn lệch dưới 0,3 mm (đồ trên bàn), 0,8 mm (ghế), 2 mm (bóng đèn ngoài vườn), đo hai chiều với lưới gốc. Vì vậy cả phòng chỉ khoảng 80 nghìn tam giác, `mesh.bin` 0,7 MB.
 - **Vườn** là tấm ảnh đặt xa 5 m và hai dây bóng đèn thật treo ở giữa, nên khi máy đi vẫn thấy có chiều sâu. Phòng kính phía xa trong ảnh giữ nguyên đèn và bàn ghế, chỉ xoá bảng tên trên tường và tắt màn hình treo ở đó để không tên hiệu nào lọt vào cảnh.
-- **Hình bù** chọn bằng máy (`ma/chon_bu.py`): đi dọc hai đường máy, gom mọi điểm trên khối mà không mốc nào thấy, rồi lần lượt chọn chỗ đặt máy che được nhiều nhất. Ba tấm luôn có: 00 và 02 chúc xuống mặt bàn, 01 đứng ngoài cửa nhìn trọn khu vườn, vì nan cửa che mất những dải vườn hẹp mà không mốc nào nhìn qua được. Riêng tấm 03 chọn lại (`--thay 3`) để nhìn tường gạch thẳng hơn: nhìn quá xiên thì mạch gạch lõm in lên mặt phẳng bị lệch vài điểm ảnh. Không có hình bù thì dọc đường còn hở trung bình 0,15% khung hình (nhiều nhất 0,7%); có hình bù thì còn 0,003% (nhiều nhất 0,05%).
+- **Hình bù** chọn bằng máy (`ma/chon_bu.py`): đi dọc hai đường máy, gom mọi điểm trên khối mà không mốc nào thấy, rồi lần lượt chọn chỗ đặt máy che được nhiều nhất. Ba tấm luôn có: 00 và 02 chúc xuống mặt bàn, 01 đứng ngoài cửa nhìn trọn khu vườn, vì nan cửa che mất những dải vườn hẹp mà không mốc nào nhìn qua được. Riêng tấm 03 chọn lại (`--thay 3`) để nhìn tường gạch thẳng hơn: nhìn quá xiên thì mạch gạch lõm in lên mặt phẳng bị lệch vài điểm ảnh. Không có hình bù thì dọc đường còn hở trung bình 0,17% khung hình (nhiều nhất 0,7%); có hình bù thì còn 0,005% (nhiều nhất 0,1%).
 - **Khử hạt** bằng OIDN chạy ngoài Blender, từng lớp đèn một, có lớp màu nền và pháp tuyến đã lọc trước. Bỏ bước lọc trước thì thảm và thớ gỗ bị vuốt nhoè.
 - Nhóm đèn tách riêng lúc dựng (đèn bàn, đèn kệ, đèn ray, vườn, sáng dịu, màn hình). Mức góp vào lớp a chỉnh ở đầu `ma/ghep.py`, không phải dựng lại hình.
 
