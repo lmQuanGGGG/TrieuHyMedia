@@ -19,20 +19,20 @@ export type CameraData = {
 
 /** Vòng trước và lỗ khẩu độ của một khung: tâm (gốc trên trái), bán kính vòng, bán kính lỗ, đều theo bề ngang khung. */
 type Ring = readonly [x: number, y: number, ring: number, hole: number];
-/** `beats`: hết đoạn đứng yên lúc đầu, máy đã quay mặt lại, bắt đầu tiến vào, tới sát lá khẩu, lá khẩu mở hết. */
-type Film = { wide: number; tall: number; beats: readonly [number, number, number, number, number]; ring: readonly Ring[] };
+/** `beats`: hết đoạn đứng yên lúc đầu, máy đã quay mặt lại, bắt đầu tiến vào, tới sát lá khẩu, lá khẩu mở hết. `rest`: hai chỗ máy gần như đứng yên có thêm một tấm dựng lớn. */
+type Film = { wide: number; tall: number; beats: readonly [number, number, number, number, number]; ring: readonly Ring[]; rest?: readonly { at: number; file: string }[] };
 
 const VIEW = `#version 300 es
 precision highp float;
 in vec2 vUv;
-uniform sampler2D uOne, uTwo, uPhoto;
+uniform sampler2D uOne, uTwo, uRest, uPhoto;
 uniform vec4 uCrop;            // phần khung phim đang thấy: trái, trên, rộng, cao
 uniform vec4 uRing;            // vòng trước lúc này: tâm, bán kính; w: rộng chia cao của khung phim
-uniform vec4 uFitOne, uFitTwo; // tâm vòng trước của khung đó, tỉ lệ ở lòng ống, tỉ lệ ở vành
+uniform vec4 uFitOne, uFitTwo, uFitRest; // tâm vòng trước của khung đó, tỉ lệ ở lòng ống, tỉ lệ ở vành
 uniform vec2 uTexel, uSize, uCover, uHold;
 uniform vec4 uBox;             // khung của tấm ảnh: trái, dưới, rộng, cao
 uniform vec3 uPaper;
-uniform float uMix, uFilm, uCrisp, uBlur, uZoom, uRound, uLit, uLeft, uCorner, uUpright;
+uniform float uMix, uCalm, uFilm, uCrisp, uBlur, uZoom, uRound, uLit, uLeft, uCorner, uUpright;
 out vec4 color;
 ${FILMIC}
 vec4 film(sampler2D frame, vec4 fit, vec2 at) {
@@ -63,6 +63,7 @@ void main() {
     vec2 q = uCrop.xy + vec2(vUv.x, 1.0 - vUv.y) * uCrop.zw;
     vec4 shot = film(uOne, uFitOne, q);
     if (uMix > 0.002) shot = mix(shot, film(uTwo, uFitTwo, q), uMix);
+    if (uCalm > 0.002) shot = mix(shot, film(uRest, uFitRest, q), uCalm);
     // Nửa để chữ thì dịu xuống.
     float side = uUpright > 0.5 ? smoothstep(0.34, 0.98, vUv.y) : 1.0 - smoothstep(0.06, 0.6, vUv.x);
     float nook = uUpright > 0.5 ? 1.0 - smoothstep(0.02, 0.42, vUv.y) : (1.0 - smoothstep(0.02, 0.62, vUv.y)) * (1.0 - smoothstep(0.1, 0.46, vUv.x));
@@ -119,6 +120,18 @@ const CameraScene: Make<CameraData> = async (canvas, data) => {
     late = true;
   }).catch(() => undefined);
 
+  // Màn hình nét hơn khung phim thì tải thêm hai tấm lớn cho hai chỗ dừng, sau khi mọi thứ cần gấp đã về.
+  const rests = (own.rest ?? []).map((rest) => ({ ...rest, texture: undefined as WebGLTexture | undefined, since: 0 }));
+  let asked = false;
+  const sharpen = () => {
+    asked = true;
+    for (const rest of rests) void fetch(`${data.folder}/${rest.file}`).then((answer) => (answer.ok ? answer.blob() : Promise.reject(new Error(String(answer.status))))).then((blob) => createImageBitmap(blob, { premultiplyAlpha: "premultiply", colorSpaceConversion: "none" })).then((bitmap) => {
+      if (!dead) rest.texture = texture(gl, bitmap, { flip: false });
+      bitmap.close();
+      late = true;
+    }).catch(() => undefined);
+  };
+
   const cover = (aspect: number, picture: number) => (aspect > picture ? [1, picture / aspect] : [aspect / picture, 1]) as [number, number];
   /** Vòng trước ở một thời điểm lẻ: tâm đi thẳng, cỡ tăng theo cấp số nhân như khi máy tiến đều. */
   const ringAt = (time: number): Ring => {
@@ -140,13 +153,19 @@ const CameraScene: Make<CameraData> = async (canvas, data) => {
     draw({ p, tilt, time }: Frame) {
       // Vừa vào trang thì máy trôi nhẹ như đang quay thật, rồi cuộn mới đi tiếp.
       born ??= time;
-      const age = time - born, drift = still * 0.5 * (1 - Math.exp(-age / 2.4)), reel = mix(drift, when(p), smooth(seg(p, [0, BEATS.still])));
+      const age = time - born, drift = still * 0.36 * (1 - Math.exp(-age / 2.4)), reel = mix(drift, when(p), smooth(seg(p, [0, BEATS.still])));
       const aspect = width / height, px = canvas.width, framed = ease(p, BEATS.frame), film = reel < last - 0.01, shown = frames.at(reel);
       const opening = ease(p, [BEATS.inside, BEATS.open]), turned = smooth(clamp01((reel - still) / (facing - still))), calm = 1 - smooth(clamp01((reel - push) / 4));
 
       const [left, top, wide, high] = data.frame(width, height), box = [mix(0, left, framed), mix(0, 1 - top - high, framed), mix(1, wide, framed), mix(1, high, framed)];
       const [cw, ch] = cover(aspect, long), margin = 1 - 0.018 * calm;
       const crop = [(1 - cw * margin) * mix(upright ? 0.5 : 0.35, 0.5, turned) + tilt.x * 0.006 * calm, (1 - ch * margin) * mix(0.62, 0.5, turned) + tilt.y * 0.006 * calm, cw * margin, ch * margin];
+
+      // Gần chỗ dừng thì tấm lớn hiện dần lên trên khung phim; máy đi tiếp là nhường lại ngay.
+      const sharp = px / (own.wide * crop[2]), rest = rests.find(({ at, texture: made }) => made && reel > at - 5 && reel < at + 10);
+      if (!asked && sharp > 1.12 && age > 0.6) sharpen();
+      if (rest && !rest.since) rest.since = time;
+      const calmed = rest ? (1 - smooth(clamp01((Math.abs(reel - rest.at) - (reel < rest.at ? 1.5 : 5)) / (reel < rest.at ? 3 : 5)))) * smooth(clamp01((time - rest.since) / 0.7)) : 0;
 
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
@@ -161,6 +180,10 @@ const CameraScene: Make<CameraData> = async (canvas, data) => {
         gl.uniform1f(view.at("uMix"), smooth(between));
       }
       bind(gl, view, "uPhoto", 2, photo);
+      if (rest?.texture) {
+        bind(gl, view, "uRest", 3, rest.texture);
+        gl.uniform4f(view.at("uFitRest"), ...fit(rest.at, now, reel));
+      }
       gl.uniform4f(view.at("uRing"), now[0], now[1], now[2], long);
       gl.uniform4f(view.at("uCrop"), crop[0], crop[1], crop[2], crop[3]);
       gl.uniform2f(view.at("uTexel"), 1 / own.wide, 1 / own.tall);
@@ -170,7 +193,7 @@ const CameraScene: Make<CameraData> = async (canvas, data) => {
       gl.uniform4f(view.at("uBox"), box[0], box[1], box[2], box[3]);
       gl.uniform3f(view.at("uPaper"), ...data.paper);
       const values = {
-        uFilm: Number(film && Boolean(shown)), uCrisp: mix(0.25, 0.9, clamp01(px / (own.wide * crop[2]) - 0.9)), uBlur: mix(0.035, 0, smooth(clamp01((opening - 0.2) / 0.75))),
+        uFilm: Number(film && Boolean(shown)), uCalm: calmed, uCrisp: mix(0.25, 0.9, clamp01(sharp - 0.9)), uBlur: mix(0.035, 0, smooth(clamp01((opening - 0.2) / 0.75))),
         uZoom: mix(1.14, 1.02, ease(p, [BEATS.inside, BEATS.frame[0]])), uRound: (4 * px * framed) / width, uLit: mix(0.86, 1, opening), uUpright: Number(aspect < 0.8),
         uLeft: 0.46 * (1 - ease(p, [BEATS.still * 0.6, BEATS.still + 0.1])), uCorner: 0.72 * ease(p, [0.25, 0.32]) * (1 - ease(p, [BEATS.push, BEATS.push + 0.07])),
       };
@@ -190,7 +213,7 @@ const CameraScene: Make<CameraData> = async (canvas, data) => {
         gl.drawArrays(gl.POINTS, 0, 84);
         gl.disable(gl.BLEND);
       }
-      return sun > 0.01 || (film && !shown?.exact) || (late && !(late = false));
+      return sun > 0.01 || (film && !shown?.exact) || Boolean(rest && time - rest.since < 0.8) || (late && !(late = false));
     },
     dispose() {
       dead = true;
