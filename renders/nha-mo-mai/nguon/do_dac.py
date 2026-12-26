@@ -192,8 +192,8 @@ def den_long_may(z,tran,s=1.):
             for i in range(i0,i1+1):
                 rr,zz,nr,nz=H[i]
                 for k in range(3): a=2*math.pi*(q*2+k)/16; V.append((rr*math.cos(a),rr*math.sin(a),zz)); N.append((nr*math.cos(a),nr*math.sin(a),nz)); U.append((u0+(u1-u0)*k/2,v0+(v1-v0)*(i-i0)/(i1-i0)))
-            V=np.array(V);N=np.array(N); L.append(Phan(V,N,U,sua_chieu(V,N,luoi_o(2,i1-i0)),'dan-may'))
-    L.append(xoay([(.112*s,.004*s),(.110*s,-.040*s),(.118*s,-.040*s),(.121*s,.004*s)],14,'go-nau-sang',goc=80)); L.append(ong([(.11*s*math.cos(t),.11*s*math.sin(t),.215*s) for t in np.linspace(0,2*math.pi,12,endpoint=False)],.006,'go-nau-sang',n=3,kin=True))
+            V=np.array(V);N=np.array(N); L.append(Phan(V,N,U,sua_chieu(V,N,luoi_o(2,i1-i0)),'dan-den'))
+    L.append(xoay([(.112*s,.004*s),(.110*s,-.040*s),(.118*s,-.040*s),(.121*s,.004*s)],14,'vanh-may',goc=80)); L.append(ong([(.11*s*math.cos(t),.11*s*math.sin(t),.215*s) for t in np.linspace(0,2*math.pi,12,endpoint=False)],.006,'vanh-may',n=3,kin=True))
     L.append(xoay([(0,.06*s),(.03,.07*s),(.045,.07*s+.04),(.03,.07*s+.08),(.014,.07*s+.11)],8,'bong-sang',goc=95)); L+=[ong([(0,0,.07*s+.11),(0,0,tran-z)],.004,'thep-den',n=3,nap=False)]
     return bien(L,dich(0,0,z))
 def den_dung(h=1.50):

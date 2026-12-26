@@ -374,7 +374,7 @@ def xep(miengs,co_=2048,diem=.014,vien=4,lui=.985):
         for i,q in enumerate(miengs):
             d=diem/q.do; W=max(2,int(math.ceil(q.w/d-1e-6)));H=max(2,int(math.ceil(q.h/d-1e-6))); xo=H>W
             r.append([i,W,H,xo])
-        ds=sorted(r,key=lambda a:(-min(a[1],a[2]),-max(a[1],a[2])))
+        ds=sorted((a for a in r if not getattr(miengs[a[0]],'sau',False)),key=lambda a:(-min(a[1],a[2]),-max(a[1],a[2])))
         sky=[(0,0,co_)]; kq={}; duoc=True   # x,y,rong
         for i,W,H,xo in ds:
             a,b=(H,W) if xo else (W,H)       # canh dai nam ngang
@@ -402,6 +402,15 @@ def xep(miengs,co_=2048,diem=.014,vien=4,lui=.985):
                 if q[1]==g[-1][1] and q[0]==g[-1][0]+g[-1][2]: g[-1]=(g[-1][0],g[-1][1],g[-1][2]+q[2])
                 else: g.append(q)
             sky=g
+        for i,W,H,xo in [a for a in r if duoc and getattr(miengs[a[0]],'sau',False)]:      # mieng them sau: dat vao cho trong con lai de moi mieng cu dung yen, khoi nuong lai ca ban do
+            Q=np.zeros((co_+1,co_+1),np.int32)
+            for x,y,w,h,x_ in kq.values(): w,h=(h,w) if x_ else (w,h); Q[y-vien+1:y+h+vien+1,x-vien+1:x+w+vien+1]=1
+            Q=Q.cumsum(0).cumsum(1); tot=None
+            for (w,h,x_) in((H,W,True),(W,H,False)):
+                pw,ph=w+2*vien,h+2*vien; O=Q[ph:,pw:]-Q[:-ph,pw:]-Q[ph:,:-pw]+Q[:-ph,:-pw]; yy,xx=np.nonzero(O==0)
+                if len(yy): tot=(int(xx[0])+vien,int(yy[0])+vien,W,H,x_); break
+            if tot is None: raise SystemExit('het cho trong trong ban do cho mieng them sau')
+            kq[i]=tot
         if duoc: break
         diem/=lui
     ra=[]

@@ -76,16 +76,18 @@ def ma(x0,x1,y0,y1,z0,z1,m,uv=1.,bo='',do=1.):
 # ------------------------------------------------ dat va san truoc
 def san_ngoai(C):
     d=.28; L=[tz(-.12,-15,15,-13,13,1,'dat-giay',do=d,lo=[(-9,8.9,-7.3,7.2)])]; C.them('dat',L,'mat')
+    q=tz(-.12,-9.,1.06,4.84,7.2,1,'dat-giay',do=d); q.sau=True; C.them('dat-sau',[q],'mat')      # khoang dat sau lung quan, trong lo chua cua mieng tren
     L=[tz(0,-9,3,-7.5,-4.8,1,'san-go',1.96)]; C.them('san-go',L,'mat')
     P=[tz(-.03,-4.1,4.75,-3.4,-1.5,1,'da-lat',1.8,lo=[(1.93,2.67,-2.07,-1.5)]),tz(-.03,-3.3,4.75,-4.8,-3.4,1,'da-lat',1.8),tz(-.03,3,4.75,-7.5,-4.8,1,'da-lat',1.8),tz(-.03,1.05,4.75,-1.5,-.62,1,'da-lat',1.8,lo=[(1.93,2.67,-1.5,-1.33)])]; C.them('loi-da',P,'mat')
     B=[tz(-.05,-9,-3.3,-4.8,-3.4,1,'dat-vuon',1.7,do=.7),tz(-.05,-9,-4.1,-3.4,-1.6,1,'dat-vuon',1.7,do=.7),tz(-.05,4.85,5.75,-7.5,-.62,1,'dat-vuon',1.7,do=.7),tz(-.045,5.75,8.05,-7.5,-.62,1,'co',1.3,do=.7),tz(-.05,8.05,9,-7.5,-.62,1,'dat-vuon',1.7,do=.7),tz(-.06,1.93,2.67,-2.07,-1.33,1,'dat-vuon',1.7)]; C.them('dat-vuon',B,'mat')
     # vien quanh nen
     v=[]
-    v+=[hop(-9.06,3.0,-7.56,-7.5,-.12,.002,'go-vien',r=.006,go=0,chia=.8,bo='-z'),hop(-9.06,-9.0,-7.5,-4.8,-.12,.002,'go-vien',r=.006,go=1,chia=.8,bo='-z')]
+    v+=[hop(-9.06,3.0,-7.56,-7.49,-.12,.002,'go-vien',r=.006,go=0,chia=.8,bo='-z'),hop(-9.06,-8.99,-7.5,-4.8,-.12,.002,'go-vien',r=.006,go=1,chia=.8,bo='-z')]      # an vao san go 1 cm cho mep vat nam duoi mat san
     v+=[hop(3.0,9.06,-7.56,-7.5,-.12,-.02,'da-vien',r=.006,chia=.9,bo='-z'),hop(9.0,9.06,-7.5,-.62,-.12,-.02,'da-vien',r=.006,chia=.9,bo='-z'),hop(4.75,4.85,-7.5,-.62,-.12,.0,'da-vien',r=.008,chia=.6,bo='-z')]+[hop(x-.012,x+.012,-7.5,-.62,-.08,-.030,'thep-den',r=.003,chia=1.,bo='-z') for x in(5.75,8.05)]
     v+=[hop(-9.06,-9.0,-4.8,-1.6,-.12,-.02,'da-vien',r=.006,chia=.9,bo='-z'),hop(-4.14,-4.06,-3.40,-1.6,-.10,.0,'da-vien',r=.008,chia=.6,bo='-z'),hop(-4.14,-3.26,-3.44,-3.36,-.10,.0,'da-vien',r=.008,chia=.6,bo='-z'),hop(-3.34,-3.26,-4.8,-3.44,-.10,.0,'da-vien',r=.008,chia=.6,bo='-z')]
     for a in((1.90,1.95,-2.10,-1.30),(2.65,2.70,-2.10,-1.30)): v.append(hop(*a,-.06,-.012,'thep-den',r=.003,chia=.8,bo='-z'))
     for a in((1.95,2.65,-2.10,-2.05),(1.95,2.65,-1.35,-1.30)): v.append(hop(*a,-.06,-.012,'thep-den',r=.003,chia=.8,bo='-z'))
+    v+=[hop(-9.0,3.0,-4.815,-4.776,-.10,.002,'go-vien',r=.005,go=0,chia=1.5,bo='-z -y'),hop(2.985,3.026,-7.5,-4.776,-.10,.0025,'go-vien',r=.005,go=1,chia=1.5,bo='-z -x')]      # nep che mep sau va mep phai san go, truoc day ho 3 cm
     # ranh thoat nuoc nap thep doc loi da
     v.append(hop(4.60,4.72,-7.5,-.62,-.05,-.024,'thep-den',r=.003,chia=.8,bo='-z'))
     C.them('vien-san',v)
@@ -121,7 +123,7 @@ def cua_quan(C):
     k=dict(r=.004,chia=.9); T='thep-den'; L=[];K=[]
     xs=[-4.02,-3.28,-2.42,-.63,.27]
     for x in xs: L.append(hop(x-.025,x+.025,-1.55,-1.485,0,2.68,T,**k))
-    L+=[hop(-4.05,.30,-1.555,-1.48,2.62,2.95,T,r=.004,chia=.9,uv=1.),hop(-4.05,.30,-1.555,-1.48,0,.05,T,**k)]
+    L+=[hop(-4.05,.30,-1.555,-1.48,2.62,2.95,T,r=.004,chia=.9,uv=1.),hop(-4.05,.30,-1.555,-1.48,-.07,.05,T,**k)]
     for a,b in zip(xs,xs[1:]): K.append(kinh_o(a+.025,b-.025,.05,2.62,-1.518))
     L+=[luoi_mieng(tx(-4.05,a,b,2.70,2.95,1,'be-tong',2.6),1,2) for a,b in((-1.60,-1.555),(-1.48,-1.45))]      # dau tuong hai ben dam cua
     # tay nam inox doi o canh cua giua

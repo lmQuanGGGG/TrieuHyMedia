@@ -113,7 +113,7 @@ Hai chỗ khác nội dung vì mặt bằng không giống ảnh:
 - Tường tầng trên cao tới Z = 6,4, hộp cầu thang tới 7,78 để đủ chỗ cho cầu thang thép như ảnh. Vế thang trên áp sát tường nên rộng 1,7 m.
 - Giàn thép kéo tới X = 3 để che cả bàn ăn như ảnh, và có vân như gỗ sơn cam nâu.
 - Hành lang có trần đen hạ thấp, dải gạch trên cửa, một tủ kỹ thuật cánh gỗ hẹp và một bình phong trắng đứng trước cổng lưới, đều để khớp phần nhìn qua vách kính ở `anh-van-phong`.
-- Bản đồ ánh sáng 1,58 cm một điểm cho sàn và tường (đề bài khoảng 1,4 cm), vì cả nhà cùng nằm trên một tấm 2048. Đất quanh nhà đúng 5 cm.
+- Bản đồ ánh sáng 1,58 cm một điểm cho sàn và tường (đề bài khoảng 1,4 cm), vì cả nhà cùng nằm trên một tấm 2048. Đất quanh nhà khoảng 5,6 cm.
 - Khung kính, xà, chân bàn, bậc thang chia đoạn 40 tới 80 cm thay vì 25 cm, vì ánh sáng ở đó đổi chậm; nhờ vậy `dinh.bin` không vượt ngân sách. Chỗ nào nội suy sai nhiều thì đã tự chia thêm đỉnh (xem dưới). Mặt bàn, sàn, tường lớn nằm ở lưới `mat` nên bóng vẫn nét.
 - Trong 14 ảnh bề mặt, `la.webp` và `bien.webp` là tấm ghép nhiều hình nhỏ (lá, biển, tranh, bìa sách, màn hình) nên không lặp liền mép; mười hai tấm còn lại lặp được.
 
@@ -143,9 +143,10 @@ python so_sanh.py ../out-phong <thư mục tạm>/phong
 ### Ánh sáng ở lưới `dinh` được tính thế nào
 
 - Mỗi mặt được lấy mẫu cách nhau khoảng 9 cm. `min_sang.py` tìm giá trị ở từng đỉnh sao cho phép nội suy của card đồ hoạ ra gần các mẫu nhất, có chặn trên dưới để không sinh vệt đen cạnh bóng đèn.
-- Sau đó chia thêm tối đa 1.500 đỉnh ở những chỗ còn sai nhiều nhất khi nhìn từ mười mốc.
+- Sau đó chia thêm tối đa 1.200 đỉnh ở những chỗ còn sai nhiều nhất khi nhìn từ mười mốc.
 - Mặt nào bị mái đóng áp sát thì tối đen lúc nướng (mặt trên khung kính, đầu xà chạm mép mái). Các mặt đó, và mặt quay vào trong nhà của khung kính, lấy ánh sáng lúc mái đã nhấc.
 - Khe hở: `va_lung.py` bắn tia từ 91 góc nhìn (các mốc, dọc đường bay, quanh nhà lúc đóng, mở, nhấc nửa chừng) để tìm mặt nào lộ lưng, ví dụ lòng cốc, chụp đèn hở đầu, vành ghế. Danh sách nằm ở `mat-lung.json`; lúc dựng, các tam giác đó được thêm một lớp quay lưng. Phòng chiếu cũng vậy: `va_lung.py phong`, 33 góc nhìn, ghi `mat-lung-phong.json`.
+- `khe_ho.py ../out-nha <thư mục tạm>` dò tiếp ngay trên hình trình duyệt vẽ ra: nền tô hồng tím, mọi vật tô đen, chỗ nào lộ nền thành vệt mảnh là có khe. Dòng `SAT` là khe thật, dòng `xuyen` thường là khoảng trống giữa các thanh khung. Lúc xuất, mỗi miếng `mat` được nới mép 1,2 mm để hai miếng giáp nhau gối lên nhau, hết vết nứt một điểm ảnh ở góc tường.
 
 ### Hình so sánh ở các mốc nhấc mái
 

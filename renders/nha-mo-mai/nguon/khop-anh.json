@@ -1,25 +1,25 @@
 {
  "anh-cafe": {
-  "den-nha": 0.874,
+  "den-nha": 0.895,
   "den-vuon": 0.646,
-  "dem": 1.042
+  "dem": 1.029
  },
  "anh-van-phong": {
-  "den-nha": 0.772,
-  "den-vuon": 1.931,
-  "dem": 0.978
+  "den-nha": 0.789,
+  "den-vuon": 1.932,
+  "dem": 0.944
  },
  "anh-tren": {
-  "den-nha": 0.945,
-  "den-vuon": 0.228,
-  "troi": 0.193,
+  "den-nha": 0.954,
+  "den-vuon": 0.207,
+  "troi": 0.188,
   "nang-trua": 0.065,
-  "nang-chieu": 0.113
+  "nang-chieu": 0.115
  },
  "anh-san": {
-  "den-vuon": 1.065,
-  "den-nha": 0.433,
-  "dem": 0.35,
-  "troi": 0.028
+  "den-vuon": 1.068,
+  "den-nha": 0.439,
+  "dem": 0.351,
+  "troi": 0.024
  }
 }

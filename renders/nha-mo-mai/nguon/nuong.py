@@ -148,7 +148,9 @@ class Canh:
             if v['phim']:
                 uv=N('ShaderNodeUVMap'); uv.uv_map='uv'; tp=N('ShaderNodeTexImage'); tp.image=bpy.data.images.load(v['phim']); tp.image.colorspace_settings.name='sRGB'; tp.extension='EXTEND'; K(uv.outputs[0],tp.inputs[0]); K(tp.outputs[0],em.inputs[0])
             elif tx is not None:
-                m2=N('ShaderNodeMix'); m2.data_type='RGBA'; m2.blend_type='MULTIPLY'; m2.inputs[0].default_value=1; m2.clamp_result=False; K(tx.outputs[0],m2.inputs[6]); m2.inputs[7].default_value=(*v['phat'],1); K(m2.outputs[2],em.inputs[0])
+                m2=N('ShaderNodeMix'); m2.data_type='RGBA'; m2.blend_type='MULTIPLY'; m2.inputs[0].default_value=1; m2.clamp_result=False; K(tx.outputs[0],m2.inputs[6]); m2.inputs[7].default_value=(*v['phat'],1); mp_=m2.outputs[2]
+                if v['la']: sc=N('ShaderNodeVectorMath'); sc.operation='SCALE'; K(mp_,sc.inputs[0]); K(gt.outputs[0],sc.inputs['Scale']); mp_=sc.outputs[0]      # cho thung khong phat sang
+                K(mp_,em.inputs[0])
             else: em.inputs[0].default_value=(*v['phat'],1)
             ch=N('ShaderNodeMixShader'); den=N('ShaderNodeEmission'); den.inputs[1].default_value=0; K(lp.outputs['Is Camera Ray'],ch.inputs[0]); K(den.outputs[0],ch.inputs[1]); K(em.outputs[0],ch.inputs[2])
             ad=N('ShaderNodeAddShader'); K(kq,ad.inputs[0]); K(ch.outputs[0],ad.inputs[1]); kq=ad.outputs[0]; v['nutphat']=em
@@ -447,7 +449,7 @@ class Canh:
         for k in range(len(B)):
             q=np.round(255*np.sqrt(np.clip(cat_muc(B[k],dinhk[k])/dinhk[k],0,1))).astype(np.uint8); f='den/%d.webp'%k; p=os.path.join(s.ra,f); Image.fromarray(q).save(p+'.tam','WEBP',quality=84,method=6); os.replace(p+'.tam',p); tepden.append(f)
         # hop bao
-        P=np.concatenate([m['V'] for m in s.mon if m['khoi']=='dinh']+[q.V for m in s.mon if m['khoi']=='mat' for q in m['mieng']]); lo,hi=P.min(0),P.max(0)
+        P=np.concatenate([m['V'] for m in s.mon if m['khoi']=='dinh']+[noi_mep(q) for m in s.mon if m['khoi']=='mat' for q in m['mieng']]); lo,hi=P.min(0),P.max(0)
         vli=list(s.vl); 
         dung=[]                                             # chi giu vat lieu dang dung
         for m in s.mon: dung+= [t for q in m['mieng'] for t in set(q.mv)] if m['khoi']=='mat' else m['mats']
@@ -459,7 +461,7 @@ class Canh:
             Va=[];Na=[];Ua=[];Da=[];Ia=[];nv=0;ni=0
             for m in sorted([m for m in s.mon if m['khoi']==kh],key=lambda m:(thu[m['loai']],xa(m['V']).mean() if kh=='dinh' and xa and m['loai'] in('la','kinh') else 0,m['roi'])):
                 if kh=='mat':
-                    L=m['mieng']; o=np.cumsum([0]+[len(q.V) for q in L]); V=np.concatenate([q.V for q in L]);N=np.concatenate([q.N for q in L]);U=np.concatenate([q.U for q in L]);D=np.round(np.concatenate([q.den for q in L])/s.co*65535).astype('<u2');T=np.concatenate([q.T+o[i] for i,q in enumerate(L)]); mi=np.concatenate([np.array([vi[t] for t in q.mv]) for q in L])
+                    L=m['mieng']; o=np.cumsum([0]+[len(q.V) for q in L]); V=np.concatenate([noi_mep(q) for q in L]);N=np.concatenate([q.N for q in L]);U=np.concatenate([q.U for q in L]);D=np.round(np.concatenate([q.den for q in L])/s.co*65535).astype('<u2');T=np.concatenate([q.T+o[i] for i,q in enumerate(L)]); mi=np.concatenate([np.array([vi[t] for t in q.mv]) for q in L])
                 else:
                     V,N,U,T=m['V'],m['N'],m['U'],m['T']; T=T[np.argsort(xa(V[T].mean(1)),kind='stable')] if xa and m['loai'] in('la','kinh') else T; mi=np.array([vi[t] for t in m['mats']])[m['vm']]; dk=np.array(dinhk)[None,:,None]; E=np.sqrt(np.clip(cat_muc(m['den'],dk)/dk,0,1)); D=np.concatenate([np.round(255*E),np.full((len(V),len(nhoms),1),255)],2).astype('u1').reshape(len(V),-1)
                 U=np.stack([U[:,0],1-U[:,1]],1).astype('<f4'); kv=np.concatenate([vt(V,mi).view('u1').reshape(len(V),-1),pt(N).view('u1').reshape(len(V),-1),np.round(U*4096).astype('<i4').view('u1').reshape(len(V),-1),D.view('u1').reshape(len(V),-1)],1)
@@ -545,6 +547,26 @@ def gon(js):
     """JSON gon ma van doc duoc: moi truong mot dong, moi phan tu cua danh sach dai mot dong."""
     g=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':'))
     return '{'+',\n'.join('%s:%s'%(g(k),'['+',\n '.join(g(x) for x in v)+']' if isinstance(v,list) and len(v)>1 and isinstance(v[0],dict) else g(v)) for k,v in js.items())+'}\n'
+def noi_mep(q,e=.0012):
+    """Day dinh o vien mot mieng `mat` ra ngoai e met trong mat phang cua no. Hai mieng giap nhau (tuong voi san, tuong voi dau tuong) khong chung dinh,
+    trinh duyet lam tron toa do nen ho nhung vet nut mot diem anh; goi len nhau hon mot mi li thi kin. Toa do anh sang giu nguyen."""
+    k=np.round(q.V*2e4).astype(np.int64); _,g=np.unique(k,axis=0,return_inverse=True); g=g.ravel(); dem={}
+    for t in q.T:
+        for a,b,c in((0,1,2),(1,2,0),(2,0,1)): dem.setdefault(frozenset((g[t[a]],g[t[b]])),[]).append((t[a],t[b],t[c]))
+    d={}
+    for L in dem.values():
+        if len(L)!=1: continue
+        a,b,c=L[0]; u=q.V[b]-q.V[a]; l=np.linalg.norm(u)
+        if l<1e-9: continue
+        u=u/l; o=q.V[a]-q.V[c]; o=o-u*(o@u); o/=max(np.linalg.norm(o),1e-12)
+        for z in(a,b): d.setdefault(g[z],[]).append(o)
+    V=q.V.astype(float).copy()
+    for z,L in d.items():
+        m=L[0]
+        for o in L[1:]:
+            if max(abs(o@p) for p in [L[0]])<.98: m=m+o; break
+        V[g==z]+=m*e
+    return V
 def lap_muot(B,dung):
     """Lap cac diem khong dung bang trung binh nhieu tang (keo xuong roi day len): giu nguyen diem dung, phan con lai bien doi cham."""
     n=B.shape[0]; T=[(np.where(dung[...,None],B,0).astype(np.float32),dung.astype(np.float32))]

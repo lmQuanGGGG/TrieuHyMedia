@@ -174,12 +174,12 @@ def bang_bien():
     # khung phim va nut phat (bien hop den)
     I,d,w,h=o('phim',(62,38,24)); g=Image.fromarray(np.round(srgb(go('#7a4d30','#3c2314',seed=61,vong=3,doc=8))*255).astype(np.uint8)).resize((w*K,w*K)).crop((0,0,w*K,h*K)); I.paste(g); d=ImageDraw.Draw(I); dan('phim',I)
     # o giua: vach vua am + dong MEDIA
-    I,d,w,h=o('giua',(206,186,158)); v=be_tong(66)[:160,:384]; v=np.clip(v/v.mean(),.7,1.3); g=Image.fromarray(np.round(srgb(lin('#d2bfa4')*v)*255).astype(np.uint8)).resize((w*K,h*K),Image.LANCZOS); I.paste(g); d=ImageDraw.Draw(I); fo=f('Inter-SemiBold',21); t='MEDIA'; L=sum(d.textlength(c_,font=fo) for c_ in t)+4*8*K; xx=(w*K-L)/2
-    for ch in t: d.text((xx,122*K),ch,font=fo,fill=(58,36,24)); xx+=d.textlength(ch,font=fo)+8*K
-    for s0,s1 in((24,(w-L/K)/2-12),((w+L/K)/2+12,w-24)): d.line([(s0*K,135*K),(s1*K,135*K)],fill=(58,36,24),width=2*K)
+    I,d,w,h=o('giua',(206,186,158)); v=be_tong(66)[:160,:384]; v=np.clip(v/v.mean(),.7,1.3); g=Image.fromarray(np.round(srgb(lin('#d2bfa4')*v)*255).astype(np.uint8)).resize((w*K,h*K),Image.LANCZOS); I.paste(g); d=ImageDraw.Draw(I); fo=f('Inter-ExtraBold',29); t='MEDIA'; L=sum(d.textlength(c_,font=fo) for c_ in t)+4*17*K; xx=(w*K-L)/2
+    for ch in t: d.text((xx,109*K),ch,font=fo,fill=(40,24,15)); xx+=d.textlength(ch,font=fo)+17*K
+    for s0,s1 in((12,(w-L/K)/2-14),((w+L/K)/2+14,w-12)): d.line([(s0*K,int(126.5*K)),(s1*K,int(126.5*K))],fill=(40,24,15),width=10)
     dan('giua',I)
     # may quay phim
-    I,d,w,h=o('mayquay',(70,44,28)); I.paste(g0:=Image.fromarray(np.round(srgb(go('#6d4429','#38200f',seed=63,vong=3,doc=8))*255).astype(np.uint8)).resize((w*K*2,w*K*2)).crop((0,0,w*K,h*K))); d=ImageDraw.Draw(I); m=(214,132,62)
+    I,d,w,h=o('mayquay',(70,44,28)); I.paste(g0:=Image.fromarray(np.round(srgb(go('#6d4429','#38200f',seed=63,vong=3,doc=8))*255).astype(np.uint8)).resize((w*K*2,w*K*2)).crop((0,0,w*K,h*K))); d=ImageDraw.Draw(I); m=(228,140,66)
     for cx,cy,rr in((44,48,15),(74,46,12)): d.ellipse([(cx-rr)*K,(cy-rr)*K,(cx+rr)*K,(cy+rr)*K],fill=m); d.ellipse([(cx-5)*K,(cy-5)*K,(cx+5)*K,(cy+5)*K],fill=(70,44,28))
     d.rounded_rectangle([32*K,64*K,80*K,90*K],radius=4*K,fill=m); d.polygon([(80*K,74*K),(94*K,66*K),(94*K,90*K),(80*K,82*K)],fill=m)
     for xx in(38,56,74): d.line([(56*K,90*K),(xx*K,134*K)],fill=m,width=int(3*K))
