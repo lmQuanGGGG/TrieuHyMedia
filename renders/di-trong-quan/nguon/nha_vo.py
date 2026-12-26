@@ -173,7 +173,7 @@ def vo_van_phong(C):
     # ngoai
     N=[ty(-.62,2.5,9.15,-.12,3.2,-1,'gach',G1,lo=[CUA,CONG]),ty(-.62,1.05,2.5,-.12,3.2,-1,'be-tong-rao',2.6),tx(9.15,-.62,7.45,-.12,3.2,1,'gach',G1,do=.5),ty(7.45,1.0,9.15,-.12,3.2,1,'gach',G1,do=.4),tx(1.0,4.9,7.45,-.12,3.2,-1,'gach',G1,do=.4)]
     C.them('ngoai-van-phong',N,'mat')
-    v=[mu(1.0,2.5,-.62,-.5,3.2),mu(2.5,9.15,-.62,-.5,3.2),mu(9.,9.15,-.5,7.3,3.2),mu(1.0,9.15,7.3,7.45,3.2),mu(1.0,1.25,4.9,7.3,3.2)]; C.them('mu-van-phong',v,ch='B')
+    v=[mu(1.03,2.5,-.62,-.5,3.2),mu(2.5,9.15,-.62,-.5,3.2),mu(9.,9.15,-.5,7.3,3.2),mu(1.0,9.15,7.3,7.45,3.2),mu(1.0,1.25,4.9,7.3,3.2)]; C.them('mu-van-phong',v,ch='B')
 def cua_luoi(C):
     """Cua luoi thep xanh cua van phong va cong vao hanh lang."""
     X='thep-xanh'; k=dict(r=.004,chia=.9); L=[];K=[]

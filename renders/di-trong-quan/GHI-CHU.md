@@ -61,6 +61,8 @@ Khung dọc cùng 16 tiến độ, tự lùi 0,6 tới 1,2 m ở chỗ lùi đư
 - **Đồ dời so với ảnh thật:** vài ghế quanh bàn dài, một ghế mây tầng trên được dời 20 tới 40 cm, một ghế mây bên trái tầng trên bỏ hẳn, để đường máy thông và góc chữ ở các mốc dừng là mặt phẳng yên.
 - **Khối giao nhẹ hơn khối dựng:** giảm lưới tới khi lệch tối đa 2,4 tới 3,6 mm (đo hai chiều), rồi bỏ những tam giác không lọt vào khung nào. Phép thử bỏ khuất đứng ở mọi hình và 101 chỗ dọc mỗi đường, xê dịch 15 cm, khung rộng hơn hình thật (đủ cho màn 4:3 và điện thoại 9:20). Máy của trang nhích theo chuột trong 15 cm thì vẫn đủ khối.
 - **Nét mảnh chỉ có trong hình:** chữ, logo, dây tóc bóng đèn, viền và đường may, phím máy tính, sợi mây đan (khối giao là một tấm phẳng đúng chỗ).
+- **Lá cây trong hình mịn hơn lá trong khối:** cây ngoài sân, cây góc phòng và dây leo dựng hình bằng lá mép bầu, phiến cong; khối giao giữ đúng chiếc lá ấy ở dạng gập thô, lệch nhiều nhất 3,3 mm.
+- **Cây đứng góc tường ngả về phía thoáng**, lá trong chậu gác lên miệng chậu: mã tự xoay và dựng từng tàu lá tới khi không còn cắt qua tường, tủ hay thành chậu (`ne`, `gac_vanh`, `vat_vanh` trong `nguon/cay.py`).
 - **Ánh sáng:** khoảng 18:30, trời xanh thẫm, mọi đèn bật, 2700 tới 3000 K. Đèn trong quán hơi trắng hơn văn phòng và tầng trên, vì gạch bông và tường ở `coffee-workspace.jpg` gần trung tính. Trong nhà có thêm vài đèn tấm mềm áp trần, không thấy trong hình, để chỗ tối vẫn nhìn rõ. Kính và màn hình bỏ qua chấm phản chiếu của bóng đèn, vì chấm đó dính vào trần và tường khi chiếu hình lên khối; phản chiếu của căn phòng trên kính vẫn có.
 - **Hình ngoài sân ấm hơn mắt thường một chút**, theo đúng `front-yard.jpg`.
 - **Đèn cây góc cầu thang tầng trên** không rọi vào dầm thang, để dầm thang giữ khối đen như `upstairs-workspace.jpg`; vầng sáng ấm vẫn đổ xuống tường và hai ghế xanh.
@@ -69,7 +71,7 @@ Khung dọc cùng 16 tiến độ, tự lùi 0,6 tới 1,2 m ở chỗ lùi đư
 
 ## Chạy lại
 
-Cần Python 3.13, `pip install bpy numpy pillow scipy opencv-python-headless`. Máy 4 nhân thì chạy hai tiến trình cùng lúc với `--luong 2`; hai tiến trình tự chia việc với nhau.
+Cần Python 3.13, `pip install bpy numpy pillow scipy opencv-python-headless`. Máy 4 nhân thì chạy hai tiến trình cùng lúc với `--luong 2`; hai tiến trình tự chia việc với nhau qua tệp khoá `.dang` trong kho (tiến trình bị ngắt giữa chừng thì xoá tệp khoá của nó rồi chạy lại). Mỗi tiến trình ở cỡ 2240×1400 ăn tới 4,4 GB bộ nhớ, máy 16 GB đừng chạy quá ba.
 
 ```bash
 export TEX=/tmp/tex

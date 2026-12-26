@@ -58,8 +58,8 @@ def quan(C):
     C.ban('may-tinh', may_tinh(), [(-3.92, 1.80, .75, -166 + 180), (-3.58, 1.02, .75, -8), (4.92, 4.42, T3 + .742, 72), (4.92, 2.96, T3 + 1.05, 12)]); L = D(coc_su(), -4.30, 1.50, .75, -40) + D(so_tay(), -4.16, .95, .75, -76); C.them('quan-do-ban', L)
     C.them('quan-cay-ban-dai', D(cay_agave_to(), -3.10, 1.40, .75)); C.ban('quan-cay-xam', cay_ban(0, seed=11), [(-3.05, 4.22, .745, 0), (-1.02, -1.16, .745, 130), (.86, .05, .862, 60)]); C.ban('quan-cay-toi', cay_ban(1, m='chau-toi', seed=12), [(-1.46, 4.24, .745, 40)]); C.ban('quan-cay-toi2', cay_ban(0, m='chau-toi', seed=13), [(.08, 4.24, .745, 100), (-3.08, -1.20, .745, 220)])
     C.them('quan-thuc-don', chi_hinh(D([hop_bo(.18, .125, .0016, .004, 'giay', .0004)], -3.36, -1.12, .745, 24) + D([hop_bo(.18, .125, .0016, .004, 'giay', .0004)], -1.36, -.86, .745, -30)))
-    # cây đứng góc tường thì lá ngả về phía thoáng, không xuyên tường, tủ, bàn
-    goc_cau = lambda V: not ((V[:, 0] + .50 > .962) | (V[:, 1] + 4.36 > 4.685) | ((V[:, 0] + .50 < .34) & (V[:, 2] + .31 < 1.0)) | ((V[:, 0] + .50 < -.08) & (V[:, 1] + 4.36 > 4.48) & (V[:, 2] + .31 < 1.27))).any()
+    # cây đứng góc tường thì lá ngả về phía thoáng, không xuyên tường, tủ, bàn; cây cau còn chừa lối cửa cho máy đi (Y dưới 3,93)
+    goc_cau = lambda V: not ((V[:, 0] + .50 > .962) | (V[:, 1] + 4.36 > 4.685) | (V[:, 1] + 4.36 < 3.93) | ((V[:, 0] + .50 < .34) & (V[:, 2] + .31 < 1.0)) | ((V[:, 0] + .50 < -.08) & (V[:, 1] + 4.36 > 4.48) & (V[:, 2] + .31 < 1.27))).any()
     goc_thien_dieu = lambda V: not ((V[:, 0] + .60 > .962) | (V[:, 1] - .84 < -1.40) | ((V[:, 1] - .84 > -.63) & (V[:, 0] + .60 > .69))).any()
     C.them('quan-cay-cau', D(chau(.185, .350, 'chau-toi', day=.016), .50, 4.36) + bien(cau_kieng(15, 1.42, 31, 0., 'la-cay', 15, (6, 50), .030, tranh=goc_cau), dich(.50, 4.36, .31))); C.them('quan-thien-dieu', D(chau(.180, .370, 'chau-toi', day=.016), .60, -.84) + bien(thien_dieu(11, 1.72, 33, 0., 'la-cay', .21, .66, (5, 34), tranh=goc_thien_dieu), dich(.60, -.84, .33)))
     # ---- hốc tường: khung viền xanh đêm, ria cam, đèn hắt, kệ, ti vi, biển
