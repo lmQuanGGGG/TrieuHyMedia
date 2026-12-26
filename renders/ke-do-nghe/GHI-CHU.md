@@ -41,7 +41,7 @@ Cảnh cho trang Dịch vụ: một kệ gỗ óc chó dài 18 m, tám trạm, m
 - Nét mảnh dưới 4 mm chỉ có trong hình: chữ, vạch khắc và gờ khía trên ống ngắm, khoen đồng hồ, khoen chìa khoá, đèn báo trên màn hình, rãnh cắm phim lọc. Dây da ống ngắm và ruy băng đồng hồ là dây dẹt bản rộng nên có trong khối.
 - Phim lọc màu làm thành tấm cứng dày 3 mm cắm trên đế gỗ, để mép có bề dày bắt sáng thay vì tờ phim mỏng.
 - Đường cong màu Khronos PBR Neutral, phơi sáng −0,42, giống nhau ở mọi hình. Đã thử mười hai cách; cách này giữ tường ấm như giấy mà màu công ty không bị xỉn. Màu sơn, giấy mẫu được hạ sáng 0,62 lần để khi có nắng thì nhìn ra đúng mã màu công ty.
-- Hai màn hình được bù ngược đường cong màu nên ảnh trong đó nhìn đúng như ảnh gốc.
+- Hai ảnh trên màn hình được đảo ngược đường cong màu trước khi dựng nên giữ đúng màu gốc. Ảnh trên điện thoại chêm thêm dải đen phía trên cho đúng tỉ lệ màn hình, vì ảnh chụp đã bị cắt mất dải đồng hồ.
 - Nắng: phương vị 47 độ từ trái, cao 33 độ, bóng song cửa thiết kế riêng cho từng trạm. Một số trạm có thêm bóng cành cây ngoài cửa nên sáng mỗi nơi một khác.
 - Tấm chắn nắng và dải trời phía sau máy không xuất khối, máy quay không thấy.
 - 23 hình bù (`ma/bu.json`): 14 hình nhìn đồ vật và 8 hình chụp ngược từ dưới kệ do `ma/chon_bu.py` chọn, thêm một hình đặt tay nhìn vào lòng loa. Máy tìm chỗ không mốc nào thấy, ưu tiên những chỗ sẽ lộ ra ngay trên đường máy đi, rồi lần lượt chọn vị trí che được nhiều nhất.

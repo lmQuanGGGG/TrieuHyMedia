@@ -35,51 +35,58 @@ def doc16(tep):
     return (a if a.dtype == np.uint16 else a.astype(np.uint16) * 257)[..., 2::-1]
 
 
-def nguoc_mau(tep_vao, tep_ra, rong, cao=None, den=.035, trang=.90):
-    """Đổi ảnh màn hình sang ánh sáng cảnh sao cho sau đường cong màu nhìn thấy đúng ảnh gốc."""
+def nguoc_mau(tep_vao, tep_ra, rong, cao=None, den=.035, trang=.90, man=None):
+    """Đổi ảnh màn hình sang ánh sáng cảnh sao cho sau đường cong màu nhìn thấy đúng ảnh gốc.
+    man = (rộng, cao) của màn hình: ảnh lùn hơn thì chêm đen lên trên cho đúng tỉ lệ, không kéo méo hình."""
     from PIL import Image
     sc = bpy.context.scene
     dat_mau(sc)
     im = Image.open(tep_vao).convert('RGB')
+    if man:
+        k = Image.new('RGB', (im.width, round(im.width * man[1] / man[0])))
+        k.paste(im, (0, k.height - im.height))
+        im = k
     im = im.resize((rong, cao or round(im.height * rong / im.width)), Image.LANCZOS)
     dich = np.asarray(im).astype(np.float64) / 255
     dich = den + (trang - den) * dich
-    # bảng tra xuôi 40^3 trên trục log
-    n = 40
-    tr = np.concatenate([[0], np.geomspace(.0006, 24, n - 1)])
-    g = np.stack(np.meshgrid(tr, tr, tr, indexing='ij'), -1).reshape(-1, 3)
-    W = 320
-    H = math.ceil(len(g) / W)
-    px = np.zeros((H * W, 4), np.float32)
-    px[:, 3] = 1
-    px[:len(g), :3] = g
-    b = bpy.data.images.new('bang', W, H, float_buffer=True)
-    b.colorspace_settings.name = 'Linear Rec.709'
-    b.pixels.foreach_set(px.ravel())
-    s = sc.render.image_settings
-    cu = (s.file_format, s.color_depth, s.color_mode)
-    s.file_format, s.color_mode, s.color_depth = 'PNG', 'RGB', '16'
-    t = tep_ra + '.bang.png'
-    b.save_render(t, scene=sc)
-    q = doc16(t)                                     # đọc thẳng tệp, tránh Blender tự đổi không gian màu lần nữa
-    a = np.ones((H * W, 4))
-    a[:, :3] = (q[::-1].astype(np.float64) / 65535).reshape(-1, 3)
-    os.remove(t)
-    s.file_format, s.color_depth, s.color_mode = cu
-    F = a.reshape(-1, 4)[:len(g), :3].reshape(n, n, n, 3).astype(np.float64)
-    from scipy.interpolate import RegularGridInterpolator
-    I = RegularGridInterpolator((np.arange(n),) * 3, F, bounds_error=False, fill_value=None)
-    lt = np.log(tr[1:])
-    def chi(x):
-        return np.where(x < tr[1], x / tr[1], 1 + (np.log(np.maximum(x, 1e-9)) - lt[0]) / (lt[-1] - lt[0]) * (n - 2))
-    lin = lambda v: np.where(v <= .04045, v / 12.92, ((np.maximum(v, 0) + .055) / 1.055) ** 2.4)
-    T = lin(dich).reshape(-1, 3)
-    x = np.maximum(T * .9, 1e-4)
-    for i in range(26):
-        y = lin(I(np.clip(chi(x), 0, n - 1)))
-        x = np.clip(x * np.clip((T + 2e-4) / (y + 2e-4), .4, 2.5) ** .8, 1e-6, 23)
-    sai = np.abs(I(np.clip(chi(x), 0, n - 1)) - dich.reshape(-1, 3))
     h, w = dich.shape[:2]
+    lin = lambda v: np.where(v <= .04045, v / 12.92, ((np.maximum(v, 0) + .055) / 1.055) ** 2.4)
+
+    def nguoc(y):
+        """Công thức ngược của Khronos PBR Neutral, kèm bù mức phơi sáng."""
+        p = np.minimum(y.max(-1, keepdims=True), .98)
+        c = .0576 / (1 - p) + .52
+        k = .15 * (c - p) + 1
+        y = np.where(p > .76, np.maximum((y + (1 / k - 1) * p) * k, 0) * c / p, y)
+        m = y.min(-1, keepdims=True)
+        return (y + np.where(m > .04, .04, np.sqrt(m / 6.25) - m)) / 2 ** PHOI
+
+    def qua(x):
+        """Màu nhìn thấy sau phép chuyển màu của chính Blender."""
+        b = bpy.data.images.new('thu', w, h, float_buffer=True)
+        b.colorspace_settings.name = 'Linear Rec.709'
+        o = np.ones((h, w, 4), np.float32)
+        o[..., :3] = x
+        b.pixels.foreach_set(o[::-1].ravel())
+        s = sc.render.image_settings
+        cu = (s.file_format, s.color_depth, s.color_mode)
+        s.file_format, s.color_mode, s.color_depth = 'PNG', 'RGB', '16'
+        t = tep_ra + '.thu.png'
+        b.save_render(t, scene=sc)
+        y = doc16(t) / 65535.
+        os.remove(t)
+        s.file_format, s.color_depth, s.color_mode = cu
+        bpy.data.images.remove(b)
+        return y
+
+    dat, tot = dich.copy(), None                         # Blender tra bảng nên lệch công thức một chút: chỉnh vài lượt theo đúng kết quả Blender trả ra
+    for i in range(6):
+        x = nguoc(lin(dat))
+        sai = dich - qua(x)
+        if tot is None or np.abs(sai).mean() < tot[0]:
+            tot = np.abs(sai).mean(), np.abs(sai).max(), x
+        dat = np.clip(dat + sai, 0, 1)
+    x = tot[2]
     o = np.ones((h, w, 4), np.float32)
     o[..., :3] = x.reshape(h, w, 3)
     r = bpy.data.images.new('ra', w, h, float_buffer=True)
@@ -88,7 +95,7 @@ def nguoc_mau(tep_vao, tep_ra, rong, cao=None, den=.035, trang=.90):
     r.filepath_raw = tep_ra
     r.file_format = 'OPEN_EXR'
     r.save()
-    print('bù màu', os.path.basename(tep_ra), (w, h), 'lệch tb %.4f' % sai.mean(), flush=True)
+    print('bù màu', os.path.basename(tep_ra), (w, h), 'lệch tb %.2f/255, xa nhất %.0f' % (tot[0] * 255, tot[1] * 255), flush=True)
 
 
 def man_hinh_san():
@@ -96,7 +103,7 @@ def man_hinh_san():
     T = os.environ['TEX']
     bpy.ops.wm.read_factory_settings(use_empty=True)
     nguoc_mau(hinh_ve.tim('public/home/careers-shoot.webp'), T + '/man-kiem.exr', 1024, None, .010, .90)
-    nguoc_mau(hinh_ve.tim('public/cocodrama/app-player-vi.webp'), T + '/dt.exr', 460, None, .012, .92)
+    nguoc_mau(hinh_ve.tim('public/cocodrama/app-player-vi.webp'), T + '/dt.exr', 460, None, .012, .92, (.0724, .1574))      # ảnh chụp màn hình này đã bị cắt dải đồng hồ ở trên
 
 
 def cai_dat(w, h, mau, nguong=.02, luong=0, khu=True, it=16):
