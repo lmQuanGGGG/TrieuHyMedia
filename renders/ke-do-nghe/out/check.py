@@ -60,8 +60,8 @@ class May:
         return s.w / 2 + s.F * x / zz, s.h / 2 - s.F * y / zz, z
 
 
-def to_sau(V, T, may, gan=.02):
-    """Bộ đệm sâu: trả 1/z và số tam giác gần nhất ở từng điểm ảnh."""
+def to_sau(V, T, may, gan=.02, lech=(0, 0)):
+    """Bộ đệm sâu: trả 1/z và số tam giác gần nhất ở từng điểm ảnh. lech: dời cả khối trên ảnh bấy nhiêu điểm."""
     d = V - may.e
     C = np.stack([d @ may.r, d @ may.u, d @ may.f], 1)
     z = C[:, 2][T]
@@ -83,7 +83,7 @@ def to_sau(V, T, may, gan=.02):
     P, I = np.concatenate(P), np.concatenate(I)
     W, H = may.w, may.h
     iz = 1 / P[:, :, 2]
-    X, Y = W / 2 + may.F * P[:, :, 0] * iz, H / 2 - may.F * P[:, :, 1] * iz
+    X, Y = W / 2 + lech[0] + may.F * P[:, :, 0] * iz, H / 2 + lech[1] - may.F * P[:, :, 1] * iz
     x0, x1 = np.ceil(X.min(1) - .5), np.floor(X.max(1) - .5)
     y0, y1 = np.ceil(Y.min(1) - .5), np.floor(Y.max(1) - .5)
     x0, y0, x1, y1 = np.maximum(x0, 0), np.maximum(y0, 0), np.minimum(x1, W - 1), np.minimum(y1, H - 1)
@@ -114,8 +114,8 @@ def to_sau(V, T, may, gan=.02):
 
     lw = np.ceil(np.log2(np.maximum(w, 1))).astype(int)
     lh = np.ceil(np.log2(np.maximum(h, 1))).astype(int)
-    for a in range(lw.max() + 1):
-        for b in range(lh.max() + 1):
+    for a in range(lw.max(initial=-1) + 1):
+        for b in range(lh.max(initial=-1) + 1):
             n = np.nonzero((lw == a) & (lh == b))[0]
             if not len(n):
                 continue
@@ -126,6 +126,20 @@ def to_sau(V, T, may, gan=.02):
                 m = n[i:i + nh]
                 ghi(m, x0[m, None] + gx, y0[m, None] + gy)
     return zb.reshape(H, W), tb.reshape(H, W)
+
+
+def sau_hinh(V, T, K, N, m):
+    """Bản đồ 1/độ sâu của một hình. Vật mảnh hơn một điểm ảnh (cuống lá, dây, mép giấy) có thể lọt giữa hai tâm điểm: bản đồ không thấy mà hình vẫn có
+    màu, tường phía sau sẽ dính vệt. Nên vẽ thêm các vật trên kệ bốn lần, lệch nửa điểm, lùi ra sau chừng 8 mm (ở cách 2 m) để không đè lên chính mặt nó."""
+    zs = to_sau(V, T, m)[0]
+    T = T[np.array(['station' in d for d in N])[K]]
+    a, b, c = V[T[:, 0]], V[T[:, 1]], V[T[:, 2]]
+    n = np.cross(b - a, c - a)
+    lui = np.maximum(np.abs(n @ m.r), np.abs(n @ m.u)) / m.F / np.maximum(np.abs((n * (a - m.e)).sum(1)), 1e-15) + .00214     # như polygonOffset(1, 1800)
+    for lech in ((-.5, -.5), (.5, -.5), (-.5, .5), (.5, .5)):
+        z, t = to_sau(V, T, m, lech=lech)
+        zs = np.maximum(zs, np.where(t >= 0, z - lui[np.maximum(t, 0)], 0))
+    return zs
 
 
 def lay_mau(A, x, y):
@@ -329,7 +343,7 @@ def nguon(v):
             del kho[next(iter(kho))]
         m = khung(v)
         im = Image.open(os.path.join(O, v['file'])).convert('RGB')
-        kho[v['file']] = (np.asarray(im.resize((m.w, m.h), Image.LANCZOS) if im.width != m.w else im, np.float32), to_sau(*G['khoi'][:2], m)[0])
+        kho[v['file']] = (np.asarray(im.resize((m.w, m.h), Image.LANCZOS) if im.width != m.w else im, np.float32), sau_hinh(*G['khoi'], m))
     return kho[v['file']]
 
 
