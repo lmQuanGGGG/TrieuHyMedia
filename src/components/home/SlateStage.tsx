@@ -27,6 +27,7 @@ type Props = {
 export function SlateStage({ collaboration, title, subtitle, headline, description, stats, price, oldPrice, support, register, tuition }: Props) {
   const data = useMemo<SlateData>(() => ({
     photo: "/fx/slate/giang.webp",
+    folder: "/fx/slate/v2",
     hold: { wide: [0, 0.3], tall: [0.5, 0.4] },
     face: () => document.querySelector<HTMLElement>(".slate-face"),
   }), []);
@@ -40,12 +41,14 @@ export function SlateStage({ collaboration, title, subtitle, headline, descripti
           <img className="stage-still slate-still" src="/fx/slate/giang.webp" alt="" loading="lazy" />
         </div>
         <div className="slate-face">
-          <p className="slate-by">{collaboration}</p>
-          <h2 className="slate-name">{title}</h2>
-          <p className="slate-sub">{subtitle}</p>
+          <div className="slate-top">
+            <p className="slate-by">{collaboration}</p>
+            <h2 className="slate-name">{title}</h2>
+          </div>
           <ul className="slate-stats">
             {stats.map(({ value, label }) => <li key={label}><strong>{value}</strong><span>{label}</span></li>)}
           </ul>
+          <p className="slate-sub">{subtitle}</p>
         </div>
         <div className="slate-text" data-cue={`${CLAP + 0.09} 2 0.07`}>
           <p className="subtitle">{headline}</p>

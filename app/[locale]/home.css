@@ -128,15 +128,19 @@
 /* ---- workshop: bảng cờ-lắp. Cỡ chữ trên bảng tính theo bề rộng bảng (em), do cảnh đặt. */
 .slate { background: #3f4643; }
 .slate-still { object-position: 30% 35%; }
-.slate-face { display: flex; flex-direction: column; margin: 40px var(--gut) 0; padding: 1.5em 1.6em 1.6em; border-radius: 6px; background: #d9dbd6; color: #161b19; font-size: clamp(13px, 1.5vw, 18px); }
-.slate-by { font-size: 1.06em; font-weight: 520; }
-.slate-name { margin-top: auto; font-size: 5.05em; font-weight: 660; font-stretch: 74%; line-height: 0.98; letter-spacing: -0.012em; }
-.slate-sub { margin-top: 0.5em; font-size: 1.5em; font-weight: 520; font-stretch: 88%; }
-.slate-stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: auto; padding: 0; border-top: 0.14em solid currentcolor; list-style: none; }
-.slate-stats li { display: grid; align-content: start; gap: 0.3em; padding: 0.8em 0.6em 0 0.9em; border-left: 0.14em solid currentcolor; }
-.slate-stats li:first-child { padding-left: 0; border-left: 0; }
-.slate-stats strong { font-size: 3.1em; font-weight: 660; font-stretch: 74%; line-height: 1; }
-.slate-stats span { font-size: 1.05em; line-height: 1.25; }
+/* Mặt bảng chia ô như bảng cờ-lắp thật: một ô tên, ba ô giữa, hai ô dưới. Bản sống thì nét kẻ đã có trong hình bảng. */
+.slate-face { display: grid; grid-template-columns: repeat(6, 1fr); margin: 40px var(--gut) 0; border: 2px solid rgb(244 241 234 / 0.78); background: #32302e; color: #f1eee6; font-size: clamp(13px, 1.5vw, 18px); }
+.slate-top { display: flex; flex-direction: column; justify-content: center; grid-column: 1 / -1; padding: 0.9em 1.3em; }
+.slate-by { font-size: 1.12em; font-weight: 540; }
+.slate-name { margin-top: 0.1em; font-size: 4.55em; font-weight: 660; font-stretch: 74%; line-height: 1; letter-spacing: -0.008em; }
+.slate-stats { display: contents; list-style: none; }
+.slate-stats li { display: flex; align-items: center; gap: 0.8em; grid-column: span 2; padding: 0.7em 1.1em; }
+.slate-stats li:nth-child(4), .slate-sub { grid-column: span 3; }
+.slate-stats strong { font-size: 3.7em; font-weight: 660; font-stretch: 74%; line-height: 1; }
+.slate-stats span { font-size: 1.24em; font-weight: 520; line-height: 1.2; text-wrap: balance; }
+.slate-sub { display: flex; align-items: center; padding: 0.7em 1.1em; font-size: 1.36em; font-weight: 560; font-stretch: 88%; line-height: 1.2; text-wrap: balance; }
+.slate-stats li, .slate-sub { border-top: 2px solid rgb(244 241 234 / 0.78); }
+.slate-stats li:not(:nth-child(3n + 1)), .slate-sub { border-left: 2px solid rgb(244 241 234 / 0.78); }
 .slate-text { display: grid; gap: 18px; max-width: 640px; padding: 44px var(--gut) 72px; }
 .slate-text .subtitle { font-size: clamp(25px, 2.35vw, 37px); }
 .slate-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
@@ -146,18 +150,22 @@
 .slate-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
 
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
-  .slate:not([data-flat]) .slate-face { position: absolute; left: 0; top: 0; margin: 0; background: none; transform-origin: 0 0; will-change: transform; visibility: hidden; }
+  .slate:not([data-flat]) .slate-face { position: absolute; left: 0; top: 0; grid-template-rows: minmax(0, 34.5fr) minmax(0, 30.87fr) minmax(0, 25.42fr); margin: 0; padding: 2.5% 2.5% 2.69%; border: 0; background: none; transform-origin: 0 0; will-change: transform; visibility: hidden; mask-image: url("/fx/slate/v2/phan.webp"); mask-size: 420px; }
+  .slate:not([data-flat]) :is(.slate-stats li, .slate-sub) { border-color: transparent; }
   .slate:not([data-flat]) .slate-text { position: absolute; left: 0; top: 0; align-content: center; width: min(50vw, 720px); height: 100svh; padding-block: var(--bar) 0; }
   /* Nền tối chuyển dần dưới chữ, hiện cùng lúc với chữ. */
   .slate:not([data-flat]) .slate-text::before { content: ""; position: absolute; z-index: -1; inset: -30px -34vw -20lvh 0; background: linear-gradient(90deg, rgb(12 20 17 / 0.92), rgb(12 20 17 / 0.80) 42%, transparent); }
 }
 @media (max-aspect-ratio: 4/5) {
-  .slate-face { padding: 1.3em 1.2em; font-size: 14px; }
-  .slate-name { font-size: 4.3em; }
-  .slate-stats { grid-template-columns: 1fr 1fr; }
-  .slate-stats li { padding: 0.7em 0.6em 0.7em 0.9em; }
-  .slate-stats li:nth-child(odd) { padding-left: 0; border-left: 0; }
-  .slate-stats li:nth-child(n + 3) { border-top: 0.14em solid currentcolor; padding-bottom: 0; }
+  .slate-face { font-size: 14px; }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 541px) { .slate:not([data-flat]) .slate-face { grid-template-rows: minmax(0, 41.27fr) minmax(0, 28.79fr) minmax(0, 24fr); padding: 2.53% 2.5% 2.71%; } }
+  .slate-top { padding: 0.3em 0.9em; }
+  .slate-name { font-size: 3.55em; line-height: 0.98; text-wrap: balance; }
+  .slate-stats li { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.15em; padding: 0.5em 0.6em 0.5em 0.8em; }
+  .slate-stats li:nth-child(4) { flex-direction: row; align-items: center; justify-content: flex-start; gap: 0.6em; }
+  .slate-stats strong { font-size: 2.5em; }
+  .slate-stats span { font-size: 0.94em; line-height: 1.15; }
+  .slate-sub { padding: 0.5em 0.8em; font-size: 1.04em; }
   .slate:not([data-flat]) .slate-text { align-content: end; gap: 12px; width: 100%; padding-bottom: clamp(18px, 4svh, 48px); }
   .slate:not([data-flat]) .slate-text::before { inset: 22svh 0 -20lvh; background: linear-gradient(0deg, rgb(12 20 17 / 0.94) 62%, transparent); }
 }

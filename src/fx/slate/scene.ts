@@ -6,18 +6,28 @@ import { gaze, lens, place, times, type Mat4, type Vec3 } from "../space";
 import type { Frame, Make } from "../stage";
 import { CLAP } from "./beats";
 
-// Tấm bảng "cờ-lắp" giơ trước ống kính. Bảng mica mờ nhìn xuyên thấy lớp học đang nhoè phía sau, thông tin khoá học in thẳng trên bảng (chữ HTML thật).
+// Tấm bảng "cờ-lắp" giơ trước ống kính: gỗ sứt sơn, bản lề đồng, mặt bảng phấn đều lấy từ hình dựng Blender, ốp lên khối thật nên nghiêng được.
+// Thông tin khoá học là chữ HTML thật in lên mặt bảng.
 // Thanh gỗ gập xuống: khuôn hình giật nhẹ, chớp sáng, màu phẳng của máy quay chuyển thành màu đã lên, rồi nét kéo từ bảng sang người đang giảng.
 
 export type SlateData = {
   photo: string;
+  /** Thư mục các tấm cắt từ hình dựng: bảng (ngang và dọc), thanh trên, chốt bản lề. */
+  folder: string;
   /** Điểm phải giữ trong khung khi cắt ảnh (0..1, gốc trên trái), riêng cho khung ngang và khung dọc. */
   hold: { wide: readonly [number, number]; tall: readonly [number, number] };
   /** Khối chữ in trên bảng. */
   face: () => HTMLElement | null;
 };
 
-const WIDE = 1.6, HIGH = 0.98, STICK = 0.115;
+// Kích thước tính bằng điểm ảnh của hình dựng: bảng rộng 1179,7 điểm. Mỗi mặt kèm chỗ của nó trong tấm cắt (trái, trên, rộng, cao).
+const BOARD = 1179.73, STICK = 96.5, HINGE = [58.06 - 10.144, 97.12 + 0.2] as const, DISC = 32.2;
+const THICK = { board: 19, stick: 37, pin: 12 } as const;
+const CUT = {
+  wide: { sheet: [1200, 763], face: [10.144, 97.12, BOARD, 663.6] },
+  tall: { sheet: [1200, 1139], face: [10.144, 97.12, BOARD, 1039.6] },
+  low: [6, 0.6, 1187.5, STICK], arm: [6, 2.5, 1187.5, STICK], pin: [36 - DISC, 36 - DISC, 2 * DISC, 2 * DISC],
+} as const;
 
 const VIEW = `
 uniform sampler2D uPhoto;
@@ -90,7 +100,9 @@ in vec2 vUv;
 in float vFace;
 flat in float vKind;
 uniform vec3 uEye;
-uniform float uLong, uGap;
+uniform float uGap;
+uniform sampler2D uBoard, uArm, uPin;
+uniform vec4 uCut; // chỗ của mặt này trong tấm cắt: trái, dưới, rộng, cao
 out vec4 color;
 ${FILMIC}
 ${VIEW}
@@ -106,55 +118,48 @@ void main() {
   vec2 at = gl_FragCoord.xy / uSize;
   float lit = max(dot(n, key), 0.0), fresnel = 0.04 + 0.96 * pow(1.0 - max(dot(n, view), 0.0), 5.0);
   vec3 mirror = around(reflect(-view, n)), c;
-  if (vKind < 0.5) {
-    // Mica mờ: ánh sáng phía sau xuyên qua, mép tấm gom sáng và hơi ngả xanh.
-    float rim = 1.0 - smoothstep(0.55, 0.98, abs(vFace));
-    vec3 through = shot(at + n.xy * 0.03, 6.2);
-    c = through * 0.62 + vec3(0.62, 0.64, 0.62) * (0.20 + 0.62 * lit);
-    c *= 0.97 + 0.05 * noise(vUv * vec2(900.0, 560.0));
-    // Bóng của thanh gỗ đổ xuống mép trên bảng.
-    c *= 1.0 - 0.32 * smoothstep(0.045, 0.0, 1.0 - vUv.y) ;
-    c = mix(c, through * 0.7 + vec3(0.62, 0.86, 0.80) * (0.35 + 0.7 * lit), rim * 0.8);
-    // Vệt bút lông đã lau, chỉ thấy khi nghiêng.
-    c -= 0.018 * smoothstep(0.45, 0.8, noise(vec2(vUv.x * 7.0 + vUv.y * 3.0, vUv.y * 26.0))) * (1.0 - rim);
-    c += mirror * (fresnel + 0.02) * 0.9;
-  } else {
-    // Thanh gỗ: mặt trước sơn sọc chéo, cạnh để mộc.
-    float up = vKind > 1.5 ? 1.0 : -1.0;
-    float s = vUv.x * uLong * 4.2 + up * (vUv.y - 0.5) * 0.52, f = abs(fract(s) - 0.5), w = fwidth(s) * 0.75;
-    float stripe = smoothstep(0.25 - w, 0.25 + w, f);
-    float fibre = noise(vec2(vUv.x * uLong * 14.0, vUv.y * 46.0 + vKind * 9.0)) * 0.6 + noise(vec2(vUv.x * uLong * 60.0, vUv.y * 160.0)) * 0.4;
-    vec3 wood = mix(vec3(0.33, 0.19, 0.095), vec3(0.62, 0.42, 0.23), fibre);
-    vec3 paint = mix(vec3(0.016, 0.017, 0.018), vec3(0.74, 0.74, 0.70), stripe) * (0.93 + 0.1 * fibre);
-    float worn = smoothstep(0.80, 0.93, noise(vUv * vec2(uLong * 26.0, 7.0) + vKind * 3.0)) * smoothstep(0.30, 0.5, abs(vUv.y - 0.5));
-    float front = smoothstep(0.75, 0.95, vFace);
-    vec3 skin = mix(wood, paint, front * (1.0 - worn * 0.7));
-    // Chốt thép ở đầu trái.
-    vec2 d = (vUv - vec2(0.045 / uLong * 1.05, 0.5)) * vec2(uLong, ${STICK.toFixed(3)});
-    float bolt = length(d), head = smoothstep(0.024, 0.0225, bolt) * front;
-    skin = mix(skin, vec3(0.30, 0.31, 0.31) * (0.6 + 0.8 * smoothstep(0.024, -0.024, d.x - d.y)), head);
-    skin *= 1.0 - 0.6 * smoothstep(0.034, 0.024, bolt) * (1.0 - head) * front;
-    c = skin * (0.17 + 0.95 * lit) + mirror * (fresnel * 0.8 + 0.025 + head * 0.35);
-    c *= mix(1.0, 0.55 + 0.45 * smoothstep(0.0, 0.10, uGap), vKind > 1.5 ? smoothstep(0.35, -0.9, n.y) : smoothstep(-0.35, 0.9, n.y));
-  }
+  vec2 uv = uCut.xy + vUv * uCut.zw;
+  vec4 skin = vKind < 1.5 ? texture(uBoard, uv) : vKind < 2.5 ? texture(uArm, uv) : texture(uPin, uv);
+  float front = smoothstep(0.75, 0.95, vFace) * smoothstep(0.35, 0.8, skin.a);
+  // Cạnh tấm bảng sơn đen, cạnh hai thanh để mộc.
+  float fibre = noise(vUv * vec2(260.0, 7.0) + vKind * 9.0);
+  vec3 side = vKind < 0.5 ? vec3(0.020, 0.020, 0.019) : vKind < 2.5 ? mix(vec3(0.20, 0.115, 0.06), vec3(0.42, 0.28, 0.155), fibre) : vec3(0.42, 0.29, 0.12);
+  vec3 paint = undevelop(clamp(skin.rgb / max(skin.a, 0.2), 0.0, 0.98));
+  float brass = smoothstep(0.10, 0.20, skin.r - skin.b) * front;
+  c = mix(side * (0.25 + 1.3 * lit), paint * (0.30 + 1.25 * lit), front);
+  c += mirror * (fresnel * 0.55 + 0.006 + brass * 0.16 * vec3(1.0, 0.74, 0.40));
+  // Khe giữa hai thanh tối dần khi chúng sắp chạm nhau; thanh dưới đổ bóng xuống mép trên bảng.
+  if (vKind > 0.5 && vKind < 2.5) c *= mix(1.0, 0.55 + 0.45 * smoothstep(0.0, 0.10, uGap), vKind > 1.5 ? smoothstep(0.35, -0.9, n.y) : smoothstep(-0.35, 0.9, n.y));
   c = c * (1.0 + uFlash * 0.7);
   color = vec4(develop(c) + grain(gl_FragCoord.xy + fract(uTime) * 71.0) * 0.012, 1.0);
 }`;
 
 const SlateScene: Make<SlateData> = async (canvas, data) => {
   const gl = open(canvas), back = build(gl, FULL, BACK), body = build(gl, BODY_V, BODY_F), full = sheet(gl);
-  const image = await picture(data.photo), photo = texture(gl, image), own = image.naturalWidth / image.naturalHeight, face = data.face();
-  let width = 1, height = 1, shape = mesh(gl, new Float32Array(9), new Uint16Array(3), [3, 3, 2, 1]), parts: number[] = [], size: readonly [number, number] = [WIDE, HIGH], view = 1.95, hit = -9, before = 0;
+  const upright = window.innerWidth / window.innerHeight < 0.8;
+  const [image, sheetWide, sheetTall, arm, pin] = await Promise.all([data.photo, `${data.folder}/bang.webp`, `${data.folder}/bang-doc.webp`, `${data.folder}/thanh.webp`, `${data.folder}/chot.webp`].map((src, i) => (i === (upright ? 1 : 2) ? undefined : picture(src))));
+  if (!image || !arm || !pin) throw new Error("Thiếu hình cờ-lắp");
+  const photo = texture(gl, image), own = image.naturalWidth / image.naturalHeight, face = data.face(), skins = { arm: texture(gl, arm, { clear: true }), pin: texture(gl, pin, { clear: true }) };
+  // Xoay máy giữa chừng thì tấm bảng của chiều kia mới được tải.
+  const boards: { wide?: WebGLTexture; tall?: WebGLTexture } = { wide: sheetWide && texture(gl, sheetWide, { clear: true }), tall: sheetTall && texture(gl, sheetTall, { clear: true }) };
+  const sharp = gl.getExtension("EXT_texture_filter_anisotropic");
+  if (sharp) for (const made of [boards.wide, boards.tall, skins.arm]) if (made) {
+    gl.bindTexture(gl.TEXTURE_2D, made);
+    gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  }
+  let width = 1, height = 1, shape = mesh(gl, new Float32Array(9), new Uint16Array(3), [3, 3, 2, 1]), parts: number[] = [], kind: "wide" | "tall" = "wide", k = 1.6 / BOARD, view = 1.95, hit = -9, before = 0;
 
   const assemble = () => {
-    const made: Slab = { data: [], index: [] };
+    const made: Slab = { data: [], index: [] }, [, , bw, bh] = CUT[kind].face, [, , sw, sh] = CUT.low;
     parts = [0];
-    slab(made, size[0], size[1], 0.026, 0.03, 0.008, 0);
-    parts.push(made.index.length);
-    slab(made, size[0], STICK, 0.044, 0.008, 0.006, 1);
-    parts.push(made.index.length);
-    slab(made, size[0], STICK, 0.044, 0.008, 0.006, 2);
-    parts.push(made.index.length);
+    const add = (wide: number, high: number, thick: number, round: number, edge: number, corner = 4) => {
+      slab(made, wide * k, high * k, thick * k, round * k, edge * k, parts.length - 1, corner);
+      parts.push(made.index.length);
+    };
+    add(bw, bh, THICK.board, 3, 2.5);
+    add(sw, sh, THICK.stick, 2.5, 2.5);
+    add(sw, sh, THICK.stick, 2.5, 2.5);
+    add(2 * DISC, 2 * DISC, THICK.pin, DISC, 2, 12);
     shape = mesh(gl, new Float32Array(made.data), new Uint16Array(made.index), [3, 3, 2, 1]);
   };
 
@@ -166,15 +171,19 @@ const SlateScene: Make<SlateData> = async (canvas, data) => {
       width = w;
       height = h;
       const aspect = w / h, tall = aspect < 0.8;
-      size = tall ? [1, 1.25] : [WIDE, HIGH];
-      view = tall ? 1.1 / aspect : Math.max(1.95, 1.78 / aspect);
+      kind = tall ? "tall" : "wide";
+      k = (tall ? 1 : 1.6) / BOARD;
+      view = tall ? 1.09 / aspect : Math.max(1.95, 1.78 / aspect);
       assemble();
+      if (!boards[kind]) void picture(`${data.folder}/${tall ? "bang-doc" : "bang"}.webp`).then((made) => {
+        boards[tall ? "tall" : "wide"] = texture(gl, made, { clear: true });
+      }).catch(() => undefined);
       if (face) {
         // Chữ trên bảng tính theo bề rộng bảng, nên chỉ cần đặt cỡ chữ gốc một lần.
-        const px = (size[0] / view) * h;
+        const px = ((BOARD * k) / view) * h;
         face.style.width = `${px.toFixed(1)}px`;
-        face.style.height = `${((px * size[1]) / size[0]).toFixed(1)}px`;
-        face.style.fontSize = `${(px / (tall ? 25 : 46)).toFixed(3)}px`;
+        face.style.height = `${((px * CUT[kind].face[3]) / BOARD).toFixed(1)}px`;
+        face.style.fontSize = `${(px / (tall ? 26 : 46)).toFixed(3)}px`;
       }
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
@@ -216,17 +225,23 @@ const SlateScene: Make<SlateData> = async (canvas, data) => {
       body.use();
       gl.uniformMatrix4fv(body.at("uCamera"), false, camera);
       gl.uniform3f(body.at("uEye"), ...eye);
-      gl.uniform1f(body.at("uLong"), size[0]);
       gl.uniform1f(body.at("uGap"), angle);
-      const [w, h] = size, low = h / 2 + STICK / 2 + 0.004, pin: Vec3 = [-w / 2 + 0.045, low + STICK + 0.002, 0.004];
-      const jawAt = times(times(place(pin), place([0, 0, 0], [0, 0, angle])), place([w / 2 - 0.045, 0, 0]));
-      [place([0, 0, 0]), place([0, low, 0.004]), jawAt].forEach((own, i) => {
+      const skin = boards[kind] ?? boards.wide ?? boards.tall, w = BOARD * k, h = CUT[kind].face[3] * k, stick = STICK * k;
+      bind(gl, body, "uBoard", 1, skin ?? null);
+      bind(gl, body, "uArm", 2, skins.arm);
+      bind(gl, body, "uPin", 3, skins.pin);
+      const hinge: Vec3 = [-w / 2 + HINGE[0] * k, h / 2 + HINGE[1] * k, 5 * k], [sw, sh] = CUT[kind].sheet;
+      const swing = times(times(place(hinge), place([0, 0, 0], [0, 0, angle])), place([w / 2 - HINGE[0] * k, stick / 2, k]));
+      const cuts = [[...CUT[kind].face, sw, sh], [...CUT.low, sw, sh], [...CUT.arm, 1200, 99], [...CUT.pin, 72, 72]];
+      [place([0, 0, 0]), place([0, h / 2 + stick / 2, 4 * k]), swing, place([hinge[0], hinge[1], 27 * k])].forEach((own, i) => {
+        const [left, top, wide, high, sheetW, sheetH] = cuts[i];
+        gl.uniform4f(body.at("uCut"), left / sheetW, 1 - (top + high) / sheetH, wide / sheetW, high / sheetH);
         gl.uniformMatrix4fv(body.at("uPlace"), false, times(board, own));
         shape.draw(parts[i], parts[i + 1] - parts[i]);
       });
       if (face) {
-        const k = w / (face.offsetWidth || 1);
-        printOn(face, times(camera, board), [-w / 2, h / 2, 0.0135], [k, 0, 0], [0, -k, 0], width, height);
+        const step = w / (face.offsetWidth || 1);
+        printOn(face, times(camera, board), [-w / 2, h / 2, (THICK.board / 2 + 0.4) * k], [step, 0, 0], [0, -step, 0], width, height);
       }
       return true;
     },
