@@ -34,15 +34,15 @@ const SUN: Sun = { toward: [-0.62, 0.78, 1], middle: [0, 0, 0.1], half: 1.5, dee
 const SHARED = `
 ${FILMIC}
 uniform sampler2D uMist, uLeaves;
-uniform float uTime;
+uniform float uTime, uMove; // uMove: màn rộng hơn thì hòm thư lùi sang phải, mảng tường và bóng lá đi theo nó
 uniform vec4 uCalm;
 float box(vec2 q, vec2 b, float r) { vec2 d = abs(q) - b + r; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
 // Bóng cành lá rơi chéo trên tường, đung đưa nhẹ; chỗ có chữ thì thưa đi.
 float leaves(vec3 at) {
-  vec2 p = at.xy + at.z * vec2(0.62, -0.78), sway = vec2(sin(uTime * 0.6), cos(uTime * 0.43)) * 0.007;
+  vec2 here = at.xy + at.z * vec2(0.62, -0.78), p = here - vec2(uMove, 0.0), sway = vec2(sin(uTime * 0.6), cos(uTime * 0.43)) * 0.007;
   float where = smoothstep(0.34, 0.56, textureLod(uMist, p * 0.19 + vec2(0.31, 0.07), 2.0).b + 0.20 * p.y);
   float shade = textureLod(uLeaves, p * 0.55 + sway, 2.2).r * 0.8 + textureLod(uLeaves, p.yx * 0.37 + 0.2 - sway * 1.5, 3.2).r * 0.7;
-  return 1.0 - clamp(where * shade, 0.0, 0.86) * mix(0.25, 1.0, smoothstep(-0.05, 0.2, box(p - uCalm.xy, uCalm.zw, 0.1)));
+  return 1.0 - clamp(where * shade, 0.0, 0.86) * mix(0.25, 1.0, smoothstep(-0.05, 0.2, box(here - uCalm.xy, uCalm.zw, 0.1)));
 }
 vec3 around(vec3 r) {
   float up = r.y * 0.5 + 0.5;
@@ -60,7 +60,7 @@ ${STUDIO}
 float rough(vec2 p) { return textureLod(uMist, p * 1.3, 0.0).r * 0.9 + textureLod(uMist, p * 4.1, 0.0).g * 0.34 + textureLod(uMist, p * 11.0, 0.0).b * 0.10; }
 void main() {
   vec3 ray = sight(vUv), at = uEye + ray * (-uEye.z / min(ray.z, -1e-4));
-  vec2 p = at.xy;
+  vec2 p = at.xy - vec2(uMove, 0.0);
   float e = 0.004, h = rough(p);
   vec3 n = normalize(vec3((h - rough(p + vec2(e, 0.0))) * 0.62, (h - rough(p + vec2(0.0, e))) * 0.62, 1.0));
   float large = textureLod(uMist, p * 0.27 + 0.4, 1.0).r, patchy = textureLod(uMist, p * 0.83, 0.0).g, grit = texture(uMist, p * 9.0).b;
@@ -71,7 +71,7 @@ void main() {
   float line = uBand + (textureLod(uMist, vec2(p.x * 0.9, 0.3), 1.0).r - 0.5) * 0.016, below = smoothstep(0.0022, -0.0022, p.y - line);
   vec3 moss = mix(vec3(0.020, 0.075, 0.058), vec3(0.034, 0.108, 0.084), smoothstep(0.2, 0.8, large)) * (0.86 + 0.28 * grit);
   vec3 base = mix(lime, moss, below);
-  float worn = textureLod(uMist, p * 0.43 + 0.77, 0.0).b + 0.22 * (patchy - 0.5) - 0.10 * smoothstep(-0.5, 0.35, p.y), quiet = 0.2 * smoothstep(0.16, -0.02, box(p - uCalm.xy, uCalm.zw, 0.1)), chip = smoothstep(0.852, 0.862, worn - quiet);
+  float worn = textureLod(uMist, p * 0.43 + 0.77, 0.0).b + 0.22 * (patchy - 0.5) - 0.10 * smoothstep(-0.5, 0.35, p.y), quiet = 0.2 * smoothstep(0.16, -0.02, box(at.xy - uCalm.xy, uCalm.zw, 0.1)), chip = smoothstep(0.852, 0.862, worn - quiet);
   base = mix(base, vec3(0.470, 0.420, 0.340) * (0.80 + 0.4 * grit), chip * 0.92);
   base *= 1.0 - 0.45 * smoothstep(0.838, 0.852, worn - quiet) * (1.0 - chip);
   float crack = abs(textureLod(uMist, p * 0.52 + vec2(0.15, 0.6), 0.0).r - 0.505) / 0.004, where = smoothstep(0.55, 0.75, textureLod(uMist, p * 0.31, 2.0).g);
@@ -303,6 +303,7 @@ const PostScene: Make<PostData> = async (canvas, data) => {
         bind(gl, program, "uMist", 2, mist);
         bind(gl, program, "uLeaves", 3, shade);
         gl.uniform1f(program.at("uTime"), time);
+        gl.uniform1f(program.at("uMove"), tall ? 0 : px - 0.534); // 0.534 là chỗ của hòm thư ở màn 16:10
         gl.uniform4f(program.at("uCalm"), ...(tall ? [0, -0.5, 0.4, 0.26] : [-wide * 0.24, 0.02, wide * 0.22, 0.34]) as [number, number, number, number]);
         lamp.light(program, 5);
       };

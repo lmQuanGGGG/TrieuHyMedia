@@ -12,6 +12,8 @@
   .stage:not([data-flat]) .stage-view { position: absolute; inset: 0; }
   .stage:not([data-flat]) .stage-view > canvas { opacity: 0; transition: opacity 0.5s linear; }
   .stage[data-ready] .stage-view > canvas { opacity: 1; }
+  /* Ảnh chờ bị xén quanh điểm đứng yên của ống kính (Still.tsx), nên canvas hiện lên thì hình không xê dịch. */
+  .stage:not([data-flat]) .stage-still { object-position: var(--hold, 50% 50%); }
   /* Neo tới cả khu thì dừng đúng mép khung dính, không chừa chỗ cho thanh đầu trang. */
   .stage:not([data-flat]) { scroll-margin-top: calc(-1 * var(--anchor-room, 0px)); }
   /* Neo liên kết phải là con trực tiếp của .stage (nằm trong khung dính thì trình duyệt tính sai chỗ); lề âm bù cho scroll-padding của trang. */
@@ -20,4 +22,7 @@
   /* Chữ hiện theo mốc: --on do stage.ts ghi, --way là chiều trôi. */
   .stage:not([data-flat]) [data-cue] { opacity: var(--on, 0); transform: translate3d(0, calc((1 - var(--on, 0)) * var(--way, 1) * var(--drift, 28px)), 0); }
   .stage:not([data-flat]) [data-cue][data-off] { visibility: hidden; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 541px) and (max-aspect-ratio: 799/1000) {
+  .stage:not([data-flat]) .stage-still { object-position: var(--hold-tall, 50% 50%); }
 }

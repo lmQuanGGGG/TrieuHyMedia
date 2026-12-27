@@ -25,7 +25,7 @@ export function AlbumStage({ copy, locale }: { copy: WorkshopRecap19Copy; locale
       <span id="workshop-1909-story" className="stage-mark" style={{ "--at": TURN(0)[1] + 0.012, order: 1 }} />
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/album/cho" />
+          <Still at="/fx/album/cho" shapes={[[49, 62], [66, 69], [79, 79.9], [100, 126], [160, 160], [206, 206], [270]]} />
         </div>
         <div ref={cover} className="album-page album-cover">
           <p className="story-when"><time dateTime={copy.date.split(".").reverse().join("-")}>{copy.date}</time>{copy.label.split(" / ")[0]}</p>

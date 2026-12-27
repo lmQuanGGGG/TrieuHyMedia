@@ -118,9 +118,10 @@ const EditScene: Make<EditData> = async (canvas, data) => {
       const [left, right] = span(matrix), slide = (upright ? 0.5 - (left + right) / 2 : Math.min(0.965 - right, Math.max(0, 0.392 - left))) * work;
       // Mở cảnh thì đẩy căn phòng sang phải nhường chỗ cho tên khoá học.
       const aside = upright ? 0 : 0.3 * (1 - ease(p, COME));
-      // Màn dọc: mở cảnh thì nâng căn phòng lên cho chữ (điện thoại nhiều chữ hơn nên nâng nhiều hơn); vào bài thì mép trên màn hình nằm ngay dưới thanh đầu trang.
+      // Màn dọc: mở cảnh thì nâng căn phòng lên cho chữ; vào bài thì mép trên màn hình nằm ngay dưới thanh đầu trang. Mọi điện thoại nâng như nhau (máy tính bảng thưa chữ
+      // nên gần như không nâng), để một tấm ảnh chờ khớp được mọi cỡ máy.
       const above = upright ? Math.min(...CORNERS.map((corner) => onScreen(matrix, corner)[1])) : 0;
-      const lift = upright ? mix(mix(0.05, 0.44, clamp01((0.64 - aspect) / 0.16)), 2 * (above - 0.1), work) : 0;
+      const lift = upright ? mix(mix(0.05, 0.44, clamp01((0.7 - aspect) / 0.06)), 2 * (above - 0.1), work) : 0;
       if (slide || aside || lift) matrix = camera(eye, look, opening, aspect, [aside + 2 * slide, lift]);
 
       reel.draw(at, time);

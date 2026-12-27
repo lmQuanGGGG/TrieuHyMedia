@@ -34,7 +34,7 @@ export function LineStage({ copy, date, soundOn, soundOff }: { copy: WorkshopRec
       <span id="workshop-2709-story" className="stage-mark" style={{ "--at": 0.2 }} />
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/line/cho" />
+          <Still at="/fx/line/cho" shapes={[[49, 54], [66, 69], [79, 79.9], [100, 119], [120, 140], [160, 160], [206, 206], [270]]} />
         </div>
         <div ref={title} className="line-wall line-title">
           <p className="story-when"><time dateTime={date.split(".").reverse().join("-")}>{date}</time>{copy.label.split("/ ")[1]}</p>

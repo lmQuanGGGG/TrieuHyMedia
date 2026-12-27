@@ -34,7 +34,7 @@ export function SignStage({ title, text, cta, href }: { title: string; text: str
     <section ref={root} className="stage sign dark" data-tone="dark" style={{ "--travel": 170 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/sign/cho" flat={[SIGN.photo]} alt="TRIEU HY MEDIA" />
+          <Still at="/fx/sign/cho" shapes={[[45, 69], [70, 79.9], [80, 120], [121, 159], [160]]} hold={["66.5% 50%", "50% 31%"]} flat={[SIGN.photo]} alt="TRIEU HY MEDIA" />
         </div>
         <div className="sign-text">
           <h2 className="title">{whole(title)}</h2>

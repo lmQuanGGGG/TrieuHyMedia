@@ -20,7 +20,7 @@ export function DrumStage({ copy, date, before }: { copy: WorkshopRecap19Copy; d
     <section ref={root} id="mualan-festive" className="stage drum" data-tone="light" style={{ "--travel": 520 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/drum/cho" />
+          <Still at="/fx/drum/cho" shapes={[[45, 69], [70, 79.9], [100, 119], [120, 139], [140, 150], [160, 160], [206, 206], [270]]} />
         </div>
         <div ref={words} className="drum-words">
           <div className="drum-title" data-cue={`${TITLE.join(" ")} 0.018`} style={{ "--on": 1 }}>

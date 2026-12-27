@@ -23,7 +23,7 @@ export function BathStage({ story }: { story: NovemberStory }) {
     <section ref={root} id={`tin-${story.id}`} className="stage bath dark" data-tone="dark" style={{ "--travel": 360 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/bath/cho" />
+          <Still at="/fx/bath/cho" shapes={[[49, 62], [60, 69], [70, 79.9], [100, 119], [120, 139], [140, 142], [160, 160], [206, 206], [270]]} hold={["50% 51%", "50% 3%"]} />
         </div>
         <div ref={words} className="bath-words" data-cue={`${WORDS.join(" ")} 0.04`} style={{ "--on": 1 }}>
           <p className="story-when"><time dateTime={story.date.split(".").reverse().join("-")}>{story.date}</time>{story.label}</p>

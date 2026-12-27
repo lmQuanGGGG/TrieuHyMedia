@@ -32,7 +32,7 @@ export function TableStage({ title, stories, read }: Props) {
     <section ref={root} className="stage lightbox" data-tone="dark" style={{ "--travel": 560 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/table/cho" flat={["/fx/table/mo.webp", "/fx/table/mo-doc.webp"]} first />
+          <Still at="/fx/table/cho" shapes={[[66, 69], [79, 79.9], [144, 144], [160, 160], [182, 182], [206, 206], [270]]} hold={["60% 68%", "58% 71%"]} flat={["/fx/table/mo.webp", "/fx/table/mo-doc.webp"]} first />
         </div>
         <header className="lightbox-head" data-cue="-1 0.06 0.03" style={{ "--on": 1 }}>
           <h1 className="display">{title}</h1>

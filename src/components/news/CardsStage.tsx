@@ -40,7 +40,7 @@ export function CardsStage({ copy }: { copy: TeacherDayCopy }) {
       {FILMS.map((name, i) => <span key={name} id={`td20-${name}`} className="stage-mark" style={{ "--at": REST[i], order: i + 1 }} />)}
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/cards/cho" />
+          <Still at="/fx/cards/cho" shapes={[[49, 54], [52, 62], [60, 69], [70, 72], [74, 79.9], [120, 130], [140, 150], [160, 167], [182, 182], [206, 206], [270]]} hold={["68% 58%", "50% 50%"]} />
         </div>
         <header ref={head} className="thanks-head" data-cue="-1 0.07 0.035" style={{ "--on": 1 }}>
           <p className="story-when"><time dateTime="2026-11-20">{copy.finaleLabel}</time>{copy.kicker}</p>

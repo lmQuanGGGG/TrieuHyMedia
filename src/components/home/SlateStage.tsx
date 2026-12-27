@@ -39,7 +39,7 @@ export function SlateStage({ collaboration, title, subtitle, headline, descripti
     <section ref={root} className="stage slate dark" data-tone="dark" style={{ "--travel": 330 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/slate/cho" flat={["/fx/slate/giang.webp"]} />
+          <Still at="/fx/slate/cho" shapes={[[66, 69], [79, 79.9], [147, 159], [160, 181], [182, 205], [206]]} hold={["0% 32%", "50% 45%"]} flat={["/fx/slate/giang.webp"]} />
         </div>
         <div className="slate-face">
           <div className="slate-top">

@@ -21,7 +21,7 @@ export function PaintStage({ story, soundOn, soundOff }: { story: NovemberStory;
     <section ref={root} id={`tin-${story.id}`} className="stage paint" data-tone="dark" style={{ "--travel": 260 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/paint/cho" />
+          <Still at="/fx/paint/cho" shapes={[[49, 54], [52, 62], [60, 69], [70, 72], [74, 77], [79, 79.9], [100, 115], [140, 150], [160, 169], [177, 177], [206, 206], [270]]} hold={["50% 52%", "50% 52%"]} />
         </div>
         <div ref={words} className="paint-words" data-cue={`${WORDS.join(" ")} 0.05`} style={{ "--on": 1 }}>
           <p className="story-when"><time dateTime={story.date.split(".").reverse().join("-")}>{story.date}</time>{story.label}</p>

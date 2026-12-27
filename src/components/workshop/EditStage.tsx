@@ -57,7 +57,7 @@ export function EditStage({ locale, open, intro, phases, labels, close }: Props)
       {phases.map((phase, i) => <span key={phase.phaseNumber} id={`phase-${i + 1}`} className="stage-mark" style={{ "--at": lesson(starts[i]) + 0.012, order: 2 + i * 2 }} />)}
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/edit/cho" flat={["/fx/edit/mo.webp", "/fx/edit/mo-doc.webp"]} first />
+          <Still at="/fx/edit/cho" shapes={[[56, 62], [60, 69], [70, 79.9], [144, 144], [160]]} hold={["65% 50%", "50% 47.5%"]} flat={["/fx/edit/mo.webp", "/fx/edit/mo-doc.webp"]} first />
         </div>
 
         <header className="edit-text edit-open" data-cue={cue(OPEN, 0.014)} style={{ "--on": 1 }}>

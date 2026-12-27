@@ -48,7 +48,7 @@ export function LensStage({ head, intro, about, photoAlt }: Props) {
       <span id="about" className="stage-mark" />
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/camera/v1/cho" flat={["/fx/camera/v1/mo.webp", "/fx/camera/v1/mo-doc.webp"]} first />
+          <Still at="/fx/camera/v1/cho" shapes={[[56, 69], [70, 79.9], [144, 144], [160]]} hold={["35% 62%", "50% 62%"]} flat={["/fx/camera/v1/mo.webp", "/fx/camera/v1/mo-doc.webp"]} first />
         </div>
         <div className="lens-head" data-cue="-1 0.12 0.075" style={{ "--on": 1 }}>{head}</div>
         <div className="lens-intro" data-cue="0.27 0.49 0.05">{intro}</div>

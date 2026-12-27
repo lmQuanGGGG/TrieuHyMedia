@@ -21,7 +21,7 @@ export function FlashStage({ story, watch }: { story: NovemberStory; watch: stri
     <section ref={root} id={`tin-${story.id}`} className="stage flash" data-tone="light" style={{ "--travel": 330 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/flash/cho" />
+          <Still at="/fx/flash/cho" shapes={[[45, 62], [66, 69], [79, 79.9], [100, 119], [120, 139], [140, 155], [160, 160], [206, 206], [270]]} hold={["50% 52.5%", "50% 73%"]} />
         </div>
         <div ref={words} className="flash-words">
           <p className="story-when"><time dateTime={story.date.split(".").reverse().join("-")}>{story.date}</time>{story.label}</p>

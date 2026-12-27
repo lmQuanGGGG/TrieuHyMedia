@@ -36,7 +36,7 @@ export function SetStage({ open, team, qualities, goal }: Props) {
       {qualities.map(([number], i) => <span key={number} id={`lamp-${i + 1}`} className="stage-mark" style={{ "--at": turn(i) + 0.022, order: 3 + i * 2 }} />)}
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/set/cho" flat={["/fx/set/mo.webp", "/fx/set/mo-doc.webp"]} first />
+          <Still at="/fx/set/cho" shapes={[[56, 69], [70, 79.9], [144, 144], [160]]} flat={["/fx/set/mo.webp", "/fx/set/mo-doc.webp"]} first />
         </div>
 
         <header className="set-text set-open" data-cue={cue(OPEN, 0.012)} style={{ "--on": 1 }}>

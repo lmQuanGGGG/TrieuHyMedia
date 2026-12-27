@@ -19,7 +19,7 @@ export function FilterStage({ title, text }: { title: string; text: string }) {
     <section ref={root} className="stage sunny dark" data-tone="dark" style={{ "--travel": 150 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/filter/cho" flat={[PHOTOS.wide.src, PHOTOS.tall.src]} />
+          <Still at="/fx/filter/cho" shapes={[[56, 62], [60, 69], [70, 72], [74, 79.9], [120, 120], [144, 144], [160, 160], [177, 205], [206]]} hold={["90% 30%", "80% 50%"]} flat={[PHOTOS.wide.src, PHOTOS.tall.src]} />
         </div>
         <div className="sunny-text">
           <h2 className="title">{title}</h2>

@@ -25,7 +25,7 @@ export function PostStage({ eyebrow, title, intro, number, street, name, head, f
           <p className="lead">{intro}</p>
         </div>
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/post/cho" flat={["/fx/post/mo.webp", "/fx/post/mo-doc.webp"]} first />
+          <Still at="/fx/post/cho" shapes={[[66, 69], [79, 79.9], [80, 119], [120, 139], [140, 154], [160, 160], [182, 182], [206, 206], [270]]} hold={["73.5% 50%", "50% 50%"]} flat={["/fx/post/mo.webp", "/fx/post/mo-doc.webp"]} first />
         </div>
       </div>
     </section>

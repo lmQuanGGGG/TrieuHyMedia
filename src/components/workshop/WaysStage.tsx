@@ -24,7 +24,7 @@ export function WaysStage({ title, intro, pay, ways }: Props) {
     <section ref={root} className="stage ways" data-tone="light" style={{ "--travel": 400 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/ways/cho" flat={["/fx/ways/mo.webp", "/fx/ways/mo-doc.webp"]} />
+          <Still at="/fx/ways/cho" shapes={[[49, 69], [70, 79.9], [120, 139], [140, 159], [160, 173], [174, 193], [206, 206], [270]]} hold={["68% 50%", "50% 38%"]} flat={["/fx/ways/mo.webp", "/fx/ways/mo-doc.webp"]} />
         </div>
         <header className="ways-text" data-cue={cue(TITLE)} style={{ "--on": 1 }}>
           <h2 className="title">{whole(title)}</h2>

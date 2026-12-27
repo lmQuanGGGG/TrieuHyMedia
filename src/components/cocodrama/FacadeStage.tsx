@@ -25,7 +25,7 @@ export function FacadeStage({ head, waysTitle, ways, film, crop }: Props) {
     <section ref={root} className="stage night dark" data-tone="dark" style={{ "--travel": 520 }}>
       <div className="stage-pin">
         <div className="stage-view" data-stage-view>
-          <Still at="/fx/facade/cho" flat={["/fx/facade/mo.webp", "/fx/facade/mo-doc.webp"]} first />
+          <Still at="/fx/facade/cho" shapes={[[66, 69], [79, 79.9], [144, 144], [160, 160], [182, 182], [206, 206], [270]]} flat={["/fx/facade/mo.webp", "/fx/facade/mo-doc.webp"]} first />
         </div>
         <div className="night-head" data-cue="-1 0.11 0.05" style={{ "--on": 1 }}>{head}</div>
         <div className="night-ways">
